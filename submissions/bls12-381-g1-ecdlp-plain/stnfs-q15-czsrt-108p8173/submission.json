@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Plain G1 ECDLP at 2^108.817300 G1 Units (K=2 L_{3/4}(b) + Cached-NTT 6-Limb Post-Stage-B 2D-56b NTT3 + 128x Band-1a/Drain + Assembled Fused 1-Limb |u| Horner-Barrett Z[zeta_12] L-LA + LX=68.25 E_16 Descent)",
+  "claims": [
+    {
+      "statement": "Under the declared exploratory-v1 STNFS heuristics (H1, H2, H3, H4, H5, H-EA, H-ECM, H-R, H-SM, H-X, H-FFT) and the abstract flat-RAM scalar ARMv8.1-A + disclosed FEAT_LSE STADDB/STADD cost model, BLS12-381 Plain G_1 ECDLP (bls12-381-g1-ecdlp-plain: given only T = [x] P_0 in G_1 with uniform x in 0..r-1, no auxiliary powers and no n parameter, return canonical 32-byte scalar x in 0..r-1 with [x] P_0 = T, x = 0 for T = O) is solved via pairing transfer (g = e(P_0, Q_0), z_T = e(T, Q_0)) and two calibrated gamma_0-blinded G_T virtual logarithms with cold-run success probability >= 0.391 > 0.39 (post-headroom floor p_floor = 0.999, K_gate = 7219896829650084767) in gated expected cost E[W_G1] < 2^108.817100 < 2^108.817300 G_1-reference units (log2 bound 108.817300 = 1088173/10000, C_G1 = 2,000 Ir/u = 10x core at C = 20,000 Ir/u; core E[W_run] <= 2^106.8484 core u, core E[W] < 2^105.495200 core u, c_cof = 0.51594 at [72.0], Phi_tree = 0.460526 <= 0.48, hard meter W_G1 <= 10*(2^124 + 2^66) < 2^127.321929 G_1 u). No prior verdict or score is a premise.",
+      "score": {
+        "numerator": "1088173",
+        "denominator": "10000"
+      },
+      "evidence": [
+        "proof.md",
+        "ADAPTIVE.md",
+        "DESCENT.md",
+        "KERNELS.md",
+        "KERNELS_LA.md",
+        "STORAGE.md",
+        "RANK-BRIDGE.md",
+        "cm_data.json",
+        "cm_tables.b85",
+        "cm_hist2.b85",
+        "cm_hist3.b85",
+        "cm_hist4.b85",
+        "toy_e2e.b85",
+        "audit_algebra.py",
+        "cm_models.py",
+        "unitdomain.py",
+        "filtsim_z12.py",
+        "hx_z12.py",
+        "w8_verifiers.py",
+        "canary1_verifiers.py",
+        "q15_retain16.py",
+        "q15_descent16.py",
+        "q15_ecm16.py",
+        "q15_ecm_ntt3.py",
+        "q15_stats.b85",
+        "q15_mini_adaptive.b85",
+        "verify_q15_descent.py",
+        "q15_diag_extra.py",
+        "q15_exact_h5_diag.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "cm_audit",
+      "source": "audit_cm.py",
+      "purpose": "Pure-stdlib split-part audit (part='core' default {} in initial_inputs, plus on-demand part='diagnostics' and part='all') for Plain G_1 ECDLP (bls12-381-g1-ecdlp-plain, C_G1=2,000 Ir/u = 10x core) verifying all 76 raw-opcode pure-ARMv8.1-A + STADDB/STADD blocks in KERNELS.md + KERNELS_LA.md, unconditional 256-vertex rounding-cell coverage R_cov=[1046.77,866.88] (E_q=8.535383, 0% leakage) at B=(72.00,72.36) and exc=0.605, 128x Band-1a/TX-drain (b1a_long_lk=33.5) + add-lsl-59 16x scatter/prefix table build (replay_a_tables<=103.2205) + assembled 2x/4x pure-ARMv8.1-A cold-path 2D NP scan suite (c_scan_zero=0.7222 vs live 0.72190) + cached-child-NTT Stage-B SRT (3 vs 5 transforms per remainder step) + post-Stage-B 6-limb leaf=6 single-tier [72.0] 2D-56b NTT3 cofactorization with unconditional +50,176 Ir <=6-step squaring-GCD prime-power stripping (c_cof=0.51594, ipc_tot=5.5571, coll<=106.3771, margin_strict_hi=+0.08265b, pg_pf<=73.0, 2048-owner 6.941 EiB/owner) and deterministic H=44 T_48 binary-split band_split (81.0082<=82.0 u), 53-run matched coupled-2D-NP L-LA surplus-6 trimming with assembled & simulated hex6_fold4_z12 + horner_u_red5_z12 1-limb |u| evaluation (texc=6, nl_cap=0.0004800, sw_cap=0.0009100, c_row_chi=480.0, k5_charged=9.33, la<=103.8895, gen<=96.8233, 3.703 EiB << 16 EiB), Mode-A E_16 Gram-ellipsoid + Kronecker-NTT3 Torsion-16 Edwards ECM descent at LX=68.25 and c_thin=0.32 under H5 (two_log<=102.9493, Phi_tree=0.460526<=0.48), programmatic 8-doc sync, and 80-digit Decimal ledger/gate (E[W_run]<=2^106.8484, p_floor=0.999, p_cold>=0.391>0.39, E[W_G1]<2^108.817300 G_1 u).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "core",
+              "diagnostics",
+              "all"
+            ]
+          },
+          "descent_mesh": {
+            "type": "integer",
+            "enum": [
+              384
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    },
+    {
+      "id": "hx_analogue",
+      "source": "hx_z12.py",
+      "purpose": "On-demand unscreened H-R & H-X check on recorded-pivot product-form operator over Z[zeta_12] mod 1,000,033.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "log2U": {
+            "type": "integer",
+            "minimum": 12,
+            "maximum": 14
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "m": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 64
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 6,
+            "maximum": 24
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": []
+    },
+    {
+      "id": "filtsim_z12",
+      "source": "filtsim_z12.py",
+      "purpose": "On-demand pure-Python Z[zeta_12] product-form filtering simulator at log2U in 10..15.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "log2U": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 15
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "W_target": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 300
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": []
+    }
+  ]
+}
