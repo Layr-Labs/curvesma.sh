@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: deterministic signed-window baby-step/giant-step baseline (v2, memory fix)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) on the protected bls12-381-g1-ecdlp-plain profile, given only T=[x]P0, the deterministic signed-window baby-step/giant-step algorithm in proof.md recovers x with success probability exactly 1 (hence >=0.39), using at most 2^146.261839 total target-group-operation equivalents, including all preprocessing, table construction, routing, sorting, verification and output. Preprocessing is at most 2^145.394041 target-group-operation equivalents and is included in the total. Peak memory is at most 2^145.001321 bytes, now including the addressing tree's own per-node processor storage (not only its routing instructions); nonuniform advice is at most 2^0 bytes and is included in memory. This is a classical cold attack with no uncharged advice, quantum steps, or heuristic assumptions of any kind: the success argument is an exact pigeonhole/counting bound, not a probabilistic estimate. The declared exponential memory and distributed-processor addressing model are required by this construction. This is an analytic generic accounting control, not a claim of novelty, optimality, or a practical execution. This revises submissions/bls12-381-g1-ecdlp-plain/signed-bsgs-v1, which was rejected solely for omitting the addressing tree's own storage from its peak-memory bound; the construction and the time/preprocessing ledger are otherwise unchanged.",
+      "score": {
+        "numerator": "146261839",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-signed-bsgs",
+      "source": "experiment.py",
+      "purpose": "Exhaustively check signed-window baby-step/giant-step scalar recovery (tiling, uniqueness, and sign-disambiguation argument) on a small additive cyclic group. This does not establish production curve behavior, memory bounds, or instruction costs.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "order": 101
+        }
+      ]
+    }
+  ]
+}
