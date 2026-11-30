@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp: parallel Pollard rho on order-6 automorphism classes with fruitless-cycle escape",
+  "claims": [
+    {
+      "statement": "For the protected production-v2 secp256k1 target (uniform x in [0,r), input Q=[x]P), the classical algorithm in proof.md recovers x with success probability at least 0.39 over the uniform challenge and fresh algorithm coins, using at most 2^127.573547 total target-group-operation equivalents under classical-group-work-v2 (C=1000). The algorithm is a van Oorschot-Wiener parallel collision search (2^12 lockstep walks batched with Montgomery inversion, 2^16-adding walk with random table A_j=[c_j]P+[d_j]Q, distinguished points with probability 2^-32) on the N=(r-1)/6+1 classes {+-zeta^i R} of the order-6 automorphism group (zeta(x,y)=(beta*x,y)), using an explicit canonical representative (least of x, beta*x, -x-beta*x; even y), periodic fruitless-cycle detection (checkpoint every 32 transitions, cycle lengths up to 12) with a deterministic doubling escape, a 2^38 trail cap, re-walk coefficient recovery and attack-side verification. The total charges each transition as 1 reference operation plus at most 750 scalar AArch64 instructions (canonicalisation including one field multiplication, four normalisations, data movement, amortised batch inversion, index/DP/cycle checks, loop control), and charges all escapes, restarts, distinguished-point storage and lookup, collision re-walks, table precomputation, setup, verification and output, with no amortisation over targets. Preprocessing is at most 2^28.005625 units and is included; peak memory is at most 2^104 bytes; nonuniform advice is 0 bytes. The success bound is conditional on three disclosed heuristics stated in proof.md: H1, the first inter-trail collision among k fresh class visits occurs with probability at least 1-exp(-k^2/(2*kappa^2*N)) with kappa=1.02 for k in [2^120,2^128]; H2, distinguished-point events along walks behave as independent trials of probability 2^-32; H3, fruitless cycles have the standard rates (about 1/(6n) per transition for 2-cycles, negligible beyond length 12). This is an analytic exploratory claim, not a full-size execution, a practical break or novel cryptanalysis.",
+      "score": {
+        "numerator": "127573547",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "rho6-evidence",
+      "source": "experiment.py",
+      "purpose": "Recompute the exact production cost certificate from proof.md constants; check the order-6 class algebra, canonicalisation and coefficient tracking on real secp256k1 points; run the complete algorithm (canonical class walk, distinguished points, fruitless-cycle detection and doubling escape, trail cap, collision re-walk, solving and verification) on a small prime-order y^2=x^3+7 curve and compare the first-collision distribution and fruitless-cycle rates with the predictions used by H1 and H3. Toy results are evidence only at toy scale.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "instances": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 96
+          },
+          "cycle_steps": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 40000
+          }
+        },
+        "required": [
+          "seed",
+          "instances",
+          "cycle_steps"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261129,
+          "instances": 96,
+          "cycle_steps": 30000
+        }
+      ]
+    }
+  ]
+}
