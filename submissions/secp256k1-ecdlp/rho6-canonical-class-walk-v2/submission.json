@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp v2: parallel Pollard rho on order-6 automorphism classes with bounded loops and distinct-state accounting",
+  "claims": [
+    {
+      "statement": "For the protected production-v2 secp256k1 target (uniform x in [0,r), input Q=[x]P), the classical algorithm in proof.md recovers x with success probability at least 0.39 over the uniform challenge and fresh algorithm coins, and every execution (including aborts and failures) uses at most 2^127.579019 total target-group-operation equivalents under classical-group-work-v2 (C=1000). The algorithm is a van Oorschot-Wiener parallel collision search (2^12 lockstep walks batched with Montgomery inversion, 2^20-adding walk with random table A_j=[c_j]P+[d_j]Q, distinguished points with probability 2^-32) on the N=(r-1)/6+1 classes {+-zeta^i R} of the order-6 automorphism group (zeta(x,y)=(beta*x,y)), with canonical representative (least of x, beta*x, -x-beta*x; even y), checkpoint fruitless-cycle detection (period 32, lengths up to 12) and a deterministic doubling escape, a distinct-state trail counter u=t-32e capped at 2^38 plus a hard cap of 2^40 transitions, crit-bit distinguished-point storage, re-walk coefficient recovery and attack-side verification. All loops are bounded: scalar sampling uses at most 2 draws and aborts otherwise, identity table entries or starts abort, and all search work (transitions at 1 unit plus at most 750 scalar AArch64 instructions, escape doublings, trail starts, inserts) is debited from a fixed budget of (7/4)*2^12*(R1+2^38)*(257/256) units, with collision re-walks, table precomputation, setup, verification and output charged separately and without amortisation. Preprocessing is at most 2^32.000353 units and is included; worst-case peak memory is at most 2^123 bytes; nonuniform advice is 0 bytes. The success bound is conditional on three disclosed heuristics stated in proof.md: H1, the first inter-trail collision among k fresh class visits occurs with probability at least 1-exp(-k^2/(2*kappa^2*N)) with kappa=1.02 for k in [2^120,2^128], and the two colliding visits are distributed like uniform fresh visits; H2, distinguished-point events on distinct states behave as trials of probability 2^-32 (no DP among m distinct states with probability at most (1-2^-32)^m; at most 2^-32*(1+2^-10) per transition); H3, per-transition fruitless-cycle entry probabilities are at most 2^-21 for lengths 2..12 and 2^-64 for longer cycles, and an escape repeats with probability at most 2^-64, used only through expectations (linearity and Markov inequality), with no independence assumption. This is an analytic exploratory claim, not a full-size execution, a practical break or novel cryptanalysis.",
+      "score": {
+        "numerator": "127579019",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "rho6-v2-evidence",
+      "source": "experiment.py",
+      "purpose": "Recompute the exact worst-case cost certificate and the failure-probability budget from proof.md constants; check the order-6 class algebra, canonicalisation and coefficient tracking on real secp256k1 points; run the complete v2 algorithm (bounded sampling, canonical class walk, distinguished points, checkpoint cycle detection with doubling escape, distinct-state counter and hard cap, collision re-walk, solving and verification) on a small prime-order y^2=x^3+7 curve, checking the counter lemma on every trail and comparing the first-collision distribution with H1; and measure fruitless-cycle rates at n=16,64,256,1024 against 1/(6n) for H3. Toy results are evidence only at toy scale.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "instances": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 96
+          },
+          "cycle_steps": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 40000
+          }
+        },
+        "required": [
+          "seed",
+          "instances",
+          "cycle_steps"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261130,
+          "instances": 96,
+          "cycle_steps": 30000
+        }
+      ]
+    }
+  ]
+}
