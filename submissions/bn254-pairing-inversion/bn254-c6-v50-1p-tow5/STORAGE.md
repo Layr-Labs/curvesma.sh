@@ -1,0 +1,25 @@
+# STORAGE.md: Exact-Rational C47 One-Row-Per-Score-Node & Unified 1-Plane Layout, Data-Movement Accounting & Sensitivity (`stor_bound.py`)
+
+## 1. Exact-Rational Storage Proof (`stor_bound.py`, `ok = True`)
+
+All working-set caps are proved in exact `fractions.Fraction` arithmetic (`stor_bound.py`, zero floats) via 6D/5D/3D lattice counts in `G` and Schur complement `S_5` (`DELTA = 1/200 >= EPS_OR_MAX = 35/10000`, `R_a = 568.83 < R_a_max = 572.0`, `Q_a, Q_b <= 0.855`, `max_rows_per_Cs = 1`, `N_sc = 1 + Ha_EXACT = 178,747,611,399,790 = 2^{47.3450}`; `C[0]` is a pure dummy sink):
+- **Flat 64-bit byte-addressed RAM model & canonical row base (`ROW_VBASE = 2^{48}`):** Every node operates in an abstract flat 64-bit byte-addressed linear RAM (`< 2^{64}` B per node, `COST_MODEL.md` instruction-equivalent model: 64-bit GPR addresses index the node's entire `< 2^{64}`-byte address space directly at `1` Ir per scalar load/store; no silicon 52-bit `FEAT_LVA` MMU page-table cap is claimed on `E_0`/`L[k]`). Each `C[a]` maps its single unified Shell-1 row `[ROW_VBASE, ROW_VBASE + CB1)` at `ROW_VBASE = 2^{48}` (`CB1 = |E_b+(0.855)| + 1 + 423*128 = 2^{51.3537}` B; `ROW_VBASE + CB1 = 2^{51.4884}` B `< 2^{52}` B `< 2^{64}` B, `max_rec_addr_lt_2_52 = True`). The 1-plane `B_TAB` and Band-1 lists store `ROW_VBASE + b_off` directly (`ROW_VBASE + 0` sink for OOB `b`), removing plane selection from `a_tab` and rebase adds from `b1_copy`/`emit9` so `b1_apply`/`lat_apply` issue bare `staddb w21,[x0]`.
+- **Live Shell-1 score rows:** `L = N_sc * CB1 <= 2^{98.6986}` B `< 2^{99}` B.
+- **Score nodes `C[a]` (`N_sc = 178,747,611,399,790`):** Single row (`CB1 = 2^{51.3537}` B) + `N_L * 16 KiB` list staging + `32 KiB` `E_0` staging + `1` MiB survivor outbox: **`C[a] <= 2^{51.3625}` B (`2.573` PiB `<< 16` EiB)**; `2^{38}`-byte block index `<= 2^{13.3628} < 2^{26}`.
+- **Lattice emitter `E_0` (`1` node, single-threaded scalar producer):** `8 B` `a_tab[pack_a]` (`8*Q = 0.469` EiB, direct `&ptrs[row_id]`, OOB routed to valid `&ptrs[0]`) + **1-plane** `8 B` `B_TAB[pack_b]` (`8*Z = 2.557` EiB, `ROW_VBASE + b_off` or `ROW_VBASE + 0` sink; `a_tab_8b_and_1plane_btab_ok = True`) + `N_sc` skewed `32 KiB` `emit9` slots at `64 KiB` (`0x10000`) virtual stride + `8 B` cursor (`N_sc*(65536+8) = 10.162` EiB; active `32 KiB` `[slot+8, slot+0x8008)`, `4,089` slots `[slot+0x40, slot+0x8000]`, `64B`-aligned `[x28+56]`, 4089th store sets bit 15 -> `tbnz x0,#15,.Lpf`, zero OOB) + `32*|E_b+|` + `isqrt` LUT (`1` TiB) + `WHEEL_TABS` (`2` GiB): **`E_0 <= 2^{63.7299}` B (`13.268` EiB `< 16` EiB, `2.732` EiB headroom)**.
+- **Per-band list nodes `L[k]` (`N_L = 2^{30}`):** Band-1 `[2^{24}, 2^{44.0})` splits into `10` disjoint `(regime, w_p)` sub-bands (`scale = 0.35`, `w_p in {8..15}`). Each `L[k]` holds `<= 11.5` EiB list pool (`819,798,741 <= 2^{30}` shards) + `2^{57}` B scratch + `N_sc*(16 KiB + 32 B) = 2.547` EiB staging + `1072*SA = 0.166` EiB metadata: **`L[k] <= 2^{63.8252}` B (`14.18` EiB `< 16` EiB)**.
+- **`B_coord` tier `B[j]` (`N_B = 2^{16}`):** `16*|E_b+|` (`0.040` EiB) + `32 MiB` Stage-B `g`-SRT (`L_g = 13`, `21,814,168` B) + `1 GiB` queue: **`B[j] <= 2^{55.3538}` B (`0.040` EiB)**.
+- **`f`-cofactorization `F_0` (`1` node):** `L_f = 50` tree + `N_B*16 KiB` (`1 GiB`) staging: **`F_0 <= 2^{62.7916}` B (`6.924` EiB `< 16` EiB)**.
+
+## 2. Data Movement, Broadcast & Flush Charges
+
+- **Setup/broadcast (`EY` in `lists`):** `a_tab` + `B_TAB` + `bcast_ls64` (`1.03125 <= 1.035` Ir/16B) of `b_coord` to `N_L + N_B` nodes + `128*|E_a|` `b_init(a)` + `N_L*(4.4*|E_a|+8.4*CR)`.
+- **Unified Band-1 `[2^{24}, 2^{44.0})`:** `C_LIST_B1 = 7.90 >= 7.875`; Band-1c `[40.0, 44.0)` is unsectored, wheel-free, `64B`-padded (`P64` paid) with `C_B1C_ROW = 33.0 >= 32.67`. Tail flushes charged in `misc <= 2^{75.516109}` u; `lists <= 2^{78.443459}` u.
+- **100% `32 KiB` `64B`-Aligned `emit9` Lattice B2 `[2^{44.0}, 2^{61.50}]`:** Full-page flushes (`30/4089 = 0.007337 <= 0.008` Ir/leaf) charged per leaf; `100%` `64B`-aligned `128x` `lat_apply` live-emulated (`1.267849+0.004 = 1.271849 <= 1.272 = C_LAT_APPLY`); `8` weight-band end flushes + `C[0]` dummy-sink flushes charged in `misc`.
+- **Survivor forwarding (`C[a] -> B[j]`):** `64` Ir/survivor (`64*sf`) charged in `cof`.
+
+## 3. Other Single-Worker Working Sets (`< 2^{64}` B) & Total Machine Storage (`< 2^{99}` B)
+
+- **LA (`bw = (768, 32)`):** `mem_1own <= 2^{62.0771}` B; **Descent:** DF root `<= 2^{60.4664}` B, peak `<= 2^{62.5611}` B, ECM `<= 601.97 MiB`; **PT on `E_0`:** `<= 2^{41.31}` B inside `2.732` EiB headroom.
+- **Exact-rational `stor_bound.py`:** **`machine_total <= 2^{98.7556}` B `< 2^{99}` B `< 2^{100}` B** (`storage_cap_abort = 0.0`, max node `2^{63.8252}` B `< 2^{64}` B).
+- **Sensitivity (`part="sensitivity"`):** `plain_dickman_rho` `2^{81.555537}` (`82.913988`); `conservative_lat_b2_plus10` `2^{82.661785}` (`84.020236`); `conservative_srt_030_cap` `2^{81.743828}` (`83.102279`); `flat_shared_arena_ref` `2^{81.728929}` (`83.087380`); `de_bruijn_tighter_cap` (`0.80`) `2^{81.719236}` (`83.077687`).
