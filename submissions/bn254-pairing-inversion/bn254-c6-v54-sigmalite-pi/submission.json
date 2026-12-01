@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "title": "BN254 Pairing Inversion (v54): v53 (1-Plane In-Place a_tab + Period-9 RTOWER emit9 + 42.0 Shoup NTT + p_cut=39.0 + 2-Gate Progressive Boot ECM) with Sigma-Derived Band-1c Lists",
+  "claims": [
+    {
+      "statement": "For full-production bn254-pairing-inversion, the self-contained scalar ARMv8.7-A +ls64 machine of proof.md (-march=armv8.7-a+ls64 -mgeneral-regs-only, simd=0; disclosing FEAT_LSE STADDB/LDADD and optional ARMv8.7-A FEAT_LS64 LD64B/ST64B across 8 scalar GPRs Xt..Xt+7, even t<=22, Xn not in Xt..Xt+7, Xn%64==0; unified LS64-capable Normal Non-Cacheable memory region; 1 Ir per LD64B/ST64B declared exploratory-v1 ISA-extension assumption; deterministic sequential phase-by-phase synchronous handoff on dual-mapped pages P_a (E_0->C[a]) and P_{k,a} (L[k]->C[a], k=0..N_L-1 one sender at a time) with zero spin loops, zero WFE/LDAXR, zero shared queue, and zero bulk copy; uint8_t scores scale=0.35, init_b in [0,128], max_val<=178<=255; no NEON/SVE/DC ZVA/fp64/TABM/external C; flat 64-bit byte-addressed RAM <2^64 B per node, machine total <=2^98.7557 B <2^99 B <2^100 B pointwise, incl. a 2^55 B PI_TAB per list node and on E_0) runs the (6,2) MONIC_M1 C6 STNFS on E_{12,trunc} cap JointVor ((Lf,Lg)=(61.50,61.50), exc=0.72, W=100, slack=112.6, ALPHA_F_RAW=-0.995/ALPHA_G_RAW=-0.946, with self-contained Stage-3/4 modules: exact BA=2.0/D2=2.0 boot, Stage-3 L-LA, RANK-BRIDGE, ADAPTIVE, log2_V<=94.8905 [94.889840], R_a=568.83<572.0, R_{b,GA}=755.49<=755.60). Unifying each C[a] (N_sc=178,747,611,399,790, C[0] dummy sink) to one Shell-1 row at ROW_VBASE=2^48 (<2^52 B, C[a]<=2.573 PiB) collapses B_TAB (8 B, 1-plane) and a_tab (8 B). Storing bucket cursors directly in-place in a_tab[pack_a] (64 KiB-aligned skewed 32 KiB 4,089-slot dual-mapped pages P_a using loop-free 15-op E9FLUSH+pt_flush_sync [with [DUMMY_SLOT+0]==0 8-op dummy branch, 0 consumer calls] calling exported 28-op callee-save bl lat_sync_apply in kernels_v32.s (saves/restores NZCV+all 19 regs, loads node ID from [slot_a+24], calls apply_page 128x lat_apply on C[a]) [0.003668<=0.008 Ir/leaf, 1.2635+0.004<=1.272=C_LAT_APPLY, zero spin loops], no separate ptrs[] cursor array, E_0<=13.299 EiB, [slot+0] back-pointer for valid tail scans) enables period-9 RTOWER (B_fam=9,6,6,3,6,3,3, 4-op o=0 in fam 0..3, x27 lsl #3=8*DB0, x14=9*DB0) and register-pinned x10=E3CUR with deleted PTR0 reset (PRICE_CAND=27, PRICE_HAND=38). Combined with 128x lat_apply (1.272), regenerated 16-run 4,096-orbit ht_pool.b85 gives pooled_R=5.5600+-0.0104, max pooled bound 5.6414<=5.642=C_LAT_LEAF (C_LAT_EMIT=4.370, 0/4,096 PT fallbacks at 0.35% gate, PT_FB_EXC=0.030>=0.02918, lat_b2=2.883890, lat_lll=0.021795). Unified Band-1 [2^24,2^44.0) with 32x b1_copy + 64x b1_apply (C_HIT_LO=1.810), specialized 64B-padded Band-1c b1c_* (C_B1C_ROW=33.0>=32.67), in-place 4x list_p1/p2 (C_LIST_B1=7.90>=7.875), and p_cut=39.0. SIGMA-LITE (proof.md section 11): the order-3 automorphism sigma of K_h fixes w and hence g, so for each sigma-orbit {q, sigma q, sigma^2 q} of degree-one Band-1c ideals only the q list is built; the sigma q and sigma^2 q lists are derived from it word for word in the parent's Band-1c format (8 B START table, 64 B sink padding) by the payload permutation PI_TAB[b_off(b)]=ROW_VBASE+b_off(sigma b), PI_TAB[0]=sink (kernels_sigma.s sigma_list8 1.75 Ir/word, sigma_rebase8 1.75 Ir/word; PI_TAB master build and bcast_ls64 broadcast to the 2^30 list nodes charged), node-locally on co-located orbit units, and read by the parent's unchanged b1c_* row path; Band-1 packs into 715,134,661<=2^30 shards by a next-fit bound (Band-1c list count from the parent's modeled density 1.001*0.5 per rational prime) (each shard <= pool cap 23*2^59 B pointwise, so every list node L[k]<=2^63.8283 B <2^64 B including the fixed per-node items and PI_TAB, lists<=2^77.456541595, rep_lo=1.189844). Hoisted lazy radix-4 Shoup NTT (42.0*n*k in ntt3_F, live-emulated ntt3_r4_b) gives cof=0.461871, split<=2^71.727340089, gen<=2^73.067883787, total 4.783131 Ir/cell (collection<=2^82.860083356, la<=2^77.500017180). Stage 4 adds a 2-gate progressive boot ECM filter (b_mid=146.0, tau2=500: first-gate survivors run only Rung-1 _ecm_best(146.0,1225,0.999) and the gate cof_2<=2^500, which keeps every prime >2^146 in cof_2; second-gate survivors <=2.0*psurv512_hi(m-10,146.0,500), 256-lattice margin 2.4255, are charged Ay2 = Rung-2 ECM _ecm_best(164.0,500,0.999) (3.425e17 Ir) + (kA+1)*PRIME (12*2^23 Ir) + 2^59 Ir for the deterministic recovery Steps B-E = 9.190e17 Ir, first-gate survivors Ay1 = 1.981e17 Ir; outward 0.5-bit 4-interval DP over (G) cap {sum_{p>2^146} log2 p<=500}), with special-q pair setups counted by Dusart's pi(x)<=x/ln x(1+1/ln x+2.51/ln^2 x): two_logs<=2^77.042541552. Under declared exploratory STNFS premises H1..H-PT, the algorithm returns (P0,[x]Q0) w.p. >=0.39 (opened-run success >=0.999998 via FIX-U, K=7,194,244,577,235,879,602) with E[W] <= 1 + (K/2^64)*2^82.9756326183 <= 2^81.617181533 units (C=20,000 Ir).",
+      "score": {
+        "numerator": "81617181533",
+        "denominator": "1000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "RANK-BRIDGE.md",
+        "STORAGE.md",
+        "KERNELS.md",
+        "ADAPTIVE.md",
+        "declared.json",
+        "model_bn254_v6.py",
+        "verify_bn254_v6.py",
+        "descent_bn254_v6.py",
+        "boot2gate.py",
+        "hx_z6.py",
+        "c6_adaptive.py",
+        "v20_lat_b2.py",
+        "ht_pool.b85",
+        "c6_data.b85",
+        "c6_witnesses.b85",
+        "v25_verify.py",
+        "v32_verify.py",
+        "kernels_v32.s",
+        "kernels_sigma.s",
+        "stor_bound.py",
+        "sigma_lite.py",
+        "fd_bounds.py",
+        "pt_verify.py",
+        "pt_pop.py",
+        "kernels_pt.s",
+        "exact_levels.py",
+        "boot_dp.py",
+        "boot_dp.b85",
+        "boot_s16.b85"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "audit_bn_cm.py",
+      "purpose": "Self-contained pure-stdlib live verifier for bn254-pairing-inversion (default checks incl. exact 16-row ledger <=2^81.617181533, sigma_lists_ok (SIGMA-LITE: emulated sigma_list8/sigma_rebase8 prices, register scan, Band-1c next-fit shard bound from Dusart/padded-count inputs, and on completely split primes the derived sigma(q), sigma^2(q) lists equal word for word to directly built ones with the parent's unchanged b1c row path scoring all three ideals against the literal ground truth), pt_light with live 64 KiB-aligned in-place a_tab 4,088/4,089/4,090 + interleaved OOB flush test, 4,096-orbit ht_pool replay & pooled bound <=5.642, exact stor_bound <2^99 B, ls64_default_ok, exact_w2d_default_ok, boot_gate_knapsack_ok, boot_dp, 2-gate boot ECM survivor checks; plus part='sigma' (larger SIGMA-LITE chain, multi-block buckets), 'pt', 'kernels', 'filtsim', 'hx', 'ablation' (incl. SIGMA_off = the v53 parent's claim and all 16 declared rows), 'descbk', 'diagnostics', 'boot_evidence', 'dag_survivors', 'sensitivity').",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "default",
+              "sigma",
+              "sensitivity",
+              "full",
+              "filtsim",
+              "hx",
+              "diagnostics",
+              "boot_dp",
+              "boot_evidence",
+              "dag_survivors",
+              "ablation",
+              "kernels",
+              "pt",
+              "descbk"
+            ]
+          },
+          "log2U": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 15
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "j0": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 13739
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "u": {
+            "type": "integer",
+            "enum": [
+              -3,
+              5
+            ]
+          },
+          "ht_run": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "texc": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1000000
+          },
+          "which": {
+            "type": "string",
+            "enum": [
+              "a",
+              "b"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "ht_run": 5
+        }
+      ]
+    }
+  ]
+}
