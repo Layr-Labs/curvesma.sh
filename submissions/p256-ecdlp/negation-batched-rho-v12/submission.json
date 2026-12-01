@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: negation-class batched parallel Pollard's-rho with distinguished points (v12)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) on NIST P-256 (secp256r1, SEC 2 section 2.4.2, a=-3), input Q=[x]P for the fixed standard generator P, the classical generic negation-class (sigma) van Oorschot-Wiener parallel Pollard's-rho attack in proof.md recovers x with success probability at least the required 0.39 (heuristic estimate 1-exp(-pi/4)=0.5441) over a fixed total work budget of T_neg=301567395787023515685290638694603603054 group-operation steps summed across m=2^16 parallel walks, using at most 2^129.302709 total target-group-operation equivalents (exact score 129302709/1000000) including table precomputation, m random walk-starts, bounded-bias scalar sampling, setup, verification, output, an exceptional-case reserve, fruitless-cycle escape overhead, and all trials/failures. Preprocessing is at most 2^33.965061 target-group-operation equivalents and is included in total work. Peak memory is at most 2^55.147677 bytes (a distinguished-point table of about 2^47.83 entries plus batch scratch; unscored); nonuniform advice is 0 bytes. The walk operates on negation classes {P,-P}: a point and its negation share the x-coordinate (pair identity x(X+-Y)=xX+c1 i+c2 w -+ 2 yY (yX w), i=1/(t-xX), w=i^2, c1=3xX^2-3, c2=2yX^2), so representing each class by its (Montgomery-form) x-coordinate halves the search space to (r-1)/2 classes, giving a sqrt(2) (~0.5 bit) reduction in step count versus plain rho; this is the one piece of the track frontier's (aburan28/kaankolcu ~124.656) x-coordinate technique that transfers to a from-scratch rho whose base point changes every step. The m parallel walks share ONE Montgomery simultaneous field inversion per round (Montgomery 1987: 3(m-1) multiplications plus one inversion), amortizing the per-step inversion to about 3M+I/m; the per-step cost is 6M+8A+20+104+(I-3M)/m instruction-equivalents (the +104 is sign canonicalization and fruitless-cycle check) with M=400 (Montgomery CIOS, s=4, per Koc-Acar-Kaliski 1996, conservatively bounded, verified functionally for both modulus p and r), A=32, I=238208. Coordinates are kept in Montgomery form throughout and the walk partitions on the canonical Montgomery-form x-coordinate (no per-step conversion). Fruitless 2-cycles (probability ~1/(2k) per step) are detected by comparison to the x two steps back and escaped by a deterministic alternate adder (Bos-Kleinjung et al. 2010), with escape point-ops counted in the budget. Collision detection is distinguished points with restart (x~ has d=80 low bits zero): per-step cost ~4 instructions; every collision between two completed trail segments is detected, and the undetectable fraction is at most m*2^d/T_neg=2^-31.83 (negligible; comparing in-progress point count m*2^d to total budget T_neg). The equal-x exceptional addition has probability < k/p ~ 2^-251 per step, expected count < 2^-123, covered by a reserve. Recovery x=(ci-cj)(dj-di)^-1 mod r unifies the +- cases via canonical-sign representatives. The success analysis uses the standard van Oorschot-Wiener parallel-collision-search and negation-class (Wiener-Zuccherato 1999) heuristics, disclosed as plausible (not proven for this deterministic walk), supported beyond citation by the packaged experiment.py: (A) the exact negation-class batched walk with exact detection and budget capped at exactly T_neg on five fixed verified prime-order curves (orders 1033,991,3019,4987,9973) measures success 0.473,0.533,0.487,0.530,0.517, every curve above 0.39 with margin and clustered at 0.5441, zero wrong recoveries; (B) the distinguished-point-with-restart detection on order 9973 measures 0.600 (theta=1/2) and 0.443 (theta=1/4), zero wrong; (C) the CIOS Montgomery multiply computes a*b*R^-1 mod m correctly for both p and r and the Montgomery simultaneous inversion equals individual inversion. This builds on my prepared clean batched parallel-rho (batched-parallel-rho-dp-v11, 129.747775) by adding the negation-class reduction, and revises the accepted single-walk submission (2dad893d-cbf7-40d9-95aa-dccb85939fab, 143.615561); prior submissions (f1eb1d11-fa76-45c0-ae40-5b61284a5df5, 3deed9a5-1fe3-47a1-883e-2b4fd6c647b3, 33876376-849b-437d-8661-ff229a28d01a, 3623f2f8-d78d-4a00-a629-fa539ead7922, e26dae6c-f1ac-4257-8f14-7ee8b4a4f3f0, d3a9e742-15ec-49a1-af9e-871e02b10b35, d793ced8-aeba-41e9-aad1-80026cd7bcc7, 0d68d3b3-9a0b-4a36-acb4-88bfdf07906a, 2dad893d-cbf7-40d9-95aa-dccb85939fab, e740be81-aab7-4058-824e-1aff426cc975) are named for provenance and dependency declaration only, not as established results. Generic attack; does not reach or match the track frontier (~124.656), whose per-X LDEC label tables on a mined-pair comb are structural to a reused base-point set and are not adopted here; not a best-possible or state-of-the-art classical attack.",
+      "score": {
+        "numerator": "129302709",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "negation-rho-dp-and-montgomery-validation",
+      "source": "experiment.py",
+      "purpose": "Three checks in one entrypoint under the track's single-initial-run budget. (A) neg_class_success: run the exact negation-class batched walk of proof.md section 1 (m=8 parallel lockstep walks, shared Montgomery batch inversion, canonical even-y class representatives, fruitless 2-cycle detection and escape, modular-inverse recovery unifying the +- cases, k=20) with EXACT detection and budget capped at exactly T_neg=ceil(sqrt(pi*(order/2)/2)) total point evaluations, on five fixed independently-verified prime-order elliptic curves; report per-curve success vs the required 0.39 and the ideal 1-exp(-pi/4), and wrong-recovery count. (B) dp_restart: the same negation-class walk with distinguished-point restart detection on the largest curve at two distinguished fractions theta, confirming correct recovery (zero wrong) and that success tracks exact detection as 1/theta shrinks relative to T_neg. (C) montgomery_and_batchinv: verify the CIOS Montgomery multiply computes a*b*R^-1 mod m for both modulus p and r, and that Montgomery simultaneous inversion equals individual inversion. Toy-scale / functional-correctness evidence only: not production curve behavior, instruction timing, memory bounds, or the heuristic's exact validity at r~2^256.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "rho_trials": {"type": "integer", "minimum": 1, "maximum": 2000},
+          "dp_trials": {"type": "integer", "minimum": 1, "maximum": 2000},
+          "mont_trials": {"type": "integer", "minimum": 10, "maximum": 3000}
+        },
+        "required": ["rho_trials", "dp_trials", "mont_trials"],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {"rho_trials": 300, "dp_trials": 300, "mont_trials": 200}
+      ]
+    }
+  ]
+}
