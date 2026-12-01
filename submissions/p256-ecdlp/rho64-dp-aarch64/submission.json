@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: single-machine 64-bit AArch64 plain 64-adding distinguished-points Pollard's rho",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and input Q=[x]P for the fixed standard NIST P-256 (secp256r1) generator P, the plain, history-free 64-adding distinguished-points Pollard's rho algorithm with B=4096 Montgomery-batched affine additions and verified baseline ARMv8-A scalar assembly in proof.md and batch_step_p256.s executes at most 2^127.682859 total target-group-operation equivalents (C=1,000 scalar AArch64 instructions per unit), deterministically capped across all execution paths including preprocessing, hot batch loops, cold DP restarts, exceptional additions, 16-pass radix sort, worst-case dual-sign adjacent scan, verification, and output. Peak memory is at most 2^37.585010 bytes (206,165,086,208 bytes, natively 64-bit addressable on a single machine); preprocessing is at most 2^29.897353 target-group-operation equivalents and is included in total work; nonuniform advice is at most 2^0 bytes and is included in memory. Under the disclosed standard Teske K=64 random-mapping birthday heuristic, algorithmic success probability is at least 0.409439 (>0.39) over uniform challenges and fresh coins. This is a classical cold analytic complexity bound with no uncharged advice or quantum steps, not a practical break of P-256.",
+      "score": {
+        "numerator": "127682859",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "batch_step_p256.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-rho64-aarch64-verify",
+      "source": "experiment.py",
+      "purpose": "Audit and simulate batch_step_p256.s instruction-for-instruction on real P-256 vectors (measuring exact Ir(B) and verifying all cold paths), verify production moduli p and r, run multi-step K=64 DP rho trials on a small prime-order a=-3 curve, and check the exact rational cost ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "mod_r_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200
+          },
+          "small_rho_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "seed",
+          "mod_r_trials",
+          "small_rho_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261201,
+          "mod_r_trials": 50,
+          "small_rho_trials": 60
+        }
+      ]
+    }
+  ]
+}
