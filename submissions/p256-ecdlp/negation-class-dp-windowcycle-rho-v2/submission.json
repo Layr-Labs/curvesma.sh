@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: negation-class distinguished-point window-cycle Pollard rho, derived+tested kernel, hard-capped (v2)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) on NIST P-256 (secp256r1, SEC 2 section 2.4.2, a=p-3), input Q=[x]P for the fixed standard generator P, the classical generic Pollard-rho attack in proof.md recovers x with success probability at least the required 0.39 under the disclosed heuristics and bounded reserves, using at most 2^128.114343 target-group-operation equivalents (exact score 128114343/1000000, C=1000). This REVISES my rejected v1 (5ad85d03, 127.754688) to repair every reviewer objection. The attack runs m=2^16 parallel walks on the N=(r-1)/2 negation classes with a history-free class walk X<-canon(X+R_{h(canon X)}) (canon returns the smaller-y representative and, on a sign flip, replaces the coefficient label (c,d) by (-c,-d) mod r so X=[c]P+[d]Q is preserved), a k=2048 adder table, the Wiener-Zuccherato negation sqrt(2) speedup (collisions detected on the class x-coordinate; both +- recovery identities; every candidate verified [x]P=Q), one shared Montgomery simultaneous inversion per round (3(m-1)M+I, amortized 3M+I/m), a WINDOW-CYCLE detector that escapes (by doubling) every fruitless cycle of length <=16 (repairing v1's 2-cycle-only escape that let >=4-cycles trap trails), and distinguished-point detection (density theta=2^-35) with a deterministic per-trail step cap Lcap=2^40. The step budget T=ceil(1.05*sqrt(2*N*0.49430))=251202553212718562276914437773870045595 (log2 127.562119) is the 0.39 birthday budget plus a 5% reserve covering trail truncation (<=e^-32), fruitless-cycle wasted steps (<2^-10), the history-dependent escape's unresolved-merge loss (<=2^-7 per useful collision), and the useful-collision fraction. The exact integer total is R=368349355297675424961688933339932796710720; the walk is 99.92% of R. Field cost M=208 is DERIVED from a 4x64 CIOS Montgomery multiply (2s^2+s=36 word muls -> 72 instr; ~100 add-with-carry; ~20 reduction-multiplier/control; ~12 final conditional subtract; ~204 total, charged 208 with margin) and the kernel is implemented with explicit 64-bit limbs and VERIFIED against a*b*R^-1 mod m for BOTH production moduli p and r in experiment.py; A=16, I=139904, Cpt=147856; per step 1465.125 instruction-equivalents (6M=1248 of it). Resource claims are deterministic hard caps: S_max=4*ceil(T*theta)=29243826076006349441236168819 (overflow -> stop storing, Chernoff-negligible), E_max=ceil(2^-10*T) escapes each a batched doubling 6M, and n_restart=4*ceil(T*theta) fresh starts each one point-add 6M -- all charged in R. Peak memory is at most 2^101.147082 bytes (deterministic, unscored); preprocessing is 2^32.295600 equivalents (included); nonuniform advice is 0 bytes. The DP store is charged deterministically on every step (segmented multiword addressing of the >2^64-byte array); the radix sort is a complete multiword count charged 1536/record with margin and an adversarial-safe full-record gather. This is a CONDITIONAL analytic bound, not an executed attack or an unconditional theorem. It is DOMINATED by the accepted frontier 127.234797 (kaankolcu); it is an independent, conservative generic-floor ledger whose field-cost accounting is derived from a tested kernel. The score exceeds v1 precisely because the repairs replace an under-derived M=160 and an unsupported cycle reserve with a derived kernel-tested M=208 and a bounded, mechanism-backed cycle treatment. Generic attack; not a best-possible or practical P-256 break.",
+      "score": {
+        "numerator": "128114343",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "negclass-windowcycle-dp-and-cios-validation",
+      "source": "experiment.py",
+      "purpose": "Three checks under one entrypoint within the single-initial-run budget. (A) walk_birthday_full_detection: the negation-class walk run with W=8 walks against budget T=ceil(1.05*sqrt(2*N*0.49430)) so each walk takes MANY steps (reported mean steps/walk and escapes_fired show the iteration, canon, window-cycle escape and recovery are exercised), full detection (every visited class stored, the exact limit of the production store+sort+scan), both +- recoveries with the corrected labelled-point invariant, each candidate verified [x]P=Q; success clusters at the required 0.39 on three verified prime-order curves (p=3 mod 4, p in {4079,10007,20011}). (B) dp_mechanism: the SAME walk with the production detection layer (distinguished points density 2^-wbits, per-trail step cap, window-cycle detection + doubling escape, fresh restarts); reports success (which rises toward (A) as the order grows -- a finite-size effect since production has ~2^92 trails), escapes_fired, mean steps/walk, and wrong_recoveries (0). (C) cios_kernel_on_production_moduli: a genuine 4x64-limb CIOS Montgomery multiply with explicit 64-bit limb ops, checked against big-integer a*b*R^-1 mod m for BOTH m=p and m=r. Toy-scale / functional-correctness evidence only: not production success at 2^92 trails, instruction timing, memory bounds, or longer-cycle survival through 2^d-length trails.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "rho_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3000
+          },
+          "mont_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 5000
+          }
+        },
+        "required": [
+          "rho_trials",
+          "mont_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "rho_trials": 180,
+          "mont_trials": 1500
+        }
+      ]
+    }
+  ]
+}

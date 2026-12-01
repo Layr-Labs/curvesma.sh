@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: negation-class distinguished-point trail-capped Pollard rho, conservative generic-floor ledger (v1)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) on NIST P-256 (secp256r1, SEC 2 section 2.4.2, a=p-3), input Q=[x]P for the fixed standard generator P, the classical generic Pollard-rho attack in proof.md recovers x with success probability at least the required 0.39 under the disclosed heuristics and reserves, using at most 2^127.754688 target-group-operation equivalents (exact score 127754688/1000000, C=1000). The attack runs m=2^16 parallel walks on the N=(r-1)/2 negation classes with a history-free class walk X<-canon(X+R_{h(canon X)}), a k=2048 adder table R_j=[a_j]P+[b_j]Q, the Wiener-Zuccherato negation sqrt(2) speedup (collisions detected on the class x-coordinate; both +- recovery identities applied and every candidate verified [x]P=Q), one shared Montgomery simultaneous inversion per round (3(m-1)M+I, amortized 3M+I/m), a fruitless 2-cycle escape, and distinguished-point detection (density theta=2^-35) with a deterministic per-trail step cap Lcap=2^40 that bounds all cycles. The total step budget T=ceil(1.03*sqrt(2*N*0.49430))=246417742675333446804973210387701092346 (log2 127.534374) is the 0.39 birthday budget plus a 3% multiplicative reserve covering trail truncation (<=e^-32 per trail), the unresolved-merge loss of the history-dependent escape (<=2^-12 per useful collision), and the useful-collision fraction. The exact integer total is R=287073421567382686811684346577505651254144; the walk is 99.98% of R. Field costs are conservative scalar AArch64 instruction-equivalents at M=160 (4x64 comba product + Solinas reduction, S=M), A=16, I=115328, giving 1164.752 per step (6M=960 of it). Peak memory is at most 2^99.704299 bytes (DP store + sort buffers; deterministic, unscored), preprocessing is 2^32.024331 equivalents (included in total), and nonuniform advice is 0 bytes. The DP store is charged deterministically on every step (segmented multiword addressing of the >2^64-byte array, not a one-instruction load); the radix sort is a complete multiword count charged 1536/record with margin and an adversarial-safe full-record gather on every scanned record. This is a CONDITIONAL analytic bound, not an executed full-size attack or an unconditional theorem. It is deliberately conservative and is DOMINATED by the accepted frontier 127.234797 (kaankolcu); it is submitted as an independent generic single-target floor ledger, improving my own prior honest line (48e43c3b, 129.908321) by 2.15 bits and documenting why the single-target floor sits near 127.2-127.8 and why the sub-127 cluster (~124.6, aburan28/kaankolcu, in review) is non-generic (its mined-pair comb / reused-base-point label tables amortize precomputation structural to a fixed base across instances, which the single-fresh-target no-amortization rule forbids). The fixes in proof.md section 6 answer each documented rejection of my prior revisions 48e43c3b (astronomical-memory addressing; adversarial-coin gather; incomplete multiword sort count), c75a658c (longer fruitless cycles; history-dependent escape breaking DP completeness), 1d37d187 and ae8ffe8b (expectation substituted for a deterministic bound). Generic attack; not a best-possible or practical P-256 break.",
+      "score": {
+        "numerator": "127754688",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "negclass-dp-rho-and-montgomery-validation",
+      "source": "experiment.py",
+      "purpose": "Two checks under one entrypoint within the single-initial-run budget. (A) rho_success: run the exact construction of proof.md (history-free negation-class walk, k-adding table, many parallel pooled walks, fruitless 2-cycle escape, x-coordinate class-collision detection modeled by an exact dictionary equivalent to the production store+radix-sort+scan, both +- recovery cases, each candidate verified [x]P=Q) with the total step budget capped exactly at T=ceil(1.03*sqrt(2*N*0.49430)) on four fixed verified prime-order curves (p=3 mod 4, p in {1031,2003,4079,5003}); report per-curve success rate with a Wilson 95% interval versus the required 0.39 and the wrong-recovery count. (B) mont_and_batchinv: verify a reference Montgomery product a*b*R^-1 mod m for several moduli and that a simultaneous (batched) inversion equals the vector of individual inverses. Toy-scale / functional-correctness evidence only: not production curve behaviour, instruction timing, memory bounds, fruitless/longer-cycle survival through 2^d-length production trails, or the heuristic's exact validity at r~2^256.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "rho_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3000
+          },
+          "mont_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 3000
+          }
+        },
+        "required": [
+          "rho_trials",
+          "mont_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "rho_trials": 300,
+          "mont_trials": 100
+        }
+      ]
+    }
+  ]
+}
