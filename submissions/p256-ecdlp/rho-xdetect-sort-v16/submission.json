@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: batched parallel rho, x-coordinate detection by radix sort, complete multiword sort count (v16)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) on NIST P-256 (secp256r1, SEC 2 section 2.4.2, a=-3), input Q=[x]P for the fixed standard generator P, the classical generic Pollard's-rho attack in proof.md recovers x with success probability at least the required 0.39 (heuristic estimate 1-exp(-pi/4)=0.5441) over a fixed total work budget of T_neg=301567395787023515685290638694603603054 group-operation steps summed across m=2^16 parallel walks, using at most 2^129.908321 total target-group-operation equivalents (exact score 129908321/1000000) including table precomputation (with k precomputed doubled points [2]R_j), m random walk-starts, bounded-bias scalar sampling, the radix sort and scan, setup, verification, output, and all trials/failures. Preprocessing is at most 2^33.965062 target-group-operation equivalents and is included in total work. Peak memory is at most 2^135.633103 bytes (one 128-byte record per step for T_neg steps plus a 48-byte (key,pointer) sort entry per record and its buffer; a deterministic hard bound, of the same order as this repository's accepted BSGS control; unscored); nonuniform advice is 0 bytes. The walk X->X+R_{h(X)} is a PLAIN rho on full points: a pure deterministic function of the current point, with no sign canonicalization, no fruitless-cycle escape, and no history, so it has no fruitless cycles beyond the ordinary rho structure. The negation sqrt(2) speedup (Wiener-Zuccherato 1999) is obtained purely from the detection criterion: collisions are detected on the x-coordinate, a match x(P_i)=x(P_j) means P_i=+-P_j and both cases recover x (P_i=P_j -> x=(ci-cj)(dj-di)^-1 mod r; P_i=-P_j -> x=-(ci+cj)(di+dj)^-1 mod r), and because the x-coordinate space has (r-1)/2 values the birthday x-collision budget is T_neg=sqrt(pi*(r/2)/2). Detection is deterministic full memoization: every visited (x~,y~,c,d) is stored, (key=x~, pointer)-pairs are radix-sorted (16 passes, 16-bit radix) and scanned once for an adjacent equal-x~ pair; the budget is exactly T_neg, the store is exactly one record per step, and the radix-sort per-record cost is a COMPLETE multiword instruction count over (key,pointer) pairs at the production width of ~2^127.8 records (every bucket-counter carry via 2-word ADDS/ADCS, every offset write-back, loop control, 3-word source-address progression, and 3-word byte addresses into the ~2^133-byte pair arrays are itemized): count sub-pass 19 + scatter sub-pass 38 = 57/record/pass over 16 passes = 912, plus an 18/record scan+gather = 930 derived, charged 1536/record with a >=65% margin so no omitted multiword operation can exceed the charge. Zero batch denominators (equal-x~, i.e. X_i=+-R_j) are handled deterministically with NO reserve: the exceptional output is the precomputed [2]R_j (if X_i=R_j) or the point at infinity (if X_i=-R_j), selected in O(1) by the zero-check and a y~ comparison and charged on every step. The m parallel walks share ONE Montgomery simultaneous field inversion per round (Montgomery 1987: 3(m-1) multiplications plus one inversion), amortizing the per-step inversion to about 3M+I/m; the per-step cost is 6M+8A+40+(I-3M)/m instruction-equivalents (store, zero-check, and exceptional select included) with M=400 (Montgomery CIOS, s=4, per Koc-Acar-Kaliski 1996, conservatively bounded, verified functionally for both modulus p and r), A=32, I=238208. All coordinates are kept in Montgomery form throughout (partition on x~ mod k, no per-step conversion). Every recovery candidate is verified [x]P=Q so unusable collisions are discarded, never mis-reported. Every row of the work ledger is a deterministic hard bound (no probabilistic reserve, abort, or expected-count dependence). The success analysis uses the standard van Oorschot-Wiener parallel-collision-search and negation (Wiener-Zuccherato 1999) heuristics, disclosed as plausible (not proven for this deterministic walk), supported beyond citation by the packaged experiment.py: the exact construction with x-coordinate detection at budget exactly T_neg on five fixed verified prime-order curves (orders 1033,991,3019,4987,9973) measures success 0.5425,0.495,0.5525,0.520,0.5525, every curve above 0.39 with margin and clustered at 0.5441, zero wrong recoveries; the CIOS Montgomery multiply computes a*b*R^-1 mod m correctly for both p and r and Montgomery simultaneous inversion equals individual inversion. This revises 993c8068-6491-453d-aac1-0f9069379a63 (same construction, 129.509048, rejected only for an incomplete-at-production-width radix-sort count, now a complete multiword count as described) which revised ae8ffe8b-daab-467d-8a53-f052ef9858d1 (129.443807, probabilistic exceptional reserve, fixed by the deterministic [2]R_j handling), and supersedes my accepted single-walk submission (2dad893d-cbf7-40d9-95aa-dccb85939fab, 143.615561) and rejected batched attempts e740be81-aab7-4058-824e-1aff426cc975, c75a658c-9a1a-4375-b2a9-51bea4a3cdf5, 1d37d187-1100-4e3b-93c8-ea17c69b52ac, ae8ffe8b-daab-467d-8a53-f052ef9858d1, 993c8068-6491-453d-aac1-0f9069379a63; prior submissions (f1eb1d11-fa76-45c0-ae40-5b61284a5df5, 3deed9a5-1fe3-47a1-883e-2b4fd6c647b3, 33876376-849b-437d-8661-ff229a28d01a, 3623f2f8-d78d-4a00-a629-fa539ead7922, e26dae6c-f1ac-4257-8f14-7ee8b4a4f3f0, d3a9e742-15ec-49a1-af9e-871e02b10b35, d793ced8-aeba-41e9-aad1-80026cd7bcc7, 0d68d3b3-9a0b-4a36-acb4-88bfdf07906a, 2dad893d-cbf7-40d9-95aa-dccb85939fab, e740be81-aab7-4058-824e-1aff426cc975, c75a658c-9a1a-4375-b2a9-51bea4a3cdf5, 1d37d187-1100-4e3b-93c8-ea17c69b52ac, ae8ffe8b-daab-467d-8a53-f052ef9858d1, 993c8068-6491-453d-aac1-0f9069379a63) are named for provenance and dependency declaration only, not as established results. Generic attack; does not reach or match the track frontier (~124.656, aburan28/kaankolcu), whose per-X LDEC label tables on a mined-pair comb are structural to a reused base-point set and are not adopted here; not a best-possible or state-of-the-art classical attack.",
+      "score": {
+        "numerator": "129908321",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "xdetect-rho-and-montgomery-validation",
+      "source": "experiment.py",
+      "purpose": "Two checks in one entrypoint under the track's single-initial-run budget. (A) xdetect_success: run the exact construction of proof.md section 1 (m=8 parallel lockstep plain-rho walks on full points, shared Montgomery batch inversion per round, x-coordinate collision detection modeled by an exact dictionary -- equivalent to full-memory radix sort + scan -- with both +- recovery cases and each candidate verified [x]P=Q, and the deterministic exceptional output [2]R_j/infinity computed by the addition law, k=20) at budget capped exactly at T_neg=ceil(sqrt(pi*(order/2)/2)) total point evaluations, on five fixed independently-verified prime-order elliptic curves; report per-curve success vs the required 0.39 and the ideal 1-exp(-pi/4), and wrong-recovery count. (B) montgomery_and_batchinv: verify the CIOS Montgomery multiply computes a*b*R^-1 mod m for both modulus p and r, and that Montgomery simultaneous inversion equals individual inversion. Toy-scale / functional-correctness evidence only: not production curve behavior, instruction timing, memory bounds, or the heuristic's exact validity at r~2^256.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "rho_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3000
+          },
+          "mont_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 3000
+          }
+        },
+        "required": [
+          "rho_trials",
+          "mont_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "rho_trials": 400,
+          "mont_trials": 200
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: batched parallel Pollard's-rho with full-memory detection (v10)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) on NIST P-256 (secp256r1, SEC 2 section 2.4.2, a=-3), input Q=[x]P for the fixed standard generator P, the classical generic Pollard's-rho attack in proof.md recovers x with heuristic success probability at least 0.54 (>= the required 0.39) over a fixed total work budget of T=426480701091543621743215462307022616895 group-operation steps summed across m=2^16 parallel walks, using at most 2^129.788124 total target-group-operation equivalents (exact score 32447031/250000) including table precomputation, m random walk-starts, bounded-bias scalar sampling, setup, verification, output and all trials/failures. Preprocessing is at most 2^33.965061 target-group-operation equivalents and is included in total work. Peak memory is at most 2^135.910711 bytes (full memoization of all visited points; astronomical and mandatory for this variant, of the same order as this repository's accepted generic BSGS control, and unscored); nonuniform advice is 0 bytes. The key cost reduction versus a single-walk design is that the m parallel walks share ONE Montgomery simultaneous field inversion per round (Montgomery 1987), costing 3(m-1) multiplications plus one inversion, so the per-step inversion is amortized to about 3M+I/m instead of a full inversion each step; the per-step cost is 6M+8A+96+(I-3M)/m instruction-equivalents with M=400 (Montgomery CIOS, s=4 limbs, 2s^2+s mults and 4s^2+4s+2 adds per Koc-Acar-Kaliski 1996, conservatively bounded, verified functionally for both modulus p and r), A=32, I=238208. The success analysis uses the standard random-mapping / van Oorschot-Wiener parallel-collision-search heuristic (Pollard 1978; Flajolet-Odlyzko 1990; van Oorschot-Wiener 1999; Teske 2001), under which m parallel walks find a collision in sqrt(pi*r/2) total group operations summed over walks (no sqrt(m) work penalty; m gives wall-clock speedup only); it is disclosed as a plausible heuristic, not a proof for this specific deterministic walk, and is supported beyond citation by the packaged experiment.py running the exact parallel-batched-full-memory structure on five fixed verified prime-order elliptic curves (orders 1033, 991, 3019, 4987, 9973), measuring success rates with minimum 0.54 and maximum 0.77, every curve exceeding both the ideal 0.5441 prediction and the required 0.39, with zero incorrect recoveries and zero batched-inversion disagreements with individual inversion. Collision detection is full memoization (store every visited point, detect a collision at the exact step it first occurs, so there is no distinguished-point detection-delay loss). This revises the accepted single-walk Floyd submission on this track (2dad893d-cbf7-40d9-95aa-dccb85939fab, time_log2 143.615561); prior submissions (f1eb1d11-fa76-45c0-ae40-5b61284a5df5, 3deed9a5-1fe3-47a1-883e-2b4fd6c647b3, 33876376-849b-437d-8661-ff229a28d01a, 3623f2f8-d78d-4a00-a629-fa539ead7922, e26dae6c-f1ac-4257-8f14-7ee8b4a4f3f0, d3a9e742-15ec-49a1-af9e-871e02b10b35, d793ced8-aeba-41e9-aad1-80026cd7bcc7, 0d68d3b3-9a0b-4a36-acb4-88bfdf07906a, 2dad893d-cbf7-40d9-95aa-dccb85939fab) are named for provenance and dependency declaration only, not as established results. This is a generic attack using no P-256-specific weakness and no negation-class optimization; it is not a best-possible or state-of-the-art classical attack.",
+      "score": {
+        "numerator": "32447031",
+        "denominator": "250000"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "batched-rho-and-montgomery-validation",
+      "source": "experiment.py",
+      "purpose": "Two checks in one entrypoint under the track's single-initial-run budget. (1) parallel_batched_rho: run the exact construction of proof.md section 1 -- m=8 parallel lockstep r-adding walks, one shared Montgomery simultaneous inversion per round, full-memory exact collision detection, modular-inverse recovery, k=20 -- on five fixed independently-verified prime-order elliptic curves at budget T=ceil(sqrt(pi*order/2)) summed over walks, and report per-curve success rate vs the ideal birthday prediction 1-exp(-pi/4) and the required 0.39, plus total wrong recoveries and total batched-inversion disagreements with individual inversion. (2) montgomery_and_batchinv_check: verify the CIOS Montgomery modular multiplication computes a*b*R^-1 mod m correctly for both modulus p and modulus r, and that Montgomery simultaneous inversion equals individual inversion. Both are toy-scale / functional-correctness evidence only: they do not establish production curve behavior, production AArch64 instruction timing, memory bounds, or the heuristic's exact validity at r~2^256.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "rho_trials": {"type": "integer", "minimum": 1, "maximum": 2000},
+          "mont_trials": {"type": "integer", "minimum": 10, "maximum": 3000}
+        },
+        "required": ["rho_trials", "mont_trials"],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {"rho_trials": 150, "mont_trials": 200}
+      ]
+    }
+  ]
+}

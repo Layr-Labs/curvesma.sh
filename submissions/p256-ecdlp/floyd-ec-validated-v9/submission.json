@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: Floyd-cycle-detection Pollard's-rho baseline, empirically validated (v9)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) on NIST P-256 (secp256r1, SEC 2 section 2.4.2, a=-3), input Q=[x]P for the fixed standard generator P, the single-walk Pollard's-rho construction in proof.md (k=20 table, canonical affine-coordinate point addition, Floyd slow/fast cycle detection checked at every step) recovers x with heuristic success probability at least 0.54 (>= the required 0.39) over a fixed work budget of T=426480701091543621743215462307022616895 Floyd iterations, using at most 2^143.615561 total target-group-operation equivalents including table precomputation, bounded-bias scalar sampling, setup, verification, output and all trials/failures. Preprocessing is at most 2^28.097244 target-group-operation equivalents and is included in total work. Peak memory is at most 2^16.060696 bytes (O(1) in r); nonuniform advice is 0 bytes. The success claim relies on the disclosed random-mapping heuristic standard in the Pollard's-rho literature (Pollard 1978; Flajolet-Odlyzko 1990; van Oorschot-Wiener 1999; Teske 2001), which is not a proof for this specific deterministic walk (the step function, restricted to one of the k=20 partitions, is injective, so it is not literally a uniform random function); this submission supports it beyond citation with an executable, reproducible empirical measurement packaged entirely in experiment.py's ec_rho_success_rate part, which runs five fixed, independently-verified prime-order elliptic curves (field sizes 1009, 1009, 3001, 5003, 10007; orders 1033, 991, 3019, 4987, 9973) unconditionally on every invocation (the trials input sets only walks per curve, never which curves run), using a close toy analogue of the exact construction (same table/partition/Floyd/recovery logic; scalars drawn from [0,order) by the same wide-sample-then-reduce method scaled to each toy size, with the same identity-target shortcut and modular-inverse recovery formula). On the declared default input, every individually reported success rate across all five curves falls in the exact range [0.6833333333333333, 0.71], consistently exceeding both the ideal 0.544 prediction and the required 0.39 on every curve, with zero incorrect-and-unflagged recoveries observed across any curve. The word-operation ledger is built entirely from one 256-bit modular-addition kernel (A), explicitly carry-correct (captures the addition's carry into a named 5th limb before trial-subtracting the modulus, so it is not fooled by wraparound on inputs such as (m-1)+(m-1)), composed by bit-serial double-and-add into multiplication (M) and, via Fermat exponentiation, inversion (I), and into a 384-bit wide-sample reduction; none of these depend on anything about the modulus beyond its bit length, so the same construction is valid for both modulus p and modulus r. This ledger is supported beyond prose description by experiment.py's kernel_arithmetic_simulation part, which performs the addition kernel A's own five-step body -- the add-with-carry chain, the 5th-limb carry capture, the 5-limb borrow-propagating trial subtraction, and the per-limb conditional select -- as literal operations on individual 64-bit-masked limbs and a single carry/borrow bit, with no full-width modular-addition shortcut standing in for that specific sequence, checked against direct computation including the specific (m-1)+(m-1) counterexample, for both moduli. This limb-level claim is scoped specifically to A's own sequence, which is what the ledger's instruction counts price: the surrounding loop-driver code in M, I, and the wide-sample reduction (bit extraction by shifting the full-width multiplier/exponent/sample, I's exponent computed once by ordinary subtraction, and whole 256-bit Python integers passed into and out of each call to A) uses ordinary Python integer arithmetic, since none of those lines are themselves AArch64 instructions the ledger counts. This is the ninth submission in a revision chain on this track; prior submissions (f1eb1d11-fa76-45c0-ae40-5b61284a5df5, 3deed9a5-1fe3-47a1-883e-2b4fd6c647b3, 33876376-849b-437d-8661-ff229a28d01a, 3623f2f8-d78d-4a00-a629-fa539ead7922, e26dae6c-f1ac-4257-8f14-7ee8b4a4f3f0, d3a9e742-15ec-49a1-af9e-871e02b10b35, d793ced8-aeba-41e9-aad1-80026cd7bcc7, 0d68d3b3-9a0b-4a36-acb4-88bfdf07906a) are named for provenance and dependency declaration, not as evidence this submission's claims are valid. The immediate predecessor (0d68d3b3-9a0b-4a36-acb4-88bfdf07906a) had its five-curve measurements reproduced and accepted, and its construction, recovery equation, and C_div=1000 normalization accepted, but was rejected because its claim stated the kernel simulation uses no full-precision integer arithmetic at any intermediate step, when in fact I's exponent is computed by ordinary subtraction and loop bits are extracted by shifting full-width integers outside A's own sequence -- an overbroad sentence, not a code or construction defect. This submission narrows that claim to its accurate scope (A's own sequence only) without changing any code.",
+      "score": {
+        "numerator": "143615561",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "ec-rho-and-kernel-validation",
+      "source": "experiment.py",
+      "purpose": "Two independent checks in one entrypoint, run under the track's single-initial-run budget. (1) ec_rho_success_rate: empirically measure the success rate of a close toy analogue of the construction in proof.md (table-based r-adding walk, Floyd slow/fast cycle detection, degenerate-collision detection, modular-inverse linear recovery, scalars drawn from [0,order) by wide-sample-then-reduce, identity-target shortcut) on FIVE fixed, independently-verified, prime-order elliptic curves (not Z_n), all run unconditionally on every invocation, each at its own budget formula T=ceil(sqrt(pi*order/2)); compared to the ideal random-mapping prediction and the required 0.39 threshold. (2) kernel_arithmetic_simulation: a literal limb-by-limb simulation of the addition kernel A's own instruction sequence (64-bit-masked limbs and a single carry/borrow bit throughout that sequence specifically: the add-with-carry chain, the 5th-limb carry capture, and the borrow-propagating trial subtraction and per-limb select, with no full-width shortcut for that sequence), composed via ordinary Python integer loop-driver code into M (bit-serial modular multiply), I (Fermat inversion), and WIDEREDUCE (384-bit wide-sample reduction) as described in proof.md section 3, checked against direct computation for both modulus p and modulus r, including the specific (m-1)+(m-1) counterexample for A. Both are evidence at toy scale / functional-correctness scope only: they do not establish production curve behavior, production AArch64 instruction timing, memory bounds, or the heuristic's exact validity at r~2^256.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "rho_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1500
+          },
+          "kernel_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 3000
+          }
+        },
+        "required": [
+          "rho_trials",
+          "kernel_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "rho_trials": 300,
+          "kernel_trials": 300
+        }
+      ]
+    }
+  ]
+}
