@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: batched multi-walk, distinguished-points Pollard's-rho baseline (v3)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) on NIST P-256 (secp256r1, SEC 2 section 2.4.2, a=-3), input Q=[x]P for the fixed standard generator P, the Pollard's-rho construction in proof.md recovers x with heuristic success probability at least 0.54 (>= the required 0.39) over a fixed budget of num_rounds=406723691073936101668563329989455 batched rounds across w=2^20 parallel walks (total state-visits 426480701091543621743215462307022766080), using at most 2^130.199309 total target-group-operation equivalents including table precomputation, bounded-bias scalar sampling, setup, verification, output and all trials/failures. Preprocessing (table/sampling construction) is at most 2^23.014980 target-group-operation equivalents and is included in total work. Peak memory is at most 2^28.810286 bytes (an expected, not worst-case, bound under the same random-mapping heuristic the success claim relies on); nonuniform advice is 0 bytes. This is a classical cold generic attack; its success analysis relies on the disclosed random-mapping heuristic standard in the Pollard's-rho literature (Pollard 1978; Flajolet-Odlyzko 1990; van Oorschot-Wiener 1999; Teske 2001), not a proof for this specific deterministic walk, and is not a claim of novelty, a practical break, or a best-possible classical attack; in particular it does not use the negation-class optimization the current accepted submission (7ff7031f-9a5d-4f3a-b35f-6156108d2bb8, time_log2=127.234797) uses. This revises submissions/p256-ecdlp/affine-rho-floyd-v2 (submission 3deed9a5-1fe3-47a1-883e-2b4fd6c647b3, rejected), which revised submissions/p256-ecdlp/floyd-rho-jacobian-v1 (submission f1eb1d11-fa76-45c0-ae40-5b61284a5df5, rejected), fixing all three points the second rejection raised: bounded (retry-free) scalar sampling via a wide-sample-then-reduce method with disclosed <=2^-128 bias, a corrected 64-bit, 4-limb instruction-cost derivation (the prior version's s=1 limb count was inconsistent with the 64-bit-register machine), and an explicit, total definition of the partition and distinguishing functions at the point at infinity.",
+      "score": {
+        "numerator": "130199309",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-multiwalk-dp",
+      "source": "experiment.py",
+      "purpose": "Exercise the table-based r-adding walk, many-independent-walks shared distinguished-point table, cross-walk collision detection, degenerate-collision detection, and linear discrete-log recovery logic on a small additive cyclic group Z_n. Reads a JSON object {\"order\": n} from stdin and writes a JSON object to stdout, matching the shared verifier's container calling convention. This does not establish production curve behavior, the random-mapping heuristic's validity at r~2^256, batched-field instruction costs, or memory bounds.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "order": 1009
+        }
+      ]
+    }
+  ]
+}
