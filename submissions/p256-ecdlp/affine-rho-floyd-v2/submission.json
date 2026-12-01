@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: canonical-affine Pollard's-rho baseline with Floyd cycle detection (v2)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) on NIST P-256 (secp256r1, SEC 2 section 2.4.2, a=-3), input Q=[x]P for the fixed standard generator P, the Pollard's-rho random walk with k=20 table entries, canonical affine-coordinate point addition, and Floyd (slow/fast) cycle detection described in proof.md recovers x with heuristic success probability at least 0.54 (>= the required 0.39) over a fixed work budget of T=426480701091543621743215462307022616895 Floyd iterations, using at most 2^146.162638 total target-group-operation equivalents including table precomputation, setup, verification, output and all trials/failures. Preprocessing (table and random-start construction) is at most 2^30.644212 target-group-operation equivalents and is included in total work. Peak memory is at most 2^16.060696 bytes; nonuniform advice is 0 bytes. This is a classical cold generic attack; its success analysis relies on the disclosed random-mapping heuristic standard in the Pollard's-rho literature (Pollard 1978; Flajolet-Odlyzko 1990; van Oorschot-Wiener 1999; Teske 2001), not a proof for this specific deterministic walk, and is not a claim of novelty, a practical break, or a best-possible classical attack. This revises submissions/p256-ecdlp/floyd-rho-jacobian-v1 (submission f1eb1d11-fa76-45c0-ae40-5b61284a5df5, rejected) by replacing its Jacobian-coordinate partition/affine-equality mismatch with a single canonical affine state space throughout, and by removing the zero-cost 'S=M,A=0' shortcut from the word-operation ledger. The track currently holds no qualified baseline; this is the first substantive claim and, if accepted, fixes the score under the exploratory-single-review-v1 policy.",
+      "score": {
+        "numerator": "73081319",
+        "denominator": "500000"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-floyd-rho-affine",
+      "source": "experiment.py",
+      "purpose": "Exercise the table-based r-adding walk, Floyd slow/fast cycle detection, degenerate-collision detection, and linear discrete-log recovery logic on a small additive cyclic group Z_n, with k=20 matching the production parameter. Reads a JSON object {\"order\": n} from stdin and writes a JSON object to stdout, matching the shared verifier's container calling convention. This does not establish production curve behavior, the random-mapping heuristic's validity at r~2^256, instruction costs, or memory bounds.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "order": 1009
+        }
+      ]
+    }
+  ]
+}
