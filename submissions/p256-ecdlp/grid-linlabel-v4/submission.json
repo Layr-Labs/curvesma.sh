@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: unconditional 2D-grid paired linearized-label search on baseline scalar AArch64",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and input Q=[x]P for the fixed standard NIST P-256 (secp256r1) generator P, the gated 2D-grid paired-leaf (X_a +/- Y_u) search on a 2^37 x 2^37 blocking-port mesh (N_nodes=2^74, G=16384, R_grp=16384, L_grp=103421800, HB=56, REC_MAX=7*2^55, RELAY_MAX=2^46, CHAIN_CAP=512, CAND_CAP=2^25) with fused 167-bit shifted linearized fractional labels, zero-retry Shamir point construction, and verified pure baseline ARMv8-A scalar assembly in proof.md and grid_kernels_p256.s has expected total computation at most 2^124.999566 target-group-operation equivalents (C=1,000 scalar AArch64 instructions per unit), including the 64-bit run gate (K_gate=7194876669320096808, charged on every run; closed gates count as failures), preprocessing, hot compute/relay/home/zeroing kernels, collision-chain traversal, worst-case residual-event bounds, candidate resolution, verification, barrier, and output. Expected computation of an opened run is below 2^126.357890 units and strict deterministic per-run worst-case computation across all execution paths is below 2^133.083311 units. Peak per-node memory is 8,649,726,034,888,884,224 bytes (2^62.907360 < 2^63 bytes, natively 64-bit addressable) and total cluster memory is at most 2^136.907360 bytes; preprocessing is at most 2^119.204159 units and is included in total work; nonuniform advice is 0 bytes (<= 2^0 bytes). With zero random-walk heuristics (proved unconditionally via Arratia-Goldstein-Gordon Chen-Stein, Chebyshev/Markov bounds, exact Montgomery sign-pairing, and Plancherel + Weil-Bombieri L^2 bounds under ideal uniform coins and the disclosed 2D-mesh port model), overall algorithmic success probability is at least 0.390001 (>0.39) over uniform challenges and fresh coins. This is a classical cold analytic complexity bound with no uncharged advice or quantum steps, not a practical break of P-256.",
+      "score": {
+        "numerator": "62499783",
+        "denominator": "500000"
+      },
+      "evidence": [
+        "proof.md",
+        "grid_kernels_p256.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-grid-linlabel-v4-verify",
+      "source": "experiment.py",
+      "purpose": "Self-contained verification constructing and simulating exact byte-for-byte grid_kernels_p256.s (verified by SHA-256) on real shifted P-256 paired-leaf vectors (X_a +/- Y), verifying exact deterministic worst-case instruction counts for grid_pair_step_p256, grid_relay_step, grid_home_step, and grid_zero_heads, testing forced dx==0 recovery, REC_MAX clamping, CHAIN_CAP=512 truncation, 512-bit Barrett quotients, Montgomery sign-pairing, zero-retry SampleFinitePoint(), and dual-sign mod-r recovery; running 4x4 2D-mesh paired-leaf trials on E/F_10007; and checking the exact unconditional rational gated expected-work ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_grid_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "seed",
+          "small_grid_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261201,
+          "small_grid_trials": 40
+        }
+      ]
+    }
+  ]
+}
