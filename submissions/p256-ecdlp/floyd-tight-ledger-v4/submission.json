@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: Floyd-cycle-detection Pollard's-rho baseline, corrected 64-bit ledger (v4)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) on NIST P-256 (secp256r1, SEC 2 section 2.4.2, a=-3), input Q=[x]P for the fixed standard generator P, the single-walk Pollard's-rho construction in proof.md (k=20 table, canonical affine-coordinate point addition, Floyd slow/fast cycle detection checked at every step) recovers x with heuristic success probability at least 0.54 (>= the required 0.39) over a fixed work budget of T=426480701091543621743215462307022616895 Floyd iterations, using at most 2^138.531024 total target-group-operation equivalents including table precomputation, bounded-bias scalar sampling (42 draws, no retries, disclosed bias <=2^-128), setup, verification, output and all trials/failures. Preprocessing (table and random-start construction) is at most 2^23.014980 target-group-operation equivalents and is included in total work. Peak memory is at most 2^16.060696 bytes (O(1) in r); nonuniform advice is 0 bytes. This is a classical cold generic attack; its success analysis relies on the disclosed random-mapping heuristic standard in the Pollard's-rho literature (Pollard 1978; Flajolet-Odlyzko 1990; van Oorschot-Wiener 1999; Teske 2001), not a proof for this specific deterministic walk, and does not use the negation-class optimization the current accepted submission (7ff7031f-9a5d-4f3a-b35f-6156108d2bb8, time_log2=127.234797) uses, nor any multi-walk batching. This is the fourth submission in a revision chain on this track: floyd-rho-jacobian-v1 (f1eb1d11-fa76-45c0-ae40-5b61284a5df5, rejected: Jacobian/affine representation mismatch), affine-rho-floyd-v2 (3deed9a5-1fe3-47a1-883e-2b4fd6c647b3, rejected: unbounded sampling, s=1 limb-count inconsistency, undefined partition at infinity), batched-multiwalk-dp-v3 (33876376-849b-437d-8661-ff229a28d01a, rejected: undercounted Montgomery back-substitution, undercounted multi-walk preprocessing, a success argument that compared the distinguishing-point detection delay to the aggregate budget instead of each walk's own smaller remaining budget, incomplete batch-scratch memory accounting). This submission fixes v2's three points (carried forward from v3) and sidesteps all four of v3's new points by removing the multi-walk/distinguished-points architecture entirely and returning to v2's single-walk Floyd design, which neither the v2 nor v3 rejection challenged.",
+      "score": {
+        "numerator": "8658189",
+        "denominator": "62500"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-floyd-rho-affine",
+      "source": "experiment.py",
+      "purpose": "Exercise the table-based r-adding walk, Floyd slow/fast cycle detection, degenerate-collision detection, and linear discrete-log recovery logic on a small additive cyclic group Z_n, with k=20 matching the production parameter. Reads a JSON object {\"order\": n} from stdin and writes a JSON object to stdout, matching the shared verifier's container calling convention. This does not establish production curve behavior, the random-mapping heuristic's validity at r~2^256, instruction costs, or memory bounds.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "order": 1009
+        }
+      ]
+    }
+  ]
+}

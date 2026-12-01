@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: batched parallel Pollard's-rho with distinguished points, hardened ledger (v13)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) on NIST P-256 (secp256r1, SEC 2 section 2.4.2, a=-3), input Q=[x]P for the fixed standard generator P, the classical generic van Oorschot-Wiener parallel Pollard's-rho attack in proof.md recovers x with success probability at least the required 0.39 (heuristic estimate 1-exp(-pi/4)=0.5441) over a fixed total work budget of T=426480701091543621743215462307022616895 group-operation steps summed across m=2^16 parallel walks, using at most 2^129.747775 total target-group-operation equivalents (exact score 5189911/40000) including table precomputation, m random walk-starts, bounded-bias scalar sampling, setup, verification, output, an exceptional-case reserve, distinguished-point restart scalar-multiplications, distinguished-point endpoint lookup/storage, and all trials/failures. Preprocessing is at most 2^33.965061 target-group-operation equivalents and is included in total work. Peak memory is at most 2^56.647677 bytes (a distinguished-point table allocated at a fixed 2x-expected capacity of 2^49.33 entries, which actual occupancy exceeds only with Chernoff-negligible probability, plus batch scratch; unscored); nonuniform advice is 0 bytes. This is a deliberately plain (non-negation-class) rho: the walk X->X+R_{h(X)} is a pure deterministic function of the current point, with no sign canonicalization and no fruitless-cycle escape, so it has no fruitless cycles beyond the ordinary rho structure and is history-free, making distinguished-point trails that meet at a point provably merge to the same endpoint. The m parallel walks share ONE Montgomery simultaneous field inversion per round (Montgomery 1987: 3(m-1) multiplications plus one inversion), amortizing the per-step inversion to about 3M+I/m; the per-step cost is 6M+8A+20+(I-3M)/m instruction-equivalents with M=400 (Montgomery CIOS, s=4, 2s^2+s mults and 4s^2+4s+2 adds per Koc-Acar-Kaliski 1996, conservatively bounded, verified functionally for both modulus p and r), A=32, I=238208. All point coordinates are kept in Montgomery form throughout and the walk partitions on the canonical Montgomery-form x-coordinate x~=xR mod p (no per-step conversion). Collision detection is distinguished points with restart (a point is distinguished when x~ has d=80 low bits zero): per-step cost is a ~4-instruction distinguished-ness test; the restart scalar multiplications (~2^76.3 total) and endpoint lookup/storage (~2^55.3 total) are charged explicitly in the ledger. Every collision between two completed trail segments is detected at their shared distinguished point, and the undetectable fraction is at most m*2^d/T = 2^-32.33 (negligible; comparing in-progress point count m*2^d to total budget T). The equal-x exceptional addition has probability < k/p ~ 2^-251 per step, expected count < 2^-123, covered by a reserve. Recovery x=(ci-cj)(dj-di)^-1 mod r. The success analysis uses the standard van Oorschot-Wiener parallel-collision-search heuristic (m parallel walks find a collision in sqrt(pi*r/2) total group operations summed over walks, no sqrt(m) work penalty; Pollard 1978; Flajolet-Odlyzko 1990; van Oorschot-Wiener 1999; Teske 2001), disclosed as plausible (not proven for this deterministic walk), supported beyond citation by the packaged experiment.py: (A) the exact attack core with exact detection and budget capped at exactly T on five fixed verified prime-order curves (orders 1033,991,3019,4987,9973) measures success 0.512,0.556,0.536,0.560,0.524, every curve above 0.39 with margin and clustered at 0.5441, zero wrong recoveries; (B) distinguished-point restart detection on order 9973 measures 0.677 (theta=1/2) and 0.527 (theta=1/4), zero wrong; (C) the CIOS Montgomery multiply computes a*b*R^-1 mod m correctly for both p and r and Montgomery simultaneous inversion equals individual inversion. This revises the accepted single-walk submission (2dad893d-cbf7-40d9-95aa-dccb85939fab, 143.615561) and supersedes a rejected batched full-memory attempt (e740be81-aab7-4058-824e-1aff426cc975, whose 2^128-table detector, Montgomery-vs-affine-x gap, and contradicted empirical assertion are fixed here) and a rejected negation-class attempt (c75a658c-9a1a-4375-b2a9-51bea4a3cdf5, whose fruitless-cycle and distinguished-point-merging objections are avoided here by using a plain history-free walk, and whose distinguished-point-accounting objection is fixed here by charging restarts and lookup/storage and stating a capacity policy); prior submissions (f1eb1d11-fa76-45c0-ae40-5b61284a5df5, 3deed9a5-1fe3-47a1-883e-2b4fd6c647b3, 33876376-849b-437d-8661-ff229a28d01a, 3623f2f8-d78d-4a00-a629-fa539ead7922, e26dae6c-f1ac-4257-8f14-7ee8b4a4f3f0, d3a9e742-15ec-49a1-af9e-871e02b10b35, d793ced8-aeba-41e9-aad1-80026cd7bcc7, 0d68d3b3-9a0b-4a36-acb4-88bfdf07906a, 2dad893d-cbf7-40d9-95aa-dccb85939fab, e740be81-aab7-4058-824e-1aff426cc975, c75a658c-9a1a-4375-b2a9-51bea4a3cdf5) are named for provenance and dependency declaration only, not as established results. Generic attack, no P-256-specific weakness, no negation-class optimization; does not reach or match the track frontier (~124.656, aburan28/kaankolcu), whose per-X LDEC label tables on a mined-pair comb amortize over a reused base-point set and are not adopted here; not a best-possible or state-of-the-art classical attack.",
+      "score": {
+        "numerator": "5189911",
+        "denominator": "40000"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "batched-rho-dp-and-montgomery-validation",
+      "source": "experiment.py",
+      "purpose": "Three checks in one entrypoint under the track's single-initial-run budget. (A) exact_budget_success: run the exact attack core of proof.md section 1 (m=8 parallel lockstep r-adding walks, one shared Montgomery batch inversion per round, modular-inverse recovery, k=20) with EXACT full-memory detection and budget capped at exactly T=ceil(sqrt(pi*order/2)) total point evaluations (m starts counted), on five fixed independently-verified prime-order elliptic curves; report per-curve success rate vs the required 0.39 and the ideal 1-exp(-pi/4), and wrong-recovery count. (B) dp_restart_mechanism: the production detection method (distinguished points with restart) on the largest curve at two distinguished fractions theta, confirming correct recovery (zero wrong) and that success approaches exact detection as 1/theta shrinks relative to T. (C) montgomery_and_batchinv: verify the CIOS Montgomery multiply computes a*b*R^-1 mod m for both modulus p and r, and that Montgomery simultaneous inversion equals individual inversion. Toy-scale / functional-correctness evidence only: not production curve behavior, instruction timing, memory bounds, or the heuristic's exact validity at r~2^256.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "rho_trials": {"type": "integer", "minimum": 1, "maximum": 2000},
+          "dp_trials": {"type": "integer", "minimum": 1, "maximum": 2000},
+          "mont_trials": {"type": "integer", "minimum": 10, "maximum": 3000}
+        },
+        "required": ["rho_trials", "dp_trials", "mont_trials"],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {"rho_trials": 250, "dp_trials": 300, "mont_trials": 200}
+      ]
+    }
+  ]
+}
