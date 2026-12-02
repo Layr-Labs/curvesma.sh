@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "title": "Flat 64-bit FAM-in-address three-window Eisenstein stored-leaf birthday search on secp256k1 with global BT (115,115,26), per-pool P1 (96,96,64), K1=4096/K2B=16384 and 1-record HCHGI",
+ "claims": [
+  {
+   "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and fresh algorithm coins, the grouped stored-leaf search in proof.md has success probability at least 0.39 and an upper bound 123.013427197172411 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization). All preprocessing, failed paths, arithmetic, address/control work, transfers, verification and output are included across processors. Peak reserved memory is below 2^138 bytes (2^137.950642 B); there is no free advice or future-target amortization. The estimate uses an explicitly disclosed uniform 64-bit flat analytical address space per processor (under COST_MODEL.md's scalar 64-bit instruction basis, matching the disclosed convention of submission 4e2d5241) with FAM-in-address [61:57] sub-apertures of [2^62, 2^63) and a raw 64-bit route latch L (fabric.md Section 2.4): each table bank of family FAM backs its own sub-aperture interval [2^62 + (FAM << 57), 2^62 + (FAM << 57) + B_size) and receives the unmodified 64-bit reader address a, covering global pool-independent BT (115,115,26) (two 128-PiB shared windows plus a private 4-GiB BT2_26_PRIV table), per-pool P1 (96,96,64) (two 256-GiB-bank windows plus a 128-PiB-bank window), per-pool E/G (86,85,85) and F/fwd (45,89,89) (window 0 private, windows 1-2 in 128-PiB banks), totaling N_T = 3,626,814,415,382,430,531,715,072 shared table banks (2^81.5850) built by unchanged builders on dedicated 64-KiB builder stacks with an explicit N_T-wide completion barrier. Leaf transport uses NODES=2^58, balanced (21,21,24,22) labels, explicit TBZ/TBNZ block ends (EXC_ENTRY=0) at K1=4096 and K2B=16384, 1-record-direct HCHGI (MAIN_VISIT=7, HCHG_LS1=7) with an empty-intersection segmented dlvh guard, chain-disjoint Phase-0 pfilt/psel/ptick with full 82-bit home-identity command-2 dlvq ticket descriptors (PF_CAND=278, PSEL_POOL=295168), exact 3-window two-class Eisenstein reduction (classes B and C; WH=315, WL=353, NWIN=2604, including explicit fractional-part carries on A=P1+P2 and B=P3-P1), exact keys CFG accounting (KFC=10, KEY_INC=416/3, 1310/9 insns/inc), a 128-bit cumulative fixup meter (DELTA_F=2^100) in ytransport.s:ychunk, explicit scalar memory-fabric services (MSG=256, GEN_MUL=912688), denominator-cleared selected-X fiber bound (selected-x.md), self-contained Lemmas E/F/M/K/R/V including all 11 unchecked-drop sites, batch-kernel D_SITES/E_FIX/D_YGEN/D_BATCH, quantitative Lemma R (g, h, lemma_r, D_LAB_SYM), NWIN/D_WJ, KB_C132, all-overlap _VAR_R_OUT, and pointwise joint-label derivations (success.md, lemmas.md), and global pair-inverse exclusion. All 7 expanded kernel sources and all 64 generic role/PE bindings (69 assemblies) are independently assembled with LLVM llvm-mc with exit code 0. The finite experiment establishes only its stated exact-rational certificate, instruction-form, LLVM-hash, finite simulated EC label, integrated zero-synthesis builder-to-reader sparse-memory round-trip, six-X resolver-model, reply-handle, chain-disjoint pre-ticket-filter and ticket-descriptor, encoding-range, hop-1/hop-2 delivery, routing-flush, per-record dlvh, production-driver, meter, bit-extraction, bounded table-bank build and builder-stack, map, and negative-control checks, not production execution, RTL synthesis, or a production collision law.",
+   "score": {
+    "numerator": "123013427197172411",
+    "denominator": "1000000000000000"
+   },
+   "evidence": [
+    "archive_check.py",
+    "bank_checks.py",
+    "callbacks.md",
+    "certificate.py",
+    "encoding-audit.json",
+    "encoding_checks.py",
+    "fabric.md",
+    "lemmas.md",
+    "math_checks.py",
+    "numeric_check.py",
+    "proof.md",
+    "run.py",
+    "runtime.json",
+    "runtime2.json",
+    "selected-x.md",
+    "success.md",
+    "table_check.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify",
+   "source": "run.py",
+   "purpose": "Run exact certificate plus independent schedule/logarithm/gate/memory/cost/fiber checks, finite GF1024 and selected-X algebra, 144 exact EC leaves carried through modelled K1=4096 hop-1 blocks and the relay's h2s into K2B=16384 hop-2 windows and checked there, an integrated zero-synthesis builder-to-reader sparse-memory round-trip (36 exact EC leaves), production archive and forwarding boundaries, scalar kernel counts with all 2,176 hop-2 trampolines and the cap-clamp return, 1-record dlvh (0/1/2/3-hit, candidate, r2=0, 15 segmented shapes including frontier > end), a finite six-X resolver model, the reply handle end to end (48 messages, DPW_RCB's ends, 2^56), chain-disjoint pfilt/psel/ptick (with 82-bit home-identity ptick->dlvq queue preservation across homes 0, 2^64, 2^82-1, and A(P) plus checked 84-bit return-route formula, opposite pass/fail order test, decoded-instruction PSEL_STATIC_CEILING=260281, and high-half-tie 1024-report psel fixture against PSEL_POOL), 3-record same-key HCHGI first-match termination witness, top-index inserts, CN's boundary, region-in-encoding checks, 69-unit LLVM audit hash/count verification, and 28 listed negative controls. Simulate the table builders across classes B and C and build shared/private table banks with the unchanged builders inside bounded per-FAM intervals on T's 64-KiB builder_stack at production digit widths up to 2^64-1, verifying stack depth and dereferencing embedded seed pointers. The wrapper restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored source file without running the suite.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "none",
+       "kernels/a64.py",
+       "kernels/generic.s",
+       "kernels/leaf.s",
+       "kernels/pointer_init.s",
+       "kernels/route.s",
+       "kernels/secp_fe.s",
+       "kernels/ystage.s",
+       "kernels/ytransport.s",
+       "experiment.py"
+      ]
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261123
+    }
+   ]
+  }
+ ]
+}
