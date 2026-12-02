@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "title": "Direct lock-free G->H CASP flat 64-bit three-window Eisenstein stored-leaf birthday search on secp256k1 with 2-strip HH_INLINE, per-FAM latches, P1 (103,102,51), BT FAM=(30,31), checked ROWSG, 8x fwd/bwd, and 16x ovf_scan",
+ "claims": [
+  {
+   "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and fresh algorithm coins, the grouped stored-leaf search in proof.md has success probability at least 0.39 and an upper bound 122.913322309625779 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), 0.100104887546632 bits below 9eedf288 (123.013427197172411). All preprocessing, failed paths, arithmetic, address/control work, direct-home atomics, scans, transfers, verification and output are included across processors. Peak reserved memory is below 2^142 bytes (2^139.077352 B); there is no free advice or future-target amortization. The estimate uses an explicitly disclosed uniform 64-bit flat analytical address space per processor with a 90-bit-tag PULP AXI fabric (22 full 16-ary levels plus a 4-port root, ID_WIDTH <= 94) fronted by an explicitly premised blocking single-outstanding in-order CPU-to-decode bridge (MaxTrans=1, MaxWTrans=1) supporting AXI5 AtomicCompare (128-bit FEAT_LSE CASP) and AtomicLoad/AtomicStore (64-bit LDADD #32 / STADD #-32) under Normal Non-Cacheable PoC serialization plus DSB SY and global group barriers (fabric.md Section 2.1). Generic scalar messages use a pure-AArch64 SWP INBOX_LOCK + LDAXR/WFE monitored waits (REMOTE+264 -> CTRL_PE15+56, READY cleared before handler, stlr xzr lock release after handler) and serialized GO/DONE wave tokens (EXCH_ROW += 2*ALLN*MSG, GENERIC_WAVE_MINE = 4*N_HOME*MSG + 2*NODES*MSG + 2*N_POOLS*MSG) eliminating cross-sender wave contention on every many-to-one wave. Eliminating the relay tier (N_REL=0, d_rl=0), NODES=2^58 generators deliver 171-bit (26,19,20,20) leaves directly to N_HOME=2^88 homes via per-initiator H_LATCH_NORM/H_LATCH_INV and CASP into 2-strip HH_INLINE[~p[62:19]] (HB=44, 512 TiB/H, bit-0 ordinary occupancy marker preserving bit 63 = bit 35 of k-1, KB_C132 <= 0.416667*KB_BUCKET proved directly from the Lattice Lemma) with LDADD #32 overflow into cbhs-clamped R2_OVERFLOW with STADD #-32 bounce-back preventing 64-bit wrap (CAP_H=2^45, H_HIT_DELTA=9) and 16x-unrolled end-of-group ovf_scan using FEAT_CMPBR cbhi (OVF_SCAN_REC=65/8, OVF_SCAN_GRP=180, HH_OVF HB_OVF=41 = 16 TiB/H, slice-isolated conditional stopping weights PHIN_OVF and 8-sibling mixed-defect OVF_CHAIN_VISITS proof in lemmas.md Section 4.3); Phase 0 uses xemit_ovf (8+18n <= 19n with STADD #-32 bounce-back) -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset without touching HH_INLINE so ZERO_INIT runs once at startup. Leaf generation adds 32 per-FAM 64-bit table route latches (184 route stores / 312 LD64B per 24 incidences), bit-inverted global BT FAM=(30,31) with private 4-GiB BT2_26_PRIV at [0, 4 GiB) (18-insn BLK3F using base-A64 UBFIZ), per-pool P1_3WIN (103,102,51) (32 TiB W0, bit-inverted 16 TiB W1, 0-latch 128 PiB W2 built by branchless 8x-unrolled tbld_p1 at <= 163/8 insns/row for outer==1 or inner8>=34), 576-B EB entries initialized by pointer_init.s:card44_init with static KFC copy, sp=Y_VIEW in keys (KPH1/MHB1 deleted), PHP1..5 at SLH e_m0..m4 with hoisted T3 adds (KEY_INC=797/6, PJ_MEAN=83/108, exact 1237/9 CFG expectation, KEY_FIX=25), 8x-unrolled fwd/bwd (FWD_INC=2585/48, BWD_INC=32531/48), and 100% checked ROWSG (RW=8, D_M=3732, exact P1_3WIN c3=3/bc=4 and SQ13 NW[1..3] giving D_WLT <= 2^-24.3489, FIX_BATCH=54*CH, d_f <= 2^-50.8487 under DELTA_F - 2*FIX_BATCH). All 7 expanded kernel sources and all 64 generic role/PE bindings (69 assemblies, including 213 CASP, 97 UBFIZ, and 4 LDAXR) are independently assembled offline with Homebrew LLVM 23.1.3 llvm-mc with exit code 0 (220,180 B assembled + 262,144 B analytic <= 1,048,576 B). The finite experiment establishes only its stated exact-rational certificate, instruction-form, 69-unit LLVM-hash, finite simulated EC label, integrated zero-synthesis builder-to-reader round-trip (with strict W2 zero-latch assertion), direct-home CASP/ovf_scan and 6 adversarial boundary tests (including sequential G1->G2 CASP winner/loser resolution, H_OVF_CUR bounce-back, and bit-0 k=1 vs k=2^35+1 preservation), six-X resolver-model, direct H<->G reqh->dlvq->sendh_from_req/sendh (loading H_lo, H_hi, reply_va directly from queued REQ_64B in assembly), interleaved 2-sender generic INBOX_LOCK + LDAXR/WFE monitor-wakeup test, yworker_once Phase-0/fin with dead callback reads/calls removed, chain-disjoint pfilt/psel/AAPCS64-safe ptick (88-bit homes), encoding-range, production-driver, meter, bit-extraction, table-builder, map, and 32 negative-control checks, not production execution, RTL synthesis, or a production collision law.",
+   "score": {
+    "numerator": "122913322309625779",
+    "denominator": "1000000000000000"
+   },
+   "evidence": [
+    "archive_check.py",
+    "bank_checks.py",
+    "callbacks.md",
+    "certificate.py",
+    "encoding-audit.json",
+    "encoding_checks.py",
+    "fabric.md",
+    "lemmas.md",
+    "math_checks.py",
+    "numeric_check.py",
+    "proof.md",
+    "run.py",
+    "runtime.json",
+    "runtime2.json",
+    "selected-x.md",
+    "success.md",
+    "table_check.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify",
+   "source": "run.py",
+   "purpose": "Run exact-rational certificate plus independent schedule/logarithm/gate/memory/cost/fiber checks, finite GF1024 and selected-X algebra, 144 exact EC leaves executed end-to-end through card44_init_n/fwd/bwd/keys into direct-home HH_INLINE via FEAT_LSE CASP + H_LATCH_NORM/H_LATCH_INV, an integrated zero-synthesis builder-to-reader sparse-memory round-trip (36 exact EC leaves via tbldk/tbld_p1/tbld/tbldf with strict W2 zero-latch assertion), 8x fwd (n=0..9) and bwd (n=1..9) exact counts, 16x-unrolled ovf_scan (0-hit, inline-hit, 3-way collision + p[63] mismatch reject, marginal 65/8 insns/rec), Phase-0 xemit_ovf -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset (with zero HH_INLINE reads/writes/CASPs and post-reset atomic allocation verified), 6 adversarial boundary tests (sequential G1->G2 CASP winner/loser + ovf_scan resolution, delayed payload corruption detection, H_OVF_CUR cbhs capacity saturation with STADD #-32 bounce-back and zero OOB write / zero wrap drift on both leaf.s and xemit_ovf plus (x18,x19) reset on ordinary leaf.s, per-FAM latch isolation, Phase-0 zero HH_INLINE touches, and g==0 bit-0 tag round-trip preserving both k==1 and k==2^35+1), direct H<->G reqh/reqh0->dlvq->sendh_from_req/sendh (48 messages loading H_lo, H_hi, reply_va directly from queued REQ_64B in assembly), interleaved 2-sender generic_send/generic_receive SWP INBOX_LOCK + LDAXR/WFE monitor-wakeup test (including receiver-sleeps-first), yworker_once Phase-0/fin with dead callback reads/calls removed, chain-disjoint pfilt/psel/AAPCS64-safe ptick (preserving 88-bit home IDs through dlvq to 90-bit return routes), production archive/meter/driver boundaries, 5,000 bit-extraction vectors, 200 OFFS3_86/OFF3FF vectors, bounded table builds including branchless tbld_p1 (with v+step==p boundary and (34,3) ceiling) and bit-inverted BT FAM=31 / P1 W1, 69-unit LLVM 23.1.3 audit hash/count verification (all 5 templates + 64 per-binding SHA-256 digests), and 32 listed negative controls. The wrapper restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored source file without running the suite.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "none",
+       "kernels/a64.py",
+       "kernels/generic.s",
+       "kernels/leaf.s",
+       "kernels/pointer_init.s",
+       "kernels/route.s",
+       "kernels/secp_fe.s",
+       "kernels/ystage.s",
+       "kernels/ytransport.s",
+       "experiment.py"
+      ]
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261123
+    }
+   ]
+  }
+ ]
+}
