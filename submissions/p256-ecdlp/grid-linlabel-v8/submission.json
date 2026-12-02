@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: unconditional 3-stage 32B streaming-hypercube paired linearized-label search with exact 1/4-carry blinding on baseline scalar AArch64 (v8)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and input Q=[x]P for the fixed standard NIST P-256 (secp256r1) generator P, the gated paired-leaf (X_a +/- Y_u) search on an explicitly priced 3-stage all-32-byte streaming generalized hypercube (N_nodes=2^74, digit widths (25,25,24), stage radices (2^25,2^25,2^24), 83,886,077 fixed 1-to-1 point-to-point neighbor links per node, aligned power-of-2 stride outboxes with SLOT_CAP_25=2^20 at 2^26-byte stride and SLOT_CAP_24=2^21 at 2^27-byte stride enforced by tbnz #25/#26 capacity drops, lockstep CHUNK=16384, G=2^28, R_grp=16384, L_grp=6313, HB=56, REC_MAX=2^57, CHAIN_CAP=64, CAND_CAP=2^28, T_REJ=16) with fused 165-bit shifted linearized fractional labels (27-bit guard band), zero-overhead integral-domain exception detection with full exception-tracking rerun L_exc_rerun, fresh per-Y-step uniform blinding r1 in [1,p-1] and sign flip eps2 in {0,1} proving an unconditional exact 1/4 Montgomery carry bound on prod/inv and 1/2 bound on i/z/dx (zero Weil, keeping a=0 and w=i^2 at 100% deterministic worst case), explicit 1-to-1 32B wire TX/RX transfer kernels, 32x-unrolled head zeroing, bounded 16-try scalar rejection sampling with abort branch, zero-retry Shamir point construction, and 6 verified pure baseline ARMv8-A scalar assembly kernels in proof.md and grid_kernels_p256.s has expected total computation at most 2^125.076874 target-group-operation equivalents (C=1,000 scalar AArch64 instructions per unit), including the 64-bit run gate (K_gate=7194864607090744953, charged on every run; closed gates count as failures), preprocessing, bounded sampling, hot compute/exception/TX/RX/home/zeroing kernels, chunk handshakes, stage barriers, collision-chain traversal, worst-case residual-event bounds, candidate resolution (with 14-step binary search on append-only round_end_rec), verification, and output. Using strict upward rounding for all upper bounds, expected computation of an opened run is at most 2^126.435201 units and strict deterministic all-path per-run worst-case computation across every execution path (charging the verified L_exc_rerun a=0 global all-path maximum 21864+826*G on every Y-step, full 3-stage routing and chunk conservation bounds, CHAIN_CAP=64, and CAND_CAP=2^28) is at most 2^131.919140 units. Peak per-node memory is 5,192,650,512,092,102,656 bytes (at most 2^62.171177 < 2^63 bytes, natively 64-bit addressable) and peak cluster memory is at most 2^136.171177 bytes; preprocessing is at most 2^119.129197 units and is included in total work; nonuniform advice is 0 bytes (<= 2^0 bytes). With zero random-walk heuristics and zero unpriced port or routing primitives (proved unconditionally via fixed-s Arratia-Goldstein-Gordon Chen-Stein with b3(s)=0 and two-sided lambda_lo <= lambda(s) <= lambda_hi bounds, single-pair union bounds with uniform 3-stage Bernstein bounds giving delta_route <= 1.66e-24 and exact +29-ULP bleed bounds without first-collision conditioning, node-level removal decoupling with separate same-node occupancy bounds, pairwise-independence Chebyshev and truncated-Bernoulli Chernoff bounds, exact 1/4-carry blinding and Montgomery sign-pairing, and Plancherel + Weil-Bombieri L^2 bounds under ideal raw uniform bit words), overall algorithmic success probability is at least 0.390001 (>0.39) over uniform challenges and fresh coins. This is a classical cold analytic complexity bound with no uncharged advice or quantum steps, not a practical break of P-256.",
+      "score": {
+        "numerator": "62538437",
+        "denominator": "500000"
+      },
+      "evidence": [
+        "proof.md",
+        "grid_kernels_p256.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-grid-linlabel-v8-verify",
+      "source": "experiment.py",
+      "purpose": "Fast (~1s) self-contained verification constructing and simulating exact byte-for-byte grid_kernels_p256.s (6 exported baseline ARMv8-A kernels, verified by SHA-256) on real shifted P-256 paired-leaf vectors (X_a +/- Y), verifying blinding invariance under independent (r1, eps2), verifying exact linear instruction bounds for clean (eps2=1 WC) and all-path exception runs of grid_pair_step_p256 (a=0 global max, a=1, a=G-1, 2, and G exceptions), measuring all explicit 1-to-1 32B wire TX/RX routing kernels plus grid_home_step and 32x-unrolled grid_zero_heads, testing forced tbnz #25/#26 capacity drops with canary guards on every dispatch stage and end-to-end 3-stage routing traces, testing REC_MAX clamping, CHAIN_CAP=64 truncation, bounded T_REJ=16 sampling, 512-bit Barrett quotients, exact 1/4-carry identity and Montgomery sign-pairing, zero-retry SampleFinitePoint(), and dual-sign mod-r recovery; running 3-stage radix-(2,2,4) streaming hypercube trials on E/F_10007; and checking the exact unconditional fixed-s Chen-Stein + 3-stage Bernstein + exact 1/4-carry + node-level rational gated expected-work ledger with strict upward-ceiling assertions.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_grid_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "seed",
+          "small_grid_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261201,
+          "small_grid_trials": 40
+        }
+      ]
+    }
+  ]
+}
