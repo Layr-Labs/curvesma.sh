@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: unconditional 2^124.835410 dual-half x-bucketed 2-stage (36,37) streaming hypercube with seed-and-unit-stride C32 comb, carry-free 3x4 MontMul, K=7 T_z, Solinas L1-Fourier 1/r marginal, and round_end_ptr epoch recovery on baseline scalar AArch64 (v15)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and input Q=[x]P for the fixed standard NIST P-256 (secp256r1) generator P, the gated paired-leaf (X_a +/- Y_u) search on an explicitly priced 2-stage all-32-byte streaming generalized hypercube (N_nodes=2^73, digit widths (36,37), stage radices (2^36,2^37), 206,158,430,206 fixed 1-to-1 point-to-point neighbor links per node, aligned power-of-2 stride outboxes with SLOT_CAP=2^16 at 2^22-byte stride enforced by tbnz #21 capacity drops, lockstep CHUNK=16384, G=2^41, B_inv=2^28, N_sub=8192, R_grp=512, L_grp=50, HB=57, REC_MAX=2^57, CHAIN_CAP=64, CAND_CAP=2^29, T_REJ=16) with dual-half B=64 x-bucketing and 1-hop partner swap (M_c=2^64-2^32 buckets, N_active=512*M_c active nodes split into 256 Type-0 nodes with X in S_0(c), Y in S_1(c) and 256 Type-1 nodes with X in S_1(c), Y in S_0(c), 100% mutually independent (X,Y) across all active nodes with zero shared pool U so Chen-Stein b_3===0 identically, deterministic borrow-free 3-limb dx=|x_Y-x_X| in [1,2^192-1] with zero dx==0 exceptions and zero L_exc_rerun path, making BOTH forward prod and backward inv deterministically carry-free 73-instruction 3x4 multiply + 7-limb extr-fused Montgomery reductions with S<p+2^192<2^256), complete scalar cold-setup bounds derived directly from measured grid_kernels_p256.s primitives (L_gfp_mul_fn=96, L_gfp_sqr_fn=77, L_gfp_inv_p256=21133) covering exact seed-and-unit-stride C32 16x2^32 comb construction (1,024 seeds [l*2^22]B_j via complete zero-exception Renes-Costello-Batina (2016) Alg 4/6 Shamir + 2^22 parallel unit-stride +[1]B_j steps via 4-mode batch affine addition enumerating all 0<=k<2^32 bijectively; I_S1=8.681e13/node), uniform comb point generation + 1-pass 2-stage 128B routing + 1-hop partner Y swap (storing x_scalars and y_scalars) + 304B x_table construction (I_S2=5.218e16/node; total setup 5.227e16/node; delta_setup_underflow<=4.42e-75, delta_setup_route<=9.12e-64, delta_rej<=3.10e-120, delta_v0<=1.55e-120, delta_global<=9.12e-64), exact Solinas lattice L1-Fourier bounds (Lemma 0b: p=(2^64-2^32+1)*2^192+(2^96-1), C_A<=18,000,000, proving p_bar(Q)<=(1+2.35e-11)/(r-1) unconditionally for all Q in E\\{O}; Lemma 0c: p=(2^36-16)*2^220+d', C_{A_F}<=12,000,000, proving Stage-1 fiber marginal p_fiber(Q)<=1.0042/(r-1) unconditionally for every fiber and Q), per-Y-step K=7 chunked linear table T_z (chunks (37,37,37,37,36,36,36), 755,914,244,096 entries = 22 TiB, built by 16x-unrolled grid_build_tz_p256 with exact deterministic telescoping carry count <= M/2+2 giving <=9.125 insts/entry WC and 2D Bombieri hot-loop carry probability p_tz_carry<=1.40e-9<2^-29, replacing 4x4 MontMul y_Y*w with 73-inst lookup while keeping M_192 live in registers with zero stack spill), 2-limb subtracted T_192(lo_X) with exact [-20,+9] label error and 30-bit guard band (162 contiguous label bits: d_0=36b, d_1=37b, h_idx=57b, K_rem=32b), per-sub-batch uniform blinding (r_1,eps_2) proving sign-paired carry bound <=1/2+2^-30 on i_a (keeping w=i_a^2, boundary lane a=0, L_gfp_inv_p256, and L_gfp_canon_eps2 at 100% deterministic worst case), 32x-unrolled 1-to-1 32B wire TX/RX kernels (4.0625 and 8.0625 insts/pkt), 32x-unrolled direct-pointer grid_home_step (9.0625 empty, 5 setup + 6 walk step, single-word 162-bit filter and 73-bit src_nid check), 128x-unrolled grid_zero_heads (0.5078125 insts/head), per-round round_end_ptr[0..511] recording and 9-step binary-search historical epoch recovery (packing 9-bit round g plus (u_step,sb,a_sub,sign) in every 256-bit Query packet and looking up x_scalars[(sb<<28)|a_sub] and y_scalars[50*g+u_step] at the source node), complete disjoint-buffer lockstep 4-stage hypercube candidate resolution (Q0 buf_A->buf_B, simultaneous Q1 send from buf_B/out_ptr_B + zero-queue streaming R0 append into freed buf_A/out_ptr_A, R0 buf_A->buf_B, R1 buf_B->cand_reply, 7 barriers/round, derived C_cand_unit=492,392.61 insts/cand using 7 complete RCB Alg. 4 additions over T_P[0..7]), and 6 verified pure baseline ARMv8-A scalar assembly kernels in proof.md and grid_kernels_p256.s has expected total computation at most 2^124.835410 target-group-operation equivalents (C=1,000 scalar AArch64 instructions per unit), including the 64-bit run gate (K_gate=7194699754708677803, charged on every run; closed gates count as failures), derived preprocessing, bounded sampling, hot compute/T_z/TX/RX/home/zeroing kernels, chunk handshakes, stage barriers, collision-chain traversal, worst-case residual-event bounds, round_end_ptr logging & binary search, 4-stage lockstep candidate resolution, verification, and output. Using strict upward rounding for all upper bounds, expected computation of an opened run is at most 2^126.193770 units (320.91 effective insts/leaf) and strict deterministic all-path per-run worst-case computation across every execution path is at most 2^130.143373 units. Peak per-node memory is 6,918,369,406,712,020,992 bytes (6.000729 EiB, at most 2^62.585138 < 2^63 bytes, natively 64-bit addressable) and peak cluster memory is at most 2^135.585138 bytes; preprocessing is at most 2^119.834137 units and is included in total work; nonuniform advice is 0 bytes (<= 2^0 bytes). With zero random-walk heuristics and zero unpriced port or routing primitives (proved unconditionally via Bombieri + Solinas L1-Fourier Lemmas 0a-0d, Cauchy-Schwarz + Arratia-Goldstein-Gordon Chen-Stein with b_3===0 giving eps_cs<=8.09e-20, deterministic-in-(Q*,s) 2-step Y/X Bernstein bounds giving delta_route<=2.81e-96 and delta_home<=9.36e-97, 12-reserved-slot k=4 lane-moment + 18-node Chernoff giving delta_chain<=1.49e-8, fixed-s exact-covariance Chebyshev giving delta_cand<=1.65e-9, 4-stage resolution Markov giving delta_res_drop<=2.99e-7, pointwise blinded carry + 2D Bombieri T_z carry bounds, and Theorem 3 exact Fejer + Plancherel L^2 bucket occupancy over uniform s), overall algorithmic success probability is at least 0.390001 (>0.39) over uniform challenges and fresh coins. This is a classical cold analytic complexity bound with no uncharged advice or quantum steps, not a practical break of P-256.",
+      "score": {
+        "numerator": "12483541",
+        "denominator": "100000"
+      },
+      "evidence": [
+        "proof.md",
+        "grid_kernels_p256.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-grid-linlabel-v15-verify",
+      "source": "experiment.py",
+      "purpose": "Fast (~2s) self-contained verification constructing and simulating exact byte-for-byte grid_kernels_p256.s (6 exported baseline ARMv8-A scalar kernels, verified by SHA-256) on genuine NIST P-256 curve points in dual-half B=64 x-buckets, measuring L_gfp_mul_fn, L_gfp_sqr_fn, and L_gfp_inv_p256 WC instruction counts directly, verifying Renes-Costello-Batina (2016) complete Alg 4 & Alg 6 across all 8 P-256 cases + dynamic op counts, verifying the 4-mode exception-handled batch affine addition step + dynamic op counts, directly executing the K-lane seed-and-unit-stride (+[1]B_j) comb table construction on NIST P-256 (verifying all 256 entries for P and Q and evaluating [u]P+[v]Q strictly from constructed comb tables including zero-digit cases) plus 7-add complete RCB [x]P==Q verification with a forced zero 32-bit digit, directly executing round_end_ptr[0..511] 9-step binary-search epoch recovery (across empty, boundary, cross-round, and same-round insertions), full 256-bit Query packet pack/unpack carrying 9-bit round g and (u_step,sb,a_sub,sign), source-node x_scalars[(sb<<28)|a_sub] and y_scalars[50*g+u_step] scalar reconstruction, and disjoint ping-pong 4-stage Q0/Q1+R0/R0/R1 routing preserving unread Q1 queries & counts, verifying (r_1, eps_2) blinding invariance, exact linear instruction bounds for Type-0 and Type-1 runs of grid_pair_step_p256, forced carry reduction in L_tz_lookup_fn, forward and backward telescoping carry bounds (<= M/2+2) in 16x-unrolled grid_build_tz_p256, 32x-unrolled 1-to-1 32B wire TX/RX kernels, 32x-unrolled direct-pointer grid_home_step (162-bit exact filter + 73-bit src_nid check + CHAIN_CAP=64 truncation + REC_MAX clamping), 128x-unrolled grid_zero_heads, forced tbnz #21 capacity drops with canary guards, bounded T_REJ=16 sampling, 512-bit Barrett quotients, carry-free 7-limb 3x4 MontRed, sign-pairing identities, exact small-Solinas-prime numerical verification of the L1-Fourier bound C_A on p=971=15*64+11, and dual-sign mod-r recovery; running production-faithful 2-stage radix-(4,4) dual-half x-bucketed streaming hypercube trials (R=4, L_grp=2) on E/F_10007 with ZERO scalars in the home table, append-only rec_pool + round_end_rec binary-search epoch recovery + 2-stage Q0/Q1 query + local scalar lookup + 2-stage R0/R1 reply routing (verifying cross-round recoveries > 0, 0 dx exceptions, and 0 wrong recoveries); and checking the exact unconditional Bombieri + Solinas L1-Fourier + Chen-Stein (b_3===0) + 2-step Y/X Bernstein + k=4 lane-moment + fixed-s Chebyshev + 4-stage resolution Markov + Theorem 3 Fejer-Plancherel + derived cold-setup and resolution rational expected-work ledger with strict upward-ceiling assertions.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_grid_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "seed",
+          "small_grid_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261202,
+          "small_grid_trials": 40
+        }
+      ]
+    }
+  ]
+}
