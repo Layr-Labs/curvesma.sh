@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: single-machine 64-bit AArch64 gated online 1024-adding distinguished-points Pollard's rho",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and input Q=[x]P for the fixed standard NIST P-256 (secp256r1) generator P, the gated plain, history-free 1024-adding distinguished-points Pollard's rho algorithm with B=8192 Montgomery-batched affine additions, online 2-universal DP hash table with immediate early stopping, zero-retry Shamir point construction, and verified baseline ARMv8-A scalar assembly in proof.md and batch_step_p256.s has expected total computation at most 2^126.534081 target-group-operation equivalents (C=1,000 scalar AArch64 instructions per unit), including the 64-bit run gate (charged on every run; closed gates count as failures), preprocessing, hot batch loops, online DP restarts/probes/recoveries, exceptional additions, verification, and output. Expected computation of an opened run is below 2^127.890343 units and strict deterministic per-run worst-case computation across all execution paths is below 2^129.465682 units. Peak memory is at most 2^39.907083 bytes (1,030,929,252,352 bytes, natively 64-bit addressable on a single machine); preprocessing is at most 2^29.897353 units and is included in total work; nonuniform advice is at most 2^0 bytes and is included in memory. Under the disclosed standard Teske K=1024 random-mapping birthday heuristic, overall algorithmic success probability is at least 0.39001 (>0.39) over uniform challenges and fresh coins. This is a classical cold analytic complexity bound with no uncharged advice or quantum steps, not a practical break of P-256.",
+      "score": {
+        "numerator": "126534081",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "batch_step_p256.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-rho1024-gated-v3-verify",
+      "source": "experiment.py",
+      "purpose": "Self-contained verification constructing and simulating exact byte-for-byte batch_step_p256.s (verified by SHA-256) on real P-256 vectors including semi-reduced [p, 2^256-1] boundary tests, exact L_fp_inv_p256 and Ir(B) measurement, and all four cold paths; checking production moduli p and r plus zero-retry identity-start branches; running online 2-universal DP hash-table early-stopping trials on E/F_10007; and checking the exact rational gated expected-work ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "mod_r_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200
+          },
+          "small_rho_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "seed",
+          "mod_r_trials",
+          "small_rho_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261201,
+          "mod_r_trials": 50,
+          "small_rho_trials": 40
+        }
+      ]
+    }
+  ]
+}
