@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Fixed-G1 Pairing Inversion (G2 Recovery) in < 4 TB RAM via Frobenius-12 Eisenstein-Hexagonal Lazy Toom-6 DP Pollard Rho (v2)",
+  "claims": [
+    {
+      "statement": "For the full production BLS12-381 fixed-G1 pairing inversion target (uniform nonidentity P in G1, independent uniform z in GT, pinned py_ecc v8.0.0 pairing), the randomized-gate Frobenius-12 Eisenstein-hexagonal lazy Toom-6 DP Pollard-rho algorithm in proof.md returns canonical Q in G2 with e(P, Q) = z with exploratory algorithmic success probability at least 0.3911882 (> 0.39), using expected total classical computation strictly less than 2^(6133/50) = 2^122.66 dense Fp12 multiplication units (exact 50-digit ledger 2^122.655503 at C = 20,000 scalar ARMv8.0-A instruction equivalents per unit; full-run expected 2^124.008419; literal pointwise hard cap 2^132.0 enforced by a 192-bit scalar instruction meter with Markov early-abort probability <= 0.0002876 included in the failure budget) and peak total storage of 3,120,009,698,976 bytes (3.120010 TB = 2.837632 TiB, memory_log2_bytes = 41.504688, strictly below 4 TB) with zero nonuniform advice. Every cycle of length 1 <= L <= 2^64 is deterministically detected by the 4-ring and 4-tier overwrite-every-Pk + every-step-compare detector (P_k in {2^8, 2^20, 2^40, 2^64}) and escaped memorylessly from argmin K via <= 3-flush norm-13 materialization and cyclotomic_sqr_kernel, while a Van Oorschot-Wiener trail timeout T_trail = 24 * 2^107 provides structural immunity to any longer DP-free cycle without relying on asymptotic CLT bounds. All six scalar ARMv8.0-A (-mgeneral-regs-only) kernels are emitted and verified via exact NZCV emulation, strict scalar register audits, and 4 instruction-level negative-control mutants in experiment.py (and compiled locally with clang -Werror). Total work accounts for all one-target DFS preprocessing (2^32.04 units, 7.5 KiB scratch), fresh coins, gated-out runs, walk steps, rollbacks, escapes, 1-revolution scans, DP lookups, scalar recovery, G2 multiplication, and explicit pairing verification. Collision scale (c_rho = 1.070) and steady-state walk rates rely on explicitly disclosed heuristics H1-H2 in proof.md; toy censuses and the 2^63-orbit steady-state check in experiment.py provide consistency evidence at their actual scope only and do not prove production-scale collision laws.",
+      "score": {
+        "numerator": "6133",
+        "denominator": "50"
+      },
+      "evidence": [
+        "proof.md",
+        "KERNELS.md",
+        "asm_core.py",
+        "kernels.py",
+        "experiment.py",
+        "README.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-hex-lazy-toom6-v2-verification",
+      "source": "experiment.py",
+      "purpose": "Self-contained stdlib-only verification with zero external path dependencies: checks exact BLS12-381 identities and py_ecc v8.0.0 pairing vectors, NZCV-emulates all six scalar ARMv8.0-A kernels on real BLS12-381 GT (+ forced slow_min tie, 4 instruction-level negative-control mutants, 192-bit CAP_ABORT, TRAIL_TIMEOUT, and direct ARM64 Tier 0/1 detection of L=255/256/257/16385), verifies Z[zeta_6]^6 bijection/DFS (L=1..4) and norm-13 materialization (L=1..12), runs a 75-step real BLS12-381 lazy walk, validates the bounded-memory 4-tier detector on adversarial periods, runs bounded-memory toy F_{1867^12} and multi-scale BLS-family censuses + 2^63-orbit collision-free actual-walk steady-state check, and reproduces the 50-digit storage/work/failure ledger. Toy checks do not prove production-scale collision laws.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "fq12_trials": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 64
+          },
+          "orbit_trials": {
+            "type": "integer",
+            "minimum": 32,
+            "maximum": 512
+          }
+        },
+        "required": [
+          "seed",
+          "fq12_trials",
+          "orbit_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261202,
+          "fq12_trials": 32,
+          "orbit_trials": 256
+        }
+      ]
+    }
+  ]
+}
