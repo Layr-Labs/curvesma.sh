@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Fixed-G1 Pairing Inversion (G2 Recovery) in < 4 TB RAM via Frobenius-12 Eisenstein-Hexagonal Lazy Toom-6 DP Pollard Rho",
+  "claims": [
+    {
+      "statement": "For the full production BLS12-381 fixed-G1 pairing inversion target (uniform nonidentity P in G1, independent uniform z in GT, pinned py_ecc v8.0.0 pairing), the randomized-gate Frobenius-12 Eisenstein-hexagonal lazy Toom-6 DP Pollard-rho algorithm in proof.md returns canonical Q in G2 with e(P, Q) = z with exploratory success probability at least 0.3911085 (> 0.39), using expected total classical computation strictly less than 2^(3062/25) = 2^122.48 dense Fp12 multiplication units (exact ledger 2^122.478150 at C = 20,000 scalar ARMv8.0-A instruction equivalents per unit; full-run expected 2^123.831066, hard pointwise cap 2^126.090278) and peak total storage of 3,120,008,689,032 bytes (3.120009 TB = 2.837631 TiB, memory_log2_bytes = 41.504687, strictly below 4 TB) with zero nonuniform advice. All six scalar ARMv8.0-A (-mgeneral-regs-only) kernels are emitted, NZCV-emulated on real BLS12-381 GT, checked against 4 negative-control mutants, and verified by clang -Werror. Total work accounts for all one-target preprocessing (2^31.4815 units via depth-13 canonical DFS with 7.3 KiB scratch), fresh coins, failed/gated-out runs, walk arithmetic, cycle escapes, DP lookups, scalar recovery, G2 multiplication, and final pairing verification. Success and walk-length bounds rely on the explicitly disclosed random-map/walk heuristics H1-H2 in proof.md; toy-field censuses in experiment.py support implementation and small-scale consistency only and do not prove production-scale collision laws.",
+      "score": {
+        "numerator": "3062",
+        "denominator": "25"
+      },
+      "evidence": [
+        "proof.md",
+        "KERNELS.md",
+        "asm_core.py",
+        "kernels.py",
+        "experiment.py",
+        "README.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-hex-lazy-toom6-verification",
+      "source": "experiment.py",
+      "purpose": "Verify exact BLS12-381 identities and py_ecc v8.0.0 pairing vectors, emulate all six scalar ARMv8.0-A kernels on real BLS12-381 GT (+ 4 negative-control mutants and forced slow_min tie), exhaustively check Z[zeta_6]^6 bijective ranking and canonical DFS spanning tree (L=1..4), run a real BLS12-381 GT lazy hexagonal walk across multiple norm-13 flushes, run toy F_{1867^12} and u=25 censuses reporting all outcomes, and reproduce the exact < 4 TB storage and cost ledger. Toy censuses do not prove production-scale collision laws.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "fq12_trials": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 64
+          },
+          "orbit_trials": {
+            "type": "integer",
+            "minimum": 32,
+            "maximum": 512
+          }
+        },
+        "required": [
+          "seed",
+          "fq12_trials",
+          "orbit_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261202,
+          "fq12_trials": 32,
+          "orbit_trials": 256
+        }
+      ]
+    }
+  ]
+}
