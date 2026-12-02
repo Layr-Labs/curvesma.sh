@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: 124.323435997745585 via zero-mining k=3 triple partial-fraction cascade, (64,96,96) shared passive banks, and direct lock-free G->H CASP on scalar ARMv8.7-A",
+  "claims": [
+    {
+      "statement": "For uniform challenge x in [0, r) and input Q = [x]P on the exact protected NIST P-256 (secp256r1, a = -3, identity target x = 0 handled deterministically before gating) curve in tracks/p256-ecdlp/target-profile.json, the 128-bit RNDR-gated (K_gate = 132726956057521940839243861151014276341, p_gate <= 0.390049467618638) paired-leaf (X +- Y) attack using deterministic prime-stride public X-pools (N_pools = 512, q_0 = 6151 .. q_511 = 10781 > 2*M_X, T_X = 1,024 triples/pool, M_X = 3,072 X-points/pool, zero Phase-0 mining), optimal k = 3 triple partial-fraction batch-inversion cascade (1.667 MontMuls/inc + 1.00 D-lookup/inc), (64,96,96) shared read-only passive table banks with 2-instruction stp/str route latching and exact drift-free Euclidean (q, rem) builders, linearized P-256 fractional labels with union error in [-14, +12] ULPs (26 bad residues mod 2^16, 176 key bits), direct lock-free G -> H FEAT_LSE 128-bit CASP inline home table (N_G = 2^61, G_grp = 1,024, B_Y = 256, L_grp = 2^38 re-seeded every L_seg = 2^20 steps giving C_tot = 2^97 independent affine segments, N_HOME = 2^87, HB = 44, HB_OVF = 42, CAP_H = 2^44 with LDADD #32 / STADD #-32 bounce-back, CAND_CAP = 2^24, REQ_CAP_GRP = 2^46 per-group buffer, conservative 256B DC ZVA startup zeroing, zero relays), and 12 assembled scalar ARMv8.7-A (+ls64+lse+rng, zero SIMD/NEON/SVE) kernels across fwd_p256.s, bwd_p256.s, and home_p256.s (4,130 static instructions, clang rc = 0) has expected total classical computation at most 2^124.323435997745585 target-group-operation equivalents (borrowed normalization C = 1,000 scalar AArch64 instructions/unit; exact reduced rational claim 24864687199549117/200000000000000 = 124323435997745585/1000000000000000; exact rational log2 enclosure [124.323435997745584595, 124.323435997745584596]; E_total <= 2^134.289221 instructions; opened-run E_run <= 2^135.647492 instructions = 2^125.681707 units, <= 451.134538 effective instructions/incidence, including preprocessing <= 2^119.191879 units [bank build <= 2^114.253385 + ZVA zeroing], all hot/cold/ovf_scan/ychain/yprep/reseed/barrier/resolution/verification work; zero free advice; zero multi-target amortization). Using strictly elementary unconditional bounds (zero Weil/character-sum bounds, zero H_T tail heuristic, zero Lemma M: Degree-6 Monic Polynomial Lemma for same-Y pairs, exact Chen-Stein on C_tot = 2^97 independent segments, Chain-Deletion Factorization for all CASP losses and 1/2/3/4-segment ovf_scan walks, independent-segment Chebyshev for CAP_H, one-line Markov for CAND_CAP and REQ_CAP_GRP, exact sign-paired carry bounds for semi-reduced MontMul and D-folds with MontSqr/d2/d3/fwd-folds charged at 100% deterministic worst case), opened-run success probability is at least lo_run >= 0.999873176038568 and overall algorithmic success is at least p_gate * lo_run >= 39/100 (exact rational check passed; K_gate - 1 strictly < 39/100). Strict all-path deterministic worst-case work is at most 2^167.493648 units; peak reserved memory is 223,278,490,120,077,265,414,566,283,577,992,165,720,064 bytes (<= 2^137.357897 bytes); nonuniform advice is 0 bytes. Explicit analytical machine premises (blocking single-outstanding decode bridge, PoC atomic serialization, FEAT_LS64/FEAT_LSE/FEAT_RNG/256B DC ZVA, global group barriers) are disclosed in fabric.md, with recomputed no-LS64 sensitivity 124.454830268729560 (+43.00 insns/inc). This is an analytical complexity upper bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "24864687199549117",
+        "denominator": "200000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "fabric.md",
+        "fwd_p256.s",
+        "bwd_p256.s",
+        "home_p256.s",
+        "encoding_audit.json",
+        "a64_sim.py",
+        "ledger.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-triple-bank-casp-v1-verify",
+      "source": "experiment.py",
+      "purpose": "Fast (< 1s, Python 3.12 stdlib only) self-contained verification auditing SHA-256 hashes and clang metadata of fwd_p256.s, bwd_p256.s, and home_p256.s (4,130 static scalar instructions), verifying exact manifest-to-ledger rational claim equality (24864687199549117/200000000000000), K_gate exact 39/100 boundary, and exact rational log2 enclosure via ledger.py, running full instruction-exact AArch64Sim verification of all 12 kernels including a zero-synthesis integrated pipeline (ychain_batch_p256 -> yprep_p256 -> fwd_triple_p256 -> gfp_inv_p256 -> bwd_triple_p256 -> CASP) on genuine NIST P-256 points (both eps2=0,1), verifying zero-synthesis builder-to-reader equality for tbld_comb_row/tbld_canon_row/tbld_canon_pair_row/tbld_label_row, testing cold CASP overflow + CAP_H STADD #-32 bounce-back, planted zero-product detection, gate_p256 retry & exact K_gate boundaries, ovf_scan_p256 cross-pool/same-pool/CAND_CAP clamp, 256B zero_zva_256, Theorems 1-2 semi-reduced carry/fold pairing (k=1..4), complete RCB Alg 4/6 across all 8 P-256 cases, 512 deterministic prime strides, end-to-end triple-cascade + CASP + 6-way disambiguation ECDLP recovery trials on prime-order a=-3 curve E/F_2003 (r=2039), and 5 negative controls.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261202,
+          "small_trials": 6
+        }
+      ]
+    }
+  ]
+}
