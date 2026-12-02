@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: 124.325298851463301 via zero-mining k=3 triple partial-fraction cascade, (64,96,96) shared passive banks, and direct lock-free G->H CASP on scalar ARMv8.7-A (v2)",
+  "claims": [
+    {
+      "statement": "For uniform challenge x in [0, r) and input Q = [x]P on the exact protected NIST P-256 (secp256r1, a = -3, identity target x = 0 handled deterministically before gating) curve in tracks/p256-ecdlp/target-profile.json, the 128-bit bounded-RNDR-gated (gate_p256 with T_REJ = 16, K_gate = 132727062922309275811905138019406561377, p_gate <= 0.390049781666023) paired-leaf (X +- Y) attack using deterministic prime-stride public X-pools (N_pools = 512, q_0 = 6151 .. q_511 = 10781 > 2*M_X, T_X = 1,024 triples/pool, M_X = 3,072 X-points/pool, zero Phase-0 mining), optimal k = 3 triple partial-fraction batch-inversion cascade (1.667 MontMuls/inc + 1.00 D-lookup/inc), (64,96,96) shared read-only passive table banks with 2-instruction stp/str route latching and exact drift-free Euclidean (q, rem) builders, linearized P-256 fractional labels with union error in [-14, +12] ULPs (26 bad residues mod 2^16, 176 key bits), direct lock-free G -> H FEAT_LSE 128-bit CASP inline home table (N_G = 2^61, G_grp = 1,024, B_Y = 256, L_grp = 2^38 re-seeded every L_seg = 2^20 steps via bounded T_REJ = 16 rejection sampling giving C_tot = 2^97 independent affine segments, N_HOME = 2^87, HB = 44, HB_OVF = 42, CAP_H = 2^44 with LDADD #32, exact 44-bit ubfx x10,#0,#44 bucket masking, and STADD #-32 bounce-back, OVF_WALK_CAP = 64 in ovf_scan_p256, CAND_CAP = 2^24, REQ_CAP_GRP = 2^48 per-group buffer, conservative 256B DC ZVA startup zeroing, zero relays), and 12 assembled scalar ARMv8.7-A (+ls64+lse+rng, zero SIMD/NEON/SVE) kernels across fwd_p256.s, bwd_p256.s, and home_p256.s (4,155 static instructions, clang rc = 0) has expected total classical computation at most 2^124.325298851463301 target-group-operation equivalents (borrowed normalization C = 1,000 scalar AArch64 instructions/unit; exact reduced rational claim 124325298851463301/1000000000000000; exact rational log2 enclosure [124.325298851463300578, 124.325298851463300579]; E_total <= 2^134.291084 instructions; opened-run E_run <= 2^135.649353 instructions = 2^125.683569 units, <= 451.717070 effective instructions/incidence, including preprocessing <= 2^119.191879 units [bank build <= 2^114.253385 + ZVA zeroing], explicit actual-stopping post-capacity-loss continuation work row_cap_tail = Pr[E_fail_det] * W_opened_WC <= 0.0161 insns/inc, and all hot/cold/ovf_scan/ychain/yprep/reseed/barrier/resolution/verification work; zero free advice; zero multi-target amortization). Using strictly elementary unconditional bounds (zero Weil bounds, zero H_T heuristic, zero Lemma M, zero winner-selection bias: Theorem 0 weighted pair union bound mu_ub * delta_cap_fixed <= 1.1324e-6 + T_REJ=16 rejection bound delta_rej <= 1.2392e-119, Degree-6 Monic Polynomial Lemma for same-Y pairs, exact Chen-Stein on C_tot = 2^97 independent segments, Chain-Deletion Factorization for CASP losses and 1/2/3/4-segment ovf_scan walks, independent-segment Chebyshev for CAP_H, one-line Markov for CAND_CAP and REQ_CAP_GRP, two-step Bernoulli Chernoff for OVF_WALK_CAP = 64, and Theorems 1-2 semi-reduced sign-paired carry/fold bounds with MontSqr/d2/d3/fwd-folds at 100% deterministic worst case), opened-run success probability is at least lo_run >= 0.999872370993749 and overall algorithmic success is at least p_gate * lo_run >= 39/100 (exact rational check passed; K_gate - 1 strictly < 39/100). Strict all-path deterministic worst-case work across every execution path (with hard caps T_REJ = 16 and OVF_WALK_CAP = 64) is finite and at most 2^130.653225 units; peak reserved memory is 223,278,505,696,967,841,019,049,169,169,481,153,380,352 bytes (<= 2^137.357897 bytes); nonuniform advice is 0 bytes. Explicit analytical machine premises are disclosed in fabric.md, with recomputed no-LS64 sensitivity 124.456531634454350 (+43.00 insns/inc). This is an analytical complexity upper bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "124325298851463301",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "fabric.md",
+        "fwd_p256.s",
+        "bwd_p256.s",
+        "home_p256.s",
+        "encoding_audit.json",
+        "a64_sim.py",
+        "ledger.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-triple-bank-casp-v2-verify",
+      "source": "experiment.py",
+      "purpose": "Fast (< 1s, Python 3.12 stdlib only, Docker /snapshot/entrypoint.py + /snapshot/files safe) self-contained verification auditing SHA-256 hashes and clang metadata of fwd_p256.s, bwd_p256.s, and home_p256.s (4,155 static scalar instructions), verifying exact manifest-to-ledger rational claim equality (124325298851463301/1000000000000000), K_gate exact 39/100 boundary, selection-bias-free weighted pair failure budget, actual-stopping row_cap_tail, and exact rational log2 enclosure via ledger.py, running full instruction-exact AArch64Sim verification of all 12 kernels including an end-to-end zero-synthesis pipeline (ychain_batch_p256 -> yprep_p256 -> fwd_triple_p256 -> gfp_inv_p256 -> bwd_triple_p256 -> R2_OVERFLOW [verifying exact 44-bit ubfx bkt at a non-zero H mod 2^20 home] -> ovf_scan_p256 -> NIST P-256 discrete log recovery), verifying zero-synthesis builder-to-reader equality for all 4 tbld_* builders, testing CAP_H STADD #-32 bounce-back, OVF_WALK_CAP = 64 chain truncation, planted zero-product detection, bounded T_REJ = 16 gate_p256 exhaustion & K_gate boundaries, 256B zero_zva_256, Theorems 1-2 (k=1..4), complete RCB Alg 4/6 across all 8 P-256 cases, 512 prime strides, small-curve E/F_2003 end-to-end recovery trials, and 5 negative controls.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261202,
+          "small_trials": 6
+        }
+      ]
+    }
+  ]
+}
