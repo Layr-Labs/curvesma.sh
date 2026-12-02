@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Recover-P in 2^104.601800 Units (Zero-MMU Pure-ARMv8.1-A Band-1a TX + Strictly-Local LS64 + B=75.60/75.96 exc=0.32 + 10.3x-Headroom Mid-Prime L-LA + c_thin=0.06 E_16 Descent)",
+  "claims": [
+    {
+      "statement": "Under the declared exploratory-v1 STNFS heuristics (H1, H2, H3, H4, H5, H-EA, H-ECM, H-R, H-SM, H-X, H-FFT) and the flat-64-bit-RAM scalar ARMv8.7-A +ls64 cost model (disclosed FEAT_LSE STADDB/STADD and strictly single-owner-local 64B-aligned FEAT_LS64 LD64B/ST64B on local S_b1/S_b2/rx_buf/tx_tbl[s], local build pos[], and local 16-vec LA X[]; ALL cross-owner transfers including Band-1a TX [1.035 Ir/hit] and Band-2 emits use pure ARMv8.1-A ldp/stp; zero page remapping), fixed-G2 pairing inversion (recover-P, bls12-381-fixed-g2-invert-g1) on BLS12-381 succeeds with cold-run probability >= 0.391 > 0.39 (post-headroom floor p_floor = 0.999, live conditioned core success 0.99943903, 1.1x headroom 0.99943866, K_gate = 7219896829650084767) in expected core work <= 2^105.9551 units and gated expected work < 2^104.601800 units (live 104.60178393; hard core meter 2^124 units plus <= 2^66 wrapper < 2^(124 + 2^-57) units), at B=(75.60, 75.96), exc=0.32 (c_scan_zero=0.5447, c_cof=1.17945, ipc_tot=6.1859, fbatch=[75.6], nl_cap=0.0000180, sw_cap=0.0000350, BOOT16=(245, 285, 11, 2), TAU_BOOT=2085, c_thin=0.06, Phi_tree=0.476769, mu_min=1236.81). No prior verdict or score is a premise.",
+      "score": {
+        "numerator": "523009",
+        "denominator": "5000"
+      },
+      "evidence": [
+        "proof.md",
+        "ADAPTIVE.md",
+        "DESCENT.md",
+        "KERNELS.md",
+        "KERNELS_LA.md",
+        "STORAGE.md",
+        "RANK-BRIDGE.md",
+        "cm_data.json",
+        "cm_tables.b85",
+        "cm_hist2.b85",
+        "cm_hist3.b85",
+        "toy_e2e.b85",
+        "audit_algebra.py",
+        "cm_models.py",
+        "unitdomain.py",
+        "filtsim_z12.py",
+        "hx_z12.py",
+        "w8_verifiers.py",
+        "canary1_verifiers.py",
+        "q15_retain16.py",
+        "q15_descent16.py",
+        "q15_ecm16.py",
+        "q15_ecm_ntt3.py",
+        "q15_stats.b85",
+        "q15_mini_adaptive.b85",
+        "verify_q15_descent.py",
+        "q15_diag_extra.py",
+        "q15_exact_h5_diag.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "cm_audit",
+      "source": "audit_cm.py",
+      "purpose": "Pure-stdlib split-part audit (part='core' default {}, plus on-demand part='diagnostics' and part='all') for recover-P (bls12-381-fixed-g2-invert-g1) verifying all 79 raw-opcode blocks in KERNELS.md + KERNELS_LA.md (pure ARMv8.1-A ldp/stp Band-1a TX 1.035 + strictly local LD64B RX 1.285 = 2.315 Ir/hit, b1a_long_lk=42.8125<=44.0; strictly local Band-2 RX LD64B drain; strictly local S_b1+S_b2 scan c_scan_zero=0.5447; 16x local build; 16-vec local LA SpMV), B=(75.60,75.96) exc=0.32 1M-draw pool (V_kept=117.0985, c_cof=1.17945, fbatch=[75.6], ipc_sieve=4.4617, ipc_tot=6.1859, coll<=105.4470, build<=102.1781), 84-run U=2^16..2^26 mid-prime L-LA (nl_cap=0.0000180, sw_cap=0.0000350, k5_live=9.8424<=10.45, la<=101.5706 in 6.576 EiB), Stage-4 DP (BOOT16=(245,285,11,2), TAU_BOOT=2085, c_thin=0.06, Phi_tree=0.476769, mu_min=1236.81, two_log<=103.2262), and 80-digit Decimal ledger (exp_run<=105.9551, claim<104.601800).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "core",
+              "diagnostics",
+              "all"
+            ]
+          },
+          "descent_mesh": {
+            "type": "integer",
+            "enum": [
+              384
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    },
+    {
+      "id": "hx_analogue",
+      "source": "hx_z12.py",
+      "purpose": "On-demand unscreened H-R & H-X check on recorded-pivot product-form operator over Z[zeta_12] mod 1,000,033.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "log2U": {
+            "type": "integer",
+            "minimum": 12,
+            "maximum": 14
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "m": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 64
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 6,
+            "maximum": 24
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": []
+    },
+    {
+      "id": "filtsim_z12",
+      "source": "filtsim_z12.py",
+      "purpose": "On-demand pure-Python Z[zeta_12] product-form filtering simulator at log2U in 10..15.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "log2U": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 15
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "W_target": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 300
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": []
+    }
+  ]
+}
