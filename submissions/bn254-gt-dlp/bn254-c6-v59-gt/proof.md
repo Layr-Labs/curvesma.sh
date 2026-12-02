@@ -1,0 +1,58 @@
+# bn254-gt-dlp: Tight `exc=0.295` `W=22` Filtering, 64/64-Shell `EMIT8`, Hybrid NTT, `sos8_sqr_v2`, Bareiss 12D LLL & Dense `KNAP-2G`: E[W] <= 2^79.859173817 u
+
+Track `bn254-gt-dlp`. Input: `z` uniform in `G_T` (generator `g`, prime `r`); recover `x in [0,r-1]` via (6,2) STNFS satisfying `g^x == z` in `G_T` (`F_{p^{12}}` exponentiation `<2^{11.000001}` u in `verify`, `wrapper<=2^{53.712288}` u; `KERNELS.md` §3). Unit: `C=20,000` scalar AArch64 integer ops (`-march=armv8.7-a+ls64 -mgeneral-regs-only`, `simd=0`; disclosed `1`-Ir `exploratory-v1` atomics `STADDB`/`LDADD`/`LD64B`/`ST64B`; no NEON/SVE/DC ZVA/fp64/C/`x18`; `p_num=0`). Self-contained (`audit_bn_cm.py`, `37/37` default + 9 follow-up parts). Analytic, exploratory claim (`bn254-c6-v59-gt`, `2^{79.859173817}`). All pads (`ALPHA_F=-0.995,ALPHA_G=-0.946,SCAN_OV=1.05,BA=D2=2.0`) & `.s` kernels live-verified. No prior verdict, status, or score is a premise.
+
+## 1. Tower, Algebra & Geometry
+
+BN254: `u=4965661367192848881`, `p=36u^4+36u^3+24u^2+6u+1` (254b), `r=36u^4+36u^3+18u^2+6u+1` (254b, `6|r-1`, `ord_r(p)=12`, `gcd(r,p^6-1)=1`). Input map: 1 deg-12 CZ root (`<=2^{30}` Ir in `chi_setup<=2^{65.712288}` u). `C_6` tower `K_h=Q[y]/(h)` (`h=y^6-2y^5+y^4+2y^3-4y+3`), `w=-y^5+y^4-y^2-2y` (`norm_w=216`, `sigma(w)==w`), `tau=Frob^{10}`. `MONIC_M1`: `f_{M1}(x)=x^8+(8+5w)x^6+(30+6w)x^4+(-4-7w)x^2+(-5-2w)` (deg 48, `r_2=24`, `[2,2,2,2]` mod `r`, `epsilon_f=r^2-1`, `norm_f_const=729`), `g_{M1}(a,b)=((u+1)w+2)a^2+b^2` (deg 12, `r_2=6`, `[1,1]` mod `r`, `epsilon_g=r-1`). Live-verified (`verify_tower_algebra_and_crt`, `verify_exhaustive_fd` `min_lo=+0.449890`, `eps_G_hi=2.588e-5`, `unit_index1_proved=True`, `prod_bits_9=576.0`, `stor_bound.py`).
+
+## 2. Stage-1 & Stage-2: C47 Sieve, 64/64-Shell `EMIT8`, Bareiss 12D LLL & `P_min=19` SRT
+
+- `E_{12,trunc}={Q(a)+Q(b)<=1,Q(a),Q(b)<=17/20} cap JointVor` on 2M-active HNF pool: `log2_V=92.816457<=92.8250`, `B_f=B_g=2^{64.00}`, `P_min=19`, `sl=94.0`, `U'=2^{56.977397}`, target `0.295*U'`, `+0.005` b `>3.78*SE` (`SE=0.001244`), `R_a=504.62`, `R_{b,GA}=670.22`, `V_b=2^{50.1879}`, `N_a=2^{46.1464}`, `N_5=2^{38.2805}`, `L_b=233.28`, `L_max=475.23`, `sup log2|N_f|=413.63<448`, `sup log2|N_g|=475.10<=512`.
+- **Constant `b_init(a)` (`v32_verify.py::EV`):** `|log2 N_g(a,b)-log2 N_g(a,0)|<=0.000963` b (`<0.004` b pad in `eb=0.020`). `ExactScore2D` (`scale=1/3`, `u8_thr_max=128`, `u8_max_val=173<=255`, `bstep=0.5` vs `0.25`): `r_g=0.991696`, `sf=2.0082e-6`, `s0=2.9032e-7`.
+- **Two-tier C47 sieve (`N_sc=95,858,282,916,545`, `N_L=2^{30}`, `P_min=19`, `P_cut=37.5`, `P_lat=44.00`, `P_top=64.00`; `KERNELS.md` §1, `STORAGE.md`):**
+  1. **Band-1 `[2^{19},2^{44.00})` (`rep_lo=1.1736`, `occ_sb=hi_ap=0`):** B1a `16x16` (`S=0.711,624` runs), B1b `4x4` (`S=0.810,42.2` runs), B1c `b_0`-chord (`2.3975<=2.50`, `7.3696<=7.45`), `224,116,956<=2^{30}` shards (`lists<=2^{75.680750}`, `misc<=2^{73.688388}`).
+  2. **64/64-Shell `+ls64` `EMIT8`/`EMIT9` B2 `[2^{44.00},2^{64.00}]` (`lat_b2=3.2140`, `lat_lll=0.1876`, `C_LAT_LEAF=5.602`):** `R_A_MAX=515` -> all `64/64` `128 KiB` shells (`E_0<=2^{63.759909}` B), `p_overflow=0` on `[2^{44.0},2^{61.5}]`, `emit8_lazy_flush_ls64` (`<=1.75`, flush `<=96.0`) + `EMIT9` (`<=1.268`). **Cauchy-Interlacing Bareiss 12D LLL (`9/10->99/100`, `KAPPA=0.74`):** Sturm `lambda_i(G_6)` (`g6_eigen_sturm_ok=True`) -> S1 (`9/10`, `<=9,783` swaps) + S2 (`99/100`, `<=59,313` swaps) prove **`<=6,883,638,144 Ir<=2^{32.69}=C_LAT_LLL`** (`p<2^{64}`, `lat_b2_p64_proved=True`); Lemma E (`p<=2^{64}, R_a>=503.5`): `<=2^{31.05}=C_LAT_EXC`; `PT_BUILD_IR=2^{31.0}`. `ht_pool.b85` (`4,096` orbs, `R_a=505.0, log2_V=92.810`): `R=5.4674+-0.0190`, `16/16` `ht_run<=5.6010<=5.602` (`0/4,096` fb at `0.50%`, `PT_FB_EXC=0.047>=0.04688`).
+- **Scan, `P_min=19` `L_g=8` `g`-SRT (`sos8_sqr_v2`) & `L_f=51` `F_0`:** `C_SCAN_G8=773/4096` (`scan_zero=0.2209`); S1 (`B_1-60<=3*w_raw`, `14,327<=15,000`), S2 `L_g=8` (`497,392` B, `sos8_sqr_v2_body`+`reg_bingcd8` `34,223<=34,250`), `L_f=51` `F_0` (`<=2^{63.9278}` B, hybrid NTT `CF=1,982,267.8` Ir) -> `cof=0.6549`, **total `5.4508` Ir/cell** (`collection<=2^{80.975195358}`).
+
+## 3. Stage-3 Filtering (H3, L-LA) & `+ls64` 2-Vec BW LA
+
+Exact 2-core peeling (`DZ`, lower bracket `0.15`): `exc_crit=0.264511<0.295`, `surplus_u=0.000779>0.000600`. 9-scale `2^{20}..2^{28}` `W=22` H3 ladder (`exc=0.295, TEXC_REL=6.0e-5`, `36/36` zero-loss, monotone; `min_ncols_27=864, 28=1,576`, `2^{27}=6.622e-6<=7.0e-6=NC27`, `2^{28}=6.071e-6`; finite-size `u<=17` uses supercritical `exc=0.415`) + L-LA (`ADAPTIVE.md` §3) -> `N_l^sim<=2^{39.8532}` (`K5<=8.9125, W<=22.5, TAB_R<=1.0`). Guarded `+ls64` 2-vec BW (`bw=(768,32)`, `5.5058<=5.51`, tail `<=480.0`, `gen<=2^{72.455533}`, `la<=2^{75.131204}`, `mem_1own<=2^{61.2187}` B), `split<=2^{73.248836}`, `RANK-BRIDGE.md`, `G_T` `g^x==z` verify.
+
+## 4. Pure k=1 Boole + Wald i.i.d. Boot (`BA=D2=2.0`, `DESCBK` 6/6, `KNAP-2G`)
+
+Dense exact `cells[2..117]` (`cells_exact_ok=True`) + `62`-row DP `plan59` + `2` `[55.0,59.0]` nodes (`64` nodes, `R_bot=68`, `b_main=64.0`, `jc=55.0`, `mu_min>=560.219`, `p0_max<=3.558e-3`), `DESCBK` 6/6 (`ADAPTIVE.md` §6), 2-gate T2 Suyama-12 ECM (`boot=[185,80,12,1], ea=[3,1265], b_mid=132.5, BOOT_KM=56, tau2=800.0`, `166`-target monotonicity check within `H-ECM`), DF root (`<=2^{60.4663}` B), and `KNAP-2G` (`ADAPTIVE.md` §4): `Phi_tree<=0.538691<=0.60`, `E[runs/log]<=2.167743<=2.50`, `two_logs<=2^{77.487150902}` u (`two_dag=77.254016, two_boot_exp=74.742626, p_fail=0`).
+
+## 5. Itemized 15-Row Ledger (`bn254-gt-dlp`), FIX-U & Rational Gate
+
+|Row|Comp.|Decl.|Row|Comp.|Decl.|
+|---|---:|---:|---|---:|---:|
+|collection|80.975195357|80.975195358|misc|73.688387716|73.688387717|
+|chi_setup|65.712288000|65.712288000|fb|67.968810329|67.968810330|
+|la|75.131203546|75.131203547|split|73.248835305|73.248835306|
+|gen|72.455532141|72.455532142|gtree|61.958740291|61.958740291|
+|lists|75.680749143|75.680749144|cert|50.000001000|50.000001000|
+|two_logs|77.487150901|77.487150902|verify|11.000001000|11.000001000|
+|canon|74.658618634|74.658618635|wrapper|53.712288000|53.712288000|
+|sm|75.619578727|75.619578728|||
+|exp_run (sum 81.217624901)|81.217624900|81.217624902|E[W] claim|79.859173815|79.859173817|
+
+FIX-U: SZ `<=2.15350e-7` + split `<=2.16141e-12` + meter `t_run=2^{112}` `<=5.41480e-10` + MR `<=1.73473e-18` + group/boot/SM `<=1.31721e-62` + descent/storage/num `0.0` `=>` `success>=0.99999978>=0.999998`. Gate `K=7,194,244,577,235,879,602` (`K/2^{64}*0.999998>=0.39`, `(K-1)/2^{64}*0.999998<0.39`); `E[W]<=1+(K/2^{64})*2^{81.217624902}<=2^{79.859173817}` u.
+
+## 6. Declared Exploratory Heuristics
+
+- **H1/H2:** `rho_dB` + coprime-to-6 alpha (`-0.995,-0.946`), 167-class CRT, `ExactScore2D` (`scale=1/3, bstep=0.5, pad=0.270`, 2-stage `g`-SRT `(14,60.0)` `(-1.5,+2.0)` b), uniform `E_{12} cap JointVor` (`SE=0.001244`), 4,096-sample HT sectors (`S_b1a=0.711, RUNS_b1a=624, S_sc=0.711, S_b1b=0.810, RUNS_b1b=42.2`), 16-run 4,096-orbit HT `[44.0,64.0]` (`R_a=505.0, log2_V=92.810, C_LAT_LEAF=5.602`), Chebotarev `0.30/0.08/0.17/0.20`.
+- **H3/H-trim/H3-left:** 9-scale 4-cap (`0.000080/0.000079/7.75/1.00`, `C_UNIT_5=5.51`, `c_tail_z6=480.0`, `exc=0.295, W=22`); L-LA `N_l^sim<=7.0e-6 U'+6`, `K5 x 1.15`, `W_ROW=22.5`, `bw=(768,32)` (§7).
+- **H-SM/H-R/H-X (`RANK-BRIDGE.md` §1):** standard `exploratory-v1` STNFS/BW premises (trivial `chi`-isotypic `Cl[r]`, full `F_r`-ranks `4,1`; 1D kernel; Coppersmith/Kaltofen–Villard/Thomé generic `(X,Z)` controllability/observability, conditional `SZ<=2.15350e-7`).
+- **H5/H5-W/H-ECM/H-SEP/H-EB0..3 (`ADAPTIVE.md` §1):** `P(M=0|slot)<=max(0.001,(1+0.5*mu)^{-1})` (`Phi_tree<=0.538691`, `E[runs/log]<=2.167743`); `2.0*psurv512_hi`; `H-SEP>=0.60` (`166`-target monotonicity check *within* `H-ECM`); Gate-1 margin `2.8838`; `H-EB0-2G` (`C_1<=2^{1265}, C_2<=2^{800}`, matched ratios `0.5833` & `0.6324`, `part="boot_evidence"`: `u=-3` `0.7333` [`D2` `0.3666`], `u=5` `0.6546` [`D2` `0.3273`]; `4x` surv `->2^{79.882006}`); usable `>=1/2` (`1/4->2^{79.875259}`); pairs `<=2^{30}`; 3-SE means.
+- **H-PT (§8):** `kernels_pt.s` (`6/27/38`), `PT_ROWS=1.009, CANDS=1.029, EXTRA=0.006`, `PT_FB_EXC=0.047` (stress `0.04688` at `0.354%`), `PT_BUILD_IR`, `PT_CERT_IR`, host table & `DESC`.
+
+## 7. L-LA & Ablation (`part="ablation"`)
+
+L-LA (`ADAPTIVE.md` §3): `texc=6` trim -> `N_l^sim<=7.0e-6 U'+6<=2^{39.8532}` (`2^{27}` `6.622e-6`, `2^{28}` `6.071e-6`), `<=2^{12}` passes (`2^{28}` Ir/rel in `misc`).
+Ablation (`all_on=79.859173815`, `each_switch_lowers=True`): `v59_off=80.371230211`, `v58_off=80.172952821`, `v55_off=80.910810896`, `v54_off=81.064627777`, `v53_off=81.966670087`, `v52_off=82.125966499`, `v51_off=82.132406183`, `v50_off=80.231860204`, `C47_RPN_off=80.240566105`, `SECTORS_off=79.929659500`, `LISTS_LS64_off=80.069163556`, `EMIT7_off=80.136806023`, `PT_off=80.372692309`, `L_LA_off=81.348017199`.
+
+## 8. PT Tables (Levels 2..0) & `KNAP-2G` (`KERNELS.md` §5, `ADAPTIVE.md` §4)
+
+- **PT:** On `[2^{44.00},2^{64.00}]`, Bareiss `9/10->99/100` (`KAPPA=0.74`, `R_a=505.0>=504.62`) + `pt_cert` (C1–C3, `eps<=0.50%==DELTA`, `PT_G=2`; Thms A/B in `KERNELS.md` §5) splices to `E_0` tables else `level3_fallback`. Charge: `c_lat_use=5.602+0.047=5.649`/leaf (`0/4,096` `>0.50%`, `6/4,096` `>0.354%` Poisson `0.04688<=0.047`; `R_hat=5.4674+-0.0190`, `ht_run=5` `k_live=4` `pooled_bound=5.6010<=5.602`; `PT_BUILD_IR=2^{31.0}`, `PT_CERT_IR=131,072`, `PT_GLOBAL_IR=2^{40}` in `misc`; `lat_lll=0.187517`, `lat_b2=3.213979`).
+- **REPLAN & `KNAP-2G`:** `62`-row DP `plan59` on dense exact `cells[2..117]` + `2` bottom `[55.0,59.0]` nodes (`R_bot=68`, `jc=55.0`, `exc_crit=0.264511<0.295`, `surplus_u=0.000779`, `mu_min>=560.219`, `p0_max<=3.558e-3`, `Phi_tree<=0.538691<=0.60`, `E[runs/log]<=2.167743<=2.50`, `two_logs<=77.487151`); exact relaxed-row 2-gate DP `boot_gate_knapsack_2g` (`48` random + `7` exhaustive `ok=True`).
