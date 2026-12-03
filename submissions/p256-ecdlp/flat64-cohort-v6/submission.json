@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: flat64-cohort-v6 (zero-heuristic flat 64-bit grid72 cohort-pipelined 6-window LDEC with deadlock-free 3-channel bounded-FIFO schedulers, segment-local Efron-Stein, rank-1/rank-2 Lemma 3, and exact [-21,+9] real-value LDEC bounds)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, order r) and fresh independent algorithm coins, the classical cold attack flat64-cohort-v6 in proof.md and machine.md runs on standard flat 64-bit grid72 (N=2^72 scalar ARMv8.7-A +ls64+lse+rng nodes with 256B DC ZVA, idealized always-available uniform 64-bit random-word mrs Xd, rndr oracle matching classical-group-work-v2.json, event-driven transition-only ARMv8 WFE port wakeups, private flat 64-bit RAM <= 2^63.844021 B < 2^64 B per node including 17,920 B bounded 1-packet hardware FIFOs across 3 physically separate channels PORT_COL/PORT_ROW/PORT_YPIPE, zero custom bridge or remote atomics), succeeds with provable probability at least 0.39 (p_gate * lo_run >= 0.39 with exact 6-insn constant-time gate p_gate = K_gate/2^128 and lo_run >= 0.999978129624), and has total expected classical work at most 2^124.649422868405080 target-group-operation equivalents (exact reduced rational 3116235571710127/25000000000000, C=1,000 scalar AArch64 insts/unit, zero heuristics, zero Weil character sums, branchless strictly canonical [0,p) gfp_mul_p256/gfp_sqr_p256 and entry-canonicalized gfp_inv_p256 plus internal Montgomery-to-standard yY conversion in yprep_p256, exact ychain_batch_p256 5B-3 mul / 6B sub / B sqr / 1 inv accounting, pairwise-independent Phase-0 chains with charged 100% deterministic 2-pass radix-sort Sidon filter and unconditional 1st/2nd-moment survival bound, exact |E_good|-8 conditional law, complete rank-1/rank-2 2x2 determinant proof of Lemma 3 for same-step-pair collisions, direct R/2^192Z real-value deterministic [-21,+9] LDEC error envelope and expanded-cell preimage bounds covering 100% of approximate LDEC records including E_bad, strictly segment-local L_SEG=512*B_Y batching and (f,sigma_1)-conditioned Efron-Stein stopping-time conditional probing proof with zero-batch guards, assembled level-ordered deadlock-free bounded-FIFO 4-role schedulers (tx_row_sched_p256, tx_col_sched_p256, drain_tx_col_sched_p256, drain_tx_row_sched_p256, ypipe_tx_entry_p256, y_pipe_step_p256, drain_wait_p256) with exact deterministic Packet-Event Charging bound on every poll and WFE instruction, assembled count-aware end-of-group partial drain kernels with zero stale-tail retransmission, global zero-batch exclusion delta_zero_batch, bounded modular rejection T_REJ=16, strict finite every-run worst case <= 2^132.448208 units). Peak cluster memory is 78,185,280,214,133,440,393,073,706,088,361,795,518,464 bytes (<= 2^135.844021 B); preprocessing (Phase-0 mining, deterministic Sidon filter, 14 EiB DC ZVA zeroing, and 6-window table construction) is <= 2^119.746718 target-group-operation equivalents and is included in total work; nonuniform advice is 0 bytes (2^0 B). Exact no-LS64 sensitivity is 124.852473578305072 (+84.32 insts/inc). This is an analytical classical complexity bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "3116235571710127",
+        "denominator": "25000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "bwd_emit_p256.s",
+        "route_home_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-flat64-cohort-v6",
+      "source": "experiment.py",
+      "purpose": "Independently verify exact pure-Fraction certificate reproduction, assembly encoding audit (3,405 insns), strict [0,p) canonicalization of gfp_mul_p256/gfp_sqr_p256/gfp_inv_p256/yprep_p256 on adversarial boundary inputs including p-2^128 (sigma_neg=1) and lazy [p,2^256) operands, exact ychain_batch_p256(B) formula and per-lane slope, yprep_p256 internal yY conversion and table-builder bounds, concurrent multi-node MeshClusterSim execution over strict 1-packet bounded hardware FIFOs (17,920 B/node) verifying: (a) 3-node cohort Y-pipeline with simultaneous Hop-1/Hop-2 cross-traffic, (b) 4-node 2x2 adversarial all-to-all full-FIFO deadlock-freedom stress test across multiple scheduling quantums with real WFE sleeps, level-ordered preemption, count-aware partial drain over poisoned stale tails, exact collision recovery, and WFE_count <= TX+RX wakeup-bound verification, (c) deterministic 2-pass Sidon filter across all 8 violation topologies, (d) Lemma 3 Rank-1 (0 solutions on Sidon) and Rank-2 (exact 2/r^2 nonsingular solutions on X1+Y1=X2+Y2, X1'+Y1=X2'-Y2) verification on E/F_2003, (e) segment-local L_SEG=512*B_Y batching invariance for lazy Montgomery representatives, (f) 2-slot uncapped linear-probing order-invariance and monotonicity, (g) expanded-cell containment on P-256 E_bad boundary records, (h) zero-synthesis end-to-end 2-hop P-256 kernel wiring for sigma_1=+-1, 14 EiB umulh wrap-around and PROBE_CAP=128 truncation, constant-time 6-step gate_p256, exact R/2^192Z [-21,+9] LDEC error envelope, Theorem 1 carry pairing, RCB Alg 4/6 formulas, small-curve E/F_2003 trials, and 6 negative controls (including unscheduled 1-packet FIFO overflow rejection). Finite kernel and mathematical-property verification only; production success and work bounds are established analytically by proof.md and ledger.py.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261202,
+          "small_trials": 6
+        }
+      ]
+    }
+  ]
+}
