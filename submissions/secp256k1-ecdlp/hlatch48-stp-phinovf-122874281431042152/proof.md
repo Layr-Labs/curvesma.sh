@@ -1,0 +1,487 @@
+# 48-Byte `H_LATCH` `STP`, `PHIN_OVF` `DEFWLT`, 4-Strip L2/Schmidt `HH_INLINE`, `BT1`-Word-4 `ROWSG`, and `P1_3WIN` `(101, 101, 54)` Stored-Leaf Search on secp256k1 (122.874281431042152)
+
+## Claim
+
+For uniform unrestricted production secp256k1 ECDLP challenges `Q = [x]P` and fresh
+algorithm coins, this cold classical algorithm recovers `x` with probability at
+least `0.39` (`Q = O => x = 0`) at expected classical work at most
+`2^122.874281431042152` reference units (`C = 1,000` scalar AArch64 instructions per
+unit), exact rational `time_log2 = 15359285178880269/125000000000000` (`122.874281431042152`).
+This is `0.011037761474241` bits (`11.04 mbit`) below `122.885319192516393`, the board's current
+best (`e52fb5f3`, `soispoke`, in review; `22.77 mbit` below `8f3df51a`, `122.897053444563165`,
+`39.04 mbit` below `4ba1c1a0`, `122.913322309625779`, and `139.15 mbit` below `9eedf288`,
+`123.013427197172411`). Every claim here rests on the files of this package.
+
+Building directly on `e52fb5f3` (4-strip L2/Schmidt `HH_INLINE` `HB = 43` + `BT1` word-4 `ROWSG`
++ `(101, 101, 54)` `P1_3WIN` with six 1-EiB zero-latch `P1_W2` apertures + global `W = 115` `SQ_TBL`
++ direct lock-free `G -> H` `CASP`), the `-11.04 mbit` gain over `e52fb5f3` comes from two verified
+improvements, both implemented in the shipped AArch64 kernels and priced in `certificate.py`:
+- **48-byte local MMIO `H_LATCH` `STP` (`EMIT: 6 -> 5` insns/leaf, `H_HIT_DELTA: 9 -> 7`, `XEMIT_HOT: 19 -> 18`, `-10.87 mbit`):**
+  replaces the `1,024 TiB` `H_LATCH_NORM`/`H_LATCH_INV` decode apertures with a single **48-byte**
+  local MMIO register block `H_LATCH` at `[0x2000_0000_0000_0000, +48)` holding six 8-byte route-latch
+  register aliases (`+0/+16`: `h_d1 = w >> 20`, `+8/+40`: `h_d2 = w >> 20`, `+24`: `h_d2 = (~w) >> 20`,
+  `+32`: `h_d1 = (~w) >> 20`; `fabric.md` Section 2.1). Every leaf latches `(h_d1, h_d2)` in one `STP`
+  (`LJ0C`: `stp \a,\c,[x20]`; `SLH`: `stp \d,x0,[x20,#16]`; `SLV`: `stp x0,\b,[x20,#32]`, working
+  identically even when `STP` retires as two sequential 64-bit local stores on the blocking in-order
+  bridge, with zero 128-bit single-copy atomicity premise), cutting `EMIT` from `6` to **`5` insns/leaf**
+  (`EMIT_INC = 30`, `KEY_INC = 761/6`, exact `keys` CFG mean `1183/9` insns/inc = `-36` insns/Y = `-10.03 mbit`),
+  freeing `x1` and `x21` in `keys` to hoist `H_OVF_CUR` (`0x3200...`) and `H_OVF_BUF_END` (`0x3404...`)
+  into `hh_cold` (`H_HIT_DELTA: 9 -> 7`, `_OVF_PER_REC_MAX: 17.125 -> 15.125`, `-0.84 mbit`), and simplifying
+  Phase-0 `xemit_ovf` to `STP` (`8 + 16n` hot / `<= 8 + 17n` sat, `XEMIT_HOT = 18`).
+- **`PHIN_OVF`-weighted Row 21 `DEFWLT` (`-0.16 mbit`):**
+  applies the already-proved uniform slice-isolated `PHIN_OVF` conditional stopping bound (`lemmas.md`
+  Section 4.3) to the distinct-batch defective-pair term in `DEFWLT` (`2 * _WMAIN` instead of unweighted
+  `SG_FULL^2`, plus `F_(g-1)`-tower `_ps(SG)` on `JPATH * D_WLT`), cutting Row 21 by `10x` (`0.0125% -> 0.0012%`).
+
+Inherited pillars (all verified in full by this package's proofs, certificate, and kernels):
+0. **Exact L2 + Stepanov-Schmidt character-sum bounds (`D_LAB_SYM/2`, `PAIRM_L2`) & 4-strip `HH_INLINE` (`HB = 43`, `256 TiB/H`, `lemmas.md` Section 5):**
+   on secp256k1, `p == 1 (mod 3)` and `(-7)^((p-1)/3) != 1 (mod p)` (`c_no_root_x3p7`), so
+   `x^3 + 7 = 0` has zero roots in `F_p`, giving `m(v) = 1 + chi(v^3 + 7)` identically on `F_p` and
+   guaranteeing that `F_delta(v) = (v^3 + 7)((v + delta)^3 + 7)` is squarefree of degree 6 in
+   `F_p_bar[v]` for every `delta != 0`. Partitioning `R_M` into three integer-slope triangles gives
+   the elementary 2D Fourier L1-norm bound `||1_{R_M}^hat||_1 <= 6 * B_1^2` (`B_1 = 180 > ln p + 2`).
+   Together with Schmidt's elementary mixed character-sum bound (Schmidt 1976, Springer LNM 536,
+   Ch. II Thms 2C/2G):
+   - Each Lemma R boundary strip is a single cyclic interval in `M*x mod p`, cutting `D_LAB_SYM`
+     in half to `(3/(r - 1)) * sum b_i + D_LAB_HW_ERR <= 2^-9.6127` (`D_LAB_HW_ERR < 2^-97.3`, `-1.84 mbit`).
+   - Independent distinct-batch 131-bit bucket collisions satisfy `PAIRM_L2 < 1.01847 * 2^-131`
+     (`F_4 = 1037/1024`, Term II+III `< 2^-149.3`, boundary split `2*(3*D_WJ + D_LAB_SYM)*KB_C131`;
+     uniform slice-isolated `PHIN_OVF` pulls out of both Row 17 `_WMAIN` and `OVF_CHAIN_VISITS`).
+   - This lets `HH_INLINE` shrink from `HB = 44` (`512 TiB/H`, 2-strip) to **`HB = 43` (`256 TiB/H`,
+     4-strip `~p[61:19]` via `x4 = 0x3000_ffff_ffff_ffe0`)**, halving `ZERO_INIT` (`528 -> 272 TiB/H`,
+     `-4.88 mbit`) while also lowering Row 17 (`ovf_scan`) and reducing peak memory to `2^138.895302 B`.
+     `OVF_IH` checks both top bits `p[63:62]` (`tst x12, #0xc000000000000000; b.ne`, `OVF_INL_HIT = 10`,
+     Row 19 charges `4 * ELIST * 10`), and `HH_OVF` uses `~p[61:21]` (`lsr #18`, `HB_OVF = 41`, 4 siblings).
+1. **`BT1` word-4 `ROWSG` fusion (`leaf.s:373-402`, `secp_fe.s:tbldf_bt1`, `-12` insns/Y):**
+   `BT1` (`FAM = 31`, built by `tbldf_bt1` at `10 + 42*n` insns — faster than `tbldf`'s `4 + 52*n`)
+   stores `word 4 = umulh((d[63:13] << 13), C0)` in previously unused `+32..39 B` alongside words `0..3`
+   = `frac_e`. `BLK3F` reorders lookups `BT0 -> BT2 -> BT1` (`18` insns, zero `LD64B` register overlap)
+   so `x16 = word 4` survives untouched through `A4` directly into 100%-checked `ROWSG`, deleting
+   `umulh x10, \d, x4` (`7 -> 6` hot insns/call x `12`/Y = `-12` insns/Y, `BWD_INC = 31955/48`,
+   `16,004` insns over 24 inc vs `16,052` in `8f3df51a`). `E0R` relaxes from `[0, 1 + 2^-30]` to
+   `[0, 1 + 2^-18]` (`lemmas.md` Section 4.1), yielding **bit-identical** `ERRH`, `ERRL`, `WH = 315`,
+   `WL = 353`, and `NWIN = 2,604`.
+2. **Per-pool `P1_3WIN` `(101, 101, 54)` with six 1-EiB zero-latch `P1_W2` apertures (`leaf.s:317-336`, `fabric.md` Section 2.3):**
+   reshaping `P1` from `(103, 102, 51)` to `(101, 101, 54)` shrinks both `P1_W0` (`R = 37`, 2D `2^27 x 2^10`)
+   and bit-inverted `P1_W1` (`R = 37`, `bic x16, x16, x5, lsr #21`) to `8 TiB/bank` (**3x smaller build
+   and table footprint**, cutting Row 8 from `0.133%` to `0.0535%` of `E_run`) while placing the six
+   `54`-bit zero-latch `P1_W2` banks (`1 EiB` each, `bfi x17, x0, #6, #54`) at six disjoint 1-EiB
+   apertures `{0x1, 0x9, 0xa, 0xb, 0xc, 0xf} << 60`, moving `SQ_T2` to `[0x8400..., 0x8800...)`
+   (`eor x1, x1, #0x0400000000000000`, 1 insn) and `REQ_64B` to `0xd100_0000_0000_0000` (`< 15 EiB`),
+   with **zero extra hot instructions**.
+3. **Inherited core from `8f3df51a` and `4ba1c1a0`:**
+   global `W = 115` polarized 3-table squaring `SQ_TBL` (`48` insns using base-A64 `MSUB`, `SQ_T01` at
+   `[0x8000..., 0x8200...)`, `SQ_T2` at `[0x8400..., 0x8800...)`, `SQ_MADD_BAD < 2^-31.83`,
+   `SQ_ADC_BAD < 2^-63.41`, `D_WLT <= 2^-24.4754`, `D_M = 3,732`), direct lock-free `G -> H` `CASP`
+   (`EMIT = 5`, 48-byte `H_LATCH` `STP`, bit-0 ordinary `w2` tag, `LDADD #32`/`STADD #-32`
+   bounce-back, 16x-unrolled `ovf_scan` at `OVF_SCAN_REC = 65/8`, Phase-0 `xemit_ovf`/`ovf_scan_p0`/
+   `hh_ovf_clr` leaving `HH_INLINE` untouched), 32 per-`FAM` table latches + `latch_sq01`/`latch_sq2`,
+   `576`-B `EB` + `sp = Y_VIEW` in `keys` + `PHP1..5` (`KEY_INC = 761/6`, `PJ_MEAN = 83/108`), and
+   8x-unrolled `fwd`/`bwd` (`FWD_INC = 2585/48`, `BWD_INC = 31955/48`).
+
+All work across every processor is charged: cold initialization, Phase-0 `X`-pair mining, table
+construction across all `N_T` shared banks (including global `SQ_01`, `SQ_2`, `BT0`, `BT1`, and
+per-pool `P1 (101, 101, 54)`) and private tables, explicit `N_T`-wide table-build completion barrier,
+coins, arithmetic, direct `CASP` emissions, group-end `ovf_scan`, candidate verification, explicit
+scalar memory-fabric services (`MSG = 256`, `GEN_MUL = 912,688`), serialized generic wave tokens,
+exception ceilings, barriers, phase control, and output. Preprocessing is at most `2^116.5194` units
+(included in `E_run`), advice is zero, and peak reserved memory across all nodes, archive banks, shared
+table banks, and fabric switches is `648,114,927,834,730,741,899,962,054,602,797,909,412,384` bytes
+(`<= 2^138.895302 B < 2^142 B`).
+
+Summary figures (all produced directly by `certificate.py` and verified by `experiment.py`):
+- Gate (`route.s:gate`, `GATE_INSNS = 256`): `K_GATE = 132716708478811133833112255466059571471`,
+  `p_gate = K_GATE / 2^128 <= 0.390019352691428`.
+- Opened-run success lower bound: `lo_run >= 0.999950380176`; exact rational check
+  `p_gate * lo_run >= 39/100` (and `(K_GATE - 1)/2^128 * lo_run < 39/100`).
+- Opened-run expected work: `E_run <= 2^134.198449` instructions (`<= 2^124.232664`
+  units, `<= 40.0714` insns per full-horizon leaf at `Q1GD = 28,672,000,000,000`).
+- Total expected work: `E_total = 256 + p_gate * E_run <= 2^132.840066` instructions
+  (`<= 2^122.874281431042152` units).
+
+## 1. Lineage and Credits
+
+This submission builds directly on **`e52fb5f3`** (`soispoke`, `122.885319192516393`, 4-strip
+L2/Schmidt `HH_INLINE` `HB = 43` + `BT1` word-4 `ROWSG` + `(101, 101, 54)` `P1_3WIN` 1-EiB zero-latch),
+**`8f3df51a`** (`soispoke`, `122.897053444563165`, global `W = 115` polarized 3-table squaring `SQ_TBL`
++ `tbld_sq01`/`tbld_sq2`), **`4ba1c1a0`** (`soispoke`, `122.913322309625779`, direct lock-free `G -> H` `CASP` + 16x `ovf_scan`
++ 32 per-`FAM` latches + `BT FAM=(30,31)` + checked `ROWSG` + 8x `fwd`/`bwd`), and **`9eedf288`**
+(`soispoke`, `123.013427197172411`, `FAM`-in-address sub-apertures, global `BT`, per-pool `P1`,
+3-window two-class Eisenstein `B`/`C`, and integrated zero-synthesis builder-to-reader round-trip),
+which built on **`d3525e89`** (`aburan28`, `123.036075999253819`), **`33d00789`** (`soispoke`,
+`123.037576339062319`), **`a8c8101e`** (`trgarrett`, `123.133907809987990`), **`8cc64cb7`** (`bradcush`,
+`123.138763687151084`), **`8fff60c5`** (`GoForceX`, `123.148512898914260`), **`838b03f3`** (`soispoke`,
+`123.149554`), **`283cdacf`** (`soispoke`, `123.186563709484764`), and **`4e2d5241`** (`DeanMojo`,
+uniform 64-bit flat analytical address space `[0, 2^64)` per processor). Public status and earlier
+scores do not serve as mathematical premises.
+
+## 2. Analytical Machine Model, Premises, and Complete 64-Bit Flat Maps
+
+### 2.1 Explicit Machine Premises
+
+This is an **analytical machine entry** under `tracks/docs/COST_MODEL.md` ("work in scalar AArch64
+instruction equivalents, including arithmetic, loads/stores, addressing and control... Count other
+work on the same scalar 64-bit instruction basis... memory has no scalar contribution or
+tie-break"). We do **not** claim Armv9.6-A 56-bit physical hardware addressing on `G` or `H`.
+
+Disclosed premises:
+1. **Uniform 64-bit flat local address space `[0, 2^64)` per processor** (disclosed convention of
+   `4e2d5241`/`9eedf288`): only explicitly backed regions below count toward `PEAK_BYTES`; every
+   scalar load/store/atomic targeting a backed address or decode aperture in `[0, 2^64)` counts as
+   1 instruction. No VMSAv9-128 MMU, page tables, or stage-1 permission faults are used.
+2. **AArch64 ISA extensions** (verified by `kernels/a64.py` and independently assembled by LLVM 23.1.3
+   `llvm-mc` across all 69 expanded units): base AArch64 scalar integer instructions (including `UBFIZ`
+   and `ADR`), `FEAT_LSE` (`CASP`, `LDADD`, `STADD`, `STADDL`, `SWP`), `FEAT_LRCPC2` (`STLUR`),
+   `FEAT_LS64` (`LD64B`/`ST64B`, restricted to 64-byte-aligned backed addresses and even base registers
+   `<= 22`), `DC ZVA` (2,048-byte zeroing granule on `H`), `FEAT_RNG` (`RNDR`), `FEAT_CMPBR`
+   (`CBHS`/`CBHI`/`CBEQ`), `DSB SY`, and `WFE`/event wake semantics without spurious unrelated wakeups.
+3. **Explicit 90-bit scalar memory fabric with AXI5 remote atomics (`fabric.md`):** 22 full 16-ary
+   levels plus a 4-port root (`ID_WIDTH <= 94`) of PULP `axi_mux`/`axi_demux` (`AtopSupport = 1`,
+   `MaxTrans = 1`, `MaxWTrans = 1`) fronted by a blocking single-outstanding CPU-to-decode bridge,
+   carrying 90-bit tags `(role[1:0], index[87:0])` (`G = 0`, `H = 2`, `B = 3`), supporting AXI5
+   `AtomicCompare` (128-bit `CASP` into `HH_INLINE`) and `AtomicLoad`/`AtomicStore` (64-bit
+   `LDADD #32` / `STADD #-32` into `H_OVF_CUR`), with Normal Non-Cacheable PoC serialization at `H`
+   plus `DSB SY` and the global group-end `BARRIER` (`fabric.md` Section 2.1). Generic messages use
+   a pure-AArch64 `SWP` `INBOX_LOCK` (`generic.s`) and serialized `GO`/`DONE` wave tokens.
+4. **Heuristic / randomness premises:** uniform secp256k1 challenge `Q = [x]P` and independent fresh
+   `RNDR` coins; finite experiments in `experiment.py` check assembly, LLVM digests, three-window
+   arithmetic, exact EC labels, direct-home `CASP`/`ovf_scan`, all 6 adversarial boundary tests
+   (including sequential `G1 -> G2` `CASP` winner/loser + `ovf_scan` resolution, `H_OVF_CUR`
+   bounce-back, and `k = 1` vs `k = 2^35 + 1` bit-0 tag round-trips), interleaved 2-sender `generic.s`
+   `INBOX_LOCK` mutual exclusion, table builds, and map disjointness, never production runtime or RTL.
+5. **Shared read-only table banks (`T_APERTURE`, `SQ_T01`, `SQ_T2`, `P1_W2_AP_0..5`) and per-`FAM` / `SQ` route latches (`fabric.md` Section 2.3, Section 3.4):**
+   `[2^62, 2^63)` on `G` is partitioned by `FAM = a[61:57]` into 32 sub-apertures of 128 PiB with
+   32 private 64-bit route latches `latch[0..31]` (`256 B/G`); `[0x8000..., 0x8200...)` (`SQ_T01`)
+   and `[0x8400..., 0x8800...)` (`SQ_T2`) hold dedicated latches `latch_sq01`, `latch_sq2` (`16 B/G`,
+   all in `FABRIC_BYTES`); and the six zero-latch `P1_W2` banks (`1 EiB` each) map directly to
+   1-EiB slots `{0x1, 0x9, 0xa, 0xb, 0xc, 0xf} << 60`. There are `N_T = 3,626,851,308,870,577,145,610,240`
+   (`2^81.5850`) passive table banks (`N_T_LARGE` 128-PiB banks, `N_T_W0 = 6 * 2^78` 8-TiB `P1` W0 banks,
+   `N_T_W1 = 6 * 2^78` 8-TiB `P1` W1 banks, `N_T_W2 = 98,304` 1-EiB `P1` W2 banks, `N_T_SQ01 = 2^64`
+   128-PiB `SQ_01` banks, and `N_T_SQ2 = 2^64` 256-PiB `SQ_2` banks), all disjoint from `B` inside the
+   88-bit role-`B` index space (`< 2^88`), built by counted builders (`tbldk`/`tbld_p1`/`tbld_sq01`/
+   `tbld_sq2`/`tbld`/`tbldf`/`tbldf_bt1`) on `T`'s 64-KiB `builder_stack` followed by `DSB SY` and
+   `T_BUILD_BARRIER`. As in `8f3df51a`/`4ba1c1a0`/`9eedf288`, reads are priced as counted scalar loads
+   and latch stores with no timing, bandwidth, or contention modeled beyond the instruction count.
+
+### 2.2 Backed Data and Service Maps
+
+Exact intervals from `certificate.py` (every end exclusive; non-RAM decode aliases `POOLREG`,
+`YVIEW`, `H_LATCH` (48 B), `H_HH_APERTURE`, `H_OVF_CUR_APERTURE`, `H_OVF_BUF_APERTURE`,
+`T_APERTURE`, `SQ_T01_APERTURE`, `SQ_T2_APERTURE`, and `P1_W2_AP_0..5` are checked pairwise disjoint
+and disjoint from every backed region by `c_service_decode`). Each role
+also carries a conservative `PROGRAM_BYTES + 2 MiB` reserve beyond its interval sum. There is no
+relay role `R` (`N_REL = 0`).
+
+**B**: 4,611,686,020,628,348,928 charged bytes per endpoint.
+
+| Region | Begin | End | Backed bytes |
+|---|---:|---:|---:|
+| `B_DATA` | `0x0` | `0x4000000000000000` | 4,611,686,018,427,387,904 |
+| `B_META` | `0x4000000000000000` | `0x4000000080000000` | 2,147,483,648 |
+| `B_INBOX` | `0x4000000100000000` | `0x4000000101000000` | 16,777,216 |
+| `B_CTRL` | `0x4000000200000000` | `0x4000000201000000` | 16,777,216 |
+| `B_CODE_GENERIC` | `0x4000000400000000` | `0x4000000401000000` | 16,777,216 |
+
+**G**: 2,151,076,652,211,636,768 charged bytes per endpoint.
+
+| Region | Begin | End | Backed bytes |
+|---|---:|---:|---:|
+| `BT2_26_PRIV` | `0x0` | `0x100000000` | 4,294,967,296 |
+| `YR` | `0x200000000000` | `0x210000000000` | 1,099,511,627,776 |
+| `G34_CTRL_MMIO` | `0x220000000000` | `0x260000000000` | 4,398,046,511,104 |
+| `YQ_YVIEW` | `0x27ffffffffc0` | `0x281080000000` | 70,866,960,448 |
+| `EB` | `0x2a0000000000` | `0x2a2000000000` | 137,438,953,472 |
+| `CN` | `0x540000000000` | `0x6d8ee18000000` | 1,835,008,000,000,000 |
+| `CNM` | `0x8000000000000` | `0x85a995c000000` | 99,614,720,000,000 |
+| `F_W0_PRIV` | `0x800000000000000` | `0x820000000000000` | 9,007,199,254,740,992 |
+| `FWD_W0_LINE0` | `0x880000000000000` | `0x888000000000000` | 2,251,799,813,685,248 |
+| `FWD_W0_LINE1` | `0x8a0000000000000` | `0x8a8000000000000` | 2,251,799,813,685,248 |
+| `G_BATCH_META` | `0xd000000000000000` | `0xd0034418878601a0` | 919,297,073,742,240 |
+| `REQ_CURSOR_MONITOR` | `0xd0fffffffffff800` | `0xd100000000000000` | 2,048 |
+| `REQ_64B` | `0xd100000000000000` | `0xeea0000000000040` | 2,134,706,223,373,615,168 |
+
+**H**: 2,094,019,919,241,216 charged bytes per endpoint (`2^50.8952 B`).
+
+| Region | Begin | End | Backed bytes |
+|---|---:|---:|---:|
+| `H_CTRL_CODE` | `0x10000` | `0x1010000` | 16,777,216 |
+| `H_GENERIC` | `0x7ffffffe000000` | `0x7ffffffe200000` | 2,097,152 |
+| `H_SP_HDR` | `0x7ffffffff00000` | `0x80000000000000` | 1,048,576 |
+| `HH_INLINE` | `0x3000000000000000` | `0x3001000000000000` | 281,474,976,710,656 |
+| `H_OVF_CUR` | `0x3200000000000000` | `0x3200000000001000` | 4,096 |
+| `R2_OVERFLOW` | `0x3400000000000000` | `0x3404000000000000` | 1,125,899,906,842,624 |
+| `H_HCC_CAND` | `0x4000000000000000` | `0x4000608000105000` | 106,102,873,149,440 |
+| `HH_OVF` | `0x4200000000000000` | `0x4200100000000000` | 17,592,186,044,416 |
+| `NX_OVF` | `0xffa0000000000000` | `0xffa2000000000000` | 562,949,953,421,312 |
+
+**T**: Large 128-PiB bank (`FAM = 30` exemplar): `144,115,188,097,875,968 B` (`T_BYTES`);
+`P1` W0 8-TiB bank (`FAM in {2,5,8,11,14,17}`): `8,796,115,042,304 B` (`T_W0_BYTES`);
+`P1` W1 8-TiB bank (`FAM in {3,6,9,12,15,18}`): `8,796,115,042,304 B` (`T_W1_BYTES`);
+`P1` W2 1-EiB bank (`P1_W2_AP_0..5`): `1,152,921,504,628,867,072 B` (`T_W2_BYTES`);
+global `SQ_01` 128-PiB bank (`[0x8000..., 0x8200...)`): `144,115,188,097,875,968 B` (`T_SQ01_BYTES`);
+global `SQ_2` 256-PiB bank (`[0x8400..., 0x8800...)`): `288,230,376,173,731,840 B` (`T_SQ2_BYTES`).
+All 30 `FAM` maps (`T_BANK_REGIONS(FAM)`), `T_SQ01_MEM_REGIONS`, `T_SQ2_MEM_REGIONS`, `T`'s `builder_stack`
+(`[0x800000, 0x810000)`) and `builder_scratch` (`[0x810000, 0x820000)`), and `G`'s `builder_stack`
+are checked backed and disjoint by `certificate.py`.
+
+Population: `2^58` arithmetic `G` + 1 controller, `N_REL = 0`, `N_HOME = 2^88` homes, `2^58`
+archive banks `B`, `N_T_LARGE = 36,956,538,542,202,290,176`, `N_T_W0 = 6 * 2^78`, `N_T_W1 = 6 * 2^78`,
+`N_T_W2 = 98,304`, `N_T_SQ01 = 2^64`, `N_T_SQ2 = 2^64` (`N_T = 3,626,851,308,870,577,145,610,240`).
+Total peak memory is `648,114,927,834,730,741,899,962,054,602,797,909,412,384` bytes (`<= 2^138.895302 < 2^142`,
+dominated by `N_HOME * H_BYTES = 2^138.8952 B`; total `T` memory is `2^125.0878 B`, `FABRIC_BYTES = 2^108.3388 B`).
+
+## 3. Three-Window Kernels, Direct-Home Atomics, and Measured Instruction Counts
+
+### 3.1 Three-Window Decompositions (`SQ_TBL`, `BT`, `P1`, `E`/`G`, `F`/`fwd`)
+
+All five decompositions are verified across 5,000 random 256-bit vectors in `experiment.py` and
+end-to-end on 144 real secp256k1 leaves:
+0. **`SQ_TBL` (`kernels/leaf.s:144-193`, 48 instructions; runs once per incidence in `P1_3WIN`):**
+   decomposes 256-bit `z = (z_0, z_1, z_2, z_3)` into `z = c + 2^26*a + 2^141*b` (`c = z[25:0] < 2^26`,
+   `a = z[140:26] < 2^115`, `b = z[255:141] < 2^115`, `s = a + b < 2^116`):
+   - `T_0[a]` and `T_1[b]` via two 64-B `LD64B` reads from `SQ_T01 [0x8000..., 0x8200...)` (bank =
+     `a[63:0]` / `b[63:0]` via `latch_sq01`, row = `a[114:64]` / `b[114:64]`), keeping `T_0[a]` in
+     `x16..x19` and `T_1[b]` in `x24..x27` and accumulating `T_0[a] + T_1[b]` before loading `T_2[s]`.
+   - `T_2[s]` via one 64-B `LD64B` read from `SQ_T2 [0x8400..., 0x8800...)` (bank = `s[63:0]` via
+     `latch_sq2`, row = `s[115:64]`, toggled via `eor x1, x1, #0x0400000000000000`).
+   - Adds `2*c*z` (`mul`/`umulh` + 3 `madd`s) into `(x20, x6, x5, x2, x0)` (`x20 <= 2^27 + 2`), then
+     folds `delta = (x20 + 2^20)*C0 - c^2` (`add x20, x20, #0x100000; mul x20, x20, x4; msub x20, x12, x12, x20`,
+     unconditionally `0 < delta < 2^60`) into `(x2, x0)` via `adds/adc`.
+1. **`BLK3F` (`kernels/leaf.s:373-389`, 18 instructions) + `ROWSG` (`leaf.s:390-402`, 6 hot insns):**
+   decomposes `w = (a, q, c, d)` into `(115, 115, 26)` in order `BT0 -> BT2 -> BT1`:
+   - Computes `BT1` address `bic x10, x7, \d, lsr #7` (`FAM = 31`, `x7 = 0x7fffffffffffffc0`), toggles
+     `eor x8, x10, #0x0200000000000000` (`FAM = 30`), reads `BT0` (`bfi x8, \a, #6, #51; str \q, [x8]; ld64b x20, [x8]`)
+     and `BT2` (`extr x8, \d, \a, #51; ubfiz x8, x8, #6, #26; ld64b x12, [x8]`), sums into `x24..27`,
+     then reads `BT1` last (`str \c, [x10]; ld64b x12, [x10]; A4 x12, x13, x14, x15`) so `x16` holds
+     `BT1` word 4 = `umulh((d[63:13] << 13), C0)` untouched for checked `ROWSG` (`adds \a, \a, x16; b.lo 9f; ...`,
+     deleting `umulh x10, \d, x4` for `-12` insns/Y).
+2. **`P1_3WIN` (`kernels/leaf.s:317-363`):**
+   loads three bases from `e+344..360` (`W1` pre-masked with `(2^37 - 1) << 6`, `W2` = `P1_W2_AP_LO[j]`)
+   and decomposes `z^2 = (x0, x2, x5, x6)` into `(101, 101, 54)`:
+   - Window 0 (`R = 37` 2D rows `2^27 x 2^10`, `8 TiB/bank`): `extr x1, x5, x0, #54; bfi x15, x1, #6, #37; str x2, [x15]; ld64b x22, [x15]`.
+   - Window 1 (`R = 37` bit-inverted physical rows `~x5[63:27]`, `8 TiB/bank`): `bic x16, x16, x5, lsr #21; str x6, [x16]; ld64b x18, [x16]`.
+   - Window 2 (`54`-bit single `1-EiB` bank at `P1_W2_AP_LO[j]`, zero latch store): `bfi x17, x0, #6, #54; ld64b x18, [x17]`.
+   Carry counters `x2 <= 2` (`c3`: `w = 3`) and `x0 <= 3` (`bc`: `w = 4`) are verified in `bank_checks.py`.
+3. **`E`, `G` `(86, 85, 85)` and `F`, `fwd` `(45, 89, 89)` (`JK`, `LKP6_PAIR`, `LK1`, `OFFS3_86`, `OFF3FF`):**
+   32 per-`FAM` route latches `latch[0..31]` keep every `Y`-dependent bank latched across interleaved
+   table passes, removing 6 redundant latch stores per `Y`. `OFFS3_86` (19 insns) and `OFF3FF` (33 insns)
+   keep `YR_WORDS_NEW = 71` insns/Y.
+4. **Two-class Eisenstein `K'` pick (`eisr3`, 43 insns):**
+   classes `B` (54 cells) and `C` (48 cells), `KSEL_BUILD = 1,044,480`, verified cell-by-cell in
+   `certificate.py` and `table_check.py`.
+
+### 3.2 Direct Lock-Free `G -> H` `CASP`, `ovf_scan`, and Direct `H <-> G` Protocol
+
+- **171-bit `(26, 19, 20, 20)` labels and bit-0 ordinary `w2` tag:** `d1 = L_hat(v)[63:20]` (44b),
+  `d2 = L_hat(u)[63:20]` (44b), `p[63:19] = H_hat(u)[63:19]` (45b; `~p[61:19]` indexes 43-bit
+  `HH_INLINE` merging four horizontal strips `p[63:62] in {0, 1, 2, 3}`, and `~p[61:21]` indexes 41-bit
+  `HH_OVF`), `q[63:26] = H_hat(v)[63:26]` (38b). `keys` sets **bit 0** of `x2` (`orr x2, x2, #1`)
+  so `(w2, w3)` is strictly nonzero even at `g = 0, k = 1` while preserving bit 63 = bit 35 of `k - 1`;
+  `reqh` extracts `c, m` via `ubfx` and packs `[1, H_lo, H_hi, w2, w3, reply_va]` so `dlvq` stores
+  `[H_lo, H_hi, w2, w3, reply_va]` into `REQ_64B` (`0xd100...`) and `sendh` reads `(H_lo, H_hi, reply_va)`
+  exclusively from `REQ_64B`.
+- **48-byte `H_LATCH` `STP` + `EM_NL` (`leaf.s:806-852`) and 16x-unrolled `ovf_scan` (`route.s:336-510`):**
+  hot `CASP` emission takes `EMIT = 5` insns/leaf (`stp` into 48-B `H_LATCH` + `bic/casp/cbnz/stp`);
+  hoisted cold `CASP` hit takes `+H_HIT_DELTA = 7` insns normal (`+8` saturated, using hoisted
+  `x1 = H_OVF_CUR` and `x21 = H_OVF_BUF_END` with `LDADD #32`, `cbhs`, and `movn x0, #31; stadd x0, [x1]`
+  bounce-back preventing 64-bit wrap). End-of-group 16x-unrolled `ovf_scan` uses `FEAT_CMPBR`
+  `cbhi x20, x12` (`x20 = 1 << 26`) at `OVF_SCAN_REC = 65/8 = 8.125` insns/rec marginal
+  (`OVF_SCAN_GRP = 180`), checking `HH_INLINE[~p[61:19]]` (`OVF_IH = 10` verifies both top bits
+  `p[63:62]` via `tst x12, #0xc000000000000000; b.ne`) and chaining into `HH_OVF[~p[61:21]]`
+  (`OVF_CHAIN_VISIT = 8`, `OVF_VER = 3`, `OVF_LS1 = 7`).
+- **Phase-0 isolation (`xemit_ovf`, `ovf_scan_p0`, `hh_ovf_clr`, `yhome_reset`) and `pfilt`/`psel`/`ptick`:**
+  `xemit_ovf` (`8 + 16n` hot / `<= 8 + 17n` with `STADD #-32` bounce-back `<= 18n` for `n = 32,736`,
+  plus `NBATCH_MINE * 8` fixed call overhead) writes only to `R2_OVERFLOW` (`HH_INLINE` untouched);
+  `ovf_scan_p0` (`OVF_P0_REC = 6`) scans `HH_OVF` only; `pfilt` (`<= 49` insns), callback-safe `ptick`
+  (loop state in `x19..x29` with `x20` as output cursor, preserving full 88-bit home IDs -> 90-bit return routes `(H_lo, (2 << 24) | H_hi)`,
+  `PF_CAND = 287`), and `psel` (`PSEL_STATIC_CEILING = 260,281 <= PSEL_POOL = 295,168`) select the pools; `hh_ovf_clr`
+  (`HH_OVF_CLR_REC = 6`) + `yhome_reset` (`H_RESET_INIT = 20`) restore clean state before Phase 1.
+- **128-bit cumulative fixup meter (`ytransport.s:ychunk`):** `DELTA_F = 2^100`, `FIX_BATCH = 54*CH`
+  (checked `ROWSG`), stop guard `DELTA_F - 2*FIX_BATCH`, `METER_CHUNK = 15`, `d_f <= 2^-50.9533`.
+
+### 3.3 Exact Measured vs. Charged Kernel Counts (`experiment.py`)
+
+| Kernel / Operation | Measured (AArch64 sim) | Charged in `certificate.py` | Slack |
+| --- | ---: | ---: | ---: |
+| `fwd` (4 Ys = 24 inc, 0 fixups; 8x unroll) | `1,310` | `1,310` (`FWD_INC = 2585/48`) | `0` |
+| `bwd` (4 Ys = 24 inc, 0 fixups; `SQ_TBL`, `BT1`-w4 `ROWSG`) | `16,004` | `16,004` (`BWD_INC = 31955/48`; `8f3df51a`: `16,052`) | `0` |
+| `keys` (4 Ys = 24 inc, 144 leaves, 0 hits) | `3,180` | `<= 3,501` (worst-case `JPATH`; exact CFG mean `1183/9`/inc = `KEY_INC(761/6) + 6*83/108`, `KEY_FIX = 25`) | `+321` |
+| 48-B `H_LATCH` `STP` + `EM_NL` hot `CASP` emission | `5` / leaf | `EMIT = 5` (`EMIT_INC = 30`) | `0` |
+| `hh_cold` hoisted `CASP`-hit overflow delta (normal / sat) | `7` / `8` | `H_HIT_DELTA = 7` (`+1` sat in `W_DET_MAX`) | `0` |
+| `ovf_scan` marginal (64 vs 128 recs, 16x `cbhi`) | `65/8` (`8.125`) | `OVF_SCAN_REC = 65/8` (`OVF_SCAN_GRP = 180`) | `0` |
+| `ovf_chain` visit / `p`-check / emit / `OVF_IH` | `<= 8 / 3 / 7 / 10` | `OVF_CHAIN_VISIT = 8`, `OVF_VER = 3`, `OVF_LS1 = 7`, `OVF_INL_HIT = 10` | `0` |
+| Phase-0 `xemit_ovf` (per point, hot / sat) | `16` / `17` | `XEMIT_HOT = 18` (+ `NBATCH_MINE * 8` fixed) | `>= +1` |
+| Phase-0 `ovf_scan_p0` / `hh_ovf_clr` (per rec) | `6 / 6` | `OVF_P0_REC = 6` / `HH_OVF_CLR_REC = 6` | `0` |
+| `zero16384` pass (512 `DC ZVA`, 1 MiB) | `1,026` | `ZERO_PASS = 1,026` | `0` |
+| `ychunk` 128-bit meter inline overhead | `15` | `15` (`METER_CHUNK`) | `0` |
+| `pfilt` + `ptick` (mining candidate, passing, AAPCS64-safe) | `<= 49 + 17 + 13` | `PF_CAND = 79 + 2*104 = 287` | `0` |
+| `psel` 1,024 reports (static ceiling / fixture) | `<= 260,281` / `199,541` | `PSEL_POOL = 295,168` | `+34,887` |
+| `OFFS3_86` / `OFF3FF` / `OFFS3_86` (`Y` table words) | `19 / 33 / 19` | `YR_WORDS_NEW = 71` (`YR_BLK = 62,381`) | `0` |
+| `tbldk` bank of `n` rows (`E`, `G`, `F`) | `4,268 + 745 n` | `4,268 + 745 n` | `0` |
+| `tbld_p1` 8x-unrolled branchless (`outer==1` or `inner8>=34`) | `<= 46 + (163/8) n` | `46 + (163/8) n` | `0` |
+| `tbld_sq01` / `tbld_sq2` 8x-unrolled 2nd-order finite-diff | `33 + (153/4) n`; `23 + (81/4) n` | `33 + (153/4) n`; `23 + (81/4) n` | `0` |
+| `tbld` (`fwd`, 4v) / `tbldf` (`BT0`/`BT2`) / `tbldf_bt1` (`BT1`) | `48 + 80 n`; `4 + 52 n`; `10 + 42 n` | `52 + 400 n`; `4 + 52 n`; `10 + 42 n` | `+4 + 320 n`; `0`; `0` |
+| Full LLVM-assembled variants (69/69 exit 0) + analytic | `217,688 + 262,144 = 479,832 B` | `1,048,576 B` (`PROGRAM_BYTES`) | `+568,744 B` |
+
+### 3.4 Shared Table Banks (`T` endpoints): Inventory, Traffic, Build and Memory
+
+**Inventory** (`certificate.py: T_SPEC`, independently verified in `numeric_check.py`):
+
+| table | scope | windows (bits) | row B | bank size | builder, cost/row | total banks |
+|---|---|---|---:|---:|---|---:|
+| `BT0` (`FAM = 30`) | global (1 copy) | `115` (`R = 51`) | 64 | 128 PiB | `tbldf`: 52 | `2^64` |
+| `BT1` (`FAM = 31`, inv + word 4) | global (1 copy) | `115` (`R = 51`, inv) | 64 | 128 PiB | `tbldf_bt1`: 42 | `2^64` |
+| `BT` W2 (`BT2_26_PRIV`) | private `[0, 4 GiB)` | `26` (`2^13` x `2^13`) | 64 | 4 GiB | `tbldf`: 52 | private |
+| `SQ_01` (`SQ_T01` `[0x8000..., 0x8200...)`) | global (1 copy) | `115` (`R = 51`, bank `x[63:0]`) | 64 | 128 PiB | `tbld_sq01`: `153/4` | `2^64` |
+| `SQ_2` (`SQ_T2` `[0x8400..., 0x8800...)`) | global (1 copy) | `116` (`R = 52`, bank `s[63:0]`) | 64 | 256 PiB | `tbld_sq2`: `81/4` | `2^64` |
+| `P1` W0 (6 x `X_j`) | per-pool (`2^14`) | `101` (`R = 37`, 2D `2^27 x 2^10`) | 64 | 8 TiB | `tbld_p1`: `163/8` | `6 * 2^78` |
+| `P1` W1 (6 x `X_j`) | per-pool (`2^14`) | `101` (`R = 37`, inv rows) | 64 | 8 TiB | `tbld_p1`: `163/8` | `6 * 2^78` |
+| `P1` W2 (6 x `X_j`, `P1_W2_AP_0..5`) | per-pool (`2^14`) | `54` (`R = 54`, 0-latch) | 64 | 1 EiB | `tbld_p1`: `163/8` | `6 * 2^14` |
+| `E`, `G` | per-pool (`2^14`) | `86, 85, 85` (`R = 49`) | 256 | 128 PiB | `tbldk`: 745 | `2 * 2^52` |
+| `F` W1, W2 | per-pool (`2^14`) | `89, 89` (`R = 49`; W0 priv) | 256 | 128 PiB | `tbldk`: 745 | `2^55` |
+| `fwd` W1, W2 | per-pool (`2^14`) | `89, 89` (`R = 50`; W0 priv) | 128 | 128 PiB | `tbld` (4v): 80 (chg 400) | `2^54` |
+
+Total endpoints: `N_T_LARGE = 36,956,538,542,202,290,176` (`2^65.0025`), `N_T_W0 = 6 * 2^78`,
+`N_T_W1 = 6 * 2^78`, `N_T_W2 = 98,304`, `N_T_SQ01 = 2^64`, `N_T_SQ2 = 2^64`,
+`N_T = 3,626,851,308,870,577,145,610,240` (`2^81.5850`). All 30 `FAM` ids plus `SQ_01` and `SQ_2`
+map to pairwise-disjoint 88-bit role-`B` indices (`< 2^88`, `fabric.md` Section 1).
+
+**Frame words.** `ENTRY_X = 18 + 12 + 8 = 38` (Row 7) covers the per-`X_j` bases (`e+344`, `+352` with
+bit-invert mask `(2^37 - 1) << 6`, `+360` = `P1_W2_AP_LO[j]`), `C0` at `e+376` (`j = 0`), plus the
+static `KFC` copy at `e+544..575` of each `576`-B `EB` entry (`t_entry` writes both the table pointers
+and the 4-word `KFC` copy in AArch64 assembly in 69 insns per 6 entries `<= 120` charged). `OFFS3_86`
+and `OFF3FF` write the exact 22 `Y`-frame words (`YFRAME_DOC`) verified over 200 random vectors.
+
+**Aperture traffic (24 incidences = 4 `Y`s, executed by `experiment.py`):**
+
+| table | route stores | `LD64B` |
+|---|---:|---:|
+| `BT` | 96 | 96 |
+| `P1` | 48 | 72 |
+| `SQ_01` | 48 | 48 |
+| `SQ_2` | 24 | 24 |
+| `E`, `G`, `F` (in `JK`) | 32 | 128 |
+| `fwd` | 8 | 16 |
+| all | 256 | 384 |
+
+That is `16` aperture `LD64B` and `10.67` route stores per incidence (`1,024` aperture payload bytes/inc,
+plus 2 private `BT2_26_PRIV` loads/inc). Over the full horizon the apertures serve at most
+`2^130.2890` `LD64B`. Remainder tables `FWD_REM = (0, 323, 647, 969, 1293, 1615, 1939, 2261)` and
+`BWD_REM = (0, 3997, 7991, 11985, 15979, 19973, 23967, 27961)` match the executed 1- through 9-`Y`
+runs to the exact instruction. A premium of `k` extra instructions per aperture `LD64B` would raise
+the bound by about `0.025` bit per unit of `k`.
+
+**Build and barrier.** `table_check.py` verifies `tbldk`, `tbld_p1`, `tbld_sq01`, `tbld_sq2` (including
+exact wraparound `v + d == p` and `d + step2 == p`, edge-max inputs, and high bank `2^64 - 1`), `tbld`,
+`tbldf`, and `tbldf_bt1` (verifying words `0..4` including `word 4 = umulh(d_hi, C0)` at `10 + 42*n` insns)
+inside bounded bank intervals on `T`'s 64-KiB `builder_stack`. `bank_checks.py` runs an integrated
+zero-synthesis builder-to-reader sparse-memory round-trip (`1 Y x 6 X = 36` leaves) with strict
+`P1_W2` 1-EiB zero-latch isolation: every shared aperture row (including `BT1` word 4 via `tbldf_bt1`,
+`P1_W2` via `tbld_p1`, and `SQ_01`/`SQ_2`) and private row accessed by `fwd`/`bwd`/`keys` is populated
+solely by executing the AArch64 builders with explicit write-provenance checks, all `36/36` EC labels
+match, and negative controls confirm immediate rejection on perturbed `BT1` word 4, omitted zero stores,
+stripped-`FAM` seed pointers, missing `BT`/`SQ_01` banks, and missing private words. Rows 8 and 9 charge
+all builds (`2^123.7071` total, including `P1` at `2^122.9337` = `0.0403%` of `E_run`, global
+`SQ_01 + SQ_2` at `2^121.2993`, global `BT` at `2^121.5546`, `BT2_PRIV_BUILD` at `2^89.8074`,
+`NODES * XTBLD_PRIV` at `2^113.1612`, `N_T * T_NODE` at `2^106.0935`, and `T_BUILD_BARRIER = 2^93.5009`).
+
+## 4. Complete 27-Row Expected Work Accounting
+
+All 27 rows of `E_run` are summed in exact rationals by `certificate.py` over `G = 45,000` groups
+(`m_g = floor(Q1GD * (g/45000)^(24/32))`, `Q1GD = 28,672,000,000,000`), with `MSG = 256`,
+`GEN_MUL = 912,688`, `CHAIN_ADD = 24,485`, six `RESOLVE_RESERVE = 2^21`, six `REQ_RESERVE = 4,096`,
+and `PAIR_INVERSE_EXC_WORK = 36,561,009,989,258,261,156,951,585`:
+
+| Row | Component | `log2(insns)` upper | Share of `E_run` |
+| --- | --- | ---: | ---: |
+| 1 | Cold node init + program delivery (`MSG = 256`), `ksel` derivation (`KSEL_BUILD = 1,044,480`) | `114.4263` | `0.0001%` |
+| 2 | Initial `R_g` (`GEN_MUL = 912,688`) | `77.7998` | `0.0000%` |
+| 3 | Group & setup messages (`MSG = 256`) | `112.4577` | `0.0000%` |
+| 4 | Phase-0 `X`-pair mining (`xemit_ovf`, `ovf_scan_p0`, `hh_ovf_clr`, `GENERIC_WAVE_MINE`, `PF_CAND = 287`, `PSEL_POOL = 295,168`) | `123.0638` | `0.0445%` |
+| 5 | Phase 1-3 coin scalars | `100.2897` | `0.0000%` |
+| 6 | Selected `X` setup (`MX = 6`) | `77.5850` | `0.0000%` |
+| 7 | `EB` entry `X` & headers (`576`-B `EB`, `ENTRY_X = 38`) | `87.8329` | `0.0000%` |
+| 8 | Table construction: private `F`/`fwd` W0, shared `E`/`G`/`F`/`P1 (101,101,54)`/`fwd`/`SQ_01`/`SQ_2`, `N_T * T_NODE`, `T_BUILD_BARRIER`, `POOLREG_INIT` | `123.3407` | `0.0539%` |
+| 9 | Global `BT0` (`tbldf`) + `BT1` (`tbldf_bt1`) banks + private `BT2_26_PRIV` (`T_BUILD_BT`) | `121.5546` | `0.0156%` |
+| 10 | Generator local state init (`NODES * 64`; no relay tables) | `64.0000` | `0.0000%` |
+| 11 | Single startup home zeroing: `HH_INLINE` (`256 TiB`) + `HH_OVF` (`16 TiB`) = `272 TiB/H` (`DC ZVA`) | `126.0903` | `0.3624%` |
+| 12 | Home cursor/header reset (`HR_INIT = N_HOME * 20`) | `92.3220` | `0.0000%` |
+| 13 | Leaf generation + Y staging/transport + batch msg extra (`FWD_INC=2585/48`, `BWD_INC=31955/48`, `KEY_INC=761/6`) | `134.1247` | `95.0137%` |
+| 14 | Fixup extra work (100% checked `ROWSG`, `RW = 8`) | `107.4618` | `0.0000%` |
+| 15 | Key canonicalization branch paths (`PJ_MEAN = 83/108 + ...`) | `126.6559` | `0.5364%` |
+| 16 | Direct `CASP` leaf emissions (`EMIT = 5` insns/leaf via 48-B `H_LATCH` `STP`, `EMIT_INC = 30`) | `129.3577` | `3.4896%` |
+| 17 | Direct-home 16x `ovf_scan` + hoisted `hh_cold` overflows (`15.125`/rec, `PAIRM_L2` w/ `PHIN_OVF`) + `OVF_CHAIN_VISITS * 8` + `WGG_FIX` | `126.4663` | `0.4703%` |
+| 18 | Same-`X` overflow/visits + `EXC_WORK` + `PAIR_INVERSE_EXC_WORK` | `84.9186` | `0.0000%` |
+| 19 | `ovf_chain` `p[63:19]` checks (`OVF_VER = 3`) + `ovf_inl_hit` `p[63:62]` checks (`4*ELIST*10`) | `120.9176` | `0.0100%` |
+| 20 | Candidate listings (`ELIST * max(OVF_INL_HIT, OVF_LS1)`) | `92.6569` | `0.0000%` |
+| 21 | Defect rows (`DEFV + DEFK2 + DEFL + DEFJ + DEFWLT` w/ `PHIN_OVF` `2*_WMAIN`, 4-sibling + `4*OVF_INL_HIT`, `D_M = 3,732`, `D_WLT <= 2^-24.4754`) | `117.8875` | `0.0012%` |
+| 22 | Candidate resolution (`RESOLVE`: six pool `X`s, six `2^21` reserves) | `113.7161` | `0.0001%` |
+| 23 | Phase-4 generator requests (`REQ_SERVE`, direct `H <-> G`) | `110.1746` | `0.0000%` |
+| 24 | Group exchanges + serialized `GO`/`DONE` generic wave tokens (`2*ALLN*MSG`) | `113.2613` | `0.0000%` |
+| 25 | Global barriers (`MSG = 256`, `N_HOME = 2^88`) | `118.6732` | `0.0021%` |
+| 26 | Phase control | `112.1257` | `0.0000%` |
+| 27 | Final discrete-log output | `20.0000` | `0.0000%` |
+| **Sum** | **`E_run`** | **`134.198449`** | **`100.0000%`** |
+| **Gated** | **`E_total = 256 + p_gate * E_run` (`W = E_total / 1000`)** | **`132.840066`** | **`time_log2 <= 122.874281431042152`** |
+
+## 5. Exact Three-Window Error Bounds, Success Proof, and Verification Scope
+
+`certificate.py` evaluates Lemmas E, F (`E0R = [0, 1 + 2^-18]` for `BT1` word-4 `ROWSG`), K, R
+(`D_LAB_SYM/2`), 4-strip `KB_C131`, and exact L2 + Stepanov-Schmidt `PAIRM_L2` directly on the
+executed three-window pipeline (classes `B` and `C`, three `BT` roundings `<= 3/2 + 2^-180`, 171-bit
+`(26, 19, 20, 20)` labels):
+- `ERRH = [[-110, 106], [-60, 61], [-158, 156]]` (`WH = 315`),
+- `ERRL = [[-121, 122], [-72, 66], [-178, 174]]` (`WL = 353`),
+- `NWIN = 2,604`, `D_WJ <= 2^-51.6534`, `D_LAB_SYM <= 2^-9.6127` (`D_LAB_HW_ERR < 2^-97.3`,
+  `lemmas.md` Section 5.1), `KB_C131 / KB_BUCKET = 0.3756` (`c19c_c131`, coarse 131-bit same-`u`
+  `c9_kb_131: <= 48 * KB_BUCKET < 96 * KB_BUCKET`, 7-shift `c_sib7_coarse`), and exact L2 + Schmidt
+  `PAIRM_L2 < 1.01847 * 2^-131` (`F_4 = 1037/1024`, `_L2_TERM23 < 2^-149.3`, `c19c_l2`),
+- Lemma V (`success.md` Section 7.4): all 11 unchecked drop sites (`7` in `WLT`, including exact
+  `P1_3WIN` `c3: w = 3`, `bc: w = 4`, plus `SQ_TBL`'s 3 `madd` lines `SQ_MADD_BAD < 2^-31.83` and
+  final `adc x2` wrap `SQ_ADC_BAD < 2^-63.41`; `ROWSG` is 100% checked), giving
+  **`D_WLT <= 2^-24.4754`** and **`D_M = 3,732`**,
+- Cap and defect tails at `Q1GD = 28,672,000,000,000` (`NODES = 2^58`, `N_HOME = 2^88`, `N_REL = 0`, `G = 45,000`):
+  `d_f <= 2^-50.9533`, `d_p2 <= 2^-23.9590`, `d_cl <= 2^-31.0680`, `d_rq <= 2^-22.5535`,
+  `d_rl = 0`, `glob <= 2^-19.4253`, giving `lo_run >= 0.999950380176` and `p_gate * lo_run >= 0.39`
+  in exact rationals.
+
+Complete self-contained derivations appear in `success.md` (Sections 6-7), `lemmas.md` (`D_SITES`,
+`E_FIX`, `D_YGEN`, 256-chain `yround` slack, `D_BATCH`, `d_f`, Lattice Lemma, Lemma R, `NWIN`,
+4-strip `KB_C131`, coarse 131-bit `c9_kb_131`, Lemma K w/ `BT1` word 4, exact `keys` CFG `1183/9`,
+`OVF_CHAIN_VISITS` and `DEFWLT` with `PHIN_OVF`, and Section 5 Hasse-Weil/Schmidt `D_LAB_SYM/2` + `PAIRM_L2`),
+`selected-x.md`, `fabric.md`, and `callbacks.md`. Running `run.py` verifies `certificate.py`, all
+69 LLVM 23.1.3 audit units (`encoding-audit.json`), `card44_init_n`/`fwd`/`bwd`/`keys` on 4 real
+secp256k1 `Y`s x 6 mined `X`s (`144/144` exact EC leaf matches through 48-B `H_LATCH` `STP`), `SQ_TBL` carry drops (`c1..c4`),
+the integrated zero-synthesis builder-to-reader round-trip (`36/36` exact EC leaves, including
+`tbldf_bt1`, 1-EiB `P1_W2`, and `tbld_sq01`/`tbld_sq2`), 16x `ovf_scan` rejecting all three `p[63:62]`
+mismatch patterns, Phase-0 `xemit_ovf -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset`, direct
+`reqh`/`reqh0 -> dlvq -> sendh_from_req`/`sendh`, interleaved 2-sender `generic.s` `SWP` `INBOX_LOCK`
++ `LDAXR`/`WFE` monitor-wakeup verification, `yworker_once`, `pfilt`/`psel`/`ptick`, `fwd` (`n = 0..9`)
+and `bwd` (`n = 1..9`), 6 adversarial boundary tests, `zero16384`, `ychunk`, `ycmd_gen`, `yboot_*`,
+`ybank_sweep`, 5,000 bit-extraction vectors, 200 `OFFS3_86`/`OFF3FF` vectors, `table_check.py`,
+`archive_check.py`, `math_checks.py` (incl. `p_0 = 1009` exhaustive 1-interval/Schmidt and `p_1 = 61` 2D triangle Fourier L1 checks),
+`numeric_check.py`, and 39 negative controls (incl. 48-B `H_LATCH` OOB offset rejection).
+
+## 6. Full-Horizon Archive, Cold Census, and In-Package Source Storage
+
+The 45,000 group intervals satisfy `m_g = floor(Q1GD * (g/45000)^(24/32))` (`COLD_SCHEDULE = 2,170,600,554,496 < 2^41`);
+the maximum group has `9,280,013,385` chains, fitting 70 of 1,024 archive banks (`2^27` slots each).
+`PROGRAM_BYTES` reserves `1 MiB` per endpoint (`217,688` LLVM-assembled bytes + `262,144` analytic bytes
+= `479,832 B <= 1,048,576 B`). The explicit `2^114` cold protocol allowance dominates
+`COLD_EXPLICIT_BOUND` (covering all `2^88` homes, `N_T` table banks, `NODES` generators, and
+`COLD_SCHEDULE`), with `KSEL_BUILD = 1,044,480` charged on top.
+
+The nine runtime sources live in two bounded zlib/base85 archives so every file stays below 65,536 bytes:
+`runtime.json` (7 assembly sources + `kernels/a64.py`) and `runtime2.json` (`experiment.py`). `run.py`
+restores them in the isolated runner, verifies all SHA-256 hashes and four codec failure controls per
+archive, and runs `experiment.py`.
+
+`encoding-audit.json` records 69 independent offline LLVM (`llvm-mc`, Homebrew LLVM 23.1.3) assemblies with
+`-triple=aarch64 -mattr=+lse,+rand,+ls64,+rcpc-immo,+cmpbr -filetype=obj` covering every expanded
+instruction of all 7 kernel templates (`leaf.s`: 42,348 insns; `secp_fe.s`: 3,735 including `tbldf_bt1`;
+`pointer_init.s`: 51; `ystage.s + ytransport.s`: 1,288; `generic.s + route.s`: 4,015 including `tbld_sq01`,
+`tbld_sq2`, 48-B `H_LATCH` `xemit_ovf`, and 4-strip `OVF_IH`) plus all 64 generic role/PE bindings (199 insns = 796 B each): 69/69
+exit 0, exact byte match `217,688 B` per endpoint, zero unassembled deltas. The default Python experiment
+verifies all 7 input kernel SHA-256 digests, all 5 expanded template SHA-256 digests, and all 64
+materialized generic role/PE binding SHA-256 digests and counts against `encoding-audit.json` without
+invoking LLVM inside the credential-free container.
