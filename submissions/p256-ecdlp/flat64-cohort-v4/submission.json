@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: flat64-cohort-v4 (zero-heuristic flat 64-bit grid72 cohort-pipelined 6-window LDEC with branchless canonical arithmetic, expanded-cell bounds, and count-aware partial drain)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, order r) and fresh independent algorithm coins, the classical cold attack flat64-cohort-v4 in proof.md and machine.md runs on standard flat 64-bit grid72 (N=2^72 scalar ARMv8.7-A +ls64+lse+rng nodes with 256B DC ZVA, private flat 64-bit RAM <= 2^63.844021 B < 2^64 B per node, explicit 2-hop blocking row/column peer ports, zero custom bridge or remote atomics), succeeds with provable probability at least 0.39 (p_gate * lo_run >= 0.39 with lo_run >= 0.999978129624), and has total expected classical work at most 2^124.644059236977887 target-group-operation equivalents (exact reduced rational 124644059236977887/1000000000000000, C=1,000 scalar AArch64 insts/unit, zero heuristics, zero Weil character sums, branchless strictly canonical [0,p) gfp_mul_p256/gfp_sqr_p256 and entry-canonicalized gfp_inv_p256 plus internal Montgomery-to-standard yY conversion in yprep_p256, exact ychain_batch_p256 5B-3 mul / 6B sub / B sqr / 1 inv accounting, pairwise-independent Phase-0 chains with charged 100% deterministic 2-pass radix-sort Sidon filter and unconditional 1st/2nd-moment survival bound, exact |E_good|-8 conditional law, deterministic [-22,+8] expanded-cell preimage bounds covering 100% of approximate LDEC records including E_bad, Efron-Stein stopping-time conditional probing proof, assembled count-aware end-of-group partial drain kernels with zero stale-tail retransmission, global zero-batch exclusion delta_zero_batch, bounded T_REJ=16, strict finite every-run worst case <= 2^132.447979 units). Peak cluster memory is 78,185,280,214,133,355,768,266,333,064,319,566,086,144 bytes (<= 2^135.844021 B); preprocessing (Phase-0 mining, deterministic Sidon filter, 14 EiB DC ZVA zeroing, and 6-window table construction) is <= 2^119.745272 target-group-operation equivalents and is included in total work; nonuniform advice is 0 bytes (2^0 B). Exact no-LS64 sensitivity is 124.847805554282924 (+84.32 insts/inc). This is an analytical classical complexity bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "124644059236977887",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "bwd_emit_p256.s",
+        "route_home_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-flat64-cohort-v4",
+      "source": "experiment.py",
+      "purpose": "Independently verify exact pure-Fraction certificate reproduction, assembly encoding audit, strict [0,p) canonicalization of gfp_mul_p256/gfp_sqr_p256/gfp_inv_p256/yprep_p256 on adversarial boundary inputs including p-2^128 (sigma_neg=1) and lazy [p,2^256) operands, exact ychain_batch_p256(B) instruction formula and per-lane slope across B=1,4,64, yprep_p256 internal Montgomery-to-standard yY conversion and table-builder step bounds with forced >=p wraps, 3-node cohort Y-pipelining, deterministic 2-pass Sidon filter against all 8 planted violation topologies, 2-slot uncapped linear-probing order-invariance and monotonicity domination, expanded-cell containment on real P-256 E_bad boundary records whose [-22,+8] LDEC error crosses key/routing boundaries, count-aware end-of-group partial drain kernels (drain_tx_var_p256, drain_relay1_var_p256, drain_home_var_p256) across k=0,1,5,6,128 with poisoned stale tails plus odd-k P-256 collision recovery, zero-synthesis end-to-end 2-hop P-256 kernel wiring for sigma_1=+1 and sigma_1=-1, 14 EiB umulh linear-probing wrap-around and PROBE_CAP=128 truncation, gate_p256 boundary and both 130-step T_REJ=16 worst cases, LDEC [-22,+8] error envelope, Theorem 1 carry pairing, complete RCB Alg 4/6 formulas, small-curve E/F_2003 trials, and 5 negative controls. Finite kernel and mathematical-property verification only; production success and work bounds are established analytically by proof.md and ledger.py.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261202,
+          "small_trials": 6
+        }
+      ]
+    }
+  ]
+}
