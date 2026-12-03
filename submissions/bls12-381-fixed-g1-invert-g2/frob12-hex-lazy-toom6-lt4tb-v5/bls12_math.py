@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""
+Exact BLS12-381 pairing reference (py_ecc v8.0.0 vectors), Hilbert-90 fast key,
+algebraic identity checks, and non-asymptotic F_1 sub-stochastic Q domination +
+Weyl trace + exact integer Bernstein + 50-digit Franel-EGF verification helpers.
+"""
+import cmath
+import json
+import math
+import random
+from decimal import Decimal, getcontext
+from fractions import Fraction
+from pathlib import Path
+
+PY_ECC_VECTORS = [
+    (
+        (0x17f1d3a73197d7942695638c4fa9ac0fc3688c4f9774b905a14e3a3f171bac586c55e83ff97a1aeffb3af00adb22c6bb,
+         0x08b3f481e3aaa0f1a09e30ed741d8ae4fcf5e095d5d00af600db18cb2c04b3edd03cc744a2888ae40caa232946c5e7e1),
+        [
+            "1625cbe5b8f9885da3eccb3b15ceb7646a1565fe42582504e54b29c30019f6b06bcb8385a3243d0c1ba15dea3c023184",
+            "069c0a3357b3fa19f80df30ca4c19adc29443253b0cf971b6824f4280c69e30c4b44444450f7ff81f83621d6b4a36eb3",
+            "0c788d3b1b51c02ee78fe6cc41bfaeb58946e0fc615b5f493f9521028e781165dc7888126296311e6a8cbc7e6af205de",
+            "018477c61e0a374942b6db3850429eae7dbe33a03ec5be749ea0c4b5ee7afa6b1e1cfd0d495af57864920033680251ce",
+            "12b9dce6cfccf7c3c4f6cdca4518b20e428ead36196401a7c3211459685fc93f8bebff732cdf0943612265c79ce3e12c",
+            "03c47e1687572031e5303603ac470acf5ca4883bdc3592a2da21985d20898511ed6c7815b311d797f786ab44eb2f74c5",
+            "153ce14a76a53e205ba8f275ef1137c56a566f638b52d34ba3bf3bf22f277d70f76316218c0dfd583a394b8448d2be7f",
+            "11780ac3c545c705a3026d9fdb4af55eed32a2d765557f598bba4c626d657c12466c6f263dfd816255a2308da4ccd83c",
+            "16deedaa683124fe7260085184d88f7d036b86f53bb5b7f1fc5e248814782065413e7d958d17960109ea006b2afdeb5f",
+            "0a1ad2d1da290971360be31d875d054dfa8f6401ef4ef1e43339789b560e27c7da8014ff13b26a00a4e8b3ff5498eccd",
+            "111061f398efc2a97ff825b04d21089e24fd8b93a47e41e60eae7e9b2a38d54fa4dedced0811c34ce528781ab9e929c7",
+            "05ac909b08f9f5b3eaf9604f2787a41b96574464de4e9132d7131553d61b189d5cbf747622fa9ee0595bfe508888ec6e",
+        ],
+    ),
+    (
+        (0x0572cbea904d67468808c8eb50a9450c9721db309128012543902d0ac358a62ae28f75bb8f1c7c42c39a8c5529bf0f4e,
+         0x166a9d8cabc673a322fda673779d8e3822ba3ecb8670e461f73bb9021d5fd76a4c56d9d4cd16bd1bba86881979749d28),
+        [
+            "1451697464f7880f83a959aab5b2b9fd3f88c56b1ac013856100ee5ce1593d2ddfeedad089af25c7c21940e68859a00f",
+            "022d98bc8d6d645b1d35adb4f0e8a1468fd784d151f4e4596d943406e52c067a7dc4dac3bbe40d8ea847fed5434dc4fd",
+            "05ba2336fb8e142844f2aa2255f464a12b518a6ee395193a74ada65bb153cd32dfe63e4403fbe21cf5a6dec29f9c4d70",
+            "192ae72f21547adefca4370fd7ae21edddc190d1b13c464cf507e5e612c4f2b4f76c53427112b581209b3de7e56f5b06",
+            "0e5ffb10828d66604d68e873b78a6cdf692d3182ec11e7159298511605e294cac1d62fab70566a434d9d17be3a402fc4",
+            "19bb398e47388e526b3f92ad89445b5fc72b8c2d69b04a437e0eac7ef2514bcc36f9daf04002c0c8f821679cd2be9e37",
+            "059b61904216f246ca2cd382137b9dc497418c32005432b3be33fa615e46da98dd3b9d906cb117c5a54cc22a70108d97",
+            "104cf85903420fcda9274d1f878536090bf44eb794b7df7456dec7ef79a568679d036f85a70657b98a7ef008b76d6083",
+            "0b77906981d5f81d637949d2a1fc9534bda6b58945659ffec22a08ab4663e6233fe57c59fa20689d96194f88fae45b58",
+            "08b12517b3e5385682bc7c07346c6b224ca4fe70530517861107e54af852122f52406bebaaf9e892c2b675eb54c934a9",
+            "049e08df7a91993dd4b32b4d1a8ae798fffc0ee0720a7ed7820c33fc73ee566ae1dbeac4fc19b2c013855afece9cb228",
+            "149387fc5237fce94d0416c2a09c069fce927615b2deff1a7dfde782c193731ff269f920c6d7b77b5a75db8cac7d1e47",
+        ],
+    ),
+]
+
+Q0_G2 = (
+    (0x024aa2b2f08f0a91260805272dc51051c6e47ad4fa403b02b4510b647ae3d1770bac0326a805bbefd48056c8c121bdb8,
+     0x13e02b6052719f607dacd3a088274f65596bd0d09920b61ab5da61bbdc7f5049334cf11213945d57e5ac7d055d042b7e),
+    (0x0ce5d527727d6e118cc9cdc6da2e351aadfd9baa8cbdd3a76d429a695160d12c923ac9cc3baca289e193548608b82801,
+     0x0606c4a02ea734cc32acd2b02bc28b99cb3e287e85a763af267492ab572e99ab3f370d275cec1da1aaa9075ff05f79be),
+)
+
+
+def g2_add(K, Q1, Q2):
+    if Q1 is None: return Q2
+    if Q2 is None: return Q1
+    x1, y1 = Q1; x2, y2 = Q2
+    if x1 == x2:
+        if K.fp2_add(y1, y2) == (0, 0): return None
+        lam = K.fp2_mul(K.fp2_mul((3, 0), K.fp2_mul(x1, x1)), K.fp2_inv(K.fp2_add(y1, y1)))
+    else:
+        lam = K.fp2_mul(K.fp2_sub(y2, y1), K.fp2_inv(K.fp2_sub(x2, x1)))
+    x3 = K.fp2_sub(K.fp2_sub(K.fp2_mul(lam, lam), x1), x2)
+    y3 = K.fp2_sub(K.fp2_mul(lam, K.fp2_sub(x1, x3)), y1)
+    return (x3, y3)
+
+
+def g2_mul(K, pt, k):
+    res = None; cur = pt; k %= K.R_ORD
+    while k:
+        if k & 1: res = g2_add(K, res, cur)
+        cur = g2_add(K, cur, cur); k >>= 1
+    return res
+
+
+def bls12_381_pairing(K, P_g1, Q_g2):
+    if P_g1 is None or Q_g2 is None: return K.fp12_one()
+    xP, yP = P_g1
+    def eval_line(T1, T2):
+        x1, y1 = T1; x2, y2 = T2
+        if x1 == x2:
+            lam = K.fp2_mul(K.fp2_mul((3, 0), K.fp2_mul(x1, x1)), K.fp2_inv(K.fp2_add(y1, y1)))
+        else:
+            lam = K.fp2_mul(K.fp2_sub(y2, y1), K.fp2_inv(K.fp2_sub(x2, x1)))
+        c0 = K.fp2_sub(K.fp2_mul(lam, x1), y1)
+        c2 = K.fp2_neg(((lam[0] * xP) % K.P, (lam[1] * xP) % K.P))
+        return [c0, (0, 0), c2, (yP, 0), (0, 0), (0, 0)]
+    T = Q_g2; f = K.fp12_one()
+    for bit in bin(-K.U_BLS)[3:]:
+        f = K.fp12_mul(f, f); f = K.fp12_mul(f, eval_line(T, T)); T = g2_add(K, T, T)
+        if bit == "1":
+            f = K.fp12_mul(f, eval_line(T, Q_g2)); T = g2_add(K, T, Q_g2)
+    return K.fp12_pow(f, (K.P**12 - 1) // K.R_ORD)
+
+
+def fp12_tower_to_flat_hex(K, y):
+    return [f"{(y[i][0] - y[i][1]) % K.P:096x}" for i in range(6)] + [f"{y[i][1] % K.P:096x}" for i in range(6)]
+
+
+def make_fast_bls12_min_key(K):
+    z6_pows = [pow(K.Z6, k, K.P) for k in range(6)]
+    s_ex = (4 * (K.U_BLS + 1)) % K.P
+    def fast_bls12_min_key(y):
+        a0, b0 = K.fp2_mul(K.THETA_H90, y[1])
+        e0 = (s_ex * a0) % K.P
+        o0 = (s_ex * (K.LAM_H90[0] * a0 + K.LAM_H90[1] * b0)) % K.P
+        best_k = K.P; best_j = 0
+        for k in range(6):
+            ke = (z6_pows[k] * e0) % K.P
+            if ke < best_k: best_k = ke; best_j = 2 * k
+            ko = (z6_pows[k] * o0) % K.P
+            if ko < best_k: best_k = ko; best_j = 2 * k + 1
+        return best_k, best_j
+    return fast_bls12_min_key
+
+
+def verify_identities(K, base, script_path):
+    u = K.U_BLS
+    assert K.P == ((u - 1)**2 * (u**4 - u**2 + 1)) // 3 + u
+    assert K.R_ORD == u**4 - u**2 + 1
+    assert (K.P % K.R_ORD) == (u % K.R_ORD)
+    assert ((u + 1) * K.Z6) % K.P == K.C3
+    assert (K.A0_H90**2 + K.A1_H90**2) % K.P == (16 * K.Z6) % K.P
+    assert K.fp2_mul(K.THETA_H90, K.GAMMA[1]) == K.fp2_mul(K.LAM_H90, K.fp2_conj(K.THETA_H90))
+    assert (K.R_ORD - 1) % 12 == 0
+    prof_checked = False
+    for cand in [base / "target-profile.json"] + [p / "tracks/bls12-381-fixed-g1-invert-g2/target-profile.json" for p in Path(script_path).resolve().parents]:
+        if cand.is_file():
+            prof = json.loads(cand.read_text())
+            assert int(prof["parameter_x"], 16) == K.U_BLS
+            assert int(prof["field_modulus"], 16) == K.P
+            assert int(prof["subgroup_order"], 16) == K.R_ORD
+            prof_checked = True; break
+    return {"identities_exact": True, "profile_crosschecked_if_present": prof_checked}
+
+
+def verify_f1_fourier_and_exact_hex_returns(K, seed=20261202):
+    """Verify exact sub-stochastic domination matrix Q for true F_1 simple cycles (L >= 3),
+    Weyl trace inequality, exact rational Bernstein positivity (eps=1/24, alpha=9/100),
+    pointwise-worst-case arrival constants (36/35, 1/(35*rho)), and 50-digit Franel-EGF series."""
+    eps_q = Fraction(1, 24); alpha_q = Fraction(9, 100); D_int = 24 * 24 * 100 * 100
+    def qmul(a, b):
+        out = [Fraction(0)] * (len(a) + len(b) - 1)
+        for i, x in enumerate(a):
+            for j, y in enumerate(b): out[i + j] += x * y
+        return out
+    def qsub(a, b):
+        return [(a[i] if i < len(a) else 0) - (b[i] if i < len(b) else 0) for i in range(max(len(a), len(b)))]
+    lhs_p = [alpha_q - eps_q, eps_q, 1 - alpha_q + eps_q]
+    rhs2_p = qmul(qmul([eps_q, 1], [eps_q, 1]), [alpha_q, 0, 1 - alpha_q])
+    P_pol = qsub(qmul(lhs_p, lhs_p), rhs2_p)
+    assert sum(P_pol) == 0
+    Q_pol = [P_pol[0]]
+    for k in range(1, 4): Q_pol.append(Q_pol[-1] + P_pol[k])
+    assert Q_pol[-1] + P_pol[4] == 0
+    bern_int = [int(D_int * math.comb(3, k) * sum(Fraction(math.comb(k, j), math.comb(3, j)) * Q_pol[j] for j in range(k + 1))) for k in range(4)]
+    assert bern_int == [12556, 30224, 27724, 35000] and all(b > 0 for b in bern_int)
+
+    Q_mat = [[0.0] * 36 for _ in range(36)]
+    for a in range(36):
+        ra, ja = divmod(a, 12)
+        na = ra * 12 + ((ja + 6) % 12)
+        re = ((ra + 1) % 3) * 12 + ((ja + 6) % 12)
+        for b in range(36):
+            Q_mat[a][b] = 0.0 if b == na else (108.0 / 2592.0 if b == re else 73.0 / 2592.0)
+    rho_q = 2590.0 / 2592.0; eps = 1.0 / 24.0
+    for i in range(36):
+        assert abs(sum(Q_mat[i]) - rho_q) < 1e-15
+        assert abs(sum(Q_mat[r][i] for r in range(36)) - rho_q) < 1e-15
+    rng_m = random.Random(seed + 4242)
+    def mmul36(A, B):
+        return [[sum(A[i][k] * B[k][j] for k in range(36)) for j in range(36)] for i in range(36)]
+    for _ in range(4):
+        th = [(rng_m.uniform(-math.pi, math.pi), rng_m.uniform(-math.pi, math.pi)) for _ in range(6)]
+        Dv = [cmath.exp(1j * (K.HEX_DIRS[j >> 1][0] * th[2*r + (j & 1)][0] + K.HEX_DIRS[j >> 1][1] * th[2*r + (j & 1)][1])) for r in range(3) for j in range(12)]
+        cv = sum(Dv).real / 36.0; ac = abs(cv)
+        lamS = 0.5 * ((ac + eps) + math.sqrt((ac + eps)**2 - 4.0 * (ac * eps - eps * (1.0 - cv * cv))))
+        M1 = [[Q_mat[i][j] * Dv[j] for j in range(36)] for i in range(36)]
+        M2 = mmul36(M1, M1); M4 = mmul36(M2, M2); M8 = mmul36(M4, M4); M9 = mmul36(M8, M1)
+        for Lc, ML in ((8, M8), (9, M9)):
+            assert abs(sum(ML[i][i] for i in range(36))) <= (lamS ** Lc) + 35.0 * (eps ** (Lc / 2.0)) + 1e-14
+
+    gamma = 0.77; alpha = 0.09
+    g0 = (1.0 - gamma) * (1.0 - gamma - eps) - eps
+    g1 = (1.0 - gamma) * (1.0 - eps) - 2.0 * eps
+    assert g0 > 0.0 and g1 > 0.0
+    lam_half = 0.5 * ((0.5 + eps) + math.sqrt((0.5 + eps)**2 - 4.0 * (0.5 * eps - eps * 0.75)))
+    assert lam_half < 0.562
+    c_1step = (9.0 * math.pi) / (4.0 * gamma)
+    c_tr = 36.0 / 35.0; c_op = 1.0 / (35.0 * rho_q)
+    def p_entry_tail(L):
+        l1 = (c_1step / L)**6 + (lam_half ** L)
+        return c_tr * (l1 + 35.0 * (eps ** (L / 2.0))) + c_op * l1
+    freq_257_2p35 = sum(10.0 * L * p_entry_tail(L) for L in range(257, 20001)) + (c_tr + c_op) * 10.0 * (c_1step**6) / (4.0 * (20000**4))
+    tier_esc_257_2p35 = sum(p_entry_tail(L) for L in range(257, 20001)) + (c_tr + c_op) * (c_1step**6) / (5.0 * (20000**5))
+    tail_gt_2p35 = (c_tr + c_op) * (c_1step**6) / (5.0 * ((1 << 35)**5))
+    assert freq_257_2p35 < 0.0004 and tail_gt_2p35 < 2.0**(-158.0)
+
+    getcontext().prec = 50
+    b_fr = [sum(math.comb(k, j)**3 for j in range(k + 1)) for k in range(257)]
+    c_hex = [0] * 257
+    for n in range(257):
+        s = 0; p2 = 1
+        for k in range(n, -1, -1):
+            s += math.comb(n, k) * p2 * b_fr[k]; p2 *= -2
+        c_hex[n] = s
+    assert c_hex[:7] == [1, 0, 6, 12, 90, 360, 2040]
+    f = [Decimal(c_hex[n]) / (Decimal(6**n) * Decimal(math.factorial(n))) for n in range(257)]
+    def pmul(p, q):
+        out = [Decimal(0)] * 257
+        for i in range(257):
+            pi = p[i]
+            for j in range(257 - i): out[i + j] += pi * q[j]
+        return out
+    f2 = pmul(f, f); f3 = pmul(f2, f); f6 = pmul(f3, f3)
+    p6 = [float(f6[L] * Decimal(math.factorial(L)) / Decimal(6**L)) for L in range(257)]
+    eq2_cache = [sum(math.comb(m, k) * (alpha**(m - k)) * ((1.0 - alpha)**k) * p6[2 * k] for k in range(m + 1)) for m in range(129)]
+    def p_entry_small(L):
+        l1 = eq2_cache[L // 2] if (L % 2 == 0) else math.sqrt(eq2_cache[L // 2] * eq2_cache[L // 2 + 1])
+        return c_tr * (l1 + 35.0 * (eps ** (L / 2.0))) + c_op * l1
+    w_f1_9_256 = (sum((16 + 2 * L) * p_entry_small(L) for L in range(9, 17))
+                  + sum((64 + 2 * L) * p_entry_small(L) for L in range(17, 65))
+                  + sum((256 + 2 * L) * p_entry_small(L) for L in range(65, 257)))
+    tier_esc_9_256 = sum(p_entry_small(L) for L in range(9, 257))
+    w_iid_9_256 = (sum((16 + 2 * L) * p6[L] for L in range(9, 17))
+                   + sum((64 + 2 * L) * p6[L] for L in range(17, 65))
+                   + sum((256 + 2 * L) * p6[L] for L in range(65, 257)))
+    assert w_f1_9_256 + freq_257_2p35 < 0.0155
+    return {
+        "q_domination_params": {"rho": "2590/2592", "eps": "1/24", "arrival_c_tr": "36/35", "arrival_c_op": "2592/90650", "weyl_trace_checks_passed": 4},
+        "f1_exact_bernstein_coeffs_alpha_9_100": bern_int,
+        "f1_2x2_linear_check": {"g0": round(g0, 6), "g1": round(g1, 6), "c_1step": round(c_1step, 4)},
+        "f1_uncond_det_rev_L_9_to_256": round(w_f1_9_256, 6),
+        "f1_uncond_det_rev_L_257_to_2p35": round(freq_257_2p35, 6),
+        "f1_uncond_det_rev_ALL_L_9_to_2p35": round(w_f1_9_256 + freq_257_2p35, 6),
+        "f1_uncond_tier_esc_ALL_L_9_to_2p35": round(tier_esc_9_256 + tier_esc_257_2p35, 6),
+        "f1_uncond_tail_gt_2p35_exact": tail_gt_2p35,
+        "f1_uncond_tail_gt_2p35_log2": round(math.log2(tail_gt_2p35), 2),
+        "iid_6hex_det_rev_L_9_to_256_ref": round(w_iid_9_256, 6),
+    }

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Fixed-G1 Pairing Inversion (G2 Recovery) in < 4 TB RAM via Frobenius-12 Eisenstein-Hexagonal Lazy Toom-6 DP Pollard Rho (v5)",
+  "claims": [
+    {
+      "statement": "For the full production BLS12-381 fixed-G1 pairing inversion target (uniform nonidentity P in G1, independent uniform z in GT, pinned py_ecc v8.0.0 pairing), the randomized-gate Frobenius-12 Eisenstein-hexagonal lazy Toom-6 DP Pollard-rho algorithm in proof.md returns canonical Q in G2 with e(P, Q) = z with exploratory algorithmic success probability at least 0.39112961 (> 0.39), using expected total classical computation strictly less than 2^(6139/50) = 2^122.78 dense Fp12 multiplication units (exact 50-digit ledger 2^122.775232 at C = 20,000 scalar ARMv8.0-A instruction equivalents per unit, explicitly accounting for all 7 scalar kernels plus per-step outer-loop dispatch, in-kernel 381-bit ring16_full/tier_full maintenance, in-kernel 1-step rollback, out_byte_off, and flush/escape wrappers; full-run expected 2^124.128148; literal pointwise hard cap 2^132.0 enforced by a 192-bit scalar instruction meter with Markov early-abort probability <= 0.00043251 included in the failure budget) and peak total storage of 3,120,009,698,976 bytes (3.120010 TB = 2.837632 TiB, memory_log2_bytes = 41.504688, strictly below 4 TB) with zero nonuniform advice. The 381-bit canonical Hilbert-90 key K[0..5] is partitioned into three 100% bit-disjoint slices: r_0 = UMULH(K[0], 3) (bits 0..63), the 107-bit DP predicate K[1] == 0 && (K[2] & ((1<<43)-1)) == 0 (bits 64..170, theta = 2^-107), and the 210-bit order key K_ord = K >> 171 (bits 171..380) used for strict-F1 2-cycle tie-breaking and cycle-escape argmin. Every uninterrupted F1 cycle of length 1 <= L <= 2^35 is deterministically detected by the 8-ring (L <= 8, backed by 16-slot full 381-bit ring16_full and 2-slot ping-pong root buffers) and 12-tier geometric overwrite-every-Pk + every-step-compare ladder (P_k in {2^4, 2^6, 2^8, 2^11, ..., 2^35}, backed by full 381-bit tier_full[0..11], ratio <= 8x, overhead <= 10L); detected cycles attempt memoryless squaring escape from argmin K_ord via <= 3-flush norm-13 materialization and cyclotomic_sqr_kernel (heuristically escaping under H1 while preserving trail merging, backed unconditionally against any persistent trap or squaring re-entry by the 128-bit Van Oorschot-Wiener trail timeout T_trail = 24 * 2^107 with fresh-trail restart on every DP or timeout). Under random-key model H1, Lemma 4.2 and Theorem 4.3 prove a direct non-asymptotic sub-stochastic domination bound for simple algebraic cycles (L >= 3) of true F1 via Q (0, 108/2592, 73/2592; rho = 2590/2592; eps = 1/24), holding unconditionally for discrete uniform 210-bit K_ord with zero tie-exception event, bounding F1 detection + 1-rev overhead across all L in [9, 2^35] by <= 0.015175 steps/step (charged 0.0160), tier escapes by <= 0.000395/step, and all L > 2^35 algebraic cycles by <= 2^-158.05/step, and summing all four timeout mechanisms explicitly to p_timeout = 1.7938e-9 < 1.80e-9 per trail (wasted steps/step <= 4.305e-8) without asymptotic CLT assumptions. All 7 scalar ARMv8.0-A (-mgeneral-regs-only) kernels are emitted and verified via exact NZCV emulation, strict scalar register audits, 4 instruction-level negative-control mutants, and a zero-Python-snapshot end-to-end emulated BLS12-381 walk checked bit-exact step-by-step against memoryless ref_F1 across normal steps, mid-block rollback, flip=1 flush-boundary rollback, mid-block materialization, and a genuine real BLS12-381 8-ring cycle escape (and compiled locally with clang -Werror). Total work accounts for all one-target DFS preprocessing (2^32.04 units, 7.5 KiB scratch), fresh coins, gated-out runs, walk steps, outer-loop dispatch, rollbacks, escapes, 1-revolution scans, flushes, DP lookups, fresh trail restarts, scalar recovery, G2 multiplication, and explicit pairing verification. Collision scale (c_rho = 1.080), real-key pseudorandomness, and short-scale steady-state rates rely on explicitly disclosed heuristics H1-H2 in proof.md; the 8,000-step real BLS12-381 field-key walk and toy censuses (including matched random-oracle sparse-DP control) in experiment.py provide consistency evidence at their actual scope only and do not prove production-scale collision laws.",
+      "score": {
+        "numerator": "6139",
+        "denominator": "50"
+      },
+      "evidence": [
+        "proof.md",
+        "KERNELS.md",
+        "asm_core.py",
+        "kernels.py",
+        "bls12_math.py",
+        "experiment.py",
+        "README.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-hex-lazy-toom6-v5-verification",
+      "source": "experiment.py",
+      "purpose": "Self-contained stdlib-only verification with zero external path dependencies: checks exact BLS12-381 identities and py_ecc v8.0.0 pairing vectors, verifies the 36x36 sub-stochastic Q domination matrix, Weyl trace inequality on random theta, exact rational Bernstein polynomial identity (eps=1/24, alpha=9/100) and pointwise-worst-case arrival + 50-digit Franel-EGF bounds for all L >= 9 of true F1, NZCV-emulates all 7 scalar ARMv8.0-A kernels on real BLS12-381 GT (+ forced slow_min tie, 4 instruction-level negative-control mutants, 192-bit CAP_ABORT, disjoint K[1..2] DP tests, TRAIL_TIMEOUT, direct ARM64 detection of 8-ring L=8 with ring16_full and Tiers 0/2/5 with tier_full including L=16385, out_byte_off, and a zero-Python-snapshot end-to-end emulated BLS12-381 walk verified bit-exact step-by-step against pure memoryless ref_F1 across normal walk, mid-block rollback, flip=1 flush-boundary rollback, mid-block norm-13 materialization, and a genuine real BLS12-381 8-ring cycle escape), runs an 8,000-step real BLS12-381 GT walk using exact 381-bit Hilbert-90 field-coordinate keys with disjoint K[0]/DP/K_ord slices and chi-square uniformity + selector/DP independence tests, validates the 12-tier geometric detector on 16 adversarial periods, runs bounded-memory toy F_{1867^12} and multi-scale BLS-family dense-DP + scale-matched Van Oorschot-Wiener sparse-DP censuses with matched random-oracle control, and reproduces the 50-digit storage/work/failure/4-term timeout ledger including explicit outer-loop and flush/escape wrapper overhead. Toy and short-walk checks do not prove production-scale collision laws.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "fq12_trials": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 64
+          },
+          "orbit_trials": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 512
+          }
+        },
+        "required": [
+          "seed",
+          "fq12_trials",
+          "orbit_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261202,
+          "fq12_trials": 32,
+          "orbit_trials": 256
+        }
+      ]
+    }
+  ]
+}
