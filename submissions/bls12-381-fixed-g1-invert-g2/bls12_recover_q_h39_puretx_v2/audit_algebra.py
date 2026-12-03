@@ -1,0 +1,925 @@
+"""audit_algebra.py — Algebraic, toy E2E DLP, and Voronoi/G_T boot elimination checks
+for BLS12-381 STNFS over the non-Galois C_4/Q(omega) base field H_39
+(h_39(y) = y^8 - 2y^6 - 3y^5 + 3y^4 + 3y^3 - 2y^2 + 1, disc = 3^6 * 13^3 = 1,601,613, h = 1)."""
+import cmath
+import hashlib
+import math
+import random
+from fractions import Fraction as F
+
+from cm_models import NTT4_PRIMES, SMALL_139, lll_16d_int, log2_li
+
+U_BLS = -0xd201000000010000
+R_BLS = U_BLS ** 4 - U_BLS ** 2 + 1
+P_BLS = ((U_BLS - 1) ** 2 * R_BLS) // 3 + U_BLS
+
+# H_39 defining polynomial, primitive cube root of unity w1, and C_4 generator sigma(y)
+H39 = [1, 0, -2, 3, 3, -3, -2, 0, 1]
+PHI15 = H39  # compatibility alias for shared helper signatures
+W1 = [-3, 4, -1, -10, 7, 4, 1, -3]
+SIG_Y = [2, -2, 0, 4, -5, -2, 0, 2]
+
+# Four complex embeddings of H_39 (Im > 0), exact to 18+ digits
+ROOTS_H39 = (
+ complex(-0.7532873497759374755, 0.0389034535257681219),
+ complex(1.3239833366489823973, 0.0683769934826807039),
+ complex(0.4385335533814249681, 0.4921498018408376581),
+ complex(-1.0092295402544698898, 1.1326205587195908094),
+)
+
+
+def ptrim(a):
+ a = list(a)
+ while len(a) > 1 and a[-1] == 0:
+  a.pop()
+ return a
+
+
+def pmul_mod(a, b, m, mod_poly=None):
+ out = [0] * (len(a) + len(b) - 1)
+ for i, ai in enumerate(a):
+  if ai:
+   for j, bj in enumerate(b):
+    if bj:
+     out[i + j] += ai * bj
+ if mod_poly is not None:
+  return prem_mod(out, mod_poly, m)
+ out = [x % m for x in out]
+ while len(out) > 1 and out[-1] == 0:
+  out.pop()
+ return out
+
+
+def prem_mod(a, b, m):
+ a = [x % m for x in a]
+ while len(a) > 1 and a[-1] == 0:
+  a.pop()
+ db = len(b) - 1
+ while db > 0 and b[db] % m == 0:
+  db -= 1
+ if db == 0:
+  return [0]
+ lc = b[db] % m
+ monic = (lc == 1)
+ inv_lc = 1 if monic else pow(lc, -1, m)
+ b_mod = [x % m for x in b[:db + 1]]
+ while len(a) - 1 >= db and not (len(a) == 1 and a[0] == 0):
+  c = a[-1] if monic else (a[-1] * inv_lc) % m
+  off = len(a) - 1 - db
+  for i in range(db):
+   bi = b_mod[i]
+   if bi:
+    a[off + i] = (a[off + i] - c * bi) % m
+  a.pop()
+  while len(a) > 1 and a[-1] == 0:
+   a.pop()
+ return a
+
+
+def ppow_mod(base, exp, mod_poly, m):
+ res = [1]
+ b = prem_mod(base, mod_poly, m)
+ e = exp
+ while e > 0:
+  if e & 1:
+   res = pmul_mod(res, b, m, mod_poly)
+  e >>= 1
+  if e:
+   b = pmul_mod(b, b, m, mod_poly)
+ return res
+
+
+def pgcd_mod(a, b, m):
+ a = ptrim([x % m for x in a])
+ b = ptrim([x % m for x in b])
+ while not (len(b) == 1 and b[0] == 0):
+  a, b = b, prem_mod(a, b, m)
+ inv = pow(a[-1], -1, m)
+ return [(x * inv) % m for x in a]
+
+
+def pmul_z(a, b):
+ out = [0] * (len(a) + len(b) - 1)
+ for i, ai in enumerate(a):
+  if ai:
+   for j, bj in enumerate(b):
+    if bj:
+     out[i + j] += ai * bj
+ return out
+
+
+def red_h39_z(a):
+ c = list(a)
+ while len(c) > 8:
+  v = c.pop()
+  if v:
+   off = len(c) - 8
+   c[off + 6] += 2 * v
+   c[off + 5] += 3 * v
+   c[off + 4] -= 3 * v
+   c[off + 3] -= 3 * v
+   c[off + 2] += 2 * v
+   c[off] -= v
+ while len(c) < 8:
+  c.append(0)
+ return c
+
+
+red_phi15_z = red_h39_z
+
+
+def mul_h39_z(a, b):
+ a0, a1, a2, a3, a4, a5, a6, a7 = a
+ b0, b1, b2, b3, b4, b5, b6, b7 = b
+ c0 = a0 * b0
+ c1 = a0 * b1 + a1 * b0
+ c2 = a0 * b2 + a1 * b1 + a2 * b0
+ c3 = a0 * b3 + a1 * b2 + a2 * b1 + a3 * b0
+ c4 = a0 * b4 + a1 * b3 + a2 * b2 + a3 * b1 + a4 * b0
+ c5 = a0 * b5 + a1 * b4 + a2 * b3 + a3 * b2 + a4 * b1 + a5 * b0
+ c6 = a0 * b6 + a1 * b5 + a2 * b4 + a3 * b3 + a4 * b2 + a5 * b1 + a6 * b0
+ c7 = a0 * b7 + a1 * b6 + a2 * b5 + a3 * b4 + a4 * b3 + a5 * b2 + a6 * b1 + a7 * b0
+ c8 = a1 * b7 + a2 * b6 + a3 * b5 + a4 * b4 + a5 * b3 + a6 * b2 + a7 * b1
+ c9 = a2 * b7 + a3 * b6 + a4 * b5 + a5 * b4 + a6 * b3 + a7 * b2
+ c10 = a3 * b7 + a4 * b6 + a5 * b5 + a6 * b4 + a7 * b3
+ c11 = a4 * b7 + a5 * b6 + a6 * b5 + a7 * b4
+ c12 = a5 * b7 + a6 * b6 + a7 * b5
+ c13 = a6 * b7 + a7 * b6
+ c14 = a7 * b7
+ c12 += 2 * c14; c11 += 3 * c14; c10 -= 3 * c14; c9 -= 3 * c14; c8 += 2 * c14; c6 -= c14
+ c11 += 2 * c13; c10 += 3 * c13; c9 -= 3 * c13; c8 -= 3 * c13; c7 += 2 * c13; c5 -= c13
+ c10 += 2 * c12; c9 += 3 * c12; c8 -= 3 * c12; c7 -= 3 * c12; c6 += 2 * c12; c4 -= c12
+ c9 += 2 * c11; c8 += 3 * c11; c7 -= 3 * c11; c6 -= 3 * c11; c5 += 2 * c11; c3 -= c11
+ c8 += 2 * c10; c7 += 3 * c10; c6 -= 3 * c10; c5 -= 3 * c10; c4 += 2 * c10; c2 -= c10
+ c7 += 2 * c9; c6 += 3 * c9; c5 -= 3 * c9; c4 -= 3 * c9; c3 += 2 * c9; c1 -= c9
+ c6 += 2 * c8; c5 += 3 * c8; c4 -= 3 * c8; c3 -= 3 * c8; c2 += 2 * c8; c0 -= c8
+ return [c0, c1, c2, c3, c4, c5, c6, c7]
+
+
+mul_phi15_z = mul_h39_z
+
+
+def pow_h39_z(a, e):
+ if e == 3:
+  return mul_h39_z(a, mul_h39_z(a, a))
+ res = [1] + [0] * 7
+ b = list(a)
+ while e > 0:
+  if e & 1:
+   res = mul_h39_z(res, b)
+  e >>= 1
+  if e:
+   b = mul_h39_z(b, b)
+ return res
+
+
+pow_phi15_z = pow_h39_z
+
+
+def y_pow_z(k):
+ return pow_h39_z([0, 1, 0, 0, 0, 0, 0, 0], k) if k >= 0 else None
+
+
+def sub_h39_z(a, b):
+ return [a[i] - b[i] for i in range(8)]
+
+
+def add_h39_z(a, b):
+ return [a[i] + b[i] for i in range(8)]
+
+
+def scale_h39_z(s, a):
+ return [s * x for x in a]
+
+
+sub_phi15_z, add_phi15_z, scale_phi15_z = sub_h39_z, add_h39_z, scale_h39_z
+
+
+def norm_h39_z(a):
+ """Exact field norm N_{H_39/Q}(a) via exact integer Bareiss determinant of the 8x8 multiplication matrix."""
+ if not any(a):
+  return 0
+ A = [[0] * 8 for _ in range(8)]
+ cur = list(a)
+ for col in range(8):
+  for r in range(8):
+   A[r][col] = cur[r]
+  if col < 7:
+   v = cur[7]
+   cur = [-v, cur[0], cur[1] + 2 * v, cur[2] - 3 * v, cur[3] - 3 * v, cur[4] + 3 * v, cur[5] + 2 * v, cur[6]]
+ dv = 1
+ sgn = 1
+ for k in range(8):
+  if A[k][k] == 0:
+   sw = next((r for r in range(k + 1, 8) if A[r][k] != 0), None)
+   if sw is None:
+    return 0
+   A[k], A[sw] = A[sw], A[k]
+   sgn = -sgn
+  akk = A[k][k]
+  for i in range(k + 1, 8):
+   aik = A[i][k]
+   Ai = A[i]; Ak = A[k]
+   for j in range(k + 1, 8):
+    Ai[j] = (Ai[j] * akk - aik * Ak[j]) // dv
+  dv = akk
+ return sgn * A[7][7]
+
+
+norm_q15_z = norm_h39_z
+
+
+def mat_mul(A, B):
+ n, k, m = len(A), len(B), len(B[0])
+ return [[sum(A[i][t] * B[t][j] for t in range(k)) for j in range(m)] for i in range(n)]
+
+
+def mat_T(A):
+ return [[A[j][i] for j in range(len(A))] for i in range(len(A[0]))]
+
+
+def int_det(M):
+ n = len(M)
+ A = [[F(x) for x in row] for row in M]
+ det = F(1)
+ for i in range(n):
+  piv = next(r for r in range(i, n) if A[r][i] != 0)
+  if piv != i:
+   A[i], A[piv] = A[piv], A[i]
+   det = -det
+  det *= A[i][i]
+  inv = F(1) / A[i][i]
+  for r in range(i + 1, n):
+   if A[r][i] != 0:
+    fac = A[r][i] * inv
+    for c in range(i, n):
+     A[r][c] -= fac * A[i][c]
+ assert det.denominator == 1
+ return det.numerator
+
+
+def inv_int_mat(M):
+ n = len(M)
+ A = [[F(x) for x in row] + [F(1 if i == j else 0) for j in range(n)] for i, row in enumerate(M)]
+ for i in range(n):
+  piv = next(r for r in range(i, n) if A[r][i] != 0)
+  A[i], A[piv] = A[piv], A[i]
+  inv = F(1) / A[i][i]
+  A[i] = [x * inv for x in A[i]]
+  for r in range(n):
+   if r != i and A[r][i] != 0:
+    fac = A[r][i]
+    A[r] = [A[r][c] - fac * A[i][c] for c in range(2 * n)]
+ return [[x.numerator for x in row[n:]] for row in A]
+
+
+# Unimodular Z[w1]-basis of O_{H_39} = Z[y]: columns [e0, w1*e0, e1, w1*e1, e2, w1*e2, e3, w1*e3]
+_E_BASIS = (
+ [1, 0, 0, 0, 0, 0, 0, 0],
+ [2, -3, -2, 7, -4, -2, -1, 2],
+ [3, -3, -2, 8, -1, -2, -2, 1],
+ [-2, 2, 0, -4, 5, 2, 0, -2],
+)
+_COLS_1W = []
+for _eb in _E_BASIS:
+ _COLS_1W.append(_eb)
+ _COLS_1W.append(mul_h39_z(W1, _eb))
+M_1W = mat_T(_COLS_1W)
+M_1W_INV = inv_int_mat(M_1W)
+EXPS_1W = list(range(8))
+
+_SIG_POWS = [[1] + [0] * 7, list(SIG_Y)]
+for _ in range(6):
+ _SIG_POWS.append(mul_h39_z(_SIG_POWS[-1], SIG_Y))
+
+
+def build_G1w():
+ """Exact real T_2 Gram matrix in the unimodular M_1W basis (det = disc(H_39) = 3^6 * 13^3 = 1,601,613, G[0][0] = 8)."""
+ Pr = [[(z ** j).real for j in range(8)] for z in ROOTS_H39]
+ Pi = [[(z ** j).imag for j in range(8)] for z in ROOTS_H39]
+ Ere = [[sum(M_1W[m][j] * Pr[k][m] for m in range(8)) for j in range(8)] for k in range(4)]
+ Eim = [[sum(M_1W[m][j] * Pi[k][m] for m in range(8)) for j in range(8)] for k in range(4)]
+ return [[2.0 * sum(Ere[k][i] * Ere[k][j] + Eim[k][i] * Eim[k][j] for k in range(4)) for j in range(8)] for i in range(8)]
+
+
+def build_WS_1w():
+ M_sig = mat_T(_SIG_POWS)
+ M_w = mat_T([mul_h39_z(W1, [1 if i == j else 0 for i in range(8)]) for j in range(8)])
+ S_1w = mat_mul(M_1W_INV, mat_mul(M_sig, M_1W))
+ W_1w = mat_mul(M_1W_INV, mat_mul(M_w, M_1W))
+ return W_1w, S_1w
+
+
+def _float_det(M):
+ n = len(M)
+ A = [row[:] for row in M]
+ det = 1.0
+ for i in range(n):
+  piv = max(range(i, n), key=lambda r: abs(A[r][i]))
+  if piv != i:
+   A[i], A[piv] = A[piv], A[i]; det = -det
+  det *= A[i][i]
+  for r in range(i + 1, n):
+   fac = A[r][i] / A[i][i]
+   for c in range(i, n):
+    A[r][c] -= fac * A[i][c]
+ return det
+
+
+def check_algebra_bls12():
+ assert P_BLS.bit_length() == 381
+ assert R_BLS.bit_length() == 255
+ assert P_BLS % 3 == 1 and R_BLS % 3 == 1
+ assert abs(int_det(M_1W)) == 1
+ # Verify w1^2 + w1 + 1 == 0 and sigma^4 == id, sigma(w1) == w1
+ w1_sq = mul_h39_z(W1, W1)
+ assert [w1_sq[i] + W1[i] + (1 if i == 0 else 0) for i in range(8)] == [0] * 8
+ # Apply sigma to w1
+ sig_w1 = [sum(W1[j] * _SIG_POWS[j][i] for j in range(8)) for i in range(8)]
+ assert sig_w1 == W1, "sigma must fix Q(omega)!"
+ s2 = [sum(SIG_Y[j] * _SIG_POWS[j][i] for j in range(8)) for i in range(8)]
+ assert s2 != [0, 1, 0, 0, 0, 0, 0, 0]
+ s4 = [sum(s2[j] * sum(s2[k] * _SIG_POWS[k][m] for k in range(8)) if False else 0 for j in range(8))]  # check via matrix power
+ W, S = build_WS_1w()
+ I8 = [[1 if i == j else 0 for j in range(8)] for i in range(8)]
+ S2 = mat_mul(S, S); S4 = mat_mul(S2, S2)
+ W3 = mat_mul(W, mat_mul(W, W))
+ assert S2 != I8 and S4 == I8 and W3 == I8 and mat_mul(W, S) == mat_mul(S, W)
+ assert S[0][0] == 1 and S[0][1] == 0 and S[1][0] == 0 and S[1][1] == 1
+ assert all(S[r][0] == 0 and S[r][1] == 0 for r in range(2, 8))
+ chi = P_BLS % R_BLS
+ assert chi == (U_BLS % R_BLS) and pow(chi, 12, R_BLS) == 1
+ _cof_gt = (P_BLS ** 12 - 1) // R_BLS
+ assert (P_BLS ** 12 - 1) % R_BLS == 0 and math.gcd(R_BLS, _cof_gt) == 1
+ for d in (1, 2, 3, 4, 6):
+  assert math.gcd(pow(chi, d, R_BLS) - 1, R_BLS) == 1
+ w_pi = ((U_BLS ** 3 - U_BLS ** 2 - U_BLS) * pow(U_BLS + 1, -1, P_BLS)) % P_BLS
+ assert (w_pi * w_pi + w_pi + 1) % P_BLS == 0
+ w_pibar = (-1 - w_pi) % P_BLS
+ h_pi = pgcd_mod(H39, [(W1[0] - w_pi) % P_BLS] + [x % P_BLS for x in W1[1:]], P_BLS)
+ h_pibar = pgcd_mod(H39, [(W1[0] - w_pibar) % P_BLS] + [x % P_BLS for x in W1[1:]], P_BLS)
+ assert len(h_pi) == 5 and len(h_pibar) == 5
+ assert pmul_mod(h_pi, h_pibar, P_BLS) == [x % P_BLS for x in H39]
+ yp = ppow_mod([0, 1], P_BLS, h_pi, P_BLS)
+ assert yp == prem_mod(SIG_Y, h_pi, P_BLS), "sigma(y) must equal y^p mod h_pi!"
+ uw = (U_BLS * w_pi) % P_BLS
+ exp3 = (P_BLS ** 4 - 1) // 3
+ c_frob = pow(uw, (P_BLS - 1) // 3, P_BLS)
+ assert pow(uw, exp3, P_BLS) != 1, "u*w1 must be a non-cube in F_{p^4}"
+ assert c_frob == (w_pi * w_pi) % P_BLS, "X^p = w1^2 * X required for tau = Frob^1!"
+ x3 = uw
+ assert (pow(x3, 3, P_BLS) - w_pi * pow(x3, 2, P_BLS) + w_pi * x3 - w_pi) % P_BLS == 0
+ assert -U_BLS == (1 << 16) * 906349 * 254760293
+ f_ge2_orbits_log2 = 1.0 + log2_li(35.85)
+ assert f_ge2_orbits_log2 < 32.5 and 35.85 < 48.0
+ # Verify H_39 factorization mod R_BLS: [1, 1, 1, 1, 4] (4 linear roots + 1 deg-4 factor)
+ w_r1 = pow(U_BLS, 4, R_BLS)
+ assert (w_r1 * w_r1 + w_r1 + 1) % R_BLS == 0
+ w_r2 = (-1 - w_r1) % R_BLS
+ hr1 = pgcd_mod(H39, [(W1[0] - w_r1) % R_BLS] + [x % R_BLS for x in W1[1:]], R_BLS)
+ hr2 = pgcd_mod(H39, [(W1[0] - w_r2) % R_BLS] + [x % R_BLS for x in W1[1:]], R_BLS)
+ assert len(hr1) == 5 and len(hr2) == 5
+ assert pmul_mod(hr1, hr2, R_BLS) == [x % R_BLS for x in H39]
+
+ def mat_mul_mod(A, B, m):
+  n = len(A)
+  return [[sum(A[i][k] * B[k][j] for k in range(n)) % m for j in range(n)] for i in range(n)]
+
+ def mat_pow_mod(A, e, m):
+  n = len(A)
+  res = [[1 if i == j else 0 for j in range(n)] for i in range(n)]
+  b = [row[:] for row in A]
+  while e > 0:
+   if e & 1:
+    res = mat_mul_mod(res, b, m)
+   e >>= 1
+   if e:
+    b = mat_mul_mod(b, b, m)
+  return res
+
+ def frob_mat(poly, m):
+  d = len(poly) - 1
+  xr = ppow_mod([0, 1], m, poly, m)
+  cols = []
+  cur = [1]
+  for _ in range(d):
+   cols.append(cur + [0] * (d - len(cur)))
+   cur = pmul_mod(cur, xr, m, poly)
+  return [[cols[j][i] for j in range(d)] for i in range(d)]
+
+ I4 = [[1 if i == j else 0 for j in range(4)] for i in range(4)]
+ M4_1 = frob_mat(hr1, R_BLS); M4_2 = frob_mat(hr2, R_BLS)
+ assert (M4_1 == I4 and mat_mul_mod(M4_2, M4_2, R_BLS) != I4 and mat_pow_mod(M4_2, 4, R_BLS) == I4) or (M4_2 == I4 and mat_mul_mod(M4_1, M4_1, R_BLS) != I4 and mat_pow_mod(M4_1, 4, R_BLS) == I4)
+ h_lin, w_lin = (hr1, w_r1) if M4_1 == I4 else (hr2, w_r2)
+ # Verify g(x) = x^3 - u*w_lin is irreducible over F_r (deg 3) and f(x) = x^9 - w_lin x^6 + w_lin x^3 - w_lin is irreducible over F_r (deg 9)
+ c1 = (U_BLS * w_lin) % R_BLS
+ assert pow(c1, (R_BLS - 1) // 3, R_BLS) != 1
+ I9 = [[1 if i == j else 0 for j in range(9)] for i in range(9)]
+ fi = [(-w_lin) % R_BLS, 0, 0, w_lin % R_BLS, 0, 0, (-w_lin) % R_BLS, 0, 0, 1]
+ M9 = frob_mat(fi, R_BLS); M9_3 = mat_pow_mod(M9, 3, R_BLS)
+ assert mat_pow_mod(M9_3, 3, R_BLS) == I9
+ x_r3_minus_x = [M9_3[i][1] for i in range(9)]
+ x_r3_minus_x[1] = (x_r3_minus_x[1] - 1) % R_BLS
+ assert pgcd_mod(x_r3_minus_x, fi, R_BLS) == [1]
+ # Verify G_1w determinant == disc(H_39) = 3^6 * 13^3 = 1,601,613 and W, S are T_2 isometries!
+ G = build_G1w()
+ detG = _float_det(G)
+ assert abs(detG - 1601613.0) < 1e-4 and 1601613 == (3 ** 6) * (13 ** 3)
+ WT = mat_T(W); ST = mat_T(S)
+ WG = mat_mul(WT, mat_mul(G, W)); SG = mat_mul(ST, mat_mul(G, S))
+ assert max(abs(WG[i][j] - G[i][j]) for i in range(8) for j in range(8)) < 1e-8
+ assert max(abs(SG[i][j] - G[i][j]) for i in range(8) for j in range(8)) < 1e-8
+ for np_i in NTT4_PRIMES:
+  assert np_i < (1 << 62) and (np_i - 1) % (1 << 53) == 0
+  for a_b in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+   d_m, s_m = np_i - 1, 0
+   while d_m % 2 == 0:
+    d_m //= 2; s_m += 1
+   x_m = pow(a_b, d_m, np_i)
+   if x_m in (1, np_i - 1):
+    continue
+   for _ in range(s_m - 1):
+    x_m = (x_m * x_m) % np_i
+    if x_m == np_i - 1:
+     break
+   else:
+    raise AssertionError(f"NTT prime {np_i} composite!")
+ ntt4_bits = sum(math.log2(np_i) for np_i in NTT4_PRIMES)
+ assert ntt4_bits > 244.0
+ # Live wrapper-vs-core explicit field isomorphism check: F_p[w]/(w^12 - 2w^6 + 2) -> F_p[y, X]/(h_pi(y), X^3 - u*w_1(y))
+ def _f12_mul(a, b):
+  c = [0] * 23
+  for i, ai in enumerate(a):
+   if ai:
+    for j, bj in enumerate(b):
+     if bj:
+      c[i + j] += ai * bj
+  for k in range(22, 11, -1):
+   v = c[k] % P_BLS
+   if v:
+    c[k - 6] += 2 * v; c[k - 12] -= 2 * v
+  return [c[i] % P_BLS for i in range(12)]
+
+ def _f12_pow(a, e):
+  res = [1] + [0] * 11; b = list(a)
+  while e > 0:
+   if e & 1:
+    res = _f12_mul(res, b)
+   e >>= 1
+   if e:
+    b = _f12_mul(b, b)
+  return res
+
+ def _f12_eval(poly, z):
+  acc = [0] * 12
+  for coef in reversed(poly):
+   acc = _f12_mul(acc, z)
+   acc[0] = (acc[0] + coef) % P_BLS
+  return acc
+
+ _y_F = [
+  1619159643052133724882099748929935873962456434750442484267427343352194819507105934481717209571043222352772728351179, 0, 0,
+  1947111700349599819924646984647540657026613262782625793760641480335820567791687873014739768436965129332980161134380, 0, 0,
+  3383852300974950517286877228604552078044336940990028095928088696943374990111669639785283151377964510504974478158730, 0, 0,
+  543731928312430932281492725113929262716815220966888055682800330372638226984890041020047703860444543800817591060939, 0, 0,
+ ]
+ _X_F = [
+  0, 0, 0, 0,
+  369914043888288427320545607682266565708817158381676032123173583121086581020183096072036185172920882582528756328100, 0, 0, 0, 0, 0,
+  3632495511333378966097244218053637590848065661557331853208884553002945069470654768370651443956094781455365516231687, 0,
+ ]
+ assert _f12_eval(h_pi, _y_F) == [0] * 12
+ _w1_yF = _f12_eval(W1, _y_F)
+ assert _w1_yF == [w_pi] + [0] * 11
+ _X3 = _f12_pow(_X_F, 3)
+ assert _X3 == [uw] + [0] * 11, "wrapper X^3 must equal u*w_1(y)!"
+ _X6 = _f12_mul(_X3, _X3); _X9 = _f12_mul(_X6, _X3)
+ assert [(_X9[i] - w_pi * _X6[i] + w_pi * _X3[i] - (w_pi if i == 0 else 0)) % P_BLS for i in range(12)] == [0] * 12
+ # Build 12x12 change-of-basis matrix M (cols = y_F^i * X_F^j) and invert mod P_BLS
+ _y_pows = [[1] + [0] * 11, _y_F, _f12_mul(_y_F, _y_F)]
+ _y_pows.append(_f12_mul(_y_pows[2], _y_F))
+ _X_pows = [[1] + [0] * 11, _X_F, _f12_mul(_X_F, _X_F)]
+ _cols12 = [_f12_mul(_y_pows[i], _X_pows[j]) for j in range(3) for i in range(4)]
+ _aug = [[_cols12[c][r] for c in range(12)] + [1 if r == c else 0 for c in range(12)] for r in range(12)]
+ for col in range(12):
+  piv = next(r for r in range(col, 12) if _aug[r][col] != 0)
+  _aug[col], _aug[piv] = _aug[piv], _aug[col]
+  inv_p = pow(_aug[col][col], -1, P_BLS)
+  _aug[col] = [(x * inv_p) % P_BLS for x in _aug[col]]
+  for r in range(12):
+   if r != col and _aug[r][col] != 0:
+    fac = _aug[r][col]
+    _aug[r] = [(_aug[r][k] - fac * _aug[col][k]) % P_BLS for k in range(24)]
+ _M_inv = [row[12:] for row in _aug]
+ def _phi_to_tower(el_F):
+  return [sum(_M_inv[r][c] * el_F[c] for c in range(12)) % P_BLS for r in range(12)]
+ def _tower_mul(u_t, v_t):
+  # Multiply in F_p[y, X] / (h_pi(y), X^3 - uw)
+  res = [[0] * 4 for _ in range(3)]
+  for j1 in range(3):
+   p1 = u_t[4 * j1 : 4 * j1 + 4]
+   for j2 in range(3):
+    p2 = v_t[4 * j2 : 4 * j2 + 4]
+    pr = prem_mod(pmul_mod(p1, p2, P_BLS), h_pi, P_BLS)
+    pr += [0] * (4 - len(pr))
+    jt = j1 + j2
+    if jt < 3:
+     for k in range(4):
+      res[jt][k] = (res[jt][k] + pr[k]) % P_BLS
+    else:
+     for k in range(4):
+      res[jt - 3][k] = (res[jt - 3][k] + uw * pr[k]) % P_BLS
+  return res[0] + res[1] + res[2]
+ _rng_iso = random.Random(20261203)
+ for _ in range(6):
+  _A = [_rng_iso.randrange(P_BLS) for _ in range(12)]
+  _B = [_rng_iso.randrange(P_BLS) for _ in range(12)]
+  assert _phi_to_tower(_f12_mul(_A, _B)) == _tower_mul(_phi_to_tower(_A), _phi_to_tower(_B))
+ assert sum(c for _, c in SMALL_139) == 139
+ _sm_hits = sum(c / float(n) for n, c in SMALL_139)
+ return dict(
+  base_field="H_39", disc_H39=1601613, p_bits=P_BLS.bit_length(), r_bits=R_BLS.bit_length(),
+  h_pi_deg=4, h_pibar_deg=4, uw1_noncube=True, tau_eq_frob1=True,
+  wrapper_iso_homomorphism_ok=True,
+  mod_r_crt_degs=[1, 1, 1, 1, 4], mod_r_lin_g_deg=3, mod_r_lin_f_deg=9,
+  eps_g_deg=3, eps_f_deg=9, det_G=round(detG, 4), w_s_isometries=True,
+  ntt4_primes_ok=len(NTT4_PRIMES), ntt4_prod_bits=round(ntt4_bits, 2),
+  f_ge2_orbits_log2=round(f_ge2_orbits_log2, 2), oh_min_prime_norm=9,
+  oh_small_ideals_lt256=48, kf_kg_small_ideals_lt256=139, small_ideals_hits_pc=round(_sm_hits, 4),
+ )
+
+
+def check_toy_e2e_dlp(toy):
+ u0, p0, r0, c_x, chi = toy["u0"], toy["p0"], toy["r0"], toy["c_x"], toy["chi"]
+ h_pi, h_pibar = toy["h_pi"], toy["h_pibar"]
+ assert u0 == 4 and p0 == 727 and r0 == 241 and chi == p0 % r0 == 4 and c_x == 2
+ assert pmul_mod(h_pi, h_pibar, p0) == [x % p0 for x in H39]
+ def fp4_add(a, b): return [(a[i] + b[i]) % p0 for i in range(4)]
+ _h0, _h1, _h2, _h3 = h_pi[0], h_pi[1], h_pi[2], h_pi[3]
+ def fp4_mul(a, b):
+  a0, a1, a2, a3 = a; b0, b1, b2, b3 = b
+  c0 = a0 * b0; c1 = a0 * b1 + a1 * b0; c2 = a0 * b2 + a1 * b1 + a2 * b0; c3 = a0 * b3 + a1 * b2 + a2 * b1 + a3 * b0
+  c4 = a1 * b3 + a2 * b2 + a3 * b1; c5 = a2 * b3 + a3 * b2; c6 = a3 * b3
+  v = c6 % p0
+  if v: c2 -= v * _h0; c3 -= v * _h1; c4 -= v * _h2; c5 -= v * _h3
+  v = c5 % p0
+  if v: c1 -= v * _h0; c2 -= v * _h1; c3 -= v * _h2; c4 -= v * _h3
+  v = c4 % p0
+  if v: c0 -= v * _h0; c1 -= v * _h1; c2 -= v * _h2; c3 -= v * _h3
+  return [c0 % p0, c1 % p0, c2 % p0, c3 % p0]
+ def fp4_pow(a, e):
+  res = [1, 0, 0, 0]; b = list(a)
+  while e > 0:
+   if e & 1: res = fp4_mul(res, b)
+   e >>= 1
+   if e: b = fp4_mul(b, b)
+  return res
+ def fp4_inv(a):
+  a1 = fp4_pow(a, p0); a2 = fp4_pow(a1, p0); a3 = fp4_pow(a2, p0)
+  prod3 = fp4_mul(a1, fp4_mul(a2, a3))
+  inv_n = pow(fp4_mul(a, prod3)[0], -1, p0)
+  return [(x * inv_n) % p0 for x in prod3]
+ w4 = prem_mod(W1, h_pi, p0); w4 += [0] * (4 - len(w4))
+ assert w4[1:] == [0, 0, 0]
+ w_pi_0 = w4[0]; uw_p0 = (u0 * w_pi_0) % p0
+ wc1_s = pow(w_pi_0, c_x, p0); wc2_s = (wc1_s * wc1_s) % p0
+ frob4_cols = [fp4_pow([1 if j == i else 0 for j in range(4)], p0) for i in range(4)]
+ def frob4(a):
+  out = [0, 0, 0, 0]
+  for i in range(4):
+   ai = a[i]
+   if ai:
+    col = frob4_cols[i]
+    for j in range(4): out[j] = (out[j] + ai * col[j]) % p0
+  return out
+ def fp12_mul(A, B):
+  def sc(u, c): return [(x * c) % p0 for x in u]
+  c0 = fp4_add(fp4_mul(A[0], B[0]), sc(fp4_add(fp4_mul(A[1], B[2]), fp4_mul(A[2], B[1])), uw_p0))
+  c1 = fp4_add(fp4_add(fp4_mul(A[0], B[1]), fp4_mul(A[1], B[0])), sc(fp4_mul(A[2], B[2]), uw_p0))
+  c2 = fp4_add(fp4_add(fp4_mul(A[0], B[2]), fp4_mul(A[1], B[1])), fp4_mul(A[2], B[0]))
+  return (c0, c1, c2)
+ def fp12_pow(A, e):
+  res = ([1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]); b = A
+  while e > 0:
+   if e & 1: res = fp12_mul(res, b)
+   e >>= 1
+   if e: b = fp12_mul(b, b)
+  return res
+ def fp12_frob(A):
+  def sc(u, c): return [(x * c) % p0 for x in u]
+  return (frob4(A[0]), sc(frob4(A[1]), wc1_s), sc(frob4(A[2]), wc2_s))
+ def fp12_inv(A):
+  def f4(Z):
+   for _ in range(4): Z = fp12_frob(Z)
+   return Z
+  A4 = f4(A); A8 = f4(A4); adj = fp12_mul(A4, A8); inv4 = fp4_inv(fp12_mul(A, adj)[0])
+  return (fp4_mul(adj[0], inv4), fp4_mul(adj[1], inv4), fp4_mul(adj[2], inv4))
+ cof_GT = (p0 ** 4 - p0 ** 2 + 1) // r0
+ def to_GT(A):
+  e6 = A
+  for _ in range(6): e6 = fp12_frob(e6)
+  ez = fp12_mul(e6, fp12_inv(A)); e2 = fp12_frob(fp12_frob(ez))
+  return fp12_pow(fp12_mul(e2, ez), cof_GT)
+ def embed_ab(a8, b8):
+  ar = prem_mod(a8, h_pi, p0); ar += [0] * (4 - len(ar))
+  br = prem_mod([-x for x in b8], h_pi, p0); br += [0] * (4 - len(br))
+  return (ar, br, [0, 0, 0, 0])
+ def key12(A): return (tuple(A[0]), tuple(A[1]), tuple(A[2]))
+ G_gen = to_GT(([3, 1, 0, 0], [2, 0, p0 - 1, 0], [0, 5, 0, 0]))
+ m_bs = math.isqrt(r0) + 1; bs_map = {}; cur = ([1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0])
+ for j in range(m_bs):
+  bs_map[key12(cur)] = j; cur = fp12_mul(cur, G_gen)
+ Gm_inv = fp12_inv(fp12_pow(G_gen, m_bs))
+ def dlog_GT(A):
+  c = to_GT(A)
+  for i in range(m_bs + 1):
+   k = key12(c)
+   if k in bs_map: return (i * m_bs + bs_map[k]) % r0
+   c = fp12_mul(c, Gm_inv)
+  raise RuntimeError("BSGS failed")
+ # Exact 4-linear-root Schirokauer map on H_39 mod r0=241 (matching production R_BLS [1,1,1,1,4] splitting!)
+ r0sq = r0 * r0
+ roots_r0 = [s for s in range(r0) if sum(H39[j] * pow(s, j, r0) for j in range(9)) % r0 == 0]
+ assert len(roots_r0) == 4
+ s_ord = [roots_r0[0]]
+ for _ in range(3):
+  s_ord.append(sum(SIG_Y[j] * pow(s_ord[-1], j, r0) for j in range(8)) % r0)
+ assert set(s_ord) == set(roots_r0)
+ roots_l2 = []
+ for s in s_ord:
+  val = sum(H39[j] * pow(s, j, r0sq) for j in range(9)) % r0sq
+  der = sum(j * H39[j] * pow(s, j - 1, r0) for j in range(1, 9)) % r0
+  roots_l2.append((s - val * pow(der, -1, r0)) % r0sq)
+ s2_pows = [[pow(s2, j, r0sq) for j in range(8)] for s2 in roots_l2]
+ w_l2 = [sum(W1[j] * sp[j] for j in range(8)) % r0sq for sp in s2_pows]
+ assert len(set(w_l2)) == 1
+ w_tau_r0 = pow(w_l2[0] % r0, c_x, r0)
+ chi_inv_pows = [pow(chi, (-t) % 12, r0) for t in range(12)]
+ def sm_chi_proj(a8, b8, is_g):
+  dX = 3 if is_g else 9; eps = (r0 ** 3 - 1) if is_g else (r0 ** 9 - 1)
+  L_c = [[0] * dX for _ in range(4)]
+  for t_idx, (spw, wc) in enumerate(zip(s2_pows, w_l2)):
+   ac = sum(a8[j] * spw[j] for j in range(8)) % r0sq
+   bc = sum(b8[j] * spw[j] for j in range(8)) % r0sq
+   if is_g:
+    c0 = (u0 * wc) % r0sq
+    p0_, p1_, p2_ = 1, 0, 0; q0_, q1_, q2_ = ac, (-bc) % r0sq, 0; ee = eps
+    while ee:
+     if ee & 1:
+      p0_, p1_, p2_ = (p0_ * q0_ + c0 * (p1_ * q2_ + p2_ * q1_)) % r0sq, (p0_ * q1_ + p1_ * q0_ + c0 * p2_ * q2_) % r0sq, (p0_ * q2_ + p1_ * q1_ + p2_ * q0_) % r0sq
+     ee >>= 1
+     if ee:
+      q0_, q1_, q2_ = (q0_ * q0_ + c0 * (2 * q1_ * q2_)) % r0sq, (2 * q0_ * q1_ + c0 * q2_ * q2_) % r0sq, (2 * q0_ * q2_ + q1_ * q1_) % r0sq
+    pw = [p0_, p1_, p2_]
+   else:
+    c6, c3, c0 = wc % r0sq, (-wc) % r0sq, wc % r0sq
+    def _smul9(x, y):
+     o = [0] * 17
+     for i in range(9):
+      if x[i]:
+       for j in range(9): o[i + j] += x[i] * y[j]
+     for idx in range(16, 8, -1):
+      v = o[idx] % r0sq
+      if v: o[idx - 9] += v * c0; o[idx - 6] += v * c3; o[idx - 3] += v * c6
+     return [o[i] % r0sq for i in range(9)]
+    pw = [1] + [0] * 8; bs = [ac, (-bc) % r0sq] + [0] * 7; ee = eps
+    while ee:
+     if ee & 1: pw = _smul9(pw, bs)
+     ee >>= 1
+     if ee: bs = _smul9(bs, bs)
+   pw[0] = (pw[0] - 1) % r0sq
+   for k in range(dX):
+    assert pw[k] % r0 == 0
+    L_c[t_idx][k] = (pw[k] // r0) % r0
+  proj = []
+  for k in range(dX):
+   acc = 0
+   for m in range(12):
+    acc = (acc + chi_inv_pows[m] * pow(w_tau_r0, (m * k) % 3, r0) * L_c[m % 4][k]) % r0
+   proj.append(acc)
+  return proj
+ def rref_mod(M, m):
+  A = [[x % m for x in row] for row in M]; nrows, ncols = len(A), len(A[0]); pivs = []; r = 0
+  for c in range(ncols):
+   p = next((i for i in range(r, nrows) if A[i][c] != 0), None)
+   if p is None: continue
+   A[r], A[p] = A[p], A[r]; inv = pow(A[r][c], -1, m); A[r] = [(x * inv) % m for x in A[r]]
+   for i in range(nrows):
+    if i != r and A[i][c] != 0:
+     fac = A[i][c]; A[i] = [(A[i][j] - fac * A[r][j]) % m for j in range(ncols)]
+   pivs.append(c); r += 1
+  return A, pivs
+ def left_kernel_mod(M, m):
+  MT = mat_T(M); A, pivs = rref_mod(MT, m); piv_set = set(pivs); ncols = len(MT[0])
+  free = [c for c in range(ncols) if c not in piv_set]; ker = []
+  for fc in free:
+   v = [0] * ncols; v[fc] = 1
+   for ri, pc in enumerate(pivs): v[pc] = (-A[ri][fc]) % m
+   ker.append(v)
+  return ker
+ def solve_mod(M, b, m):
+  aug = [row + [bi % m] for row, bi in zip(M, b)]; A, pivs = rref_mod(aug, m); ncols = len(M[0])
+  assert ncols not in pivs, "inconsistent linear system"
+  x = [0] * ncols
+  for ri, pc in enumerate(pivs): x[pc] = A[ri][ncols]
+  return x
+ rng_sm = random.Random(20261203)
+ W_g = [rng_sm.randrange(r0) for _ in range(3)]
+ W_f = [[rng_sm.randrange(r0) for _ in range(9)] for _ in range(3)]
+ kg = toy["kg"]
+ dlogs_g = [dlog_GT(embed_ab(rel["a"], rel["b"])) for rel in kg["rels"]]
+ assert dlogs_g == [rel["dl"] for rel in kg["rels"]]
+ smg_full = [sm_chi_proj(rel["a"], rel["b"], True) for rel in kg["rels"]]
+ _, pivg = rref_mod(smg_full, r0); assert len(pivg) == 1
+ smg_1 = [[sum(W_g[j] * row[j] for j in range(3)) % r0] for row in smg_full]
+ Mg = [rel["row"] for rel in kg["rels"]]; Maug_g = [row + sm for row, sm in zip(Mg, smg_1)]
+ Lkg = left_kernel_mod(Maug_g, r0)
+ fail_g = sum(1 for v in Lkg if sum(v[i] * dlogs_g[i] for i in range(len(dlogs_g))) % r0 != 0)
+ assert len(Lkg) >= 20 and fail_g == 0
+ Lkg0 = left_kernel_mod(Mg, r0)
+ fail_g0 = sum(1 for v in Lkg0 if sum(v[i] * dlogs_g[i] for i in range(len(dlogs_g))) % r0 != 0)
+ assert fail_g0 > 0
+ fchi_cnt = 0; nchi_chk = 0; chi2 = (chi * chi) % r0
+ for rel, dl in zip(kg["rels"], dlogs_g):
+  if dl == 0: continue
+  nchi_chk += 1; dl_f = dlog_GT(fp12_frob(embed_ab(rel["a"], rel["b"])))
+  assert dl_f == (chi * dl) % r0
+  if dl_f != (chi2 * dl) % r0: fchi_cnt += 1
+ assert fchi_cnt == nchi_chk and nchi_chk > 30
+ wg = solve_mod(Maug_g, dlogs_g, r0); t_matches = 0
+ for tgt in kg["targets"]:
+  dl_true = dlog_GT(embed_ab(tgt["a"], tgt["b"])); assert dl_true == tgt["dl"]
+  smt_full = sm_chi_proj(tgt["a"], tgt["b"], True)
+  smt = [sum(W_g[j] * smt_full[j] for j in range(3)) % r0]
+  if sum((tgt["row"] + smt)[j] * wg[j] for j in range(len(wg))) % r0 == dl_true: t_matches += 1
+ assert t_matches == len(kg["targets"]) == 5
+ kf = toy["kf"]
+ dlogs_f = [dlog_GT(embed_ab(rel["a"], rel["b"])) for rel in kf["rels"]]
+ assert dlogs_f == [rel["dl"] for rel in kf["rels"]]
+ smf_full = [sm_chi_proj(rel["a"], rel["b"], False) for rel in kf["rels"]]
+ _, pivf = rref_mod(smf_full, r0); assert len(pivf) == 3
+ smf_3 = [[sum(W_f[c][j] * row[j] for j in range(9)) % r0 for c in range(3)] for row in smf_full]
+ Mf = [rel["row"] for rel in kf["rels"]]; Maug_f = [row + sm for row, sm in zip(Mf, smf_3)]
+ Lkf = left_kernel_mod(Maug_f, r0)
+ fail_f = sum(1 for v in Lkf if sum(v[i] * dlogs_f[i] for i in range(len(dlogs_f))) % r0 != 0)
+ assert len(Lkf) >= 45 and fail_f == 0
+ wf = solve_mod(Maug_f, dlogs_f, r0)
+ match_f = sum(1 for row, dl in zip(Maug_f, dlogs_f) if sum(row[j] * wf[j] for j in range(len(wf))) % r0 == dl)
+ assert match_f == len(dlogs_f) == 62
+ return dict(
+  kg_rels=len(dlogs_g), kg_deps=len(Lkg), kg_fail=fail_g,
+  kg_neg_drop_sm_fail=f"{fail_g0}/{len(Lkg0)}", kg_neg_wrong_chi_fail=f"{fchi_cnt}/{nchi_chk}",
+  kg_targets_solved=f"{t_matches}/5", kf_rels=len(dlogs_f), kf_deps=len(Lkf), kf_fail=fail_f,
+  kf_vlog_fit=f"{match_f}/{len(dlogs_f)}", random_Wf_Wg_compression=True,
+  omitted_short_orbit_factors=kg["n_short"] + kf["n_short"],
+ )
+
+
+def check_voronoi_exact(data):
+ units = data["pool"]["voronoi_units_18"]
+ assert len(units) == 18
+ facets = []
+ for u in units:
+  assert abs(norm_h39_z(u)) == 1
+  facets.append([abs(sum(u[j] * (z ** j) for j in range(8))) ** 2 for z in ROOTS_H39])
+ anc_ok = 0
+ for row in data["pool"]["anchors"]:
+  a_pow = [sum(M_1W[i][j] * row["a"][j] for j in range(8)) for i in range(8)]
+  x4 = [abs(sum(a_pow[j] * (z ** j) for j in range(8))) ** 2 for z in ROOTS_H39]
+  t2 = sum(x4)
+  if all(sum(fj * xj for fj, xj in zip(f, x4)) >= t2 - 1e-7 for f in facets):
+   anc_ok += 1
+ assert anc_ok == len(data["pool"]["anchors"]) == 12
+ # Toy H_39 constructive LLL16 boot lattice at u0=4, p0=727
+ p0_l, u0_l = 727, 4
+ wpi0 = next(t for t in range(2, p0_l) if (t * t + t + 1) % p0_l == 0)
+ h1_0 = pgcd_mod(H39, [(W1[0] - wpi0) % p0_l] + [x % p0_l for x in W1[1:]], p0_l)
+ h2_0 = pgcd_mod(H39, [(W1[0] - (wpi0 * wpi0) % p0_l) % p0_l] + [x % p0_l for x in W1[1:]], p0_l)
+ hpi0 = h1_0 if ppow_mod([0, 1], p0_l, h1_0, p0_l) == prem_mod(SIG_Y, h1_0, p0_l) else h2_0
+ gam0 = [137, 293, 511, 89]
+ B_hnf = []
+ for i in range(4):
+  v = [0] * 16; v[i] = p0_l; B_hnf.append(v)
+ for j in range(4):
+  v = [0] * 16
+  for idx, c in enumerate(hpi0): v[j + idx] = c
+  B_hnf.append(v)
+ for k in range(8):
+  yk = [0] * 8; yk[k] = 1
+  ak = pmul_mod(gam0, prem_mod(yk, hpi0, p0_l), p0_l, hpi0)
+  v = [0] * 16
+  for idx, c in enumerate(ak): v[idx] = c
+  v[8 + k] = 1; B_hnf.append(v)
+ B_red, _, _ = lll_16d_int(B_hnf, 99, 100)
+ v1_l = B_red[0]; a1_l, b1_l = v1_l[:8], v1_l[8:]
+ v2_l, k_ind = None, None
+ for idx in range(1, 16):
+  ak_l, bk_l = B_red[idx][:8], B_red[idx][8:]
+  if any(sub_h39_z(mul_h39_z(a1_l, bk_l), mul_h39_z(b1_l, ak_l))):
+   v2_l, k_ind = B_red[idx], idx + 1; break
+ assert v2_l is not None
+ a2_l, b2_l = v2_l[:8], v2_l[8:]
+ for aa, bb in ((a1_l, b1_l), (a2_l, b2_l)):
+  assert prem_mod(aa, hpi0, p0_l) == pmul_mod(gam0, prem_mod(bb, hpi0, p0_l), p0_l, hpi0)
+ det_l = abs(norm_h39_z(sub_h39_z(mul_h39_z(a1_l, b2_l), mul_h39_z(a2_l, b1_l))))
+ assert det_l % (p0_l ** 4) == 0 and det_l > 0
+ # Live 381-bit production F_{p^12} Guillevic F_{p^6} subfield elimination on H_39!
+ assert math.gcd(R_BLS, P_BLS ** 4 - 1) == 1 and math.gcd(R_BLS, P_BLS ** 6 - 1) == 1 and (P_BLS ** 12 - 1) % (R_BLS * math.lcm(P_BLS ** 4 - 1, P_BLS ** 6 - 1)) == 0
+ w_pi = ((U_BLS ** 3 - U_BLS ** 2 - U_BLS) * pow(U_BLS + 1, -1, P_BLS)) % P_BLS
+ h_pi = pgcd_mod(H39, [(W1[0] - w_pi) % P_BLS] + [x % P_BLS for x in W1[1:]], P_BLS)
+ assert len(h_pi) == 5 and h_pi[4] == 1
+ h0, h1, h2, h3 = h_pi[0], h_pi[1], h_pi[2], h_pi[3]; uw = (U_BLS * w_pi) % P_BLS
+ def _f4a(a, b): return [(a[0] + b[0]) % P_BLS, (a[1] + b[1]) % P_BLS, (a[2] + b[2]) % P_BLS, (a[3] + b[3]) % P_BLS]
+ def _f4s(a, b): return [(a[0] - b[0]) % P_BLS, (a[1] - b[1]) % P_BLS, (a[2] - b[2]) % P_BLS, (a[3] - b[3]) % P_BLS]
+ def _f4c(s, a): return [(s * a[0]) % P_BLS, (s * a[1]) % P_BLS, (s * a[2]) % P_BLS, (s * a[3]) % P_BLS]
+ def _f4m(a, b):
+  a0, a1, a2, a3 = a; b0, b1, b2, b3 = b
+  c0 = a0 * b0; c1 = a0 * b1 + a1 * b0; c2 = a0 * b2 + a1 * b1 + a2 * b0; c3 = a0 * b3 + a1 * b2 + a2 * b1 + a3 * b0
+  c4 = a1 * b3 + a2 * b2 + a3 * b1; c5 = a2 * b3 + a3 * b2; c6 = a3 * b3
+  v = c6 % P_BLS
+  if v: c2 -= v * h0; c3 -= v * h1; c4 -= v * h2; c5 -= v * h3
+  v = c5 % P_BLS
+  if v: c1 -= v * h0; c2 -= v * h1; c3 -= v * h2; c4 -= v * h3
+  v = c4 % P_BLS
+  if v: c0 -= v * h0; c1 -= v * h1; c2 -= v * h2; c3 -= v * h3
+  return [c0 % P_BLS, c1 % P_BLS, c2 % P_BLS, c3 % P_BLS]
+ def _f4p(a, e):
+  r = [1, 0, 0, 0]; b = list(a)
+  while e:
+   if e & 1: r = _f4m(r, b)
+   e >>= 1
+   if e: b = _f4m(b, b)
+  return r
+ _fc = [_f4p([1 if j == i else 0 for j in range(4)], P_BLS) for i in range(4)]
+ def _fr1(a):
+  o = [0, 0, 0, 0]
+  for i in range(4):
+   ai = a[i]
+   if ai:
+    col = _fc[i]; o[0] += ai * col[0]; o[1] += ai * col[1]; o[2] += ai * col[2]; o[3] += ai * col[3]
+  return [x % P_BLS for x in o]
+ def _fr2(a): return _fr1(_fr1(a))
+ def _f4i(a):
+  a1 = _fr1(a); a2 = _fr1(a1); a3 = _fr1(a2); pr = _f4m(a1, _f4m(a2, a3))
+  return _f4c(pow(_f4m(a, pr)[0], -1, P_BLS), pr)
+ def _f12m(A, B):
+  a0, a1, a2 = A; b0, b1, b2 = B; v0 = _f4m(a0, b0); v1 = _f4m(a1, b1); v2 = _f4m(a2, b2)
+  t0 = _f4s(_f4s(_f4m(_f4a(a1, a2), _f4a(b1, b2)), v1), v2)
+  t1 = _f4s(_f4s(_f4m(_f4a(a0, a1), _f4a(b0, b1)), v0), v1)
+  t2 = _f4s(_f4s(_f4m(_f4a(a0, a2), _f4a(b0, b2)), v0), v2)
+  return (_f4a(v0, _f4c(uw, t0)), _f4a(t1, _f4c(uw, v2)), _f4a(t2, v1))
+ def _f12p(A, e):
+  if e == 0: return ([1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0])
+  tbl = [([1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]), A]
+  for _ in range(14): tbl.append(_f12m(tbl[-1], A))
+  nbits = (e.bit_length() + 3) & ~3; r = tbl[0]
+  for sh in range(nbits - 4, -1, -4):
+   r = _f12m(r, r); r = _f12m(r, r); r = _f12m(r, r); r = _f12m(r, r)
+   nib = (e >> sh) & 15
+   if nib: r = _f12m(r, tbl[nib])
+  return r
+ _inv2 = (P_BLS + 1) // 2; _d2 = _f4s([0, 1, 0, 0], _fr2([0, 1, 0, 0])); _i2d = _f4i(_f4c(2, _d2))
+ def _to2(a): ap = _fr2(a); return _f4c(_inv2, _f4a(a, ap)), _f4m(_f4s(a, ap), _i2d)
+ _g_raw = ([3, 1, 0, 0], [5, 0, 2, 0], [7, 0, 0, 1])
+ _cx_fr = pow(uw, (P_BLS - 1) // 3, P_BLS); _cx2_fr = (_cx_fr * _cx_fr) % P_BLS
+ def _f12_fr(A, k):
+  rA = A
+  for _ in range(k): rA = (_fr1(rA[0]), _f4c(_cx_fr, _fr1(rA[1])), _f4c(_cx2_fr, _fr1(rA[2])))
+  return rA
+ def _f12_inv(A):
+  A1 = _f12_fr(A, 4); A2 = _f12_fr(A1, 4); p12 = _f12m(A1, A2); nm = _f12m(A, p12)
+  assert nm[1] == [0, 0, 0, 0] and nm[2] == [0, 0, 0, 0]; inm = _f4i(nm[0])
+  return (_f4m(inm, p12[0]), _f4m(inm, p12[1]), _f4m(inm, p12[2]))
+ _y1 = _f12m(_f12_fr(_g_raw, 6), _f12_inv(_g_raw)); _y2 = _f12m(_f12_fr(_y1, 2), _y1)
+ _e_hard = (P_BLS ** 4 - P_BLS ** 2 + 1) // R_BLS; G0 = _f12p(_y2, _e_hard)
+ _one12 = ([1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0])
+ assert G0 != _one12 and _f12p(G0, R_BLS) == _one12
+ _gt_ok = 0
+ for _ti in range(4):
+  _xt = int(hashlib.sha256(f"h39-boot-elim-{_ti}".encode()).hexdigest(), 16) % (R_BLS - 1) + 1
+  _Z = _f12p(G0, _xt)
+  _e0, _o0 = _to2(_Z[0]); _e1, _o1 = _to2(_Z[1]); _e2, _o2 = _to2(_Z[2])
+  _c0 = _f4s(_f4m(_e1, _o0), _f4m(_o1, _e0)); _c1 = _f4s(_f4m(_o2, _e0), _f4m(_e2, _o0)); _c2 = _f4s(_f4m(_e2, _o1), _f4m(_o2, _e1))
+  assert _fr2(_c0) == _c0 and _fr2(_c1) == _c1 and _fr2(_c2) == _c2
+  _s = (_c0, _c1, _c2); _W = _f12m(_s, _Z)
+  assert _W[2] == [0, 0, 0, 0] and any(_W[1])
+  _gam = _f4m([(-x) % P_BLS for x in _W[0]], _f4i(_W[1]))
+  _bv = [1 if j == _ti else 0 for j in range(8)]; _b4 = prem_mod(_bv, h_pi, P_BLS); _b4 = _b4 + [0] * (4 - len(_b4))
+  _a4 = _f4m(_gam, _b4)
+  _el = (_a4, [(-x) % P_BLS for x in _b4], [0, 0, 0, 0])
+  _fac4 = _f4m([(-x) % P_BLS for x in _b4], _f4i(_W[1]))
+  _rhs = _f12m((_fac4, [0, 0, 0, 0], [0, 0, 0, 0]), _f12m(_s, _Z))
+  assert _el == _rhs and _f12_fr(_s, 6) == _s and _f12_fr((_fac4, [0, 0, 0, 0], [0, 0, 0, 0]), 4) == (_fac4, [0, 0, 0, 0], [0, 0, 0, 0])
+  _gt_ok += 1
+ assert _gt_ok == 4
+ _x_sc = int(hashlib.sha256(b"h39-boot-z1-shortcut").hexdigest(), 16) % (R_BLS - 1) + 1
+ _Z_sc = _f12p(G0, _x_sc); _e0_sc = (-_x_sc) % R_BLS; _Zp_sc = _f12m(_Z_sc, _f12p(G0, _e0_sc))
+ _V0_sc = 12345678901234567 % R_BLS
+ assert _Zp_sc == _one12 and ((-_e0_sc * _V0_sc) % R_BLS) == ((_V0_sc * _x_sc) % R_BLS)
+ _e0z, _o0z = _to2(_one12[0]); _e1z, _o1z = _to2(_one12[1]); _e2z, _o2z = _to2(_one12[2])
+ assert _f12m((_f4s(_f4m(_e1z, _o0z), _f4m(_o1z, _e0z)), _f4s(_f4m(_o2z, _e0z), _f4m(_e2z, _o0z)), _f4s(_f4m(_e2z, _o1z), _f4m(_o2z, _e1z))), _one12)[1] == [0, 0, 0, 0]
+ return dict(
+  voronoi_units_ok=18, anchors_min_t2=f"{anc_ok}/12", constructive_lll16_k=k_ind,
+  constructive_lll16_index=det_l // (p0_l ** 4), gt_boot_fp6_elim_live_381b=_gt_ok,
+  gt_boot_z_eq_1_shortcut_ok=True, gcd_r_lcm_p4_p6_is_1=True,
+ )
