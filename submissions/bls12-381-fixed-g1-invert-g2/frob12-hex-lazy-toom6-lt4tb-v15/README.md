@@ -1,0 +1,31 @@
+# BLS12-381 Fixed-$G_1$ Pairing Inversion in $< 4\text{ TB}$ RAM (v15)
+
+This package presents a complete classical algorithm for the `Holindauer/curvesmash/bls12-381-fixed-g1-invert-g2` challenge operating strictly inside **`3.120010 TB` (`< 4.000 TB`)** of total RAM with zero nonuniform advice.
+
+## Headline Numbers
+- **Claimed Score (`time_log2`, reduced rational):** `3072/25 = 122.88` (exact 50-digit ledger: `122.866266` gated expected dense $\mathbb{F}_{p^{12}}$ mul units at $C = 20{,}000$ scalar ARMv8.0-A Ir/unit, `+0.013734` bits headroom; full-run expected `124.218813`; literal pointwise 192-bit conservative-meter hard cap `132.000000`).
+- **Peak Total Storage:** `3,120,009,698,976` bytes = **`3.120010 TB`** (`2.837632 TiB`, `memory_log2_bytes = 41.504688 < 41.863137`).
+- **Success Probability:** $\ge 0.39060394 > 0.39$ (randomized gate $p_{\text{gate}} = 0.3916$, conditional failure budget $\le 0.00254356$ including pointwise-full-rollback-flush Markov early-abort bounded directly on $\mathbb{E}[M_{\text{var}}]$ `0.00076261`, DP overflow `0.00051357`, unconditional setup $\mathcal{M}_{\text{good}}$ + formal-variable tape + causal fixed-block Azuma–Hoeffding abort-on-first-`TRAIL_TIMEOUT` bound `0.00126738`, bad-multiplier setup $\Pr[\neg\mathcal{M}_{\text{good}}] \le 3.025\times 10^{-16}$, exact 2D Frobenius TV coupling `1.561e-11`, and real 381-bit checkpoint $\leftrightarrow$ exact-orbit coupling `2.973e-74`, under explicitly disclosed heuristics H1–H2).
+
+## What Changed in v15 (Setup $\mathcal{M}_{\text{good}}$, Universal Symmetric Escape $E_{\text{sym}}(C)$ & Formal-Variable Unwrapped Tape Coupling)
+1. **Unconditional Setup-Only Good Multiplier Event $\mathcal{M}_{\text{good}}$ ([F1_ANALYSIS.md](F1_ANALYSIS.md) §6 Step 0):**
+   - Proves that for every nonzero $\vec{h} \in \mathbb{Z}[\zeta_6]^6$ with $\|\vec{h}\|_{\text{hex}} \le H_0 = 2^{63} \le |u| - 2$, at least one $\alpha_i(\vec{h}) = \sum_{j=0}^3 c_{i,j} u^j$ satisfies $0 < |\alpha_i(\vec{h})| \le 0.609512\, r < r$, giving exact $\Pr[\Pi(\vec{h}) = 1 \mid E_{36}] \le \frac{1}{r - 633}$.
+   - Applies Tonelli + Markov to the open-path $Q^*$ kernel-relation weight $Z_{\text{ker}}^{\text{full}}(M_0, M_1, M_2)$ ($\mathbb{E}[Z_{\text{ker}}^{\text{full}} \mid E_{36}] \le 10{,}349{,}640/(r - 633) = 1.974\times 10^{-70}$), defining $\mathcal{M}_{\text{good}} := E_{36} \cap \{Z_{\text{ker}}^{\text{full}} \le 2^{-180}\}$ with $\Pr[\neg\mathcal{M}_{\text{good}}] \le \mathbf{3.0248\times 10^{-16} < 2^{-51.5}}$ (explicitly added to `p_fail_cond`) and $\|\vec{h}\|_{\text{hex}} > 2^{63}$ tail $\le \exp(-3.66\times 10^{15})$, unconditionally eliminating all exceptional multiplier relations (such as $M_1 = M_0^2$)!
+2. **Universal 4-Observable Symmetric Cycle Escape $E_{\text{sym}}(C)$ ([F1_ANALYSIS.md](F1_ANALYSIS.md) §3.1, [bls12_math.py](bls12_math.py)):**
+   - Selects $S_{\min}(C) = \arg\min_{v \in C}\operatorname{sig}(v)$ using exclusively the coupled 3-observable cyclic signature `(K_ord, r_0, j_1)` (broken in $O(1)$ RAM via lockstep on scratch `state2`, mean length `< 1.03` steps), escaping via $E_{\text{sym}}(v_0; C) = \big(\prod_{m=0}^{k-1}\pi^{-m\Delta j}(\text{canon}(v_m))\big)^{2 k^{-1} \bmod r}$ (`canon(v_0)^2` on $> 99.99997\%$ unique-$K_{\text{ord}}$ cycles; 1 `fp12_conj` + 1 mul on $k = 2$).
+   - 100% cyclically invariant (merge-preserving), zero lower-bit $K$ and zero trail-start $x_0$ dependence, exact $x_0$-multiplier $= 2$ for every $k \ge 1$ (verified live on real BLS12-381 $G_T$ for $k \in \{1, 2, 3\}$), and unconditional H1 tie-break cost $\le \mathbf{0.003089\text{ Ir/step}}$ (`> 150x` below `ir_misc = 0.5` and `> 3,000x` below `M_misc = 10.0`).
+3. **Formal-Variable Unwrapped Tape Coupling $\widetilde{\mathcal{W}}(\xi)$ & Exact Merge-Trail Bound ([F1_ANALYSIS.md](F1_ANALYSIS.md) §6 Steps 2–4):**
+   - Works in the DP-capped, meter-uncapped exact-orbit reference process where $|\mathcal{U}_{\text{DP}}^{\text{clean}}| \le 2^{30}$ holds deterministically on every non-terminated $\mathcal{F}_{k-1}$. Because $E_{\text{sym}}(C)$ is independent of $x_0$ with exact $x_0$-multiplier $= 2$, $\widetilde{\mathcal{W}}(\xi)$ is 100% independent of trail $k$'s uniform start $x_0 \in \mathbb{Z}_r \setminus \{0\}$ with $M_q \le 1.03\,T_{\text{trail}} + 1$ (Azuma–Hoeffding on $N_{\text{rb}} \le 0.03\,T_{\text{trail}}$: $\exp(-3.84\times 10^{28})$).
+   - Complete prime factorization of $r - 1 = u^2(u-1)(u+1)$ proves exact $\operatorname{ord}_r(2) = (r-1)/16 \implies m_{\min} = (r-1)/192 \approx 2^{247.27} > 7\times 10^{40}\,T_{\text{trail}}$, yielding exact uniform conditional bounds on every $\mathcal{F}_{k-1}$ with $I_k = 1$ on $\mathcal{M}_{\text{good}}$: `p_to_pre <= 2.1199e-9` ($\mathbb{E}[\tau_{\text{stop}}]\cdot p_{\text{to\_pre}} = 0.00116900$) plus exact formal-tape + tower-law merge bound `2.167*e^{-10} = 0.00009838` (zero length-bias gap), giving `p_fail_timeout_abort <= 0.00126738`, `p_succ >= 0.39060394 > 0.39`, and `time_log2_gated = 122.866266 < 3072/25 = 122.88`!
+
+## Package Files
+- [submission.json](submission.json): Exact reduced rational claim (`3072/25 = 122.88`) and bounded experiment specification.
+- [proof.md](proof.md): Complete algorithm specification, reduction, storage/work/metering/abort-on-timeout ledger, and disclosed heuristics H1–H2.
+- [F1_ANALYSIS.md](F1_ANALYSIS.md): Self-contained proofs of Lemma 4.1a, Lifted-Coordinate Representation (§2), Lemma 4.2a ($E_{\text{sym}}$, 2-Step Coupling & Strict Single-Query Freshness), Lemma 4.2b ($Q^*$ & Pointwise `REDIR_2C`), Theorem 4.3 (incl. 4-Case $L = 2$), and Theorem 4.4 (Setup $\mathcal{M}_{\text{good}}$, Formal-Variable Tape Coupling & Causal Azuma–Hoeffding Timeout Bound).
+- [KERNELS.md](KERNELS.md): Architecture, cold-dispatch priority, exact static CFG longest-path audit, and exact 23-instruction outer walk loop listing of all 7 strict scalar ARMv8.0-A (`-mgeneral-regs-only`) kernels.
+- [asm_core.py](asm_core.py), [kernels.py](kernels.py), [bls12_math.py](bls12_math.py), [experiment.py](experiment.py): Zero-external-path-dependency stdlib-only verification suite (`~9 s`, `~64 MiB` RSS, every file `< 65 KiB`).
+
+## Local Reproduction
+```bash
+python3 -I -B experiment.py <<< '{"seed": 20261202, "fq12_trials": 32, "orbit_trials": 256}'
+```
