@@ -1,0 +1,1284 @@
+.text
+.p2align 2
+.globl gate_p256
+gate_p256:
+    mrs x2, rndr
+    mrs x3, rndr
+    subs xzr, x2, x0
+    sbcs xzr, x3, x1
+    cset x0, lo
+    ret
+.globl block_tx_128_p256
+block_tx_128_p256:
+    str x1, [x0, #0x00]
+    add x3, x0, #0x40
+    mov x4, #4
+L_btx_loop:
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    ld64b x8, [x2]
+    st64b x8, [x3]
+    add x2, x2, #64
+    subs x4, x4, #1
+    b.ne L_btx_loop
+    ret
+.globl relay1_block_p256
+relay1_block_p256:
+    stp x19, x20, [sp, #-96]!
+    stp x21, x22, [sp, #16]
+    stp x23, x24, [sp, #32]
+    stp x25, x30, [sp, #48]
+    mov x19, x0
+    mov x20, x1
+    mov x21, x2
+    add x23, x19, #0xC0
+    ldr x24, [x19, #0x80]
+    mov x24, #8
+    mov x25, #32
+L_r1_loop:
+    ld64b x8, [x23]
+    lsr x4, x9, #28
+    bfi x9, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flA_0
+L_r1_retA_0:
+    stp x8, x9, [x6, #0]
+    stp x10, x11, [x6, #16]
+    lsr x4, x13, #28
+    bfi x13, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flB_0
+L_r1_retB_0:
+    stp x12, x13, [x6, #0]
+    stp x14, x15, [x6, #16]
+    ld64b x8, [x23]
+    lsr x4, x9, #28
+    bfi x9, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flA_1
+L_r1_retA_1:
+    stp x8, x9, [x6, #0]
+    stp x10, x11, [x6, #16]
+    lsr x4, x13, #28
+    bfi x13, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flB_1
+L_r1_retB_1:
+    stp x12, x13, [x6, #0]
+    stp x14, x15, [x6, #16]
+    ld64b x8, [x23]
+    lsr x4, x9, #28
+    bfi x9, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flA_2
+L_r1_retA_2:
+    stp x8, x9, [x6, #0]
+    stp x10, x11, [x6, #16]
+    lsr x4, x13, #28
+    bfi x13, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flB_2
+L_r1_retB_2:
+    stp x12, x13, [x6, #0]
+    stp x14, x15, [x6, #16]
+    ld64b x8, [x23]
+    lsr x4, x9, #28
+    bfi x9, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flA_3
+L_r1_retA_3:
+    stp x8, x9, [x6, #0]
+    stp x10, x11, [x6, #16]
+    lsr x4, x13, #28
+    bfi x13, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flB_3
+L_r1_retB_3:
+    stp x12, x13, [x6, #0]
+    stp x14, x15, [x6, #16]
+    ld64b x8, [x23]
+    lsr x4, x9, #28
+    bfi x9, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flA_4
+L_r1_retA_4:
+    stp x8, x9, [x6, #0]
+    stp x10, x11, [x6, #16]
+    lsr x4, x13, #28
+    bfi x13, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flB_4
+L_r1_retB_4:
+    stp x12, x13, [x6, #0]
+    stp x14, x15, [x6, #16]
+    ld64b x8, [x23]
+    lsr x4, x9, #28
+    bfi x9, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flA_5
+L_r1_retA_5:
+    stp x8, x9, [x6, #0]
+    stp x10, x11, [x6, #16]
+    lsr x4, x13, #28
+    bfi x13, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flB_5
+L_r1_retB_5:
+    stp x12, x13, [x6, #0]
+    stp x14, x15, [x6, #16]
+    ld64b x8, [x23]
+    lsr x4, x9, #28
+    bfi x9, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flA_6
+L_r1_retA_6:
+    stp x8, x9, [x6, #0]
+    stp x10, x11, [x6, #16]
+    lsr x4, x13, #28
+    bfi x13, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flB_6
+L_r1_retB_6:
+    stp x12, x13, [x6, #0]
+    stp x14, x15, [x6, #16]
+    ld64b x8, [x23]
+    lsr x4, x9, #28
+    bfi x9, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flA_7
+L_r1_retA_7:
+    stp x8, x9, [x6, #0]
+    stp x10, x11, [x6, #16]
+    lsr x4, x13, #28
+    bfi x13, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_r1_flB_7
+L_r1_retB_7:
+    stp x12, x13, [x6, #0]
+    stp x14, x15, [x6, #16]
+    subs x24, x24, #1
+    b.ne L_r1_loop
+    ldp x25, x30, [sp, #48]
+    ldp x23, x24, [sp, #32]
+    ldp x21, x22, [sp, #16]
+    ldp x19, x20, [sp], #96
+    ret
+L_r1_flA_0:
+    stp x8, x9, [sp, #64]
+    stp x10, x11, [sp, #80]
+    stp x12, x13, [sp, #-32]!
+    stp x14, x15, [sp, #16]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #16]
+    ldp x12, x13, [sp], #32
+    ldp x10, x11, [sp, #80]
+    ldp x8, x9, [sp, #64]
+    b L_r1_retA_0
+L_r1_flB_0:
+    stp x12, x13, [sp, #64]
+    stp x14, x15, [sp, #80]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #80]
+    ldp x12, x13, [sp, #64]
+    b L_r1_retB_0
+L_r1_flA_1:
+    stp x8, x9, [sp, #64]
+    stp x10, x11, [sp, #80]
+    stp x12, x13, [sp, #-32]!
+    stp x14, x15, [sp, #16]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #16]
+    ldp x12, x13, [sp], #32
+    ldp x10, x11, [sp, #80]
+    ldp x8, x9, [sp, #64]
+    b L_r1_retA_1
+L_r1_flB_1:
+    stp x12, x13, [sp, #64]
+    stp x14, x15, [sp, #80]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #80]
+    ldp x12, x13, [sp, #64]
+    b L_r1_retB_1
+L_r1_flA_2:
+    stp x8, x9, [sp, #64]
+    stp x10, x11, [sp, #80]
+    stp x12, x13, [sp, #-32]!
+    stp x14, x15, [sp, #16]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #16]
+    ldp x12, x13, [sp], #32
+    ldp x10, x11, [sp, #80]
+    ldp x8, x9, [sp, #64]
+    b L_r1_retA_2
+L_r1_flB_2:
+    stp x12, x13, [sp, #64]
+    stp x14, x15, [sp, #80]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #80]
+    ldp x12, x13, [sp, #64]
+    b L_r1_retB_2
+L_r1_flA_3:
+    stp x8, x9, [sp, #64]
+    stp x10, x11, [sp, #80]
+    stp x12, x13, [sp, #-32]!
+    stp x14, x15, [sp, #16]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #16]
+    ldp x12, x13, [sp], #32
+    ldp x10, x11, [sp, #80]
+    ldp x8, x9, [sp, #64]
+    b L_r1_retA_3
+L_r1_flB_3:
+    stp x12, x13, [sp, #64]
+    stp x14, x15, [sp, #80]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #80]
+    ldp x12, x13, [sp, #64]
+    b L_r1_retB_3
+L_r1_flA_4:
+    stp x8, x9, [sp, #64]
+    stp x10, x11, [sp, #80]
+    stp x12, x13, [sp, #-32]!
+    stp x14, x15, [sp, #16]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #16]
+    ldp x12, x13, [sp], #32
+    ldp x10, x11, [sp, #80]
+    ldp x8, x9, [sp, #64]
+    b L_r1_retA_4
+L_r1_flB_4:
+    stp x12, x13, [sp, #64]
+    stp x14, x15, [sp, #80]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #80]
+    ldp x12, x13, [sp, #64]
+    b L_r1_retB_4
+L_r1_flA_5:
+    stp x8, x9, [sp, #64]
+    stp x10, x11, [sp, #80]
+    stp x12, x13, [sp, #-32]!
+    stp x14, x15, [sp, #16]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #16]
+    ldp x12, x13, [sp], #32
+    ldp x10, x11, [sp, #80]
+    ldp x8, x9, [sp, #64]
+    b L_r1_retA_5
+L_r1_flB_5:
+    stp x12, x13, [sp, #64]
+    stp x14, x15, [sp, #80]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #80]
+    ldp x12, x13, [sp, #64]
+    b L_r1_retB_5
+L_r1_flA_6:
+    stp x8, x9, [sp, #64]
+    stp x10, x11, [sp, #80]
+    stp x12, x13, [sp, #-32]!
+    stp x14, x15, [sp, #16]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #16]
+    ldp x12, x13, [sp], #32
+    ldp x10, x11, [sp, #80]
+    ldp x8, x9, [sp, #64]
+    b L_r1_retA_6
+L_r1_flB_6:
+    stp x12, x13, [sp, #64]
+    stp x14, x15, [sp, #80]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #80]
+    ldp x12, x13, [sp, #64]
+    b L_r1_retB_6
+L_r1_flA_7:
+    stp x8, x9, [sp, #64]
+    stp x10, x11, [sp, #80]
+    stp x12, x13, [sp, #-32]!
+    stp x14, x15, [sp, #16]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #16]
+    ldp x12, x13, [sp], #32
+    ldp x10, x11, [sp, #80]
+    ldp x8, x9, [sp, #64]
+    b L_r1_retA_7
+L_r1_flB_7:
+    stp x12, x13, [sp, #64]
+    stp x14, x15, [sp, #80]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #80]
+    ldp x12, x13, [sp, #64]
+    b L_r1_retB_7
+.globl home_block_p256
+home_block_p256:
+    stp x19, x20, [sp, #-112]!
+    stp x21, x22, [sp, #16]
+    stp x23, x24, [sp, #32]
+    stp x25, x26, [sp, #48]
+    stp x27, x28, [sp, #64]
+    stp x29, x30, [sp, #80]
+    mov x19, x1
+    mov x20, x2
+    mov x21, x3
+    mov x22, x4
+    add x24, x0, #0xC0
+    ldr x25, [x0, #0x80]
+    mov x25, #8
+    mov x26, #0
+    orr x27, xzr, #0x0FFFFFFF
+    movz x23, #0x0380, lsl #48
+L_hb_loop:
+    ld64b x8, [x24]
+    umulh x28, x8, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_A0
+    stp x8, x9, [x29, #0]
+    stp x10, x11, [x29, #16]
+L_hb_next_A0:
+    umulh x28, x12, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_B0
+    stp x12, x13, [x29, #0]
+    stp x14, x15, [x29, #16]
+L_hb_next_B0:
+    ld64b x8, [x24]
+    umulh x28, x8, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_A1
+    stp x8, x9, [x29, #0]
+    stp x10, x11, [x29, #16]
+L_hb_next_A1:
+    umulh x28, x12, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_B1
+    stp x12, x13, [x29, #0]
+    stp x14, x15, [x29, #16]
+L_hb_next_B1:
+    ld64b x8, [x24]
+    umulh x28, x8, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_A2
+    stp x8, x9, [x29, #0]
+    stp x10, x11, [x29, #16]
+L_hb_next_A2:
+    umulh x28, x12, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_B2
+    stp x12, x13, [x29, #0]
+    stp x14, x15, [x29, #16]
+L_hb_next_B2:
+    ld64b x8, [x24]
+    umulh x28, x8, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_A3
+    stp x8, x9, [x29, #0]
+    stp x10, x11, [x29, #16]
+L_hb_next_A3:
+    umulh x28, x12, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_B3
+    stp x12, x13, [x29, #0]
+    stp x14, x15, [x29, #16]
+L_hb_next_B3:
+    ld64b x8, [x24]
+    umulh x28, x8, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_A4
+    stp x8, x9, [x29, #0]
+    stp x10, x11, [x29, #16]
+L_hb_next_A4:
+    umulh x28, x12, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_B4
+    stp x12, x13, [x29, #0]
+    stp x14, x15, [x29, #16]
+L_hb_next_B4:
+    ld64b x8, [x24]
+    umulh x28, x8, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_A5
+    stp x8, x9, [x29, #0]
+    stp x10, x11, [x29, #16]
+L_hb_next_A5:
+    umulh x28, x12, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_B5
+    stp x12, x13, [x29, #0]
+    stp x14, x15, [x29, #16]
+L_hb_next_B5:
+    ld64b x8, [x24]
+    umulh x28, x8, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_A6
+    stp x8, x9, [x29, #0]
+    stp x10, x11, [x29, #16]
+L_hb_next_A6:
+    umulh x28, x12, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_B6
+    stp x12, x13, [x29, #0]
+    stp x14, x15, [x29, #16]
+L_hb_next_B6:
+    ld64b x8, [x24]
+    umulh x28, x8, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_A7
+    stp x8, x9, [x29, #0]
+    stp x10, x11, [x29, #16]
+L_hb_next_A7:
+    umulh x28, x12, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_hb_occ_B7
+    stp x12, x13, [x29, #0]
+    stp x14, x15, [x29, #16]
+L_hb_next_B7:
+    subs x25, x25, #1
+    b.ne L_hb_loop
+    mov x0, x26
+    ldp x29, x30, [sp, #80]
+    ldp x27, x28, [sp, #64]
+    ldp x25, x26, [sp, #48]
+    ldp x23, x24, [sp, #32]
+    ldp x21, x22, [sp, #16]
+    ldp x19, x20, [sp], #112
+    ret
+L_hb_occ_A0:
+    bl L_hb_probe_A
+    b L_hb_next_A0
+L_hb_occ_B0:
+    bl L_hb_probe_B
+    b L_hb_next_B0
+L_hb_occ_A1:
+    bl L_hb_probe_A
+    b L_hb_next_A1
+L_hb_occ_B1:
+    bl L_hb_probe_B
+    b L_hb_next_B1
+L_hb_occ_A2:
+    bl L_hb_probe_A
+    b L_hb_next_A2
+L_hb_occ_B2:
+    bl L_hb_probe_B
+    b L_hb_next_B2
+L_hb_occ_A3:
+    bl L_hb_probe_A
+    b L_hb_next_A3
+L_hb_occ_B3:
+    bl L_hb_probe_B
+    b L_hb_next_B3
+L_hb_occ_A4:
+    bl L_hb_probe_A
+    b L_hb_next_A4
+L_hb_occ_B4:
+    bl L_hb_probe_B
+    b L_hb_next_B4
+L_hb_occ_A5:
+    bl L_hb_probe_A
+    b L_hb_next_A5
+L_hb_occ_B5:
+    bl L_hb_probe_B
+    b L_hb_next_B5
+L_hb_occ_A6:
+    bl L_hb_probe_A
+    b L_hb_next_A6
+L_hb_occ_B6:
+    bl L_hb_probe_B
+    b L_hb_next_B6
+L_hb_occ_A7:
+    bl L_hb_probe_A
+    b L_hb_next_A7
+L_hb_occ_B7:
+    bl L_hb_probe_B
+    b L_hb_next_B7
+L_hb_probe_A:
+    cmp x0, x8
+    b.eq L_hb_v0_init_A
+L_hb_c1_init_A:
+    tbnz x7, #63, L_hb_full_A
+    stp x8, x9, [x29, #32]
+    stp x10, x11, [x29, #48]
+    ret
+L_hb_full_A:
+    mov x16, #128
+    str x16, [sp, #96]
+    cmp x4, x8
+    b.eq L_hb_v1_A
+L_hb_adv_A:
+    ldr x16, [sp, #96]
+    subs x16, x16, #1
+    str x16, [sp, #96]
+    b.eq L_hb_drop_A
+    add x28, x28, #1
+    cmp x28, x23
+    csel x28, xzr, x28, hs
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbz x3, #63, L_hb_ins0_A
+    cmp x0, x8
+    b.eq L_hb_v0_A
+L_hb_chk1_A:
+    tbz x7, #63, L_hb_ins1_A
+    cmp x4, x8
+    b.ne L_hb_adv_A
+L_hb_v1_A:
+    eor x16, x5, x9
+    ubfx x16, x16, #18, #10
+    eor x17, x6, x10
+    and x17, x17, x27
+    orr x16, x16, x17
+    cbnz x16, L_hb_adv_A
+    ldr x16, [x21]
+    cmp x16, x22
+    b.hs L_hb_adv_A
+    add x17, x20, x16, lsl #6
+    stp x4, x5, [x17, #0]
+    stp x6, x7, [x17, #16]
+    stp x8, x9, [x17, #32]
+    stp x10, x11, [x17, #48]
+    add x16, x16, #1
+    str x16, [x21]
+    b L_hb_adv_A
+L_hb_v0_init_A:
+    eor x16, x1, x9
+    ubfx x16, x16, #18, #10
+    eor x17, x2, x10
+    and x17, x17, x27
+    orr x16, x16, x17
+    cbnz x16, L_hb_c1_init_A
+    ldr x16, [x21]
+    cmp x16, x22
+    b.hs L_hb_c1_init_A
+    add x17, x20, x16, lsl #6
+    stp x0, x1, [x17, #0]
+    stp x2, x3, [x17, #16]
+    stp x8, x9, [x17, #32]
+    stp x10, x11, [x17, #48]
+    add x16, x16, #1
+    str x16, [x21]
+    b L_hb_c1_init_A
+L_hb_v0_A:
+    eor x16, x1, x9
+    ubfx x16, x16, #18, #10
+    eor x17, x2, x10
+    and x17, x17, x27
+    orr x16, x16, x17
+    cbnz x16, L_hb_chk1_A
+    ldr x16, [x21]
+    cmp x16, x22
+    b.hs L_hb_chk1_A
+    add x17, x20, x16, lsl #6
+    stp x0, x1, [x17, #0]
+    stp x2, x3, [x17, #16]
+    stp x8, x9, [x17, #32]
+    stp x10, x11, [x17, #48]
+    add x16, x16, #1
+    str x16, [x21]
+    b L_hb_chk1_A
+L_hb_ins0_A:
+    stp x8, x9, [x29, #0]
+    stp x10, x11, [x29, #16]
+    ret
+L_hb_ins1_A:
+    stp x8, x9, [x29, #32]
+    stp x10, x11, [x29, #48]
+    ret
+L_hb_drop_A:
+    add x26, x26, #1
+    ret
+L_hb_probe_B:
+    cmp x0, x12
+    b.eq L_hb_v0_init_B
+L_hb_c1_init_B:
+    tbnz x7, #63, L_hb_full_B
+    stp x12, x13, [x29, #32]
+    stp x14, x15, [x29, #48]
+    ret
+L_hb_full_B:
+    mov x16, #128
+    str x16, [sp, #96]
+    cmp x4, x12
+    b.eq L_hb_v1_B
+L_hb_adv_B:
+    ldr x16, [sp, #96]
+    subs x16, x16, #1
+    str x16, [sp, #96]
+    b.eq L_hb_drop_B
+    add x28, x28, #1
+    cmp x28, x23
+    csel x28, xzr, x28, hs
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbz x3, #63, L_hb_ins0_B
+    cmp x0, x12
+    b.eq L_hb_v0_B
+L_hb_chk1_B:
+    tbz x7, #63, L_hb_ins1_B
+    cmp x4, x12
+    b.ne L_hb_adv_B
+L_hb_v1_B:
+    eor x16, x5, x13
+    ubfx x16, x16, #18, #10
+    eor x17, x6, x14
+    and x17, x17, x27
+    orr x16, x16, x17
+    cbnz x16, L_hb_adv_B
+    ldr x16, [x21]
+    cmp x16, x22
+    b.hs L_hb_adv_B
+    add x17, x20, x16, lsl #6
+    stp x4, x5, [x17, #0]
+    stp x6, x7, [x17, #16]
+    stp x12, x13, [x17, #32]
+    stp x14, x15, [x17, #48]
+    add x16, x16, #1
+    str x16, [x21]
+    b L_hb_adv_B
+L_hb_v0_init_B:
+    eor x16, x1, x13
+    ubfx x16, x16, #18, #10
+    eor x17, x2, x14
+    and x17, x17, x27
+    orr x16, x16, x17
+    cbnz x16, L_hb_c1_init_B
+    ldr x16, [x21]
+    cmp x16, x22
+    b.hs L_hb_c1_init_B
+    add x17, x20, x16, lsl #6
+    stp x0, x1, [x17, #0]
+    stp x2, x3, [x17, #16]
+    stp x12, x13, [x17, #32]
+    stp x14, x15, [x17, #48]
+    add x16, x16, #1
+    str x16, [x21]
+    b L_hb_c1_init_B
+L_hb_v0_B:
+    eor x16, x1, x13
+    ubfx x16, x16, #18, #10
+    eor x17, x2, x14
+    and x17, x17, x27
+    orr x16, x16, x17
+    cbnz x16, L_hb_chk1_B
+    ldr x16, [x21]
+    cmp x16, x22
+    b.hs L_hb_chk1_B
+    add x17, x20, x16, lsl #6
+    stp x0, x1, [x17, #0]
+    stp x2, x3, [x17, #16]
+    stp x12, x13, [x17, #32]
+    stp x14, x15, [x17, #48]
+    add x16, x16, #1
+    str x16, [x21]
+    b L_hb_chk1_B
+L_hb_ins0_B:
+    stp x12, x13, [x29, #0]
+    stp x14, x15, [x29, #16]
+    ret
+L_hb_ins1_B:
+    stp x12, x13, [x29, #32]
+    stp x14, x15, [x29, #48]
+    ret
+L_hb_drop_B:
+    add x26, x26, #1
+    ret
+.globl zero_zva_256
+zero_zva_256:
+    cbz x1, L_zva_done
+L_zva_loop:
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    dc zva, x0
+    add x0, x0, #256
+    subs x1, x1, #1
+    b.ne L_zva_loop
+L_zva_done:
+    ret
+.globl tbld_tau0_p256
+tbld_tau0_p256:
+    ldp x8, x9, [x2, #0]
+    ldp x10, x11, [x2, #16]
+    mov x12, #0
+    mov x13, #0
+    mov x14, #0
+    mov x15, #0
+    ldp x4, x5, [x1, #0]
+    ldp x6, x7, [x1, #16]
+    orr x16, xzr, #0xFFFFFFFF
+    orr x17, xzr, #0xFFFFFFFF00000001
+    cbz x3, L_tt_done
+L_tt_loop:
+    st64b x8, [x0]
+    add x0, x0, #64
+    adds x8, x8, x4
+    adcs x9, x9, x5
+    adcs x10, x10, x6
+    adcs x11, x11, x7
+    adc x2, xzr, xzr
+    adds x1, x8, #1
+    sbcs x12, x9, x16
+    sbcs x13, x10, xzr
+    sbcs x14, x11, x17
+    sbcs x2, x2, xzr
+    csel x8, x1, x8, cs
+    csel x9, x12, x9, cs
+    csel x10, x13, x10, cs
+    csel x11, x14, x11, cs
+    subs x3, x3, #1
+    b.ne L_tt_loop
+L_tt_done:
+    ret
+.globl tbld_c1_p256
+tbld_c1_p256:
+    ldp x16, x8, [x2, #0]
+    ldp x9, x10, [x2, #16]
+    mov x11, #0
+    mov x12, #0
+    mov x13, #0
+    mov x14, #0
+    mov x15, #0
+    ldp x4, x5, [x1, #0]
+    ldp x6, x7, [x1, #16]
+    cbz x3, L_tc1_done
+L_tc1_loop:
+    st64b x8, [x0]
+    add x0, x0, #64
+    adds x16, x16, x4
+    adcs x8, x8, x5
+    adcs x9, x9, x6
+    adc x10, x10, x7
+    subs x3, x3, #1
+    b.ne L_tc1_loop
+L_tc1_done:
+    ret
+.globl tbld_comb_p256
+tbld_comb_p256:
+    stp x19, x20, [sp, #-64]!
+    stp x21, x22, [sp, #16]
+    stp x23, x24, [sp, #32]
+    stp x25, x26, [sp, #48]
+    ldp x4, x5, [x1, #0]
+    ldp x6, x7, [x1, #16]
+    ldp x19, x20, [x2, #0]
+    ldp x21, x22, [x2, #16]
+    mov x8, #0
+    mov x9, #0
+    mov x10, #0
+    mov x11, #0
+    mov x23, #0
+    mov x12, #0
+    mov x13, #0
+    mov x14, #0
+    mov x15, #0
+    orr x24, xzr, #0xFFFFFFFF
+    orr x25, xzr, #0xFFFFFFFF00000001
+    cbz x3, L_tcb_done
+L_tcb_loop:
+    st64b x8, [x0]
+    add x0, x0, #64
+    adds x8, x8, x4
+    adcs x9, x9, x5
+    adcs x10, x10, x6
+    adcs x11, x11, x7
+    adc x26, xzr, xzr
+    adds x1, x8, #1
+    sbcs x2, x9, x24
+    sbcs x16, x10, xzr
+    sbcs x17, x11, x25
+    sbcs x26, x26, xzr
+    csel x8, x1, x8, cs
+    csel x9, x2, x9, cs
+    csel x10, x16, x10, cs
+    csel x11, x17, x11, cs
+    adds x23, x23, x19
+    adcs x12, x12, x20
+    adcs x13, x13, x21
+    adc x14, x14, x22
+    subs x3, x3, #1
+    b.ne L_tcb_loop
+L_tcb_done:
+    ldp x25, x26, [sp, #48]
+    ldp x23, x24, [sp, #32]
+    ldp x21, x22, [sp, #16]
+    ldp x19, x20, [sp], #64
+    ret
+.globl drain_tx_var_p256
+drain_tx_var_p256:
+    ldr x4, [x2]
+    and x5, x4, #0x1FFF
+    bic x6, x4, #0x1FFF
+    str x6, [x2]
+    lsr x7, x5, #5
+    str x1, [x0, #0x00]
+    add x3, x0, #0x40
+    mov x8, x7
+    mov x9, #0
+    mov x10, #0
+    mov x11, #0
+    mov x12, #0
+    mov x13, #0
+    mov x14, #0
+    mov x15, #0
+    st64b x8, [x3]
+    cbz x7, L_dtx_done
+    mov x16, x7
+L_dtx_loop:
+    ld64b x8, [x6]
+    add x6, x6, #64
+    cmp x16, #1
+    b.hi L_dtx_full2
+L_dtx_odd:
+    mov x12, #0
+    mov x13, #0
+    mov x14, #0
+    mov x15, #0
+    st64b x8, [x3]
+    b L_dtx_done
+L_dtx_full2:
+    st64b x8, [x3]
+    subs x16, x16, #2
+    b.ne L_dtx_loop
+L_dtx_done:
+    mov x0, x7
+    ret
+.globl drain_relay1_var_p256
+drain_relay1_var_p256:
+    stp x19, x20, [sp, #-112]!
+    stp x21, x22, [sp, #16]
+    stp x23, x24, [sp, #32]
+    stp x25, x26, [sp, #48]
+    stp x29, x30, [sp, #64]
+    mov x19, x0
+    mov x20, x1
+    mov x21, x2
+    add x23, x19, #0xC0
+    ldr x24, [x19, #0x80]
+    ld64b x8, [x23]
+    mov x24, x8
+    mov x26, x8
+    mov x25, #32
+    cbz x24, L_dr1_done
+L_dr1_loop:
+    ld64b x8, [x23]
+    lsr x4, x9, #28
+    bfi x9, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_dr1_flA
+L_dr1_retA:
+    stp x8, x9, [x6, #0]
+    stp x10, x11, [x6, #16]
+    subs x24, x24, #1
+    b.eq L_dr1_done
+    lsr x4, x13, #28
+    bfi x13, x21, #28, #36
+    add x5, x20, x4, lsl #3
+    ldadd x25, x6, [x5]
+    tbnz x6, #12, L_dr1_flB
+L_dr1_retB:
+    stp x12, x13, [x6, #0]
+    stp x14, x15, [x6, #16]
+    subs x24, x24, #1
+    b.ne L_dr1_loop
+L_dr1_done:
+    mov x0, x26
+    ldp x29, x30, [sp, #64]
+    ldp x25, x26, [sp, #48]
+    ldp x23, x24, [sp, #32]
+    ldp x21, x22, [sp, #16]
+    ldp x19, x20, [sp], #112
+    ret
+L_dr1_flA:
+    stp x8, x9, [sp, #80]
+    stp x10, x11, [sp, #96]
+    stp x12, x13, [sp, #-32]!
+    stp x14, x15, [sp, #16]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #16]
+    ldp x12, x13, [sp], #32
+    ldp x10, x11, [sp, #96]
+    ldp x8, x9, [sp, #80]
+    b L_dr1_retA
+L_dr1_flB:
+    stp x12, x13, [sp, #80]
+    stp x14, x15, [sp, #96]
+    bic x2, x6, #0x1FFF
+    add x7, x2, #32
+    str x7, [x5]
+    mov x1, x4
+    mov x0, x19
+    stp x2, xzr, [sp, #-16]!
+    bl block_tx_128_p256
+    ldp x6, xzr, [sp], #16
+    ldp x14, x15, [sp, #96]
+    ldp x12, x13, [sp, #80]
+    b L_dr1_retB
+.globl drain_home_var_p256
+drain_home_var_p256:
+    stp x19, x20, [sp, #-112]!
+    stp x21, x22, [sp, #16]
+    stp x23, x24, [sp, #32]
+    stp x25, x26, [sp, #48]
+    stp x27, x28, [sp, #64]
+    stp x29, x30, [sp, #80]
+    mov x19, x1
+    mov x20, x2
+    mov x21, x3
+    mov x22, x4
+    add x24, x0, #0xC0
+    ldr x25, [x0, #0x80]
+    ld64b x8, [x24]
+    mov x25, x8
+    mov x26, #0
+    orr x27, xzr, #0x0FFFFFFF
+    movz x23, #0x0380, lsl #48
+    cbz x25, L_dhb_done
+L_dhb_loop:
+    ld64b x8, [x24]
+    umulh x28, x8, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_dhb_occ_A
+    stp x8, x9, [x29, #0]
+    stp x10, x11, [x29, #16]
+L_dhb_next_A:
+    subs x25, x25, #1
+    b.eq L_dhb_done
+    umulh x28, x12, x23
+    add x29, x19, x28, lsl #6
+    ld64b x0, [x29]
+    tbnz x3, #63, L_dhb_occ_B
+    stp x12, x13, [x29, #0]
+    stp x14, x15, [x29, #16]
+L_dhb_next_B:
+    subs x25, x25, #1
+    b.ne L_dhb_loop
+L_dhb_done:
+    mov x0, x26
+    ldp x29, x30, [sp, #80]
+    ldp x27, x28, [sp, #64]
+    ldp x25, x26, [sp, #48]
+    ldp x23, x24, [sp, #32]
+    ldp x21, x22, [sp, #16]
+    ldp x19, x20, [sp], #112
+    ret
+L_dhb_occ_A:
+    bl L_hb_probe_A
+    b L_dhb_next_A
+L_dhb_occ_B:
+    bl L_hb_probe_B
+    b L_dhb_next_B
