@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "title": "Global W=115 polarized 3-table squaring SQ_TBL + direct lock-free G->H CASP flat 64-bit three-window Eisenstein stored-leaf birthday search on secp256k1",
+ "claims": [
+  {
+   "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and fresh algorithm coins, the grouped stored-leaf search in proof.md has success probability at least 0.39 and an upper bound 122.897053444563165 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), 0.016268865062614 bits below 4ba1c1a0 (122.913322309625779) and 0.116373752609246 bits below 9eedf288 (123.013427197172411). All preprocessing, failed paths, arithmetic, address/control work, direct-home atomics, scans, transfers, verification and output are included across processors. Peak reserved memory is below 2^142 bytes (2^139.077368 B); there is no free advice or future-target amortization. The estimate uses an explicitly disclosed uniform 64-bit flat analytical address space per processor with a 90-bit-tag PULP AXI fabric (22 full 16-ary levels plus a 4-port root, ID_WIDTH <= 94) fronted by an explicitly premised blocking single-outstanding in-order CPU-to-decode bridge (MaxTrans=1, MaxWTrans=1) supporting AXI5 AtomicCompare (128-bit FEAT_LSE CASP) and AtomicLoad/AtomicStore (64-bit LDADD #32 / STADD #-32) under Normal Non-Cacheable PoC serialization plus DSB SY and global group barriers (fabric.md Section 2.1). Generic scalar messages use a pure-AArch64 SWP INBOX_LOCK + LDAXR/WFE monitored waits and serialized GO/DONE wave tokens eliminating cross-sender wave contention on every many-to-one wave. Eliminating the relay tier (N_REL=0, d_rl=0), NODES=2^58 generators deliver 171-bit (26,19,20,20) leaves directly to N_HOME=2^88 homes via per-initiator H_LATCH_NORM/H_LATCH_INV and CASP into 2-strip HH_INLINE[~p[62:19]] (HB=44, 512 TiB/H, bit-0 ordinary occupancy marker preserving bit 63 = bit 35 of k-1, KB_C132 <= 0.416667*KB_BUCKET proved directly from the Lattice Lemma) with LDADD #32 overflow into cbhs-clamped R2_OVERFLOW with STADD #-32 bounce-back (CAP_H=2^45, H_HIT_DELTA=9) and 16x-unrolled end-of-group ovf_scan (OVF_SCAN_REC=65/8, OVF_SCAN_GRP=180, HH_OVF HB_OVF=41 = 16 TiB/H, slice-isolated PHIN_OVF and 8-sibling mixed-defect OVF_CHAIN_VISITS proof in lemmas.md Section 4.3); Phase 0 uses xemit_ovf -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset without touching HH_INLINE so ZERO_INIT runs once at startup. Inside P1_3WIN, global W=115 polarized 3-table squaring SQ_TBL (48 insns using base-A64 MSUB, replacing 54-insn SQ13 + 4-insn F5 for -10 insns/inc = -60 insns/Y, BWD_INC=32051/48) splits z = c + 2^26*a + 2^141*b (c < 2^26, a,b < 2^115, s = a+b < 2^116) across two global read-only apertures SQ_T01 [0x8000...,0x8200...) (2^64 x 128 PiB banks storing (T_0[x]=(K_0*x^2 - 2^20*C0) mod p, T_1[x]=K_1*x^2 mod p), built by 8x-unrolled branchless 2nd-order finite-difference tbld_sq01 at 33 + (153/4)*n insns) and SQ_T2 [0xa000...,0xa400...) (2^64 x 256 PiB banks storing T_2[s]=K_2*s^2 mod p, built by tbld_sq2 at 23 + (81/4)*n insns), with per-initiator latches latch_sq01/latch_sq2 (16 B/G in FABRIC_BYTES), role-B fabric slice [2^66, 2^67), elementary gcd(2c,2^64)|2^27 madd bound SQ_MADD_BAD < 2^-31.83 and final adc wrap bound SQ_ADC_BAD < 2^-63.41 yielding D_WLT <= 2^-24.4754 and identical Lemma V D_M=3,732 (100% checked ROWSG, d_f <= 2^-50.8902). Leaf generation retains 32 per-FAM table latches (256 route stores / 384 LD64B per 24 inc including SQ_01/SQ_2), bit-inverted global BT FAM=(30,31) with private 4-GiB BT2_26_PRIV, per-pool P1_3WIN (103,102,51) built by tbld_p1, 576-B EB entries, sp=Y_VIEW in keys, PHP1..5 (KEY_INC=797/6, PJ_MEAN=83/108, KEY_FIX=25), and 8x-unrolled fwd/bwd (FWD_INC=2585/48, BWD_INC=32051/48). All 7 expanded kernel sources and all 64 generic role/PE bindings (69 assemblies) are independently assembled offline with Homebrew LLVM 23.1.3 llvm-mc with exit code 0 (220,356 B assembled + 262,144 B analytic <= 1,048,576 B). The finite experiment establishes only its stated exact-rational certificate, instruction-form, 69-unit LLVM-hash, finite simulated EC label, SQ_TBL carry-drop model, integrated zero-synthesis builder-to-reader round-trip (including tbld_sq01/tbld_sq2 and strict W2 zero-latch assertion), direct-home CASP/ovf_scan and 6 adversarial boundary tests, six-X resolver-model, direct H<->G reqh->dlvq->sendh, interleaved 2-sender generic INBOX_LOCK + LDAXR/WFE wakeup test, yworker_once Phase-0/fin, chain-disjoint pfilt/psel/ptick, encoding-range, production-driver, meter, bit-extraction, table-builder, map, and 37 negative-control checks, not production execution, RTL synthesis, or a production collision law.",
+   "score": {
+    "numerator": "24579410688912633",
+    "denominator": "200000000000000"
+   },
+   "evidence": [
+    "archive_check.py",
+    "bank_checks.py",
+    "callbacks.md",
+    "certificate.py",
+    "encoding-audit.json",
+    "encoding_checks.py",
+    "fabric.md",
+    "lemmas.md",
+    "math_checks.py",
+    "numeric_check.py",
+    "proof.md",
+    "run.py",
+    "runtime.json",
+    "runtime2.json",
+    "selected-x.md",
+    "success.md",
+    "table_check.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify",
+   "source": "run.py",
+   "purpose": "Run exact-rational certificate plus independent schedule/logarithm/gate/memory/cost/fiber checks, finite GF1024/selected-X/SQ_TBL gcd(2c,2^64) algebra, 144 exact EC leaves executed end-to-end through card44_init_n/fwd/bwd(SQ_TBL)/keys into direct-home HH_INLINE via FEAT_LSE CASP + H_LATCH_NORM/H_LATCH_INV, direct SQ_TBL carry-drop exactness across all 4 drop sites (c1..c4), an integrated zero-synthesis builder-to-reader sparse-memory round-trip (36 exact EC leaves via tbldk/tbld_p1/tbld_sq01/tbld_sq2/tbld/tbldf with strict W2 zero-latch assertion), 8x fwd (n=0..9) and bwd (n=1..9) exact counts, 16x-unrolled ovf_scan, Phase-0 xemit_ovf -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset (zero HH_INLINE touches), 6 adversarial boundary tests, direct H<->G reqh/reqh0->dlvq->sendh_from_req/sendh, interleaved 2-sender generic_send/generic_receive SWP INBOX_LOCK + LDAXR/WFE monitor-wakeup test, yworker_once Phase-0/fin, chain-disjoint pfilt/psel/ptick, production archive/meter/driver boundaries, 5,000 bit-extraction vectors (incl. SQ_TBL (26,115,115)), 200 OFFS3_86/OFF3FF vectors, bounded table builds including branchless tbld_p1 and 2nd-order finite-difference tbld_sq01/tbld_sq2 (with exact wraparound v+d==p, d+step2==p, high bank 2^64-1), 69-unit LLVM 23.1.3 audit hash/count verification, and 37 listed negative controls. The wrapper restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored source file without running the suite.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "none",
+       "kernels/a64.py",
+       "kernels/generic.s",
+       "kernels/leaf.s",
+       "kernels/pointer_init.s",
+       "kernels/route.s",
+       "kernels/secp_fe.s",
+       "kernels/ystage.s",
+       "kernels/ytransport.s",
+       "experiment.py"
+      ]
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261123
+    }
+   ]
+  }
+ ]
+}
