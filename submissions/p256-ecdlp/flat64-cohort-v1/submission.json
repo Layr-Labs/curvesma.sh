@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: flat64-cohort-v1 (zero-heuristic flat 64-bit grid72 cohort-pipelined 6-window LDEC with affine-hashed 14 EiB linear probing)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, order r) and fresh independent algorithm coins, the classical cold attack flat64-cohort-v1 in proof.md and machine.md runs on standard flat 64-bit grid72 (N=2^72 scalar ARMv8.7-A +ls64+lse+rng nodes with 256B DC ZVA, private flat 64-bit RAM <= 2^63.844021 B < 2^64 B per node, explicit 2-hop blocking row/column peer ports, zero custom bridge or remote atomics), succeeds with provable probability at least 0.39 (p_gate * lo_run >= 0.39 with lo_run >= 0.999978085553), and has total expected classical work at most 2^124.643640859483521 target-group-operation equivalents (exact rational 124643640859483521/1000000000000000, C=1,000 scalar AArch64 insts/unit, zero heuristics, zero Weil character sums, exact |E_good|-8 conditional law, bounded T_REJ=16, strict finite every-run worst case <= 2^132.447916 units). Peak cluster memory is 78,185,280,214,133,355,768,266,333,064,319,566,086,144 bytes (<= 2^135.844021 B); preprocessing (Phase-0 mining, 14 EiB DC ZVA zeroing, and 6-window table construction) is <= 2^119.731171 target-group-operation equivalents and is included in total work; nonuniform advice is 0 bytes (2^0 B). Exact no-LS64 sensitivity is 124.847425515658716 (+84.31 insts/inc). This is an analytical classical complexity bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "124643640859483521",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "bwd_emit_p256.s",
+        "route_home_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-flat64-cohort",
+      "source": "experiment.py",
+      "purpose": "Independently verify exact pure-Fraction certificate reproduction, assembly encoding audit, core P-256 arithmetic, table builders, 3-node cohort Y-pipelining, zero-synthesis end-to-end 2-hop flat-64-bit NIST P-256 discrete-log recovery for both sigma_1=+1 and sigma_1=-1, 14 EiB umulh linear-probing wrap-around and PROBE_CAP=128 truncation, gate_p256 boundary and 130-step T_REJ=16 worst case, LDEC [-22,+8] error envelope, Theorem 1 carry pairing, complete RCB Alg 4/6 formulas, small-curve E/F_2003 trials, and 5 negative controls. Finite experimental verification only; does not execute a production-scale attack.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261202,
+          "small_trials": 6
+        }
+      ]
+    }
+  ]
+}
