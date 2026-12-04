@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "title": "BN254 Pairing Inversion (v66): Symmetric (64,64) exc=0.125 W=20 + Optimal p_lat=42/p_cut=37/B1_SPLIT=32 + 5-Op EMIT8 desc_sieve_hit + Aligned Ct=54.4 Bottom Nodes + 3-Gate Progressive Boot & KNAP-3G (<=2^78.203467669)",
+  "claims": [
+    {
+      "statement": "For bn254-pairing-inversion, the self-contained scalar ARMv8.7-A +ls64 machine of proof.md (-march=armv8.7-a+ls64 -mgeneral-regs-only, simd=0; FEAT_LSE STADDB/LDADD & FEAT_LS64 LD64B/ST64B 1 Ir exploratory-v1 ISA assumption; flat 64b RAM <2^64 B/node, total <=2^96.9199 B <2^97 B) runs (6,2) MONIC_M1 C6 STNFS on E_{12,trunc} cap JointVor ((Lf,Lg)=(64,64), exc=0.125, W=20, W_row=20.5, P_min=19, sl=88, P_B1_SPLIT=32, p_cut=37, p_lat=42, log2_V=90.932112, Ra=452.58, Rb_GA=601.10; BA=2.0/D2=2.0, H3 NU_SW_CAP=1.25e-5, K5_CAP=11.20, TAB_R_CAP=1.00, H3-left NC_CAP=1.0e-6). (1) 50-run 9-scale 2^20..2^28 H3 ladder (50/50 zero-loss, min_ncols_28=101>=50, max avg_w=19.980<=20.5, peel exc_crit=0.100000<<0.125) feeds unconditional square symmetric Cauchy-Binet Gram BW M_gram=M_prod^T D_alpha M_prod (0 dropped rows, 0 H-trim, MONT5=286, bw=(640,40), setup <2^55.93 Ir in misc) -> la<=2^73.796196884, gen<=2^67.722780184. (2) Optimal Band-1/Band-2 split (p_lat=42.0, p_cut=37.0, P_B1_SPLIT=32.0, EMIT8_P_MIN=2^42) + fresh R_a=454.00 4,096-orbit ht_pool/pt_pop (C_LAT_LEAF=5.784, PT_FB_EXC=0.057, PT_CANDS=1.026, 0/4,096 fallbacks at 0.50%), exact ellipsoid-DP C_LAT_EXC=2^27.30 at R_a>=445.0, live-emulated 2^56/2^55/2^53 NTT + extended NTT2 + cios8/reg_bingcd8 -> collection<=2^79.206124234, lists<=2^74.025963041 (32.84M shards, lists_node_max<=2^61.9155 B), cof=0.6803. (3) Aligned bottom-node cutoff Ct=54.4 matching the E>=544 peel boundary (2 bottom nodes (54.4,59.0) at R=75, bot_mu=(2523.1,2325.2), bot_p0=(0.001,0.001), zero new premises) + 5-op in-place EMIT8 seg_desc_sieve_hit (SIEVE_HIT=6.3 >= 5+1.26+0.006=6.266, zero new premises) + 3-gate progressive boot ECM (b_mid1=98.53125/tau15=1060.0, b_mid2=129.6771/tau2=610.0, boot=[174,86,13,1], ea=[3,1300]) + exact 3-gate band-split integer knapsack DP KNAP-3G + re-optimized 64-node uniform-0.001-floor DP plan59 (Phi_tree<=0.483476, E[runs/log]<=1.936020, mu_min=502.96, boot_root_bytes<=2^63.1226 B) -> two_logs<=2^76.851482443. (4) Exact CRT deg-2/1 Schirokauer maps mod r^2 (verify_crt_sm_r2: 24 monic quads + 12 linears, 0 iso/hom errs, 8-limb DESC.Bv(508)[0]=1,685 Ir, plain binary powering, zero new premises) -> sm<=2^67.692680074. Under declared exploratory premises H1..H-PT & H-EB0..H-EB3/H-EB0-3G, outputs (P0,[x]Q0) w.p. >=0.39 (success>=0.999998 via FIX-U, K=7,194,244,577,235,879,602) with E[W]<=1+(K/2^64)*2^79.561918754<=2^78.203467669 units (C=20,000 Ir).",
+      "score": {
+        "numerator": "78203467669",
+        "denominator": "1000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "RANK-BRIDGE.md",
+        "STORAGE.md",
+        "KERNELS.md",
+        "ADAPTIVE.md",
+        "declared.json",
+        "model_bn254_v6.py",
+        "verify_bn254_v6.py",
+        "descent_bn254_v6.py",
+        "hx_z6.py",
+        "c6_adaptive.py",
+        "v20_lat_b2.py",
+        "ht_pool.b85",
+        "c6_data.b85",
+        "c6_witnesses.b85",
+        "v25_verify.py",
+        "v32_verify.py",
+        "kernels_v32.s",
+        "stor_bound.py",
+        "fd_bounds.py",
+        "pt_verify.py",
+        "pt_pop.py",
+        "kernels_pt.s",
+        "exact_levels.py",
+        "boot_dp.py",
+        "boot_mini.py",
+        "boot_dp.b85",
+        "boot_s16.b85",
+        "boot_mini5a.b85",
+        "boot_mini5b.b85"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "audit_bn_cm.py",
+      "purpose": "Pure-stdlib verifier for bn254-pairing-inversion (40/40 default checks + part='pt','kernels','filtsim','hx','ablation','descbk','diagnostics','boot_dp','boot_evidence','dag_survivors','sensitivity').",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "default",
+              "sensitivity",
+              "full",
+              "filtsim",
+              "hx",
+              "diagnostics",
+              "boot_dp",
+              "boot_mini",
+              "boot_evidence",
+              "dag_survivors",
+              "ablation",
+              "kernels",
+              "pt",
+              "descbk"
+            ]
+          },
+          "log2U": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 19
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "j0": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 13739
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "u": {
+            "type": "integer",
+            "enum": [
+              -3,
+              5
+            ]
+          },
+          "ht_run": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "texc": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1000000
+          },
+          "which": {
+            "type": "string",
+            "enum": [
+              "a",
+              "b"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "ht_run": 5
+        }
+      ]
+    }
+  ]
+}
