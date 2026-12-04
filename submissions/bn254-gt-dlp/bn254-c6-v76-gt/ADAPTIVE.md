@@ -1,0 +1,35 @@
+# ADAPTIVE.md: k=1 Boole+Wald 1-Bit `250`-Node `plan59` & 4-Stage `48D O_48` Boot (`FIX_LLL<=77B`)
+
+## 1. k=1 Boole+Wald Fresh-`e` 4-Stage `48D O_48` Boot (`pure_k1_boole_wald_iid_dp_boot`)
+
+250-node Bottom-Up DP DAG on `cells[2..117]` (248-row 1-bit `plan59` + 2 `[54.4,59.0]` bottom nodes, `R_bot=74, LB=59.0, p0_floor=0.001`, `bound_cell_ir(R)=4.5+30/(0.70*R)` via self-contained 64-bit-safe `_desc_bound_q2_line8` [`R<=117, q(x)<=2*117^2=27,378<<2^{63}, BOUND_KEEP===1.0`], `b_main=62.0, jc=54.4, t_run=2^{112}` u), `MONIC_M1` (`ALPHA_F=-0.995, ALPHA_G=-0.946, ALPHA_F_BOOT=3.05`), 1-rung T2 Suyama-12 ECM (`TORSION=12, ECM_T2_PAD=5%, SEP=0.60, MR=110`), `D2=2.0, mesh=512, SURV_DM=10, BOOT_KM=48 (114.5/720), BOOT_KM2=62 (130.6875/600), BOOT_KM3=70 (139.9375/320)`, `boot=[170,78,11,1], ea=[2,1090]` (`x_EA=61.3125, n_A=149.1875, n_B=170.0`), disjoint `[30.0,54.4) U [54.4,59.0)` partition:
+
+1. **Zero-Independence Boole Union Bound + Exact Fresh-`e` Renewal/Wald (`p_node_abort=p_repeat_loss=p_descent_fail=0`):**
+   - Each reached slot runs one deterministic scan (`k=1`, zero same-`q` retries), exact gates, `tdiv20` + `strip_price`, and takes the first usable relation. By Boole's union bound over the 250-node DAG, `Phi_tree <= sum_v P(M_v=0 | slot v reached)` holds under arbitrary parent-child and sibling dependence (zero child independence required given `H5`'s conditional slot bounds). Across attempts, fresh target randomizations `e` make full runs strictly i.i.d., yielding `E[runs/log] = 1/(1-Phi_tree) <= 1.567360 <= 2.0` and `two_logs <= 2^{75.425563077}`.
+   - **H5 (Declared Exploratory-v1 Conditional Slot Premise):** Under the declared `exploratory-v1` STNFS conditional premise, reached descent slots satisfy `P(M=0|slot reached) <= max(0.001, (1+0.5*mu)^{-1})` at **`mu_min>=2007.87>=2000, p0_max<=0.0010`**, giving 4-stage Boole **`Phi_tree<=0.361985<=0.48`**. Accompanied within `exploratory-v1` by: (a) **198-slot actual `MONIC_M1` deg-8 `f_rec` tower (`u=-3, p=2143`, `verify_monic_m1_himean_u3`):** `198` slots above `FB=1024` (`99` sel + `99` ctrl, live 2-hop depth-2 chains), `f_sel` (`n=69, mean=42.17, min=22, res_fano=1.716`), `f_d2` (`n=9, mean=52.89, min=30`), `g_sel` (`n=30, mean=20.0, min=9, res_fano=0.977`), **`0/198` zeros vs `13.03` Boole sum**, empirical PGF `<= (1+0.5*mu*(1-t))^{-1}` (`pgf_ok=True`); (b) miniature `MONIC_M1` `u=5` (`0/14` reached, `0/100` matched-`q`, `Fano<=1.318`) and quad-tower (`0/224`, `pooled_oe_fail=0.7935<0.85`); (c) 12D Bareiss-LLL geometry (`orth_defect_12th_max=1.2917<2.0`, `0/24` outliers); and (d) 24 production-size norm lattices (`min>=1.70x, med>=3.0x` modeled headroom).
+   - **H5-W & H-ECM/H-SEP (`>=0.60`):** `2.0*psurv512_hi` survivor allowance; `curves=ceil(log(0.001)/log(1-0.60*p_1))` (`223` targets, `min_iv_ratio=1.005288>=1.0`).
+2. **Wald `48D O_48 subset O_{K_f}` 4-Stage Boot (`boot_dp.py`, `boot_mini.py`, `BA=2.0, D2=2.0`):** Pure-int 3-stage `48D L^2` (`l2_int_48d`, `prec=96`, runtime caps `(26000,220000,52000)`, limbs `[6,10,10,7,5]`, `0/256` cap hits across all 256 boot lattices, `wc_ir=76,860,773,573<=77e9=FIX_LLL`, `boot_dp_fix_ir=86,948,889,152` billed), `det=p^6`, full-rank integral order `O_48 subset O_{K_f}` (`[O_48:Z[y,x]/(h,f)]=2^{12} 3^{35}`, `disc(O_48)=2^{144} 3^{36} 19^{16}`).
+   - **Exact `Fraction` Rouché + Bareiss Sylvester:** `6` disjoint `D(y_m,2^{-43})` & `48` `D(x_{m,l},2^{-34})`; `48/48` minors of `1020*G48-T2_m-1660*I` positive (`min_piv>=85.42`); AM-GM proves `|N_{K_f}|<2^{1691}<<2^{1770}=crt_half` (`+79` b). DF `<=2^{58.8413}` B, peak `<=2^{61.8413}` B, Step B charged `2^{59}` Ir.
+   - **H-EB0 (`D2=2.0`, Exact 4-Stage Post-ECM Knapsack `At4===At`):** Gate-1 allowance `2.0*psurv512_hi(m-10)` (`nl 0.8726+-0.0064`). Full Stage-2/3/4 ECM (`114.5/720, 130.6875/600, 139.9375/320`) billed on **100% of Gate-1 survivors** (`At4===At3===At2===At`, zero extra survivor heuristic). `boot_evidence` (`a`): `71/89.60=0.7924<=2.0`.
+   - **H-EB1..3 (`BA=2.0`):** `E[usable]>=(1/2)E[sum ea_mass0]` at `ALPHA_F_BOOT=3.05` (`1.9717`). `256`-lat `F-3SE>=1.0046`, `nl-3SE>=1.0086`; `boot_mini`: `u=-3` `1.1575` (`CI95>=0.7692`), `u=5` `0.8714` (`CI95>=0.5431>=0.50`); `boot_evidence`: `20/32.71=0.6114>=0.50` (`bad_hi_16=0/20`); pair loss `<=6.0872e-5<0.001`; `3-SE` MC.
+
+## 2. Diagnostics (`part="diagnostics"`, `7/7` PASS) & Supercritical `H3` (`W=12`, Zero Schur)
+
+- **Diagnostics:** `198`-slot `u=-3` `MONIC_M1` (`0/198` zeros vs `13.03` Boole sum, `pgf_ok=True`); `u=5` (`0/14`, `0/100`, `Fano<=1.318`); `24` sq + `24` boot 12D Bareiss (`orth_defect_12th_max=1.2917<2.0`); quad-tower (`0/224`, `0.7935<0.85`); `verify_live_trim_pair` (`233x213, 194x188, N_sw>ncols`).
+- **Supercritical `H3` (`LLA_ON=False`, zero Schur):** DZ `exc=0.042>0.026033=exc_crit, surplus_u=1.5629e-5>22.3*TEXC_REL`; `TEXC_REL=7.0e-7, W=12, W_ROW=48.5, AE=24`. Declared `exploratory-v1` `H3` caps motivated by synthetic-incidence `verify_live_filtsim_z6` (`1/6` `tau`-orbit small-prime reps, `AI=0.765`, `Av(u)=min(0.765*max(Lf,Lg),max(8,log2(3d(u)/20)))`: production `u=54.8008` has `47.4300<47.4904` giving `w_mid_prod===0.000000` identically on both sides; finite-scale `htot(u)` rises monotonically `0.3160->0.3604` across `u=24..28` and reaches `1.0` for `u>=54.74`; `22/22` zero-loss, strictly monotone across all 5 scales `2^{24}..2^{28}`, `min_ncols_27=45, min_ncols_28=67`, `u=28` below caps `1.25e-6/1.25e-6/3.80e-7/9.50/1.00`: `N_sw/U=9.8628e-7 [max 1.0245e-6], ncols/U=2.8592e-7 [max 3.2410e-7], k5_exp=8.0361 [max 8.2068], tab_r_max=0.6717`), wheel `1.46694e-7<=1.50e-7`, miniature genuine-`C_6` filter check.
+
+## 3. Plan, Exact 4-Stage Knapsack & `DESCBK` 6/6
+
+`250`-node 1-bit `plan59` (`R_bot=74, BA=2, D2=2`, `two_logs<=2^{75.425563077}`): `mu_min>=2007.87>=2000, p0_max<=0.0010, Phi_tree<=0.361985<=0.48, E[runs/log]<=1.567360<=2.0, boot_prob=3.4928e-15`. Exact 4-stage `boot_gate_knapsack_2g` (brute-force verified in `fd_bounds.py`): `w_dag_one<=2.4239e26` (`wc<=4.8025e26`), `phi_dag_one<=0.361985` (`wc<=0.653707`), `c_det_one<=361.99` (`bbw=4.9086e24, bbp=0.009660, bbc=9.660`) -> `two_dag<=75.008058, two_boot_exp<=73.432944`, claim `75.827986387`.
+
+|Const|Typed|Now|Verified Count / Bound (`descbk` / `v70_la_and_bound_kernels`)|
+|---|---:|---:|---|
+|`SIEVE_HIT`|20.0|5.47|`desc_sieve_hit` (`5.467<=5.47`)|
+|`SCAN`/`ZERO`|2.0/0.25|22/64, 18/256|`desc_scan8_u8` (`0.34375`) / `desc_zero16` (`0.0703125`)|
+|`IDEAL`|2^{26}|2^{24}|WC ideal conv `16,602,300<=2^{24}`|
+|`PAIR_SETUP`|7.7088e7|24,237,444|`3/4`-Bareiss LLL `p<2^{59}`: `24,237,444` (`2^{24.53}`)|
+|`FIX_LLL`|2^{40}|77e9|`univ_boot_wc_ir_int=76,860,773,573` (`48D O_48 L^2` w/caps & limbs)|
+|`OMEGA_BITS`|16|20|`tdiv20` (`82,025` primes), `223` targets|
+|`bound_cell_ir(R)`|24.0|`4.5+30/(0.70*R)`|64-bit-safe `_desc_bound_q2_line8` (`R<=117, q(x)<=27,378<<2^{63}, BOUND_KEEP===1.0`) + `theta_3^{11}/theta_3^{12}` (`>=0.70`)|
+
+All 6 `DESCBK` switches active (`descbk_constants_ok=True`) & `_desc_bound_q2_line8` live-emulated (`v70_la_and_bound_kernels_ok=True`).
