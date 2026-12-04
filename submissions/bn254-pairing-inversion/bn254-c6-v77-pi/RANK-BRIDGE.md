@@ -1,0 +1,17 @@
+# `RANK-BRIDGE.md`: True `htot===1` Zero-`w_mid` H3 + 4-Limb `mont4` Zero-Schur Normal Equations `G = D_R A^T D_L A` (Thms 1–4)
+
+## 1. Premises & Normal-Equations Theorems (`H-SM`, `H-R`, Thms 1–4)
+`M_full in Z[w]^{R_0 x U'}` (order-6 `tau`-orbits, `chi=p^10 mod r`) + `s_sm=5` Schirokauer cols `S_full in F_r^{R_0 x 5}` (`eps_f=r^2-1, eps_g=r-1`; fail `<=5/r`). Stage-3 (`2^{u+30.4}` Ir in `misc`): purge (`surplus>=1.4218e-5 U'`), surplus-trim (`TEXC_REL=1.9e-7`), `_dc`-merge (`W=5, W_ROW=48.5, AE=24`). Disclosed `exploratory-v1` `H3` heuristic supported by synthetic-incidence `verify_live_filtsim_z6` (**true `htot===1.00000` & `w_mid===0.0` at every scale `u=13..28` & prod — zero regime shift**, `1/6` `tau`-orbit reps, zero col exclusions) on `2^{24}..2^{28}` (`20/20` zero-loss, monotone, `min_ncols_27=41, min_ncols_28=47`, `u=28`: `N_sw/U=4.2748e-7 [max 4.9170e-7<6.50e-7], N_l/U=3.1013e-7 [max 3.3530e-7<6.50e-7], nc/U=2.3749e-7<4.50e-7, k5=7.5286 [max 7.7326<9.00], tab_r=0.5794<1.00`), `live_trim_pair` (`N_sw>ncols`), wheel `5.3918e-8<=1.50e-7`. **Zero Schur (`LLA_ON=False`):** `M_sw` (`R<=6.50e-7 U'<=2^{35.6918}, N_cols<=6.00e-7 U'<=2^{35.5763}, D=N_cols+5`) + `S_sw` form `A=[M_sw|S_sw]` (`R>=D`).
+
+0. **`H-SM`:** Disclosed `exploratory-v1` premise on `K_f` (deg 48), `K_g` (deg 12); `r` unramified, `[2,2,2,2]`/`[1,1]` mod `r`, `chi`-dims `4,1`; random `(W_f,W_g)` preserves rank 5 w.p. `>=1-5/r`.
+1. **`H-R`:** Disclosed `exploratory-v1` premise that on surplus-trimmed (`TEXC_REL=1.9e-7`) post-merge `A=[M_sw|S_sw]` (`exc=0.030>0.010001`, zero Schur), `rk(M_sw)=N_cols`, `rk(A)=D-1`, `ker(A)=span{v_true}` (`c_true!=0`).
+2. **4-Limb `mont4` Normal-Eq BW (`G=D_R A^T D_L A`, `m=32, n=6`, `la<=2^{69.720670079}`, `gen<=2^{57.183318628}`, `mem_1own<=2^{59.1141}` B):** Draw uniform `D_L, D_R`, 64b `X, Z`; store CSR/CSC/`S_sw` in `<=2^{59.1141}` B (`spmv<=2^{59.1111}, pm_basis<=2^{50.1574}`). Since `r<2^{254}` fits in 4 limbs (`5r<2^{256}, 2^{40}(r-1)^2<2^{576}, 2^{38}(2^{64}-1)(r-1)<2^{384}`), `kernels_v58.s` certifies `_seg_mont4_cios` (`167`), `_seg_s_sw_dot5_lazy` (`558`), `_seg_s_sw_t_acc5_row` (`541`; dense `1,266`), `_seg_cx_muladd_u64` (`24.0`), `z6_spmv_ls64_2vec` (`5.5058<=5.51`, tail `470.26<=471.0`). Compute `S_l=X G^l(G Z)`, `s`-reduced PM-Basis, pick `F_0` invertible, fresh `rho`, ONE Horner `v=sum G^u Z c_u`, verify `A v==0, c!=0`.
+   - **Thm 1 (Cauchy–Binet):** `G_sym=A^T D_L A`; `det((G_sym)_{C,C})` nonzero multilinear deg `D-1` => `rk(G_sym)=D-1` w.p. `>=1-(D-1)/(r-1)` => `ker(G)=ker(A)=span{v_true}`.
+   - **Thm 2 (`D-1` Distinct Nonzero Eigvals):** Hensel lift at `mu_{j_0}=0` gives `disc_t(Q)!=0` & `Q(0,mu)!=0` => `D-1` distinct nonzero eigvals & simple `0` w.p. `>=1-(D-1)^2/(r-1)` => `u_0 in ker(G^T)` w/`u_0^T v_true!=0`.
+   - **Thm 3 (Ctrl, Obs & `u_0^T Z!=0`):** Block-Vandermonde => `rk(C_d)=D-1` (`<=(D-1)/2^{64}`), `O_e` injective (`<=(D-1)/2^{64}`), `P(u_0^T Z=0)<=2^{-384}`.
+   - **Thm 4 (Soundness & Fresh-`rho` Horner):** Fresh `rho` vanishes w.p. `1/r`. Union bound: `P(LA fail)<=2(D-1)/2^{64}+2^{-384}+D(D-1)/(r-1)+1/r<=5.55441e-9`.
+
+## 2. Live Witnesses (`hx_z6.py`)
+1. `unplanted_two_sided_5sm_bw_check`: `p=1187,r=593,s_sm=5`, `rk(M)=59,rk(A)=63`, 4-SM `ker=0`, `18x18` sigma-basis, `275^468==679`.
+2. `z6_schur_operator_check`: aux `Z[w]` purge/merge (`log2U>=15,Q=1000033`, 0 errs; prod uses zero Schur).
+3. `preconditioned_fallback_check`: `(16,28,21),(20,32,25),(24,36,29)` (`q=1000033`): E2E Thms 1–4 + `D=9` ctrl.
