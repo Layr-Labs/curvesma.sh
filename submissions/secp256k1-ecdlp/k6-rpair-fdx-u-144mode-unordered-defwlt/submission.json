@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "title": "K=6 sextic/quartic batch inversion with unchecked R_PAIR madd, SPLIT3_BODY FDX_U, 144-mode Lemma V, and unordered DEFWLT on secp256k1",
+ "claims": [
+  {
+   "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and fresh algorithm coins, the grouped stored-leaf search in proof.md has success probability at least 0.39 and an upper bound 122.840609407922206 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), exact rational 61420304703961103/500000000000000. All preprocessing, failed paths, arithmetic, address/control work, direct-home atomics, scans, transfers, verification and output are included across processors. Peak reserved memory is below 2^142 bytes (2^138.966456 B); there is no free advice or future-target amortization. The concrete scalar AArch64 implementation combines: (1) K=6 sextic/quartic polynomial batch inversion over two hexads Q_0, Q_1 per Y (FWD_INC = 2833/96 = 29.5104 insns/inc via 2*LKFOLD4 on 256-B 8-col FWD/A2/A3 and 64-B 2-col A4/A5 tables with 1,024-B Y_VIEW frames and 108 populated words in 130-GiB YQ_YVIEW, archive B_DATA/B_META at 2^63 B); (2) 48-FAM T_LATCH 64-B ST64B multi-latch (FAM 0..47, 384-B T_LATCH at 0x0c00_0000_0000_0040..0x01c0, 12 disjoint 64-PiB K=6 apertures K6_AP_A/B/C); (3) lazy split K6_PREP_HI / K6_PREP_LO quartic/quadratic unpack with unchecked R_PAIR madd (6 sites/Y, -2^64 algebraic carry drop, fiber <= 24, w = 10, l = 1), LD64B-fused SPLIT3_BODY with 5-insn unchecked FDX_U (6 sites/Y, -2^128 algebraic carry drop, fiber <= 12, w = 2^66, l = 2, paired (inv(Q_h), R_c) and (SHX1, SHX2) 64-B loads, persistent x29 scratch base, direct-register R_PAIR -> SPLIT3_BODY -> C1BSPLIT_BDAY handoff for both P_5 and P_2), and direct-offset C1BSPLIT_BDAY [x3,#-256] / BWDLM [x3,#320] spillover (BWD_INC_MAX = 64675/96 = 673.6979 insns/inc, expected BWD_INC = 671.7135 insns/inc, exact divisor fiber bound <= 36 on Q_h, <= 24 on R_q, <= 12 on P_q, D_PAIR_INVERSE_CHAIN = 146*(C0+1)*L_CHAIN/(r-1), FIX_SITES_Y = (SHX=36, FDX=6, FS=6, BLK=2, RW=24), FIX_BATCH = 74*CH); (4) 13-site first-drop Lemma V (144 distinct P1_3WIN perturbation modes via exact 3-value bc+FS/FADDW collapse, 4 (e_R, e_P) rational-function pole degrees <= 13/25/63/75 on E, unconditional same-Y non-constancy across all X-pair cases on G_X, D_WLT <= 2^-23.1169, D_M = 38,007) with exact unordered-pair distinct-batch DEFWLT (1*_WMAIN via max(0,N_k+D_k-1)-max(0,N_k-1) <= D_k*N_k+C(D_k,2) and C(O_B^tot,2)-C(O_B^clean,2) <= D_B*N_B+C(D_B,2)); (5) 44-insn SQ_TBL with split global SQ_0/SQ_1/SQ_2 + ST64B 3-latch fusion and unified tbld_sq (<= 36 + (57/4)*n), JK12 3x ST64B multi-latch fusion on 512-B E/G/F rows, branch-on-carry Y<->-Y P1_3WIN (<= 3 + P_EWV), branch-on-borrow C1BSPLIT_BDAY FS with single-pool Phase-0 A(X)<2^250 (k=6) filter and 16x non-canonical tbld_p1 (7247/512 insns/row + E_P1_CARRY); and (6) exact real-error cancellation _kt_r/_table9 with 81-pair D_LAB_SYM <= 2^-11.3237, 4-strip L2/Schmidt HH_INLINE (HB=43, HB_OVF=41, PAIRM_L2 < 1.01447*2^-131), tight K_CORR=128 / K_DEF=2^27 PHIN_OVF (_OVF_R_EXTRA <= 2^-14.1006), and direct lock-free G->H FEAT_LSE CASP emission (EMIT=5, KEY_INC=1517/12, PJ_MEAN=167/216). All 7 expanded kernel sources and 64 generic role/PE bindings (69 assemblies) assemble cleanly offline with Homebrew LLVM 23.1.3 (375,664 B assembled + 262,144 B analytic = 637,808 B <= 1,048,576 B). The finite experiment verifies only its stated exact-rational certificate, 69-unit LLVM audit, finite EC simulation (288 leaves + exact Y<->-Y involution on 2 Ys / 24 incidences + 108/108-word WORDS exact Y_VIEW framing), 44-insn SQ_TBL carry drops, R_PAIR madd / SPLIT3_BODY FDX_U / 144-mode bc+FS/FA / unordered overflow-record arithmetic checks, BT1 word-4 negative control, 600 random+corner exact QG+KEC+KFC+NETS+LJ0C checks vs ERRH9/ERRL9, rank-5 GF(1024) fiber partition, finite-prime p_0=1009, p_s=1039, and p_1=61 checks, integrated zero-synthesis 48-FAM builder-to-reader round-trip (72 exact EC leaves via tbld(x4=8)/tbld(x4=2)/tbld_sq), non-canonical [0,2^256) 16x tbld_p1, 4-strip p[63:62] mismatch rejections, psel_global stress/uniqueness tests, adversarial boundary tests, and 44 negative controls (including illegal ST64B multi-latch/T_LATCH target rejection and xemit_ovf rejection of A>=2^250), not production execution, RTL synthesis, or a production collision law.",
+   "score": {
+    "numerator": "61420304703961103",
+    "denominator": "500000000000000"
+   },
+   "evidence": [
+    "archive_check.py",
+    "bank_checks.py",
+    "callbacks.md",
+    "certificate.py",
+    "encoding-audit.json",
+    "encoding_checks.py",
+    "fabric.md",
+    "lemmas.md",
+    "math_checks.py",
+    "numeric_check.py",
+    "proof.md",
+    "run.py",
+    "runtime.json",
+    "runtime2.json",
+    "selected-x.md",
+    "success.md",
+    "table_check.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify",
+   "source": "run.py",
+   "purpose": "Run exact-rational certificate plus independent schedule/logarithm/gate/memory/cost/fiber/L2/81-pair-orbit checks, finite rank-5 GF1024/selected-X/SQ_TBL gcd(2c,2^64)/R_PAIR madd & SPLIT3 FDX_U & 144-mode bc+FS/FA & unordered overflow-record/real-error-cancellation-9slot/p0=1009/p_s=1039/p1=61 algebra, 288 exact EC leaves executed end-to-end through yboot_yzero_n/card44_init_n/fwd(K=6 sextic FWD12_ONE + 48-FAM ST64B T_LATCH)/bwd(lazy K6_PREP_HI/LO + unchecked R_PAIR madd + LD64B SPLIT3_BODY FDX_U + direct-offset C1BSPLIT_BDAY + 44-insn SQ_TBL + JK12 st64b multi-latch + Y<->-Y P1_3WIN + branch-on-borrow FS)/keys into 4-strip direct-home HH_INLINE via FEAT_LSE CASP + 48-B H_LATCH STP, direct 44-insn SQ_TBL carry-drop exactness across c1..c4, integrated zero-synthesis 48-FAM builder-to-reader sparse-memory round-trip (72 exact EC leaves via 512-B 2*tbldk, 256-B tbld(x4=8), 64-B tbld(x4=2), deterministic branch-on-carry tbld_p1/tbld_sq/tbldf/tbldf_bt1 with 12x 1-EiB zero-latch P1_W2), 8x fwd (n=0..9) and bwd (n=1..9) exact counts, 16x-unrolled ovf_scan, single-pool Phase-0 A<2^250-filtered 171-bit xemit_ovf -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset, 6 adversarial boundary tests, direct H<->G reqh/dlvq/sendh, generic_send/generic_receive SWP+LDAXR/WFE, yworker_once, pfilt/psel_global/ptick, 5,000 bit-extraction vectors, 200 OFFS3_256_K6/OFFS3_64_K6 + full 108-word WORDS Y_VIEW framing vectors, 69-unit LLVM 23.1.3 audit hash/count verification, and 44 listed negative controls (incl. illegal ST64B multi-latch/T_LATCH target rejection and xemit_ovf A>=2^250 rejection). The wrapper restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored source file without running the suite.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "none",
+       "kernels/a64.py",
+       "kernels/generic.s",
+       "kernels/leaf.s",
+       "kernels/pointer_init.s",
+       "kernels/route.s",
+       "kernels/secp_fe.s",
+       "kernels/ystage.s",
+       "kernels/ytransport.s",
+       "experiment.py"
+      ]
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261123
+    }
+   ]
+  }
+ ]
+}
