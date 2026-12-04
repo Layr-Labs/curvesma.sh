@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "title": "K=6 sextic/quartic polynomial batch inversion, 48-FAM ST64B T_LATCH, and direct-register R_PAIR->SPLIT3_BODY on secp256k1",
+ "claims": [
+  {
+   "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and fresh algorithm coins, the grouped stored-leaf search in proof.md has success probability at least 0.39 and an upper bound 122.844814127014461 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), 0.008223839947914 bits below b339c3de (122.853037966962375), 0.014893075641262 bits below f539a346 (122.859707202655723), 0.021784921241289 bits below 17d21b9b (122.866599048255750), 0.023669396078870 bits below e748b237 (122.868483523093331), and 0.025121791186530 bits below cc40df81 (122.869935918200991). All preprocessing, failed paths, arithmetic, address/control work, direct-home atomics, scans, transfers, verification and output are included across processors. Peak reserved memory is below 2^142 bytes (2^138.966456 B); there is no free advice or future-target amortization. Building directly on b339c3de (44-insn SQ_TBL with split SQ_0/SQ_1 + st64b multi-latch, JK12 st64b multi-latch, real-error 81-pair D_LAB_SYM, tight K_CORR=128 PHIN_OVF, Y<->-Y branch-on-carry P1_3WIN, branch-on-borrow FS with A(X)<2^250 filter, and 16x non-canonical tbld_p1), this submission upgrades the per-Y Montgomery batch-inversion tree from K=2 quadratic pairs (6 products per Y) to K=6 sextic/quartic polynomial batch inversion (2 sextics Q_0, Q_1 per Y), cutting net leaf work by -4.9167 insns/inc (-8.2238 mbit): (1) K=6 sextic forward pass FWD12_ONE (29.5104 insns/inc vs 53.0104, -23.5000 insns/inc): precomputing monic sextic polynomial coefficients (Q_0, Q_1) and monic quartic cofactors (R_0..R_5) in 8-column 256-B FWD/A2/A3 (160 insns/row + 92 fixed) and 2-column 64-B A4/A5 (40 insns/row + 26 fixed) indexed by 3-window slices of A(Y), A(Y)^2..A(Y)^5, so FWD12_ONE evaluates Q_0 = prod_{i=0}^5 (A(Y)-A_i) and Q_1 = prod_{i=6}^{11} (A(Y)-A_i) via 2*LKFOLD4 (exact 256-bit carry fold of 16 terms, carry <= 15) and accumulates only 2 Montgomery products per Y (storing 1,024-B Y_VIEW frames with 108 populated words in 130-GiB YQ_YVIEW and raising B_DATA/B_META to 2^63); (2) 48-FAM T_LATCH 64-B ST64B multi-latch (FAM 0..47, 384-B T_LATCH at 0x0c00_0000_0000_0040..0x01c0): extending the direct-home aperture map with 12 new 64-PiB K=6 sub-apertures (FAM 34..45 for A2, A3, A4, A5) and latching 8 route pointers per ST64B store (2 ST64B stores per Y in FWD12_ONE covering FAM 32..45 and 1 ST64B store per Y in K6_PREP covering FAM 32..39); (3) K6_PREP quartic/quadratic unpack with direct-register R_PAIR -> SPLIT3_BODY handoff (1,159 insns/Y, BWD_INC_MAX = 676.28125 insns/inc, expected BWD_INC = 674.2969 insns/inc): unpacking inv(Q_0), inv(Q_1) into 6 quadratic pair inverses inv(P_0)..inv(P_5) using 3-window quartic lookups R_0..R_5 (6*LKFOLD4) and 2*SPLIT3_BODY consuming R_PAIR's output registers directly without scratch round-trips, with exact fiber bound <= 36 on Q_h, <= 24 on R_q, <= 12 on P_q (D_PAIR_INVERSE_CHAIN = 146*(C0+1)*L_CHAIN/(r-1)), LKFOLD4 carry <= 15 < 21 = FIX_LK7, and FIX_SITES_Y = (SHX=36, FDX=12, FS=6, BLK=8, RW=24) (FIX_BATCH = 86*CH). All 7 expanded kernel sources and 64 generic role/PE bindings (69 assemblies) assemble cleanly offline with Homebrew LLVM 23.1.3 (379,152 B assembled + 262,144 B analytic = 641,296 B <= 1,048,576 B). The finite experiment verifies only its stated exact-rational certificate, 69-unit LLVM audit, finite EC simulation (288 leaves + exact Y<->-Y involution on 2 Ys / 24 incidences + 108/108-word WORDS exact Y_VIEW framing), 44-insn SQ_TBL carry drops, BT1 word-4 negative control, 600 random+corner exact QG+KEC+KFC+NETS+LJ0C checks vs ERRH9/ERRL9, rank-5 GF(1024) fiber partition, finite-prime p_0=1009, p_s=1039, and p_1=61 checks, integrated zero-synthesis 48-FAM builder-to-reader round-trip (72 exact EC leaves via tbld(x4=8)/tbld(x4=2)/tbld_sq), non-canonical [0,2^256) 16x tbld_p1, 4-strip p[63:62] mismatch rejections, psel_global stress/uniqueness tests, adversarial boundary tests, and 44 negative controls (including illegal ST64B multi-latch/T_LATCH target rejection and xemit_ovf rejection of A>=2^250), not production execution, RTL synthesis, or a production collision law.",
+   "score": {
+    "numerator": "122844814127014461",
+    "denominator": "1000000000000000"
+   },
+   "evidence": [
+    "archive_check.py",
+    "bank_checks.py",
+    "callbacks.md",
+    "certificate.py",
+    "encoding-audit.json",
+    "encoding_checks.py",
+    "fabric.md",
+    "lemmas.md",
+    "math_checks.py",
+    "numeric_check.py",
+    "proof.md",
+    "run.py",
+    "runtime.json",
+    "runtime2.json",
+    "selected-x.md",
+    "success.md",
+    "table_check.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify",
+   "source": "run.py",
+   "purpose": "Run exact-rational certificate plus independent schedule/logarithm/gate/memory/cost/fiber/L2/81-pair-orbit checks, finite rank-5 GF1024/selected-X/SQ_TBL gcd(2c,2^64)/real-error-cancellation-9slot/p0=1009/p_s=1039/p1=61 algebra, 288 exact EC leaves executed end-to-end through yboot_yzero_n/card44_init_n/fwd(K=6 sextic FWD12_ONE + 48-FAM ST64B T_LATCH)/bwd(K6_PREP R_PAIR->SPLIT3_BODY + 44-insn SQ_TBL + JK12 st64b multi-latch + Y<->-Y P1_3WIN + branch-on-borrow FS)/keys into 4-strip direct-home HH_INLINE via FEAT_LSE CASP + 48-B H_LATCH STP, direct 44-insn SQ_TBL carry-drop exactness across c1..c4, integrated zero-synthesis 48-FAM builder-to-reader sparse-memory round-trip (72 exact EC leaves via 512-B 2*tbldk, 256-B tbld(x4=8), 64-B tbld(x4=2), deterministic branch-on-carry tbld_p1/tbld_sq/tbldf/tbldf_bt1 with 12x 1-EiB zero-latch P1_W2), 8x fwd (n=0..9) and bwd (n=1..9) exact counts, 16x-unrolled ovf_scan, single-pool Phase-0 A<2^250-filtered 171-bit xemit_ovf -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset, 6 adversarial boundary tests, direct H<->G reqh/dlvq/sendh, generic_send/generic_receive SWP+LDAXR/WFE, yworker_once, pfilt/psel_global/ptick, 5,000 bit-extraction vectors, 200 OFFS3_256_K6/OFFS3_64_K6 + full 108-word WORDS Y_VIEW framing vectors, 69-unit LLVM 23.1.3 audit hash/count verification, and 44 listed negative controls (incl. illegal ST64B multi-latch/T_LATCH target rejection and xemit_ovf A>=2^250 rejection). The wrapper restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored source file without running the suite.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "none",
+       "kernels/a64.py",
+       "kernels/generic.s",
+       "kernels/leaf.s",
+       "kernels/pointer_init.s",
+       "kernels/route.s",
+       "kernels/secp_fe.s",
+       "kernels/ystage.s",
+       "kernels/ytransport.s",
+       "experiment.py"
+      ]
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261123
+    }
+   ]
+  }
+ ]
+}
