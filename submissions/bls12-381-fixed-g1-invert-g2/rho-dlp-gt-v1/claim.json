@@ -1,0 +1,31 @@
+{
+  "schema_version": 2,
+  "target_profile": "bls12-381-fixed-g1-invert-g2",
+  "target_id": "bls12-381-fixed-g1-invert-g2",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "af94a59fd63a014f6dd199b84e54e5a8f8ab3e5b220d432610ba785d0abef888",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "generic-group-dlog-baseline",
+  "algorithm": "single-walk-pollard-rho-gt-dlog-v1",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 127.728048,
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes": 97,
+    "preprocessing_log2": 42,
+    "success_probability": 0.5,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    "Standard Pollard-rho random-mapping collision model: the first collision time of the L=1024-adding walk follows the birthday law 1-exp(-N^2/2r), giving success >= 0.513 at N>=1.2*sqrt(r). Disclosed, supported by Teske's r-adding analysis and by the included small-group experiments (success 0.47-0.54, flat in group size at the production budget), and bounded well above the required 0.39. Extrapolation to GT at r~2^255 is heuristic."
+  ],
+  "limitations": [
+    "Analytic generic-group baseline; no production-size discrete log is executed and no instruction counts are measured.",
+    "Only the Pollard-rho collision probability is heuristic; the reduction to a GT discrete log, the recovery algebra, the 1/r non-degeneracy, and the W=H+R/C accounting are unconditional.",
+    "Not a best-known attack: finite-field index calculus and tower-NFS discrete log in Fp12 are generally stronger and remain eligible; this bound is not claimed tight or optimal.",
+    "The declared exponential-ish memory (<=2^97 bytes) is a reported, non-scoring quantity; an O(1)-memory variant exists at <=3x the Fp12-multiplication count."
+  ],
+  "lane": "exploratory"
+}
