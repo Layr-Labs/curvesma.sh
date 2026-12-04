@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "title": "MX=12 shared-latch JK12, 3x LKP6_PAIR FWD12, 12x 1-EiB P1_W2, and 36-FAM T_LATCH STP on secp256k1",
+ "claims": [
+  {
+   "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and fresh algorithm coins, the grouped stored-leaf search in proof.md has success probability at least 0.39 and an upper bound 122.866599048255750 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), 0.001884474837581 bits below e748b237 (122.868483523093331), 0.003336869945241 bits below cc40df81 (122.869935918200991), 0.007682382786402 bits below 1cb4e426 (122.874281431042152), and 0.018720144260643 bits below e52fb5f3 (122.885319192516393). All preprocessing, failed paths, arithmetic, address/control work, direct-home atomics, scans, transfers, verification and output are included across processors. Peak reserved memory is below 2^142 bytes (2^138.966448 B); there is no free advice or future-target amortization. Building directly on e748b237's single-pool global Phase-0 X-pair mining with per-chain fresh b_(g,b) (96-B CNM), N_POOLS=2^15, deterministic branch-on-carry builders, E=(C,B,B,B), 48-byte H_LATCH STP, hh_cold [sp] reload (H_HIT_DELTA=6), BWDPK10 cleanup, PHIN_OVF Row-21 DEFWLT, 4-strip L2/Schmidt HH_INLINE (HB=43), BT1 word-4 ROWSG fusion, P1_3WIN (101,101,54), global W=115 SQ_TBL, and direct lock-free G->H CASP (N_REL=0, N_HOME=2^88), this submission doubles the per-Y X-batch from MX=6 (3 pairs) to MX=12 (6 pairs, K_NEED_MINE=6*N_POOLS=196,608, TKT_CAP=2^22, NBATCH_MINE=29,450,000*256, Q1GD=14.336T) and introduces four coordinated AArch64 and aperture improvements: (1) shared-latch JK12 with 512-byte E/G/F rows (64-PiB banks, R=47) that latch E/G/F once per Y for X_0..5 and reuse the latched bank at +256 bytes via zero-latch KLKA3E_NL/KLKA3F_NL/KLKA3_NL for X_6..11 (halving E/G/F latches to 8/Y); (2) 3x LKP6_PAIR FWD12_ONE with 256-byte FWD rows (64-PiB banks, R=48), zero LK1 calls, zero X-base adds, and shared 2-bit jump pointers inside EB (+128/+144/+128) (FWD_INC=5089/96=53.0104, BWD_INC=63659/96=663.1146, T_LOADS_INC=95/6=15.8333); (3) 36-FAM decode map with 288-byte T_LATCH and 48-byte H_LATCH at 0x0c00..., 24x 8-TiB P1_W0/W1 at 0x0900..., 12x 1-EiB zero-latch P1_W2 at {1,2,4,5,6,7,8,9,a,b,c,e}<<60, SQ_T01/SQ_T2 at 0x3800/0x3c00, and T_AP at 0xf000..0x1_0000 (39.8584 insns/leaf across E_RUN); and (4) 12-entry keys (KEY_INC=1517/12=126.4167, PJ_MEAN=167/216, CFG mean 2359/18) and 12x 256-B = 3,072-B Phase-4 reply routing (REQPUT_P4 +3072, sendh 96 messages, 6,160-B H_HCC_CAND). All 7 expanded kernel sources and 64 generic role/PE bindings (69 assemblies) assemble cleanly offline with Homebrew LLVM 23.1.3 (384,400 B assembled + 262,144 B analytic = 646,544 B <= 1,048,576 B). The finite experiment verifies only its stated exact-rational certificate, 69-unit LLVM audit, finite EC simulation (288 leaves through MX=12 H_LATCH+T_LATCH STP), SQ_TBL carry drops, BT1 word-4 negative control, rank-5 GF(1024) fiber partition, finite-prime p_0=1009 1-interval/Schmidt and p_1=61 2D triangle Fourier L1 checks, integrated zero-synthesis builder-to-reader round-trip (72 exact EC leaves), forward/backward branch-on-carry builders, 4-strip p[63:62] mismatch rejections, psel_global stress/uniqueness tests, adversarial boundary tests, and 42 negative controls, not production execution, RTL synthesis, or a production collision law.",
+   "score": {
+    "numerator": "122866599048255750",
+    "denominator": "1000000000000000"
+   },
+   "evidence": [
+    "archive_check.py",
+    "bank_checks.py",
+    "callbacks.md",
+    "certificate.py",
+    "encoding-audit.json",
+    "encoding_checks.py",
+    "fabric.md",
+    "lemmas.md",
+    "math_checks.py",
+    "numeric_check.py",
+    "proof.md",
+    "run.py",
+    "runtime.json",
+    "runtime2.json",
+    "selected-x.md",
+    "success.md",
+    "table_check.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify",
+   "source": "run.py",
+   "purpose": "Run exact-rational certificate plus independent schedule/logarithm/gate/memory/cost/fiber/L2 checks, finite rank-5 GF1024/selected-X/SQ_TBL gcd(2c,2^64)/p0=1009 1-interval and Schmidt character-sum and p1=61 2D triangle Fourier L1 algebra, 288 exact EC leaves executed end-to-end through yboot_yzero_n/card44_init_n/fwd(MX=12 FWD12_ONE 3x LKP6_PAIR + T_LATCH STP)/bwd(MX=12 shared-latch JK12 + T_LATCH STP + BWDPK10 cleanup + SQ_TBL + BT1-word4 + P1_3WIN 12x 1-EiB + E=(C,B,B,B))/keys(MX=12 hh_cold ldp [sp]) into 4-strip direct-home HH_INLINE via FEAT_LSE CASP + 48-B H_LATCH STP, direct SQ_TBL carry-drop exactness across c1..c4, integrated zero-synthesis builder-to-reader sparse-memory round-trip (72 exact EC leaves via 512-B 2*tbldk, 256-B tbld(x4=6), deterministic branch-on-carry tbld_p1/tbld_sq01/tbld_sq2/tbldf/tbldf_bt1 with 12x 1-EiB zero-latch P1_W2), 8x fwd (n=0..9) and bwd (n=1..9) exact counts, 16x-unrolled ovf_scan (all three p[63:62] mismatch patterns rejected), single-pool Phase-0 171-bit xemit_ovf (48-B H_LATCH STP) -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset (zero HH_INLINE touches), 6 adversarial boundary tests, direct H<->G reqh/reqh0->dlvq->sendh_from_req/sendh (96-message 3,072-B Phase-4 reply), interleaved 2-sender generic_send/generic_receive SWP INBOX_LOCK + LDAXR/WFE monitor-wakeup test, yworker_once Phase-0/fin, single-collector pfilt/psel_global/ptick on 88-bit homes, production archive/meter/driver boundaries incl. yboot_yzero, 5,000 bit-extraction vectors (incl. BT1 word4, P1 (101,101,54), SQ_TBL), 200 OFFS3_86/OFF3FF vectors (R=47 512-B E/G/F, R=48 256-B FWD), bounded forward/backward branch-on-carry table builds incl. tbldf_bt1/tbld_p1/tbld_sq01/tbld_sq2, 69-unit LLVM 23.1.3 audit hash/count verification, and 42 listed negative controls (incl. H_LATCH/T_LATCH OOB & zero-latch-P1_W2 rejection, yboot_yzero header-only zeroing, and hh_cold [sp] poison rejection). The wrapper restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored source file without running the suite.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "none",
+       "kernels/a64.py",
+       "kernels/generic.s",
+       "kernels/leaf.s",
+       "kernels/pointer_init.s",
+       "kernels/route.s",
+       "kernels/secp_fe.s",
+       "kernels/ystage.s",
+       "kernels/ytransport.s",
+       "experiment.py"
+      ]
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261123
+    }
+   ]
+  }
+ ]
+}
