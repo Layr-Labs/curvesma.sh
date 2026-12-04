@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "target_profile": "bls12-381-fixed-g1-invert-g2",
+  "target_id": "bls12-381-fixed-g1-invert-g2",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "af94a59fd63a014f6dd199b84e54e5a8f8ab3e5b220d432610ba785d0abef888",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "generic-group-dlog-baseline",
+  "algorithm": "floyd-pollard-rho-gt-dlog-to-completion-gated-v7",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 128.029224,
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes": 21,
+    "preprocessing_log2": 40,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    "Random-mapping heuristic, used for (i) the EXPECTED cost E[k_F] <= E[mu+lambda] = sqrt(pi*r/2) (the standard rho-length value; k_F <= mu+lambda pointwise), bounding E[W_open] = E[k_F]*(62048/20000)+2^40; and (ii) a negligible bound on the cap-hit event {T=mu+lambda=r}, P(T=r)=r!/r^r <= 2^-r. The detected-run recovery degeneracy (exactly 1/r) is HEURISTIC-FREE: the walk caps at K_cap=r-1, so a detected run has k_F <= r-1, the net increment-count vector sums to k_F in [1,r-1] != 0 mod r, hence B-b is uniform and P(B-b=0)=1/r exactly. Opened-run success >= 1 - 1/r - 2^-r >= 1 - 2/r (a LOWER BOUND, not exact). Disclosed, supported by Teske's r-adding analysis and the included small-group experiments run to completion (mean k_F / sqrt(pi*q/2) ~ 0.81-0.86 < 1, 100% completion well within the cap, 0 degenerate across orders 10^5,10^6,10^7). Extrapolation to GT at r~2^255 is heuristic; a larger true E[k_F] would raise the score but never threaten the 0.39 floor (the heuristic touches success only via the <=2^-r cap-hit)."
+  ],
+  "limitations": [
+    "Analytic generic-group baseline; no production-size discrete log is executed and no instruction counts are measured.",
+    "The random-mapping heuristic enters only E[k_F] <= sqrt(pi*r/2) (cost) and the negligible cap-hit bound P(T=r) <= 2^-r (success); the reduction to a GT discrete log, the recovery algebra, the detected-run degeneracy exactly 1/r (k_F <= K_cap = r-1, exhaustion-free unbounded sampler), the O(1) memory and worst-case-bounded per-iteration work, the 256-bit completion counter, the run-gate accounting, and the W=H+R/C expected-work accounting are unconditional. Success is claimed as a LOWER BOUND >= 0.39, not an exact probability.",
+    "The scored quantity is an EXPECTATION over the challenge and the single run's coins (gate, start, increments), not a bound on every run; NO finite worst-case total is claimed (the unbounded rejection sampler terminates almost surely with finite expected cost but has no finite worst-case, so per-run work is finite-mean but unbounded), as the exploratory expected-work convention allows.",
+    "Not a best-known attack: finite-field index calculus and tower-NFS discrete log in Fp12 are generally stronger and remain eligible; this bound is not claimed tight or optimal.",
+    "Floyd costs three group multiplications per iteration; lower-constant generic variants (distinguished points, Brent) exist but are not used here, as they would only lower the score and need a more involved detection argument."
+  ],
+  "lane": "exploratory"
+}
