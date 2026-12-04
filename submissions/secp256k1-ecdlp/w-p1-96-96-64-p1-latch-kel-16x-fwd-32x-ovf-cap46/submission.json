@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "title": "W_P1=(96,96,64) P1_LATCH ST64B tri-latch, W_BT=(109,109,38), W_SQ=(30,113,113), KEL Y_VIEW+960 1x keys, 16x fwd, 32x ovf_scan, and CAP_H=2^46 on secp256k1",
+ "claims": [
+  {
+   "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and fresh algorithm coins, under the analytical scalar AArch64 machine model disclosed in proof.md Section 2.1 (flat 64-bit analytical local address space [0, 2^64) per processor, blocking single-outstanding in-order CPU-to-decode bridge with AXI5 remote atomics and local MMIO route latches, 2,048-byte DC ZVA granule on H, and WFE event-wake semantics without unrelated spurious wakeups), the grouped stored-leaf search in proof.md has success probability at least 0.39 and an upper bound 122.830143488227591 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), exact rational 122830143488227591/1000000000000000. All preprocessing, failed paths, arithmetic, address/control work, direct-home atomics, scans, transfers, verification and output are included across processors. Peak reserved memory is below 2^142 bytes (2^139.788119 B); there is no free advice or future-target amortization. The concrete scalar AArch64 implementation combines: (0) W_P1=(96,96,64) with SQ_TBL output rename to (x16..x19), 60-FAM T_LATCH/P1_LATCH ST64B tri-latch, and 64-B single-row P1_W2 banks: renaming SQ_TBL's z^2 output to (x16,x17,x18,x19) (44 insns) lets P1_3WIN issue one st64b x16,[x24] to P1_LATCH(j) (0x0c00_0000_0000_0400 + 64*(j if j<6 else j+1), with BT_LATCH_ALIAS at +384 = 0x0c00_0000_0000_0580 so BG BLK3F_FUSED reaches it via immediate stp offset in {-384..-64, +64..+384}) to latch all three windows (W0=x17, W1=x19, W2=x16) atomically, shrinking P1_W0 and P1_W1 32x to 1D 256-GiB banks (FAM 0..23, R=32, 16x tbld_p1 at 7247/512 insns/row + E_P1_CARRY <= 2^99.3757) and turning P1_W2 into 64-B single-row banks (FAM 48..59 at 0x0900_0600_0000_0000 + 64*j, built by tbld(x4=2) at 26+40 insns/bank, freeing all twelve 1-EiB VA slots and dropping total T memory to 2^122.3484 B), cutting 2 insns/inc (BWD_INC_MAX = 64235/96, expected BWD_INC = 667.1302); (1) W_BT=(109,109,38), W_SQ=(30,113,113), KEL Y_VIEW+960 1x keys, 16x fwd, 32x ovf_scan, Z4096 zero16384, and CAP_H=2^46: global BT0/BT1 shrink 64x to 2 PiB each at top of FAM 46/47 ([0xfdf8...,0xfe00...), [0xfff8...,2^64), tbldf_bt1 sub x3,x3,#524288, E0R=[0,1+2^-12]) with 16-TiB private BT2_38_PRIV at [0,16 TiB) keeping 17-insn BLK3F_FUSED and identical ERRH9/ERRL9/D_LAB_SYM; global SQ_0/SQ_1/SQ_2 shrink 4x (32/32/64 PiB, SQ_BIAS=2^28*C0, SQ_MADD_BAD<2^-27.83, SQ_ADC_BAD<2^-59.42, D_WLT<=2^-23.0663); moving A3[2] o2 to freed Y_VIEW+256 packs w3 at Y_VIEW+960, neg_t(b)/neg_t(BETA*b) at +976..1007, and zeroed (0,0) at +1008..1023 (zeroed by yboot_yzero_n so hh_cold reloads [sp,#48]), executing KEL in 3 insns (ld64b x12,[sp]; mov x3,x12; add sp,sp,#1024) in 1x keys whose CFG is proved by exhaustive bottom-up DAG induction across all 4^72 leaf-state paths in bank_checks.py to equal 1539 + sum_{k in S49} 1[argmin_k != 0] with exact correlation-free linear expectation 4715/3 insns/Y (KEY_INC = 379/3, PJ_BASE = 167/216, KEY_FIX = 25); 16x fwd gives FWD_INC = 5665/192 (FWD_FIX = 22); 32x ovf_scan gives OVF_SCAN_REC = 129/16 (OVF_SCAN_GRP = 192); Z4096 zero16384 clears 8 MiB/pass (ZW = 1,048,576, ZERO_PASS = 8,194); and CAP_H = 2^46 puts R2_OVERFLOW at [0x7ff8...,0x8000...) (2 PiB, bit-63 saturation sentinel on LDADD #32 with STADD #-32 rollback in Z/2^64Z) and NX_OVF at [0xffa0...,0xffa4...) (1 PiB, d_p2 <= 2^-23.4472); (2) 640-B EB BWDLM ld64b fusion, bit-63 H_HIT_DELTA=5 VA layout, and x29=0x2200_0701_0000 SPLIT3_BODY alignment, with K=6 sextic/quartic polynomial batch inversion over Q_0, Q_1 per Y (2*LKFOLD4 on 256-B FWD/A2/A3 and 64-B A4/A5, 1,024-B Y_VIEW frames, 110 populated words via 1,254-insn WORDS, lazy K6_PREP_HI/LO, unchecked R_PAIR madd, LD64B SPLIT3_BODY FDX_U, direct-offset C1BSPLIT_BDAY, 13-site 144-mode Lemma V D_M=38,007, unordered DEFWLT, JK12 3x ST64B multi-latch, branch-on-carry Y<->-Y P1_3WIN, branch-on-borrow FS, single-pool Phase-0 A(X)<2^250 filter, 81-pair D_LAB_SYM <= 2^-11.3237, 4-strip L2/Schmidt HH_INLINE HB=43/HB_OVF=41 PAIRM_L2 < 1.01447*2^-131, K_CORR=128/K_DEF=2^27 PHIN_OVF, and lock-free G->H FEAT_LSE CASP emission EMIT=5, H_HIT_DELTA=5). All 7 expanded kernel sources and 64 generic role/PE bindings (69 assemblies) assemble cleanly offline with Homebrew LLVM 23.1.3 (419,548 B assembled + 262,144 B analytic = 681,692 B <= 1,048,576 B). The finite experiment verifies only its stated exact-rational certificate, 69-unit LLVM audit, exhaustive 4^72-path bottom-up DAG proof of the keys CFG, finite EC simulation (288 leaves + exact Y<->-Y involution on 2 Ys / 24 incidences + 110/110-word WORDS exact Y_VIEW framing), 44-insn W_SQ=(30,113,113) SQ_TBL carry drops + fused x24 latch survival, R_PAIR madd / SPLIT3_BODY FDX_U / 144-mode bc+FS/FA / unordered overflow-record arithmetic checks, BT1 word-4 negative control, 600 random+corner exact QG+KEC+KFC+NETS+LJ0C checks vs ERRH9/ERRL9, rank-5 GF(1024) fiber partition, finite-prime p_0=1009, p_s=1039, and p_1=61 checks, integrated zero-synthesis 60-FAM builder-to-reader round-trip (72 exact EC leaves via 2*tbldk/tbld(x4=8,2)/16x tbld_p1/tbld_sq/tbldf/tbldf_bt1), 16x fwd across all 16 residues (n=0..17), 32x ovf_scan, Z4096 zero16384, 4-strip p[63:62] mismatch rejections, psel_global stress/uniqueness tests, adversarial boundary tests, and 44 negative controls (including illegal ST64B multi-latch/T_LATCH/P1_LATCH/BT_LATCH_ALIAS target rejection and xemit_ovf rejection of A>=2^250), not production execution, RTL synthesis, or a production collision law.",
+   "score": {
+    "numerator": "122830143488227591",
+    "denominator": "1000000000000000"
+   },
+   "evidence": [
+    "archive_check.py",
+    "bank_checks.py",
+    "callbacks.md",
+    "certificate.py",
+    "encoding-audit.json",
+    "encoding_checks.py",
+    "fabric.md",
+    "lemmas.md",
+    "math_checks.py",
+    "numeric_check.py",
+    "proof.md",
+    "run.py",
+    "runtime.json",
+    "runtime2.json",
+    "selected-x.md",
+    "success.md",
+    "table_check.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify",
+   "source": "run.py",
+   "purpose": "Run exact-rational certificate plus independent schedule/logarithm/gate/memory/cost/fiber/L2/81-pair-orbit checks, finite rank-5 GF1024/selected-X/SQ_TBL W=(30,113,113) gcd(2c,2^64)/R_PAIR madd & SPLIT3 FDX_U & 144-mode bc+FS/FA & unordered overflow-record/real-error-cancellation-9slot/p0=1009/p_s=1039/p1=61 algebra, 288 exact EC leaves executed end-to-end through yboot_yzero_n/card44_init_n/16x fwd(K=6 sextic FWD12_ONE + 60-FAM ST64B T_LATCH)/8x bwd(lazy K6_PREP_HI/LO + unchecked R_PAIR madd + LD64B SPLIT3_BODY FDX_U + direct-offset C1BSPLIT_BDAY + 44-insn SQ_TBL + W_P1=(96,96,64) P1_LATCH ST64B tri-latch + JK12 st64b multi-latch + Y<->-Y P1_3WIN + branch-on-borrow FS + W_BT=(109,109,38) BLK3F_FUSED)/1x keys(Y_VIEW+960 KEL ld64b, with exhaustive 4^72-path bottom-up DAG CFG proof) into 4-strip direct-home HH_INLINE via FEAT_LSE CASP + 48-B H_LATCH STP, direct 44-insn SQ_TBL carry-drop exactness across c1..c4, integrated zero-synthesis 60-FAM builder-to-reader sparse-memory round-trip (72 exact EC leaves via 512-B 2*tbldk, 256-B tbld(x4=8), 64-B tbld(x4=2) including P1_W2 FAM 48..59, 16x tbld_p1, tbld_sq, tbldf, tbldf_bt1), 16x fwd across all 16 residues (n=0..17) and 8x bwd (n=1..9) exact counts, 32x-unrolled ovf_scan, Z4096 zero16384, single-pool Phase-0 A<2^250-filtered 171-bit xemit_ovf -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset, 6 adversarial boundary tests, direct H<->G reqh/dlvq/sendh, generic_send/generic_receive SWP+LDAXR/WFE, yworker_once, pfilt/psel_global/ptick, 5,000 bit-extraction vectors, 200 OFFS3_256_K6/OFFS3_64_K6 + full 110-word WORDS Y_VIEW framing vectors, 69-unit LLVM 23.1.3 audit hash/count verification, and 44 listed negative controls. The wrapper restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored source file without running the suite.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "none",
+       "kernels/a64.py",
+       "kernels/generic.s",
+       "kernels/leaf.s",
+       "kernels/pointer_init.s",
+       "kernels/route.s",
+       "kernels/secp_fe.s",
+       "kernels/ystage.s",
+       "kernels/ytransport.s",
+       "experiment.py"
+      ]
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261123
+    }
+   ]
+  }
+ ]
+}
