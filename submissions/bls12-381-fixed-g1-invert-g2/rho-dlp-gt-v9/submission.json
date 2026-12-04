@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g1-invert-g2: generic GT discrete-log Pollard-rho baseline (budgeted Floyd + run gate, O(1) memory, expected work)",
+  "claims": [
+    {
+      "statement": "For the protected BLS12-381 fixed-G1 pairing-inversion target, with P uniform over nonidentity G1 and z independently uniform over GT, the concrete budgeted Floyd tortoise-and-hare Pollard-rho algorithm behind a single fresh run gate (proof.md) returns Q in G2 with e(P,Q)=z, with exploratory one-trial success probability at least 0.39 (a lower bound), using EXPECTED classical work at most 2^128.855479 target-group-operation equivalents (one unit = one dense blst Fp12 multiplication, C=20,000 scalar AArch64 instruction equivalents). The reduction sets g=e(P,Q0), solves the GT discrete log a=log_g(z) by a 1024-adding Floyd walk, and returns Q=[a]Q0; for z=1 it returns Q=infinity. The algorithm first draws one fresh unbiased 64-bit coin u and OPENS the run iff u<GATE_K=9991986373259340459 (g_p=GATE_K/2^64=0.5416666...); a closed run halts immediately. An opened run performs at most K0=ceil((8/5)*ceil(sqrt(r))) iterations (>=1.6*sqrt(r)), each iteration three dense Fp12 multiplications (tortoise once, hare twice) plus at most 2048 scalar instructions and one fixed-size element comparison. Floyd uses O(1) memory (two states plus the fixed 1024-entry increment table, under 2^21 bytes, ordinary 64-bit addressing; a 192-bit iteration counter, since K0 ~ 2^128.11 exceeds 2^128) and fixed, worst-case-bounded per-iteration work: no collision table, no hash lookup, no distinguished points. The worst-case opened-run work is W_open=K0*(3+2048/20000)+2^40, with the 2^40 slack covering the setup pairing, 1024 increment constructions, modular inverse, verification g^a=z, and the single G2 scalar-multiplication output, all charged to this one target with no amortization. Only EXPECTED work is scored: E[W]=1+g_p*W_open, time_log2=log2(E[W])=128.855479. Success relies only on the disclosed standard Pollard-rho random-mapping collision heuristic: the first-repeat time T=mu+lambda obeys the birthday law, Floyd's meeting index k_F satisfies mu<=k_F<=mu+lambda, so detection is guaranteed whenever T<=K0, giving opened-run success p>=(1-exp(-1.28))*(1-1/r)-2^-100>=0.72 (not-detected <= exp(-1.28) < 0.2781, degeneracy exactly 1/r via k_F<=K0<r, bounded-sampler exhaustion < 2^-100, each counted). Hence overall one-trial success is the LOWER BOUND g_p*p>=0.39, never asserted exact. The heuristic is supported by Teske's r-adding analysis and the included small-group experiments (Floyd success 0.82-0.86 at the raised budget). The reduction, recovery algebra, exact 1/r non-degeneracy, memory and per-iteration-work bounds, detection guarantee, run gate, and expected-work cost accounting are unconditional. Peak memory is at most 2^21 bytes (reported, non-scoring); preprocessing is at most 2^40 units and is included (inside an opened run); nonuniform advice is 2^0 bytes. This is a generic-group analytic baseline, not a best-known attack, novelty, or practical break; finite-field index calculus and tower-NFS remain stronger and eligible.",
+      "score": {
+        "numerator": "128855479",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "rho.py",
+        "experiment.py",
+        "development-evidence.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "rho-walk-statistics-and-fp12-invariants",
+      "source": "experiment.py",
+      "purpose": "Run the exact budgeted Floyd tortoise-and-hare Pollard-rho DLP solver with the production L=1024 and raised budget N0=ceil(1.6*sqrt(q)) on prime groups of order 10^5, 10^6 and 10^7, reporting success fractions and confirming they are flat in group size and above the guaranteed birthday lower bound 0.7219. Also check full-width BLS12-381 Fp12 arithmetic in the protected basis (an order-r GT element, a schoolbook cross-check, the walk invariant Y=g^a*z^b under the real update, and dlog consistency), recompute the exact submitted gated EXPECTED score E[W]=1+(GATE_K/2^64)*W_open from the protected order and GATE_K, and verify the overall one-trial success lower bound (GATE_K/2^64)*0.72 is at least 0.39. These do not solve a production discrete log, measure instructions, or prove the probability at r.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 32,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "seed",
+          "trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261204,
+          "trials": 300
+        }
+      ]
+    }
+  ]
+}
