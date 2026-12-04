@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "title": "MX=48 (H=8 sextics, 2,048-B Y_VIEW, 169-FAM decode map, BANK_SLOT_BITS=26), W_BT=(96,96,64) 14-insn BLK3F_FUSED ST64B tri-latch, W_P1=(96,96,64), W_SQ=(30,113,113), 4x fwd, 2x bwd, and 4^288-path DAG keys on secp256k1",
+ "claims": [
+  {
+   "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and fresh algorithm coins, under the analytical scalar AArch64 machine model disclosed in proof.md Section 2.1 (flat 64-bit analytical local address space [0, 2^64) per processor, blocking single-outstanding in-order CPU-to-decode bridge with AXI5 remote atomics and local MMIO route latches, 2,048-byte DC ZVA granule on H, and WFE event-wake semantics without unrelated spurious wakeups), the grouped stored-leaf search in proof.md has success probability at least 0.39 and an upper bound 122.817729460723055 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), exact rational 24563545892144611/200000000000000. All preprocessing, failed paths, arithmetic, address/control work, direct-home atomics, scans, transfers, verification and output are included across processors. Peak reserved memory is below 2^142 bytes (<= 2^140.005823 B); there is no free advice or future-target amortization. The concrete scalar AArch64 implementation combines: (0) MX=48 selected X points per pool (H=8 sextics Q_0..Q_7, 24 monic quartic cofactors R_0..R_23, 2,048-B Y_VIEW frames, BANK_SLOT_BITS=26 archive banks, and 169-FAM decode map): using 48 selected X points per pool (K_NEED_MINE = 24*N_POOLS = 786,432 pairs, Q1GD = 256*15,500,000,000 = 3.968T, Q2 = 100,615,680, max group 154,309,826 fitting 3 of 1,024 archive banks at 2^26 slots x 2^37 B/chain) amortizes Y-generation/staging, JK48 3x ST64B multi-latch (even-UP/odd-DOWN F tour + UP G tour over 2,048-B E/G/F rows at R=45, F_W0_PRIV 64 PiB at 1 EiB), K=6 FWD48_ONE 8*LKFOLD4 (1,024-B 32-col FWD/A2/A3 rows at R=46, FWD_W0_PRIV 32 PiB at 544 PiB, 256-B 8-col A4/A5 rows at R=48), 4x-unrolled fwd (FWD_INC = 5605/192 = 29.1927, FWD_FIX = 20), 2x-unrolled bwd (BWD_INC_MAX = 63607/96 = 662.5729, BWD_INC_MIN = 63319/96, expected BWD_INC = 660.5885, BWD_FIX = 27), and 48-incidence keys with Y_VIEW+1984 KEL ld64b (2,048-B Y_VIEW with 242/248 populated words built by 1,506-insn WORDS, yboot_yzero_n zeroing [+2032..+2047], exhaustive 4^288-path bottom-up DAG proof in bank_checks.py proving insns_keys(Y) = 6148 + sum_{k in S_193} 1[argmin_k != 0] (with delta +1 on |S_193| = 193 leaves and delta 0 on |S_95| = 95 leaves) with nominal 2/3-marginal mean 6148 + 193*(2/3) = 18830/3 insns/Y = 9415/72 insns/inc and upper bound 9415/72 + 6*JPATH*(2*D_WJ + 1/(r-1)) insns/inc, KEY_INC = 6053/48, PJ_BASE = 671/864, KEY_FIX = 25). The 169-FAM decode map places 96 x 256-GiB P1_W0/P1_W1 (FAM 0..95 at 0x0900..., 24 TiB), 22 x 64-PiB compact E/G/F/FWD/A2..A5 (FAM 96..117), global BT0/BT1/BT2 (FAM 118, 119, 168), and 48 x 64-B single-row P1_W2 (FAM 120..167 at 0x0900_1800..., 3,072 B) behind 1,352-B T_LATCH (0x0c00...0040..0588, N_T = 2^86.1699 < 2^88, total T memory 2^123.8196 B, T_LOADS_INC = 41/2); (1) W_BT=(96,96,64) 14-insn BLK3F_FUSED ST64B tri-latch with 64-B single-row BT2 (FAM 168) and direct P1_W0 ST64B tri-latch: global BT0 (FAM 118, [0xfc00..., +256 GiB), word 4 = BT1_MASKED), bit-inverted BT1 (FAM 119, [0xffff_ffc0..., 2^64), word 4 = BT2_BASE), and 64-B single-row BT2 (FAM 168, [0xfd00..., +64 B), word 4 = exact umulh(d, C0), E0R = [0, 1 + 2^-31]) built by unified tbldf_bt1 at 10 + 40*n insns (T_BUILD_BT = 2^102.3219, zero private BT2). Issuing P1_3WIN's ST64B tri-latch directly at P1_W0(j) (st64b x16,[x25]) keeps x24 = BT0_BASE live from 44-insn W_SQ=(30,113,113) SQ_TBL into BG BLK3F_FUSED (st64b x0,[x24] at BT0_BASE+0; BHR at BT0_BASE+64), chaining BT0->BT1->BT2 in 14 insns; (2) 640-B EB (120 GiB < 128 GiB, sb = 0x2a02_0000_0000) BWDLM ld64b fusion, bit-63 H_HIT_DELTA=5 VA layout, x29 = 0x2200_0701_0000 SPLIT3_BODY alignment, 32x ovf_scan (OVF_SCAN_REC = 129/16), Z4096 zero16384, CAP_H = 2^46 (2-PiB R2_OVERFLOW + 1-PiB NX_OVF, d_p2 <= 2^-23.4134), lazy split K6_PREP_HI/K6_PREP_LO (unchecked R_PAIR madd, LD64B SPLIT3_BODY FDX_U, direct-offset C1BSPLIT_BDAY), 13-site 144-mode Lemma V (D_M = 38,007, D_WLT <= 2^-23.0663), unordered 1*_WMAIN DEFWLT, branch-on-carry Y<->-Y P1_3WIN, branch-on-borrow FS with single-pool Phase-0 A(X)<2^250 filter (NBATCH_MINE = 475,912,000*256, TKT_CAP = 2^24, PSEL_POOL = 2^52, E_MINE <= 2^119.3999), 81-pair D_LAB_SYM <= 2^-11.3237, 4-strip L2/Schmidt HH_INLINE HB=43/HB_OVF=41 (PAIRM_L2 < 1.01447*2^-131), K_CORR=256/K_DEF=2^26 PHIN_OVF (_OVF_R_EXTRA <= 2^-13.1067), and lock-free G->H FEAT_LSE CASP emission (EMIT=5, H_HIT_DELTA=5). All 7 expanded kernel sources and 64 generic role/PE bindings (69 assemblies) assemble cleanly offline with Homebrew LLVM 23.1.3 (541,340 B assembled + 262,144 B analytic = 803,484 B <= 1,048,576 B). The finite experiment verifies only its stated exact-rational certificate, 69-unit LLVM audit, exhaustive 4^288-path bottom-up DAG proof of the keys CFG, finite EC simulation (576 leaves on 2 Ys / 96 incidences + exact Y<->-Y involution + 201/201 ptr/latch WORDS exact 2,048-B Y_VIEW framing), 44-insn W_SQ=(30,113,113) SQ_TBL carry drops + fused x24=BT0_BASE survival, R_PAIR madd / SPLIT3_BODY FDX_U / 144-mode bc+FS/FA / unordered overflow-record arithmetic checks, BT2 word-4 negative control, 600 random+corner exact QG+KEC+KFC+NETS+LJ0C checks vs ERRH9/ERRL9, rank-5 GF(1024) fiber partition, finite-prime p_0=1009, p_s=1039, and p_1=61 checks, integrated zero-synthesis 169-FAM builder-to-reader round-trip (288 exact EC leaves via 8*tbldk/tbld(x4=32,8,2)/16x tbld_p1/tbld_sq/tbldf_bt1), 4x fwd across all residues (n=0..5), 2x bwd (n=1..3), 32x ovf_scan, Z4096 zero16384, 4-strip p[63:62] mismatch rejections, psel_global stress/uniqueness tests, adversarial boundary tests, and 44 negative controls (including illegal ST64B multi-latch/T_LATCH/BT0/P1_W0 target rejection and xemit_ovf rejection of A>=2^250), not production execution, RTL synthesis, or a production collision law.",
+   "score": {
+    "numerator": "24563545892144611",
+    "denominator": "200000000000000"
+   },
+   "evidence": [
+    "archive_check.py",
+    "bank_checks.py",
+    "callbacks.md",
+    "certificate.py",
+    "encoding-audit.json",
+    "encoding_checks.py",
+    "fabric.md",
+    "lemmas.md",
+    "math_checks.py",
+    "numeric_check.py",
+    "proof.md",
+    "run.py",
+    "runtime.json",
+    "runtime2.json",
+    "selected-x.md",
+    "success.md",
+    "table_check.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify",
+   "source": "run.py",
+   "purpose": "Run exact-rational certificate plus independent schedule/logarithm/gate/memory/cost/fiber/L2/81-pair-orbit checks, finite rank-5 GF1024/selected-X/SQ_TBL W=(30,113,113) gcd(2c,2^64)/R_PAIR madd & SPLIT3 FDX_U & 144-mode bc+FS/FA & unordered overflow-record/real-error-cancellation-9slot/p0=1009/p_s=1039/p1=61 algebra, 576 exact EC leaves executed end-to-end through yboot_yzero_n/card44_init_n/4x fwd(MX=48 H=8 sextic FWD48_ONE + 169-FAM ST64B T_LATCH)/2x bwd(lazy K6_PREP_HI/LO + unchecked R_PAIR madd + LD64B SPLIT3_BODY FDX_U + direct-offset C1BSPLIT_BDAY + 44-insn SQ_TBL + W_P1=(96,96,64) direct P1_W0 ST64B tri-latch + JK48 st64b multi-latch + Y<->-Y P1_3WIN + branch-on-borrow FS + W_BT=(96,96,64) 14-insn BLK3F_FUSED ST64B tri-latch)/keys(2,048-B Y_VIEW+1984 KEL ld64b, with exhaustive 4^288-path bottom-up DAG CFG proof) into 4-strip direct-home HH_INLINE via FEAT_LSE CASP + 48-B H_LATCH STP, direct 44-insn SQ_TBL carry-drop exactness across c1..c4, integrated zero-synthesis 169-FAM builder-to-reader sparse-memory round-trip (288 exact EC leaves via 2,048-B 8*tbldk, 1,024-B tbld(x4=32), 256-B tbld(x4=8), 64-B tbld(x4=2) for P1_W2 FAM 120..167, 16x tbld_p1, tbld_sq, unified tbldf_bt1 for BT0/BT1/BT2), 4x fwd across all residues (n=0..5) and 2x bwd (n=1..3) exact counts, 32x-unrolled ovf_scan, Z4096 zero16384, single-pool Phase-0 A<2^250-filtered 171-bit xemit_ovf -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset, 6 adversarial boundary tests, direct H<->G reqh/dlvq/sendh (384-msg 12,288-B reply), generic_send/generic_receive SWP+LDAXR/WFE, yworker_once, pfilt/psel_global/ptick, 5,000 bit-extraction vectors, 200 OFFS3_A2_48/A3_48/A4_48/A5_48 + full 201-word WORDS 2,048-B Y_VIEW framing vectors, 69-unit LLVM 23.1.3 audit hash/count verification, and 44 listed negative controls. The wrapper restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored source file without running the suite.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "none",
+       "kernels/a64.py",
+       "kernels/generic.s",
+       "kernels/leaf.s",
+       "kernels/pointer_init.s",
+       "kernels/route.s",
+       "kernels/secp_fe.s",
+       "kernels/ystage.s",
+       "kernels/ytransport.s",
+       "experiment.py"
+      ]
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261123
+    }
+   ]
+  }
+ ]
+}
