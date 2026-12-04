@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "title": "45-insn SQ_TBL, BHR BLK3F_FUSED, 9-pair D_LAB_SYM, and G_EXP=56 schedule on secp256k1",
+ "claims": [
+  {
+   "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and fresh algorithm coins, the grouped stored-leaf search in proof.md has success probability at least 0.39 and an upper bound 122.859707202655723 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), 0.006891845600027 bits below 17d21b9b (122.866599048255750), 0.008776320437608 bits below e748b237 (122.868483523093331), 0.010228715545268 bits below cc40df81 (122.869935918200991), and 0.014574228386429 bits below 1cb4e426 (122.874281431042152). All preprocessing, failed paths, arithmetic, address/control work, direct-home atomics, scans, transfers, verification and output are included across processors. Peak reserved memory is below 2^142 bytes (2^138.966448 B); there is no free advice or future-target amortization. Building directly on 17d21b9b (MX=12 shared-latch JK12, 3x LKP6_PAIR FWD12_ONE, 12x 1-EiB P1_W2, 36-FAM T_LATCH + 48-B H_LATCH STP, single-pool global Phase-0 mining with per-chain fresh b_(g,b), N_POOLS=2^15, deterministic branch-on-carry builders, E=(C,B,B,B), hh_cold [sp] reload, PHIN_OVF Row-21 DEFWLT, 4-strip L2/Schmidt HH_INLINE HB=43, BT1 word-4 ROWSG, P1_3WIN (101,101,54), global W=115 SQ_TBL, and direct lock-free G->H CASP), this submission introduces four deterministic kernel, algebraic, and schedule improvements: (1) 45-instruction SQ_TBL (-3.00 insns/inc, down from 48): embedding the #0x100000 bias constant in SQ_2 word 4 via tbld_sq2 (`mov x12,#0x100000`, consumed by `adc x20,x20,x16`), fusing the (SQ_T01, SQ_T2) route-latch writes via `stp x12,x28,[x1]` at SQ_T01_BASE (+0/+8), and loading both SQ_T01/SQ_T2 bases via `ldp x1,x0,[x29,#48]` from xframe (+368/+376, deleting `eor x1,#0x0400...` and moving LS's C0 load to `ldr x4,[x3,#-64]` at e_11+128); (2) BHR BLK3F_FUSED (-1.00 insn/inc): placing -64 at xframe+328 and T_LATCH+8*fam_p1(j,0) at xframe+336 (`stp x2,x6,[x14]` in P1_3WIN) so BHR replaces `movn x7,#63; BLK3F` with `ldp x12,x7,[x3,#128]; BLK3F_FUSED` (combined BWD_INC = 63275/96 = 659.1146, -4.00 insns/inc); (3) exact 9-pair (m_1,m_2) orbit-slot averaging in Lemma R's D_LAB_SYM (by exact phi-orbit symmetry over {0,1,2}^2 union widths {210,118,306} / {237,134,344}, tightening D_LAB_SYM from 2^-9.6478 to 2^-9.9198 and PAIRM_L2 to 1.017363*2^-131 while upper-bounding single-leaf 3-slot averages); and (4) convex power-law schedule retuning to G_EXP=56 and Q1GD=256*62B=15.872T (LO_RUN >= 0.999983604767, max group 617,239,301 <= 5 active archive banks of 1,024). All 7 expanded kernel sources and 64 generic role/PE bindings (69 assemblies) assemble cleanly offline with Homebrew LLVM 23.1.3 (382,864 B assembled + 262,144 B analytic = 645,008 B <= 1,048,576 B). The finite experiment verifies only its stated exact-rational certificate, 69-unit LLVM audit, finite EC simulation (288 leaves), 45-insn SQ_TBL carry drops, BT1 word-4 negative control, rank-5 GF(1024) fiber partition, finite-prime p_0=1009 1-interval/Schmidt and p_1=61 2D triangle Fourier L1 checks, integrated zero-synthesis builder-to-reader round-trip (72 exact EC leaves), forward/backward branch-on-carry builders, 4-strip p[63:62] mismatch rejections, psel_global stress/uniqueness tests, adversarial boundary tests, and 42 negative controls (including SQ_T01/SQ_T2 latch OOB rejection), not production execution, RTL synthesis, or a production collision law.",
+   "score": {
+    "numerator": "122859707202655723",
+    "denominator": "1000000000000000"
+   },
+   "evidence": [
+    "archive_check.py",
+    "bank_checks.py",
+    "callbacks.md",
+    "certificate.py",
+    "encoding-audit.json",
+    "encoding_checks.py",
+    "fabric.md",
+    "lemmas.md",
+    "math_checks.py",
+    "numeric_check.py",
+    "proof.md",
+    "run.py",
+    "runtime.json",
+    "runtime2.json",
+    "selected-x.md",
+    "success.md",
+    "table_check.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify",
+   "source": "run.py",
+   "purpose": "Run exact-rational certificate plus independent schedule/logarithm/gate/memory/cost/fiber/L2/9-pair-orbit checks, finite rank-5 GF1024/selected-X/SQ_TBL gcd(2c,2^64)/p0=1009 1-interval and Schmidt character-sum and p1=61 2D triangle Fourier L1 algebra, 288 exact EC leaves executed end-to-end through yboot_yzero_n/card44_init_n/fwd(MX=12 FWD12_ONE 3x LKP6_PAIR + T_LATCH STP)/bwd(MX=12 shared-latch JK12 + T_LATCH STP + BHR BLK3F_FUSED + 45-insn SQ_TBL w/ SQ_2 word-4 #0x100000 and SQ_T01/SQ_T2 STP latch + BT1-word4 + P1_3WIN 12x 1-EiB + E=(C,B,B,B))/keys(MX=12 hh_cold ldp [sp]) into 4-strip direct-home HH_INLINE via FEAT_LSE CASP + 48-B H_LATCH STP, direct 45-insn SQ_TBL carry-drop exactness across c1..c4, integrated zero-synthesis builder-to-reader sparse-memory round-trip (72 exact EC leaves via 512-B 2*tbldk, 256-B tbld(x4=6), deterministic branch-on-carry tbld_p1/tbld_sq01/tbld_sq2/tbldf/tbldf_bt1 with 12x 1-EiB zero-latch P1_W2), 8x fwd (n=0..9) and bwd (n=1..9) exact counts, 16x-unrolled ovf_scan (all three p[63:62] mismatch patterns rejected), single-pool Phase-0 171-bit xemit_ovf (48-B H_LATCH STP) -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset (zero HH_INLINE touches), 6 adversarial boundary tests, direct H<->G reqh/reqh0->dlvq->sendh_from_req/sendh (96-message 3,072-B Phase-4 reply), interleaved 2-sender generic_send/generic_receive SWP INBOX_LOCK + LDAXR/WFE monitor-wakeup test, yworker_once Phase-0/fin, single-collector pfilt/psel_global/ptick on 88-bit homes, production archive/meter/driver boundaries incl. yboot_yzero, 5,000 bit-extraction vectors (incl. BT1 word4, P1 (101,101,54), SQ_TBL), 200 OFFS3_86/OFF3FF vectors (R=47 512-B E/G/F, R=48 256-B FWD), bounded forward/backward branch-on-carry table builds incl. tbldf_bt1/tbld_p1/tbld_sq01/tbld_sq2, 69-unit LLVM 23.1.3 audit hash/count verification, and 42 listed negative controls (incl. H_LATCH/T_LATCH/SQ_T01/SQ_T2 OOB & zero-latch-P1_W2 rejection, yboot_yzero header-only zeroing, and hh_cold [sp] poison rejection). The wrapper restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored source file without running the suite.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "none",
+       "kernels/a64.py",
+       "kernels/generic.s",
+       "kernels/leaf.s",
+       "kernels/pointer_init.s",
+       "kernels/route.s",
+       "kernels/secp_fe.s",
+       "kernels/ystage.s",
+       "kernels/ytransport.s",
+       "experiment.py"
+      ]
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261123
+    }
+   ]
+  }
+ ]
+}
