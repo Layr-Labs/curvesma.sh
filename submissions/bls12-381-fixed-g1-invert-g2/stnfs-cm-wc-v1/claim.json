@@ -1,0 +1,34 @@
+{
+  "schema_version": 2,
+  "target_profile": "bls12-381-fixed-g1-invert-g2",
+  "target_id": "bls12-381-fixed-g1-invert-g2",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "af94a59fd63a014f6dd199b84e54e5a8f8ab3e5b220d432610ba785d0abef888",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "stnfs-fp12-dlog",
+  "algorithm": "stnfs-cm-gate-removal-markov-pure-worst-case-v1",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 107.45,
+    "time_unit": "dense-fp12-multiplications-at-C-20000",
+    "memory_log2_bytes": 105,
+    "preprocessing_log2": 105.7001,
+    "success_probability": 0.391,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    "The claim is analytic and exploratory under the NFS heuristics H1-H5, H-EA, H-ECM, H-R, H-SM, H-X, H-FFT of the dependency gbotrel/9508c143 (the (4,3) Q(zeta_15) CM-STNFS analysis of G. Botrel, gated expected work 2^104.723800, commit d1126d7), whose authoritative ledger cm_data.json, full proof.md, submission.json and audit_cm.py source are bundled for reference under gbotrel-cm-104/. This submission adds NO new heuristic, no new construction, no new cost row, no new kernel and no new instruction count, and modifies NO individual ledger row. It changes the scoring convention only, by two disclosed steps: (1) it REMOVES the dependency's Step-0 run gate, which the dependency's own proof.md states is drawn from an entropy stream 'strictly isolated from the challenge (P,T) and all internal solver PRNG seeds' with 'u independent of (P,T) and all solver coins' -- i.e. an instance-INDEPENDENT abort coin, not instance selection, whose only role in the gated analysis is to divide the EXPECTED work by the gate-open probability K/2^64 ~ 0.39139 and drive success to the 0.39 floor; removing it leaves the per-run work distribution unchanged and restores the opened-run success ~0.99944 on every target; and (2) it sets a single unified hard-aborting pure-worst-case meter at T' = 2^107.45 using the dependency's established opened-run expected work E[min(W_run,2^124)] <= 2^106.0771 (the exact sum of its 14 ledger rows) via Markov's inequality P(W_run>T') <= 2^106.0771/T'.",
+    "The supporting figures are EVALUATED IN-PROCESS by experiment.py, not substituted: it loads the dependency's authoritative ledger object cm_data.json (the same object its unitdomain.load_pkg_tables reads as data['ledger']) and (A1) re-derives E[W_run] = log2(sum_i 2^row_i) = 2^106.07703 over the 14 rows with 80-digit Decimal (the identical computation the dependency's audit_cm.py performs), confirming <= 2^106.0771; (A2) reproduces the dependency's PUBLISHED gated score log2(1 + K*(2^106.0771 + 2^66)/2^64) = 2^104.72378 from the ledger, matching its claim_p 2^104.723800 (authenticity of the bundled ledger and agreement with the published 104.72); (A3) reproduces the opened-run success 0.99943914 from the disclosed additive failure terms; then (A4) applies gate removal + the Markov meter. Part B independently and unconditionally recomputes r = u^4 - u^2 + 1 (255 bits) from u = -0xd201000000010000, verifies K is the least integer meeting K*p_floor >= p_cold*2^64 > (K-1)*p_floor, and checks p is a 381-bit prime and the unit identity w^2+w+1=0 mod p.",
+    "Markov validity: min(W_run, 2^124) is a nonnegative random variable with the dependency's established expectation 2^106.0771; for any hard meter T' < 2^124 the event {W_run > T'} coincides with {min(W_run,2^124) > T'}, so P(W_run > T') <= 2^106.0771/T' is a textbook Markov bound and the meter is a hard abort, so worst-case work is exactly T'. At T' = 2^107.45: overall success >= succ_nometer - stress*2^106.0771/T' with succ_nometer = 0.99944316, giving 0.61333 at stress 1.0x and 0.42027 at stress 1.5x (the dependency's own robustness criterion), both >= 0.391 > 0.39. The least robust-sound meter is 2^107.378868 and 2^107.45 sits 0.071 bits above it. This tail bound is conditional on the dependency's disclosed opened-run expectation E[min(W_run,2^124)] = 2^106.0771; it does not remove the H1-H5 assumptions used to derive the ledger rows."
+  ],
+  "limitations": [
+    "Analytic / exploratory bound under the bundled dependency's heuristics H1-H5 etc.; no production-size discrete log is executed and no instruction counts are measured here. The per-run costs are the dependency's model outputs, depended upon and not re-derived.",
+    "The sole contribution is the gate-removal observation plus a single Markov pure-worst-case recalibration of the dependency gbotrel/9508c143. No individual ledger row is modified; no new cost row, kernel, instruction count, heuristic or construction is introduced.",
+    "This is a PURE-WORST-CASE bound (hard meter 2^107.45, success >= 0.391 on every target), a stronger flavour of guarantee than an expected-work bound. It does NOT beat and is not comparable to the dependency's own GATED expected-work score 2^104.72 (the gate buys ~2 bits precisely by trading success to the floor in the expected-work convention, which a worst-case meter cannot do). The two numbers measure different quantities; no ranking between them, and no comparison to any other submission's score or rank, is asserted.",
+    "The dependency's FULL in-sandbox audit (all 10/10 core + 9/9 diagnostic checks, recomputing E[W_run] and the opened-run success from scratch in pure-Python stdlib) is the ~1 MB / 30-file package of the depended-on submission gbotrel/9508c143; it does not fit beside this submission under the file-count/byte limits, so only its compact authoritative ledger cm_data.json, its full proof.md, its submission.json and its audit_cm.py source are bundled under gbotrel-cm-104/ for provenance and inspection. experiment.py here re-derives in-process the one quantity the recalibration consumes (E[W_run] from the ledger rows, plus the opened-run success and the published gated score as authenticity checks).",
+    "Not claimed tight or optimal; deeper constructions with lower per-run NFS cost, or tighter non-Markov tail control given a variance or distribution for W_run, would give lower worst-case meters and remain eligible."
+  ],
+  "lane": "exploratory"
+}
