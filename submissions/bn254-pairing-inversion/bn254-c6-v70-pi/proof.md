@@ -1,0 +1,44 @@
+# bn254-pairing-inversion (v70): `(63.50,63.50)` `exc=0.120` `W=36` `p_cut=36.5`, 4-Limb `mont4` + Lazy `S_sw`/`C_X` Normal-Eq LA, Lossless `BOUND_CELL=2.0` & 2-Stage `48D O_48` `mu>=2000` Boot: E[W] <= 2^77.883799539 u
+
+Track `bn254-pairing-inversion`. Input `z` uniform in `G_T`; recover `x in [0,r-1]` via (6,2) STNFS, output `(P_0,[x]Q_0)` (`<=5,422,256` Ir `<<2^{11.761903}` u in `output`), verify Ate `e(P_0,[x]Q_0)==z` (`<=40,297,005` Ir `<2^{11.000001}` u in `verify`, `wrapper<=2^{53.712288}` u). Unit: `C=20,000` scalar ARMv8.7-A `+ls64` int ops (`simd=0`, `1`-Ir `STADDB/LDADD/LD64B/ST64B`, no NEON/SVE/DC ZVA/fp64/C/`x18`, `p_num=0`). Self-contained (`audit_bn_cm.py`, `38/38` default + 11 parts; `bn254-c6-v70-pi`, `2^{77.883799539}`). No prior verdict or score is a premise.
+
+## 1. Tower, Algebra, Hensel-CRT SM & Geometry
+
+BN254: `u=4965661367192848881`, `p=36u^4+36u^3+24u^2+6u+1`, `r=36u^4+36u^3+18u^2+6u+1` (`chi_setup<=2^{65.712288}` u). `C_6` `K_h=Q[y]/(h)` (`h=y^6-2y^5+y^4+2y^3-4y+3`), `w=-y^5+y^4-y^2-2y`, `tau=Frob^{10}`. `MONIC_M1`: `f_{M1}(x)=x^8+(8+5w)x^6+(30+6w)x^4+(-4-7w)x^2+(-5-2w)` (deg 48, `eps_f=r^2-1`), `g_{M1}(a,b)=((u+1)w+2)a^2+b^2` (deg 12, `eps_g=r-1`). Hensel-CRT SM mod `r^2` (`sm_hensel_crt_r2_ok=True`, `80M` Ir/rel -> `sm<=2^{65.403674895}` u). Live-verified (`verify_tower_algebra_and_crt`, `verify_exhaustive_fd` `unit_index1_proved=True`, `stor_bound.py`).
+
+## 2. Stage-1 & Stage-2: C47 Sieve, `{2,3,7,19}` Jensen, `EMIT8`+`b4->b3`, Ellipsoid-DP & `NTT2`
+
+- `E_{12,trunc} cap JointVor` (2M HNF): `log2_V=90.797466<=90.9000`, `(B_f,B_g)=(2^{63.50},2^{63.50})`, `P_min=19, sl=94.0, U'=2^{56.488985}`, target `0.120*U'`, `+0.005` b `>3.78*SE` (`SE=0.001244`), `R_a=449.07, R_{b,GA}=596.44, L_b=207.60, sup log2|N_f|=405.55<448, sup log2|N_g|=473.09<=512`. Exact `{2,3,7,19}` Passive Jensen (`excl=(7,19)`) + `ExactScore2D` (`scale=1/3, u8_max=173<=255, r_g=0.991346, sf=1.9374e-6, s0=2.7287e-7`).
+- **C47 (`N_sc=52,318,164,377,909, N_L=2^{30}, P_B1_SPLIT=32.0, P_cut=36.5, P_lat=43.50`):** B1 (`rep_lo=1.1912, occ_sb=hi_ap=0`): B1a `0.711/624`, B1b `0.810/42.2`, B1c `2.4955<=2.50, 7.3696<=7.45`, exact `b1_apply`/`b1c_apply` `1.250977<=1.251=C_HIT_LO` (billed directly), `80,369,129<=2^{30}` shards (`lists<=2^{74.149877987}, canon<=2^{55.154745118}, misc<=2^{69.550548143}`). B2 (`lat_b2=3.3277, lat_lll=0.1892`): 64/64 `256 KiB` `EMIT8`/`EMIT9` (`E_0<=2^{63.785963}` B, `emit8_lazy_flush_ls64<=1.75`), `b4->b3` (`FP_CL[2]=70, PT_OLD_HAND=39`), Sturm Bareiss LLL (`<=2^{30.83}`), ellipsoid-DP (`165,315,951<=2^{27.31}`), `PT_BUILD=2^{30.80}`, `ht_pool.b94` (`4,096` orbs, `<=5.7539<=5.755=C_LAT_LEAF` across all 16 `ht_run` seeds, `PT_FB_EXC=0.0383>=0.03821`).
+- **Scan, `L_g=8` SRT & `NTT2`:** `C_SCAN_G8=773/4096, C_SCAN_ZERO=0.375, SCAN_OV=1.02>=1.0179` (`scan_zero=0.2145`); S1 `14,327<=15,000`, S2 `L_g=8` `34,223<=34,250`, `L_f=51` `F_0` (`<=2^{63.8689}` B, Hybrid NTT `N<=2^{55}` + `NTT2`) -> `cof=0.5873`, **`5.5096` Ir/cell** (`collection<=2^{78.971698283}`).
+
+## 3. Stage-3 Filtering (Zero-`w_mid` Surplus-Trimmed H3, Zero Schur) & 4-Limb `mont4` Normal-Eq BW LA
+
+DZ `exc_crit=0.078598<0.120, surplus_u=0.0001282>10*TEXC_REL`. Stage-3 (`2^{u+30.4}` Ir in `misc`): exact purge, pre-merge trim (`TEXC_REL=6.0e-6`), `_dc`-guarded merge (`W=36, W_ROW=36.5, AE=24`). Heuristic `H3` supported by synthetic-incidence `verify_live_filtsim_z6` (`w_mid===0.0`, 9 scales `2^{20}..2^{28}`, `42/42` zero-loss, `min_ncols_28=289>=200`), miniature filter check, small-prime row-weight (`<=3.3`/side), wheel+degree col ceiling (`4.5523e-8<=4.555e-8`). Zero post-merge `L-LA` (`LLA_ON=False`) & zero Schur: `M_sw` (`R<=8.40e-6 U'<=2^{39.6279}, N_cols<=1.44555e-6 U'<=2^{37.0891}, D=N_cols+5`) + `S_sw` directly enter `G=D_R A^T D_L A` (`RANK-BRIDGE.md` Thms 1–4, `bw=(64,8)`, `z6_spmv_ls64_2vec` `5.5058<=5.51`, tail `<=480.0`, `Ai_fwd=779.3`, live-emulated 4-limb `R_BN254<2^{254}` kernels in `kernels_v58.s`: `LA_MONT4_IR=167, LA_DENSE_ROW_IR=1,266=558+167+541, LA_CX_IR=24`, overflow proofs `5*R<2^{256}, R_n*(R-1)^2<2^{576}, D_n*(2^{64}-1)*(R-1)<2^{384}`). LA fail `<=1.58498e-8` (**`la<=2^{74.380664067}`**, `gen<=2^{61.015032089}`, `mem_1own<=2^{59.1348}` B, `split<=2^{70.315541626}`).
+
+## 4. Stage-4: 2-Stage Rouché `48D O_48` Boot (`mu_min>=2000`), Lossless `BOUND_CELL=2.0` & DP `plan59`
+
+Pure-int hard-capped `48D O_48` `L^2` (`l2_int_48d`, `wc_ir=162,597,555,778<=165e9=FIX_LLL`, `boot_dp_fix_ir=174,948,889,152` Ir, `ALPHA_F_BOOT=3.05`) + exact `Fraction` Rouché 48-disk + Bareiss Sylvester `48/48` PD (`min_piv>=85.42`) + AM-GM (`+79` b CRT headroom). Combined w/`BA=2.0, D2=2.0, p0_floor=0.001` (**`mu_min>=2001.05>=2000, p0_max<=0.0010`**), 100% lossless `_desc_bound_q2_convex_fill64` (`BOUND_CELL=2.0`, zero `<100%` `BOUND_KEEP`), `desc_sieve_hit` (`5.467<=5.47`), `PAIR_SETUP` (`24,237,444`), `[30.0,54.4) U [54.4,59.0)` partition (`Aw=2^{59}`), `64`-node `plan59` (`R_bot=74`), `DESCBK` 6/6, exact 2-stage post-ECM cofactor knapsack (`b_mid=127.75, tau2=640.0`, charging Stage-2 ECM on 100% of Gate-1 survivors, brute-force verified in `fd_bounds.py`): **`Phi_tree<=0.434460<=0.44`**, **`E[runs/log]<=1.768219<=1.77`**, **`two_logs<=2^{75.971022894}` u** (`two_dag<=75.599186, two_boot_exp<=73.833071`).
+
+## 5. Itemized 16-Row Ledger (`bn254-pairing-inversion`), FIX-U & Gate
+
+|Row|Comp.|Decl.|Row|Comp.|Decl.|
+|---|---:|---:|---|---:|---:|
+|collection|78.971698282|78.971698283|misc|69.550548142|69.550548143|
+|chi_setup|65.712288000|65.712288000|fb|67.480125643|67.480125643|
+|la|74.380664067|74.380664067|split|70.315541626|70.315541626|
+|gen|61.015032088|61.015032089|gtree|61.458740291|61.458740291|
+|lists|74.149877987|74.149877987|cert|50.000001000|50.000001000|
+|two_logs|75.971022894|75.971022894|verify|11.000001000|11.000001000|
+|canon|55.154745117|55.154745118|wrapper|53.712288000|53.712288000|
+|sm|65.403674894|65.403674895|output|11.761902223|11.761902224|
+|exp_run|79.242250623|79.242250624|claim|77.883799538|77.883799539|
+
+FIX-U: LA `<=1.58498e-8` + split `<=2.82962e-13` + meter `t_run=2^{112}` `<=1.37571e-10` + MR `<=1.73473e-18` + group/boot/SM `<=3.88237e-62` + descent/storage/num `0.0` `=>` total fail `<=1.59876e-8`, `success>=0.99999998>=0.999998`. Gate `K=7,194,244,577,235,879,602`; `E[W]<=1+(K/2^{64})*2^{79.242250624}<=2^{77.883799539}` u.
+
+## 6. Declared Exploratory Heuristics & Ablation (`part="ablation"`)
+
+- **H1/H2/H-PT:** Standard `exploratory-v1` STNFS smoothness (`rho_dB`, alpha `-0.995/-0.946`, `{2,3,7,19}` CRT, `ExactScore2D`, `E_{12} cap JointVor`, 4,096-orb `ht_pool` `C_LAT_LEAF=5.755`, `PT_FB_EXC=0.0383`, Chebotarev `0.30/0.080/0.17/0.20`).
+- **H3/H-SM/H-R:** Surplus-trimmed `W=36` filtering (`TEXC_REL=6.0e-6`, `LLA_ON=False`, zero Schur, `w_mid===0.0` 9-scale ladder + wheel col bound `<=4.555e-8` + row-weight `<=3.3`/side); Thms 1–4 unconditionally prove normal-eq LA recovery from `H-R` alone.
+- **H5/H-ECM/H-EB0..3 (`ADAPTIVE.md` §1):** `P(M=0|slot)<=max(0.001,(1+0.5*mu)^{-1})` at **`mu_min>=2001.05>=2000, p0_max<=0.0010`** (`Phi_tree<=0.434460`, `0/18` zeros, `0/100` matched-`q`, Fano `<=1.318`, uniform 12D Minkowski geometry + global small-prime splitting + smooth-cofactor unbiasedness); single-gate `D2=2.0` (`At2===At`, zero extra survivor heuristic) + deterministic `b_mid=127.75, tau2=640` cofactor cap; `H-SEP>=0.60`; `BA=2.0, ALPHA_F_BOOT=3.05` (`F-3se>=1.0065, nl-3se>=1.0098, boot_mini CI95>=0.5431>=0.50, boot_evidence ea=0.6114>=0.50, surv=0.7924<=2.0`).
+- **Ablation (`16/16` strictly lower claim, `all_on=77.883799538`):** `v70=78.056110547, v61=79.554596748, v60=79.719341886, v59=80.206301766, v58=78.412909255, v55=80.836793795, v54=78.246946737, v53=81.419183961, v52=81.611639538, v51=81.616161283, v50=78.365678790, C47_RPN=78.241802182, SECTORS=77.946476441, LISTS_LS64=78.166957823, EMIT7=78.140364725, PT=78.367391139`.
