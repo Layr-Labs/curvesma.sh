@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "target_profile": "bls12-381-fixed-g1-invert-g2",
+  "target_id": "bls12-381-fixed-g1-invert-g2",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "af94a59fd63a014f6dd199b84e54e5a8f8ab3e5b220d432610ba785d0abef888",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "stnfs-fp12-dlog",
+  "algorithm": "stnfs-cm-gate-removal-markov-pure-worst-case-v3",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 107.45,
+    "time_unit": "dense-fp12-multiplications-at-C-20000",
+    "memory_log2_bytes": 105,
+    "preprocessing_log2": 105.7001,
+    "success_probability": 0.391,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    "Analytic/exploratory under the NFS heuristics H1-H5 (and H-EA, H-ECM, H-R, H-SM, H-X, H-FFT) of the dependency gbotrel/9508c143 (the (4,3) Q(zeta_15) CM-STNFS analysis of G. Botrel, gated expected work 2^104.723800, commit d1126d7), whose COMPLETE 30-file runnable evidence package is bundled (byte-identical to submission 9508c143) as a single tar.xz split into base85 chunks pkg.part00.b85..pkg.part07.b85 (the 32-file and 64KiB-per-file limits do not admit the 30 files individually alongside this submission's own manifest files; gbotrel's own evidence is likewise shipped as base85+lzma blobs), with gbotrel's proof.md also shipped readable as gbotrel-proof.md. This submission adds NO new heuristic, construction, cost row, kernel or instruction count, and modifies NO ledger row. It changes the scoring convention only: (1) it REMOVES the dependency's Step-0 run gate, which the dependency's proof.md states is drawn from an entropy stream 'strictly isolated from the challenge (P,T) and all internal solver PRNG seeds' with 'u independent of (P,T) and all solver coins' -- an instance-INDEPENDENT abort coin, not instance selection, whose only role is to divide the EXPECTED work by the gate-open probability K/2^64 ~ 0.39139 and drive success to the 0.39 floor in the expected-work convention; removing it leaves the per-run work distribution unchanged and restores opened-run success ~0.99944 on every target; and (2) it sets a single unified hard-aborting pure-worst-case meter T' = 2^107.45 using the dependency's audited opened-run expected work E[min(W_run,2^124)] <= 2^106.0771 via Markov's inequality P(W_run>T') <= 2^106.0771/T', valid for T' < 2^124 (where the event {W_run>T'} equals {min(W_run,2^124)>T'}).",
+    "The premises are ESTABLISHED IN-PROCESS, not substituted: experiment.py part A reassembles pkg.part*.b85, extracts the package to a temp dir, prints the extracted-file sha256 manifest, and RUNS the bundled audit_cm.py (all 10/10 core + 9/9 diagnostic checks, pure-Python stdlib) which recomputes from scratch E[min(W_run,2^124)]=2^106.07703, the opened-run success 0.99943914 and the published gated score 2^104.72378; experiment.py asserts its checks_ok, re-derives E[W_run]=log2(sum_i 2^row_i)=2^106.07703 over the 14 ledger rows (matching the audit) and reproduces the published gated score (matching claim_p 2^104.723800) as authenticity checks, then applies the gate-removal + Markov meter. Part B independently and unconditionally recomputes r = u^4 - u^2 + 1 (255 bits) from u = -0xd201000000010000, verifies the gate constant K = 7219896829650084767 is the least integer with K*p_floor >= p_cold*2^64 > (K-1)*p_floor (p_floor=0.999, p_cold=0.391 > 0.39), and checks p is a 381-bit prime and the unit identity w^2+w+1=0 mod p.",
+    "Markov accounting: with succ_nometer = 1 - fail_main - 4/r = 0.99944316 (the audited opened-run failure terms minus the 2^124-meter term being replaced), overall success >= succ_nometer - stress*2^106.0771/T'; at T' = 2^107.45 this is 0.61333 (stress 1.0x) and 0.42027 (stress 1.5x, the dependency's own robustness criterion), both >= 0.391 > 0.39. The least robust-sound meter is 2^107.378868 and 2^107.45 sits 0.071 bits above it; T' = 2^107.45 < 2^124. This tail bound is conditional on the audited E[min(W_run,2^124)] = 2^106.0771; it does not remove the H1-H5 assumptions used to derive the ledger rows."
+  ],
+  "limitations": [
+    "Analytic/exploratory under the dependency's heuristics H1-H5 etc.; no production-size discrete log is executed and no instruction counts are measured here. The per-run costs are the dependency's model outputs, established in-process by running its bundled full audit_cm.py.",
+    "The sole contribution is the gate-removal observation plus a single Markov pure-worst-case recalibration of gbotrel/9508c143. No ledger row is modified; no new cost row, kernel, instruction count, heuristic or construction is introduced.",
+    "PURE-WORST-CASE bound (hard meter 2^107.45, success >= 0.391 on every target), a stronger guarantee flavour than an expected-work bound. It does NOT beat and is NOT comparable to the dependency's own GATED expected-work score 2^104.72 (the gate buys ~2 bits by trading success to the floor in the expected-work convention, which a worst-case meter cannot do). No ranking between them, and no comparison to any other submission's score or rank, is asserted.",
+    "Not claimed tight or optimal; deeper constructions with lower per-run NFS cost, or tighter non-Markov tail control given a variance or distribution for W_run, would give lower worst-case meters and remain eligible. Storage is the dependency's (< 2^120 B collection, < 2^105 B descent); the meter is a work meter and does not change storage; preprocessing is in the meter and not amortized; nonuniform advice is 2^0 bytes."
+  ],
+  "lane": "exploratory"
+}
