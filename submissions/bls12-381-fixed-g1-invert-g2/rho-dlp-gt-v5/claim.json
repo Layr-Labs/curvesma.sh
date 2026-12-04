@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "target_profile": "bls12-381-fixed-g1-invert-g2",
+  "target_id": "bls12-381-fixed-g1-invert-g2",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "af94a59fd63a014f6dd199b84e54e5a8f8ab3e5b220d432610ba785d0abef888",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "generic-group-dlog-baseline",
+  "algorithm": "floyd-pollard-rho-gt-dlog-to-completion-gated-v5",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 128.029224,
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes": 21,
+    "preprocessing_log2": 40,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    "Expected-cost heuristic ONLY (the success floor is heuristic-free): the Floyd walk is run to completion, so the expected number of iterations is E[k_F] <= E[mu+lambda] = sqrt(pi*r/2), the standard random-mapping value for the rho length (k_F <= mu+lambda pointwise). This bounds the EXPECTED opened-run work E[W_open] = E[k_F]*(62048/20000)+2^40; it never affects success, since an opened run is run to its first collision and thus always detects, failing only on the exact 1/r recovery degeneracy. Disclosed, supported by Teske's r-adding analysis and the included small-group experiments run to completion (mean k_F / sqrt(pi*q/2) ~ 0.80-0.90 < 1, 100% completion, 0 degenerate across orders 10^5,10^6,10^7). Extrapolation to GT at r~2^255 is heuristic; a larger true E[k_F] would raise the score but never threaten the 0.39 success floor."
+  ],
+  "limitations": [
+    "Analytic generic-group baseline; no production-size discrete log is executed and no instruction counts are measured.",
+    "Only the EXPECTED iteration count E[k_F] <= sqrt(pi*r/2) is heuristic; the reduction to a GT discrete log, the recovery algebra, the 1/r non-degeneracy, the O(1) memory and worst-case-bounded per-iteration work, the Floyd detection guarantee (meeting always reached since k_F <= mu+lambda <= r), the opened-run success 1-1/r, the run-gate accounting, and the W=H+R/C expected-work accounting are unconditional.",
+    "The scored quantity is an EXPECTATION over the challenge and the single run's coins (gate, start, increments), not a bound on every run; the worst-case single opened run is finite (< 2^257) but unscored, as the exploratory expected-work convention allows.",
+    "Not a best-known attack: finite-field index calculus and tower-NFS discrete log in Fp12 are generally stronger and remain eligible; this bound is not claimed tight or optimal.",
+    "Floyd costs three group multiplications per iteration; lower-constant generic variants (distinguished points, Brent) exist but are not used here, as they would only lower the score and need a more involved detection argument."
+  ],
+  "lane": "exploratory"
+}
