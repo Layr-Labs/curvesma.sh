@@ -1,0 +1,35 @@
+{
+  "schema_version": 2,
+  "target_profile": "bls12-381-fixed-g1-invert-g2",
+  "target_id": "bls12-381-fixed-g1-invert-g2",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "af94a59fd63a014f6dd199b84e54e5a8f8ab3e5b220d432610ba785d0abef888",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "special-tnfs-fp12-dlog-pure-worst-case",
+  "algorithm": "stnfs-fp12-gate-free-markov-meter-worstcase-v1",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 114.03,
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes": 105,
+    "preprocessing_log2": 113.918046,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    "The STNFS construction, factor base, sieve region, linear algebra and descent cost analysis (the sixteen ledger rows) and the two expected-work bounds E[two logarithms] <= 2^109.277 and E[band-2/ECM split] <= 2^96.5 are the disclosed, simulation-supported heuristics (H1-H5 smoothness/region/matrix/kernel, H-EA survivor pricing, H-X block-Krylov reachability/observability, H-FFT) of the declared dependency c37-la (submissionId 7a60c00b-b8eb-43e2-b82f-c3fb3092ce51). They are reused VERBATIM; this submission does not re-derive them and inherits their uncertainty, including the extrapolation of simulated relation-collection and descent statistics to the full BLS12-381 geometry.",
+    "Given those expected-work bounds, the per-run worst-case caps are set by Markov's inequality P(work > t) <= E[work]/t, which is UNCONDITIONAL: t_log = 2^110.2 gives P(two-log cap) <= 2^(109.277-110.2) = 0.5274, and t_band = 2^104 gives P(band-2 cap) <= 2^(96.5-104) = 0.00552. Because the metered work charged is min(D,t) <= t and the other fourteen rows are deterministic every-run bounds, the total W <= 2^114.03 holds on EVERY run, not in expectation; there is no run gate.",
+    "To make the ceiling a HARD every-run bound rather than an expectation, all remaining randomness is worst-case bounded (third modification). (a) Every uniform F_r scalar (the ~120N block-Krylov starting vectors with N<=2^56.7309, and the ~660 Schirokauer projection entries; S<2^64 total) is drawn by a rejection sampler capped at K_S=256 attempts, aborting (counted failure) on exhaustion; since r>2^254.857, accept prob per attempt >= r/2^256 >= 0.4525, so one scalar aborts with prob <= 2^-222.5 and the union over <2^64 scalars is <= 2^-158.5. (b) c37-la's Miller-Rabin keeps 40 rounds and the inherited 4^-40 false-positive bound, but to make it a hard per-run bound each base is now drawn UNIFORMLY in [2,n-2] by capped rejection on a ceil(log2 n)-bit word (accept prob per attempt >= ~1/2 since 2^(k-1)<=n<2^k), so the base is exactly uniform and 4^-40 transfers verbatim -- NOT reduced from an F_r draw, which is non-uniform when n>r. The base-draw COUNT is bounded by (primality tests)*40 <= 2^67*40 < 2^72.5 (c37-la processes <=2^65.15 retained relations); each aborts with prob <= (1/2)^256 = 2^-256, union <= 2^-183.7. Combined sampler abort <= 2^-158.5 + 2^-183.7 <= 2^-158.7. The capping-overhead work (extra draw+range-check attempts, <=K_S per draw, each <=2^10 instr on a wide word) is <= 2^72.5*2^8*2^10 = 2^90.5 instr = 2^76.22 units; the Miller-Rabin TEST work (model16.c_mr=MR_ROUNDS*2*nbits*mul) is already inside c37-la's deterministic collection row and is NOT double-counted. The combined sampling row 2^76.22 units is added as a deterministic every-run row (negligible: ~2^-37.5 of collection, W unchanged). This is UNCONDITIONAL and does not alter any inherited yield bound.",
+    "Success >= 0.39 follows by the union bound: 1 - P(two-log cap) - P(band-2 cap) - P(sampler abort) - (node-counter abort 2^-11.45 + repeats 2^-12.5 + two boot failures 2*7.2e-7 + exact 1/r recovery degeneracy 2/r + field-map/sampling slack 2^-48 + cap-abort bookkeeping 0.00029) >= 1 - 0.5274 - 0.00552 - 2^-158.7 - 0.000822 = 0.4662 >= 0.39. The fixed failure terms are c37-la's, unchanged.",
+    "The special polynomial selection in F_{p^6}=F_p[y]/(h), h=y^6+2y^4-2y^3-2y^2-1, is re-verified UNCONDITIONALLY in experiment.py (part B) with a self-contained arbitrary-precision implementation: [0b] u*w is a non-square so g(x)=x^2+|u|w is irreducible and F_p[y,x]/(h,g)=F_p12, and [0] f(x)=x^12-2w x^10+2w^3 x^6+w^5 x^2+w^6 vanishes at the root x^2=u*w of g (w=y+1, u=-0xd201000000010000). This foundation does not depend on the dependency being accepted."
+  ],
+  "limitations": [
+    "Analytic exploratory claim under plausible_not_refuted; no production-size discrete log is executed and no instruction counts are measured here (they are c37-la's).",
+    "The bound rests on the reused c37-la cost analysis; if any of its every-run rows or the two expected-work bounds were unsound, this bound would inherit that. The dependency is declared so the reviewer can assess it; the Markov calibration and polynomial-selection verification added here are unconditional.",
+    "This is a PURE WORST-CASE (ungated, every-run) bound; the claim asserts no comparison to other submissions' scores. It does NOT beat the gated expected-work framing used elsewhere on raw score: that framing minimizes E[W], this one minimizes the worst case, so the two are not comparable on a single number (for context, the gated line's own honest every-run worst case is ~2^122-2^125).",
+    "Resource declarations follow c37-la's STORAGE.md unchanged: supplementary (non-scoring) peak memory is 2^105 bytes (a single 2^31-byte score array, retained arrays and a ~2^104.44-byte descent allocation; core peak <= 2^105), hence memory_log2_bytes=105, not 30. Preprocessing_log2=113.918046 is the log2-sum of all deterministic every-run rows (relation collection, linear algebra, matrix generator, factor base, Schirokauer maps, filtering, etc.), all included in W and not amortized.",
+    "Finite-field index calculus and deeper/CM STNFS variants with better polynomial selection (e.g. the Q(zeta_15) CM line) have lower expected work and remain eligible; applying the same gate-free Markov calibration to a lower-E[W_run] construction would lower this worst-case bound further, but is left to future work because this submission only verifies the c37-la construction."
+  ]
+}
