@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "target_profile": "bls12-381-fixed-g1-invert-g2",
+  "target_id": "bls12-381-fixed-g1-invert-g2",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "af94a59fd63a014f6dd199b84e54e5a8f8ab3e5b220d432610ba785d0abef888",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "generic-group-dlog-baseline",
+  "algorithm": "floyd-pollard-rho-gt-dlog-budgeted-gated-v9",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 128.855479,
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes": 21,
+    "preprocessing_log2": 40,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    "Standard Pollard-rho random-mapping collision model: the first-repeat time T=mu+lambda of the L=1024-adding walk follows the birthday law P(T>t) ~ exp(-t^2/2r), giving P(T<=K0) >= 1-exp(-1.28) = 0.7219 at the raised budget K0=ceil((8/5)*ceil(sqrt(r))) >= 1.6*sqrt(r). Floyd's meeting index k_F satisfies mu <= k_F <= mu+lambda (upper endpoint attained when mu=0), so T<=K0 guarantees detection within K0 iterations; hence opened-run success p >= (1-exp(-1.28))*(1-1/r) - 2^-100 >= 0.72, where the (1-1/r) is the exact recovery non-degeneracy (k_F <= K0 < r) and 2^-100 bounds bounded-sampler exhaustion. An independent fresh unbiased 64-bit run-gate coin u<GATE_K (GATE_K/2^64 = 0.5416666...) opens the walk, so overall one-trial success is the LOWER BOUND (GATE_K/2^64)*p >= 0.39, while only the EXPECTED work E[W]=1+(GATE_K/2^64)*W_open is scored. Disclosed, supported by Teske's r-adding analysis and by the included small-group experiments (Floyd success 0.82-0.86, flat in group size at the raised budget, above the guaranteed 0.7219 lower bound). Extrapolation to GT at r~2^255 is heuristic."
+  ],
+  "limitations": [
+    "Analytic generic-group baseline; no production-size discrete log is executed and no instruction counts are measured.",
+    "Only the Pollard-rho collision probability is heuristic; the reduction to a GT discrete log, the recovery algebra, the exact 1/r non-degeneracy (k_F <= K0 < r), the O(1) memory and worst-case-bounded per-iteration work, the Floyd detection guarantee, the run gate, and the W=H+R/C expected-work accounting are unconditional.",
+    "Success is stated only as a LOWER BOUND >= 0.39 (not an exact value): the opened-run failure modes -- not-detected-within-K0 (<= exp(-1.28) < 0.2781), degenerate meeting (exactly 1/r), bounded-sampler exhaustion (< 2^-100) -- are each upper-bounded and summed against p, and the gate margin (GATE_K/2^64 * 0.72 = 0.39000... > 0.39) absorbs all slack. Only the score E[W] is tight.",
+    "Not a best-known attack: finite-field index calculus and tower-NFS discrete log in Fp12 are generally stronger and remain eligible; this bound is not claimed tight or optimal.",
+    "Floyd costs three group multiplications per iteration; lower-constant generic variants (distinguished points, Brent) exist but are not used here, as they would need a more involved detection/accounting argument."
+  ],
+  "lane": "exploratory"
+}
