@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g1-invert-g2: STNFS at 2^114.03 via a Markov-tuned descent cap (analytic under NFS heuristics H1-H5), c37-la evidence bundled",
+  "claims": [
+    {
+      "statement": "For the BLS12-381 fixed-G1 pairing-inversion target, with P uniform over nonidentity G1 and z independently uniform over GT, the algorithm of proof.md returns Q in G2 with e(P,Q)=z for the exact supplied P (Q=infinity when z=1), with success probability at least 0.39 over the uniform challenge and fresh coins, at total classical work W <= 2^114.03 dense-Fp12 units (C=20,000 scalar AArch64 instruction equivalents), with no amortization, no auxiliary powers, and no run gate. THE CLAIM IS ANALYTIC AND EXPLORATORY UNDER THE NFS HEURISTICS H1-H5 of the declared dependency c37-la; no full-size run is made. Both the work total and the success are analytic estimates under those heuristics; no row is claimed to be a hard, deterministic, or per-run guaranteed bound, and NO comparison to any other submission's score or rank is asserted. The reduction sets g=e(P,Q0), solves a=log_g(z) in GT by the special-STNFS core, returns Q=[a]Q0. The STNFS construction, factor base, sieve region, linear algebra and descent cost analysis (sixteen ledger rows, log2 units, C=20,000) are reused verbatim from the declared dependency c37-la (submissionId 7a60c00b-b8eb-43e2-b82f-c3fb3092ce51, file refinement.json): the row values are relation collection 2^113.762931, linear algebra 2^110.594009473, matrix generator 2^101.076, canonical-a list 2^92, Schirokauer maps 2^88, filtering 2^80, factor base 2^73.1, wide factor-base lattices 2^71.6, rec7 bases 2^75.09, numerical certificate 2^50, verification 2^11, P_g product tree 2^74, scan survivor cold path 2^104.76, band split 2^101.27, plus the two metered phases (the two individual logarithms / descent, expected 2^109.277; the band-2/ECM split of kept relations, expected 2^96.5). Several of these rows are statistical estimates carrying two-standard-error allowances (e.g. relation collection; rec7 prices are stratum means plus two standard errors) and some carry extrapolation premises (e.g. H-FFT); accordingly the whole W and the success are analytic estimates under c37-la's disclosed heuristics H1-H5 (plus H-EA survivor pricing, H-X block-Krylov reachability, H-FFT), not unconditional resource guarantees. This submission changes exactly two things versus c37-la's analysis and adds one independent check: (1) it removes the run gate; (2) it re-calibrates the two metered-phase caps to the 0.39 success floor by Markov's inequality P(work>t)<=E[work]/t (c37-la's own metered device; charged work=min(D,t)<=t, declared failure above the cap), setting the two-logarithm/descent cap at t_log=2^110.2 (P(cap)<=2^(109.277-110.2)=0.5274) and the band-2/ECM cap at t_band=2^104 (P(cap)<=2^(96.5-104)=0.00552) -- these Markov tail bounds are themselves conditional on the disclosed heuristic expectations E[D] and do not remove the H5 subtree assumptions used to derive E[D]; and (3) it re-verifies from scratch, with an independent arbitrary-precision implementation, the special polynomial selection in F_{p^6}=F_p[y]/(h), h=y^6+2y^4-2y^3-2y^2-1: that h is IRREDUCIBLE over F_p (x^(p^6)=x mod h and gcd(x^(p^(6/q))-x,h)=1 for q in {2,3}), that u*w (w=y+1, u=-0xd201000000010000) is a non-square so g(x)=x^2+|u|w is irreducible and F_p[y,x]/(h,g)=F_p12 ([0b]), and that f(x)=x^12-2w x^10+2w^3 x^6+w^5 x^2+w^6 vanishes at the root x^2=u*w of g ([0]); this part is unconditional. Tuning cap row 3 down to 2^110.2 lets the relation-collection row 2^113.762931 dominate, so W = sum_{i!=3,13} 2^row_i + 2^110.2 + 2^104 = 2^114.025039 <= 2^114.03. Miller-Rabin primality (40 random bases, 4^-40 false-positive), ECM and the sieve's internal coins are covered by c37-la's disclosed heuristics and failure terms as part of the H1-H5 model; no separate per-coin worst-case bounding is performed or claimed. By the union bound over the two cap failures and c37-la's unchanged disclosed failure modes (node-counter abort 2^-11.45, repeats 2^-12.5, two boot failures 2*7.2e-7, exact 1/r recovery degeneracy 2/r, field-map/sampling slack 2^-48, cap-abort bookkeeping 0.00029; together <=0.000822), success >= 1-0.5274-0.00552-0.000822 = 0.4662 >= 0.39. experiment.py recomputes W=2^114.025039 and modelled success=0.4662 from the embedded ledger constants and re-verifies [0], [0b] and h-irreducibility. The core c37-la analysis is BUNDLED under dependency-c37-la/ (proof.md, refinement.json, DESCENT.md, KERNELS.md, STORAGE.md, field-map.md, model16.py, descent16.py, threshold_model.py, common12.py, ecm16.py, embedding_bounds.py, ideal_canonical.py, filtsim.py, retain16.py, runs16.py, counts16.py, poolwork.py, unit_entries.py, stats16.b85, lib16.b85, filt16.b85), so the support for the sixteen ledger rows, the two metered-phase expectations, the failure probabilities and the heuristics H1-H5/H-EA/H-X/H-FFT is present for the reviewer to assess as current evidence, not as an accepted premise. This submission reports an ungated analytic ledger total of 2^114.03, obtained solely by removing the gate and tuning the descent/band caps to the 0.39 success floor; it asserts no comparison to other submissions. Memory follows c37-la's STORAGE.md (2^105 bytes supplementary, non-scoring); preprocessing (~2^113.918046, the collection/LA/matrix-gen/factor-base/Schirokauer and other per-phase rows) is included in W and not amortized; nonuniform advice is 2^0 bytes.",
+      "score": {
+        "numerator": "11403",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "experiment.py",
+        "target-profile.json",
+        "dependency-c37-la/proof.md",
+        "dependency-c37-la/refinement.json",
+        "dependency-c37-la/DESCENT.md",
+        "dependency-c37-la/KERNELS.md",
+        "dependency-c37-la/STORAGE.md",
+        "dependency-c37-la/field-map.md",
+        "dependency-c37-la/model16.py",
+        "dependency-c37-la/descent16.py",
+        "dependency-c37-la/threshold_model.py",
+        "dependency-c37-la/common12.py",
+        "dependency-c37-la/ecm16.py",
+        "dependency-c37-la/embedding_bounds.py",
+        "dependency-c37-la/stats16.b85",
+        "dependency-c37-la/ideal_canonical.py",
+        "dependency-c37-la/filtsim.py",
+        "dependency-c37-la/retain16.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "ungated-analytic-ledger-and-polysel",
+      "source": "experiment.py",
+      "purpose": "Recompute, from the c37-la ledger constants (refinement.json ledger_upper_rows and the two metered-phase expectations), the ungated analytic work ledger total with the two meters re-calibrated to the 0.39 floor by Markov (t_log=2^110.2, t_band=2^104, no gate), confirming W=2^114.025039 <= 2^114.03 and modelled success lower bound 0.4662 >= 0.39 (both under H1-H5); and independently re-verify, with a self-contained big-integer polynomial arithmetic over F_p, the special polynomial selection in F_{p^6}=F_p[y]/(h): h irreducible, [0b] u*w a non-square (g irreducible), and [0] f vanishes at g's root. The whole ledger is analytic under c37-la's disclosed heuristics; this does not run a production discrete log, measure instructions, claim hardness, or re-derive the dependency's cost rows.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}

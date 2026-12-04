@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g1-invert-g2: generic GT discrete-log Pollard-rho baseline (Floyd run to completion behind a run gate, O(1) memory, expected work 2^128.029224)",
+  "claims": [
+    {
+      "statement": "For the protected BLS12-381 fixed-G1 pairing-inversion target, with P uniform over nonidentity G1 and z independently uniform over GT, the concrete algorithm of proof.md returns Q in G2 with e(P,Q)=z for the supplied fixed P, with success probability at least 0.39 over the challenge and fresh coins, at EXPECTED total classical work at most E[W] = (1 - K/2^64)*1 + (K/2^64)*(sqrt(pi*r/2)*(62048/20000) + 2^40) < 2^128.029224 target-group-operation equivalents (one unit = one dense blst Fp12 multiplication, C=20,000 scalar AArch64 instruction equivalents): an expectation over the single challenge and the single run's coins, not a per-run bound. The reduction sets g=e(P,Q0), solves the GT discrete log a=log_g(z), and returns Q=[a]Q0 (Q=infinity for z=1). A fresh unbiased run gate u in [0,2^64) with K=7194230188746725131 (K/2^64 = 0.390000000000000000041..., independent of the challenge and of the walk coins) decides whether the walk is opened: if u>=K the run aborts at cost at most 1 unit. An opened run executes a 1024-adding Floyd tortoise-and-hare walk RUN TO COMPLETION (to its first collision; a termination cap K_cap=r never limits detection because the Floyd meeting index k_F <= mu+lambda <= r in every functional graph), each iteration three dense Fp12 multiplications (tortoise once, hare twice) plus at most R_iter=2048 scalar instructions and one fixed 576-byte element comparison, so 3+2048/20000 = 3.1024 units per iteration. Because the walk is not truncated, an opened run ALWAYS reaches the meeting and succeeds unless recovery is degenerate (probability exactly 1/r by conditioning on the increment logarithms); hence P(success | opened) = 1 - 1/r is UNCONDITIONAL (no collision heuristic), and overall success = (K/2^64)(1 - 1/r) >= 0.39. The expected opened-run work uses E[k_F] <= E[mu+lambda] = sqrt(pi*r/2) (the standard random-mapping value; the ONLY disclosed heuristic, and it feeds the expected COST only, never the success floor), giving log2(E[W_open]) <= 129.387677 and, after the ~0.39 gate factor (subtracting log2(1/0.39)=1.358), log2(E[W]) <= 128.029224. Floyd uses O(1) memory (two states plus the fixed 1024-entry increment table, under 2^21 bytes, ordinary 64-bit addressing) and fixed, worst-case-bounded per-iteration work: there is no collision table, no hash lookup, and no distinguished points. The 2^40 slack covers the setup pairing, 1024 increment constructions, modular inverse, verification g^a=z, and the single G2 scalar-multiplication output, all charged to this one target with no amortization. The reduction, recovery algebra, 1/r non-degeneracy, memory and per-iteration-work bounds, detection guarantee, opened-run success 1-1/r, gate accounting, and expected-work accounting are unconditional; only E[k_F] <= sqrt(pi*r/2) is heuristic, supported by Teske's r-adding analysis and the included small-group experiments (mean k_F / sqrt(pi*q/2) ~ 0.80-0.90 < 1, 100% completion, 0 degenerate across orders 10^5,10^6,10^7). Peak memory is at most 2^21 bytes (reported, non-scoring); preprocessing is at most 2^40 units and is included; nonuniform advice is 2^0 bytes. The worst-case single opened run is finite but large (< 2^257) and is NOT scored; only the expectation is. This is a generic-group analytic baseline, not a best-known attack, novelty, or practical break; finite-field index calculus and tower-NFS remain stronger and eligible. Analytic exploratory claim.",
+      "score": {
+        "numerator": "128029224",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "rho.py",
+        "experiment.py",
+        "development-evidence.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "rho-walk-completion-statistics-and-fp12-invariants",
+      "source": "experiment.py",
+      "purpose": "Run the exact Floyd tortoise-and-hare Pollard-rho DLP solver RUN TO COMPLETION with the production L=1024 on prime groups of order 10^5, 10^6 and 10^7, reporting the mean meeting index mean(k_F) against sqrt(pi*q/2), success fractions, and degeneracy counts (statistical support that E[k_F] <= sqrt(pi*r/2) holds with margin and that every run reaches the meeting). Also check full-width BLS12-381 Fp12 arithmetic in the protected basis (an order-r GT element, a schoolbook cross-check, the walk invariant Y=g^a*z^b under the real update, and dlog consistency), recompute the exact submitted gated expected-work score from the protected r and the gate constant K, and verify (K/2^64)(1 - 1/r) >= 0.39 and the O(1) memory figure. These do not solve a production discrete log, measure instructions, or prove E[k_F] at r.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 32,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "seed",
+          "trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261204,
+          "trials": 300
+        }
+      ]
+    }
+  ]
+}

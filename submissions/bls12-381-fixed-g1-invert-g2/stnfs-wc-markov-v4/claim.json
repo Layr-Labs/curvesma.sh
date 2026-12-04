@@ -1,0 +1,35 @@
+{
+  "schema_version": 2,
+  "target_profile": "bls12-381-fixed-g1-invert-g2",
+  "target_id": "bls12-381-fixed-g1-invert-g2",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "af94a59fd63a014f6dd199b84e54e5a8f8ab3e5b220d432610ba785d0abef888",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "special-tnfs-fp12-dlog",
+  "algorithm": "stnfs-fp12-gate-free-markov-descent-cap-v4",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 114.03,
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes": 105,
+    "preprocessing_log2": 113.918046,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    "This is an ANALYTIC, EXPLORATORY claim under the NFS heuristics H1-H5 of the declared dependency c37-la (submissionId 7a60c00b-b8eb-43e2-b82f-c3fb3092ce51); no full-size run is made. BOTH the total work W <= 2^114.03 and the success >= 0.39 are analytic estimates UNDER those heuristics; no row is claimed to be a hard, deterministic, or per-run guaranteed bound. The STNFS construction, factor base, sieve region, linear algebra and descent cost analysis (the sixteen ledger rows) and the two metered-phase expectations E[two logarithms / descent] <= 2^109.277 and E[band-2/ECM split] <= 2^96.5 are c37-la's disclosed, simulation-supported heuristics (H1-H5 smoothness/region/matrix/kernel, H-EA survivor pricing, H-X block-Krylov reachability/observability, H-FFT), reused VERBATIM and inheriting their uncertainty (several rows are statistical estimates carrying two-standard-error allowances, e.g. relation collection and rec7 prices, and some carry extrapolation premises such as H-FFT; no per-walk bound is asserted).",
+    "The only changes from c37-la's analysis are: remove the run gate; and re-calibrate the two metered-phase caps to the 0.39 success floor by Markov's inequality P(work > t) <= E[work]/t, setting t_log = 2^110.2 (P(two-log/descent cap) <= 2^(109.277-110.2) = 0.5274) and t_band = 2^104 (P(band-2 cap) <= 2^(96.5-104) = 0.00552). The metered work charged is min(D,t) <= t. These Markov tail bounds are themselves conditional on the disclosed heuristic expectations E[D] (they convert the disclosed expectation into a cap-overflow probability; they do not remove the H5 subtree assumptions used to derive E[D]). Tuning cap row 3 down to 2^110.2 lets the relation-collection row 2^113.762931 dominate, so the ledger totals W = 2^114.025039 <= 2^114.03.",
+    "Miller-Rabin primality (40 random bases, 4^-40 false-positive), ECM and the sieve's internal coins are covered by c37-la's disclosed heuristics and failure terms, as part of the H1-H5 analytic model; no separate per-coin worst-case bounding is performed or claimed.",
+    "Success >= 0.39 follows by the union bound over the two cap failures and c37-la's unchanged disclosed failure terms: 1 - 0.5274 - 0.00552 - (node-counter abort 2^-11.45 + repeats 2^-12.5 + two boot failures 2*7.2e-7 + exact 1/r recovery degeneracy 2/r + field-map/sampling slack 2^-48 + cap-abort bookkeeping 0.00029; together <= 0.000822) = 0.4662 >= 0.39.",
+    "The special polynomial selection in F_{p^6}=F_p[y]/(h), h=y^6+2y^4-2y^3-2y^2-1, is re-verified UNCONDITIONALLY in experiment.py (part B) with a self-contained arbitrary-precision implementation: h is irreducible over F_p (x^(p^6)=x mod h and gcd(x^(p^(6/q))-x,h)=1 for q in {2,3}, so F_p[y]/(h)=F_{p^6}), [0b] u*w is a non-square so g(x)=x^2+|u|w is irreducible and F_p[y,x]/(h,g)=F_p12, and [0] f(x)=x^12-2w x^10+2w^3 x^6+w^5 x^2+w^6 vanishes at the root x^2=u*w of g (w=y+1, u=-0xd201000000010000). This foundation does not depend on the heuristics or on the dependency being accepted."
+  ],
+  "limitations": [
+    "Analytic exploratory claim; no production-size discrete log is executed and no instruction counts are measured here (they are c37-la's). Neither the work total nor the success is an unconditional resource guarantee; both are analytic estimates under the disclosed heuristics H1-H5.",
+    "The work ledger rests on the reused c37-la cost analysis and its two metered-phase expectations; several rows are statistical estimates (two-standard-error allowances) or carry extrapolation premises, so if any were unsound this bound would inherit that. The dependency is declared and bundled so the reviewer can assess it as current evidence. The Markov tail bounds are conditional on the disclosed expectations (and hence on the H5 subtree assumptions). The polynomial-selection verification is unconditional.",
+    "This submission asserts no comparison to any other submission's score or rank. It reports an ungated analytic ledger total of 2^114.03 (versus c37-la's own gated expected-work and ~2^125 ungated numbers), obtained solely by removing the gate and tuning the descent/band caps to the 0.39 success floor.",
+    "Resource declarations follow c37-la's STORAGE.md unchanged: supplementary (non-scoring) peak memory is 2^105 bytes, hence memory_log2_bytes=105. Preprocessing_log2=113.918046 is the log2-sum of the collection, linear algebra, matrix generator, factor base, Schirokauer maps and the other per-phase rows, all included in W and not amortized.",
+    "Deeper/CM STNFS variants with better polynomial selection have lower expected work; applying the same gate-free Markov tuning to a lower-E[W_run] construction would lower this ledger total further, but is left to future work because this submission uses the c37-la construction."
+  ]
+}
