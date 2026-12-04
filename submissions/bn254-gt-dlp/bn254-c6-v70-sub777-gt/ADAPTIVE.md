@@ -1,0 +1,39 @@
+# ADAPTIVE.md: k=1 Boole+Wald `48D O_48` Boot (`mu_min>=2007.54, p0_max=0.0010`), Lossless `BOUND_CELL=4.5`, Zero-`w_mid` `H3` & `DESCBK` 6/6
+
+## 1. k=1 Boole+Wald Fresh-`e` Single-Gate `48D O_48` Boot (`pure_k1_boole_wald_iid_dp_boot`)
+
+64-node DP DAG on `cells[2..117]` (62-row asym `plan59` + 2 `[54.4,59.0]` bottom nodes, `R_bot=73, LB=59.0, p0_floor=0.001, BOUND_CELL=4.50` [100% lossless `_desc_bound_q2_bitmask64`, `4.0469<=4.50` Ir/cell, `BOUND_KEEP===1.0`], `b_main=63.25, jc=54.4, t_run=2^{112}` u), Wald retries on `MONIC_M1` (`ALPHA_F=-0.995, ALPHA_G=-0.946, ALPHA_F_BOOT=3.05`), 1-rung T2 Suyama-12 ECM (`TORSION=12, PAD=0.05, SEP=0.60, MR=110`), single-gate `2.0*psurv512_hi` (`D2=2.0, mesh=512, SURV_DM=10`), `boot=[169,74,11,1], ea=[3,1080]` (`x_EA=62.4375, n_A=143.792, n_B=169.0`), disjoint `[30.0,54.4) U [54.4,59.0)` partition (`BP(544)` + `_Eb` on `f`; Step-B `Aw=2^{59}` once/win):
+
+1. **Zero-Retry `k=1` DAG (`p_node_abort=p_repeat_loss=p_descent_fail=0`):** Single scan, gates, `tdiv20` + `strip_price`, first usable rel.
+   - **H5 (Declared Exploratory-v1 Premise):** `P(M=0|slot)<=max(0.001,(1+0.5*mu)^{-1})` -> Boole `Phi_tree<=0.439657<=0.44<=0.48` (`mu_min>=2007.54>=2000, p0_max<=0.0010, bot_mu=2117.08/2013.36, bot_p0=0.0010/0.0010`); §2: `MONIC_M1` `0/18` zeros (`3.21`), `0/100` matched-`q` (Fano `<=1.318`), `0/224` quad-tower.
+   - **H5-W & H-ECM/H-SEP (`>=0.60`):** `2.0*psurv512_hi`; `curves=ceil(log(0.001)/log(1-0.60*p_1))` (`243` targets).
+2. **Wald `48D O_48 subset O_{K_f}` Single-Gate Boot (`boot_dp.py`, `boot_mini.py`, `BA=2.0, D2=2.0`):** Pure-integer hard-capped 3-stage `48D L^2` (`l2_int_48d`, `prec=96`, caps `(40000,320000,85000)`, limbs `[8,12,12,8,6]`, `8/8` guards, `0/256` hits, `wc_ir=162,597,555,778<=165e9=FIX_LLL`; `boot_dp_fix_ir=174,948,889,152` Ir billed), `det=p^6`, certified full-rank integral order `O_48 subset O_{K_f}` (`[O_48:Z[y,x]/(h,f)]=2^{12} 3^{35}`, `1,176` products, `disc(O_48)=2^{144} 3^{36} 19^{16}`).
+   - **Exact `Fraction` Rouché 48-Disk + Bareiss Sylvester Norm/CRT Proof (`verify_l2_48d_wc_bound`, zero fp trust):** Certifies 6 disjoint `D(y_m,2^{-43})` (`rouche_h_ok`) & 48 disjoint `D(x_{m,l},2^{-34})` (`rouche_f_ok`), `||256*T_2-T2_m/1000||_2<=1.6357` (`t2_max_err<=0.494`). Bareiss Sylvester proves `48/48` minors of `1020*G48-T2_m-1660*I` positive (`min_piv>=85.42`), AM-GM proves `quad_norm_int(v)<2^{84}=>|N_{K_f}(alpha)|<2^{1691}<<2^{1770}=crt_half` (`+79` b headroom). Keeps `2 nmid N`, `BAD3`-free, sqfree `[5,2^{16}]`, distinct `|N_f|` (`95.137/144, K_min=77`), stripped `<=2^{62.4375}` (DF `<=2^{59.9663}` B, peak `<=2^{62.9663}` B, Step B `<=2^{57.935}` charged `2^{59}` Ir).
+   - **H-EB0 (`D2=2.0`):** Single-gate `2.0*psurv512_hi(m-10)` (`surv=1.9465e-6`, `smallprime<=0.9083`, nl `0.8753+-0.0062`, `+3 SE<=0.8939<=1.7869=surv_margin/2`, `surv_margin>=3.5738`). `boot_evidence` (`a`): `u=-3` `48/58.96=0.8141`, `u=5` `23/30.64=0.7506`, pooled `71/89.60=0.7924<=2.0`. `4x` surv `->77.740909`.
+   - **H-EB1 (`BA=2.0`):** `E[usable]>=(1/2)E[sum ea_mass0]` at `ALPHA_F_BOOT=3.05` (`alpha_emp+3se=1.9717`). `256`-lat `F=1.032798+-0.008973` (`-3 SE>=1.0058`), nl `1.0332+-0.0079` (`-3 SE>=1.0095`); `boot_mini`: `u=-3` `35/30.24=1.1575` (`CI95 [0.7692,1.6098]`), `u=5` `27/30.98=0.8714` (`CI95 [0.5431,1.2679]`); `boot_evidence` (`a`): `u=-3` `13/22.50=0.5778`, `u=5` `7/10.21=0.6857`, pooled `20/32.71=0.6114>=0.50` (`bad_hi_16=0/20`); (`b`): `alpha_med=0.9485, moment_008=0.88`. `BA=4.0->77.720480`.
+   - **H-EB2/3:** `boot_dp_pair_loss<=6.3181e-5<0.001`; `3-SE` MC.
+
+## 2. Scoped Diagnostics (`part="diagnostics"`, `6/6` PASS)
+
+1. `MONIC_M1` `u=5` (`p=27631,r=27481`): `k=1` `0/18` zeros (`3.21`), `100` matched-$q$ `0/100` (`19.80`, `f_d1/ctrl=0.9380, g_d1/ctrl=1.0316, fano=1.318<=1.50, surv=0.9763<1.0`).
+2. 24 Special-$q$ + 24 Boot 12D Lattices: Bareiss `9/10` (`3,456` gated, 0 fails), headroom `min>=2.27x, med>=5.50x`.
+3. Quad-Tower Analogues (`u=13,2`, NOT `MONIC_M1`): `0/224` zeros (`obs/env=0.1961`), `pooled_oe_fail=0.7935<0.85`.
+
+## 3. Zero-`w_mid` `H3` Ladder (`W=48`, No `L-LA`, Zero Schur)
+
+Stage-3 (`2^{u+30.4}` Ir): exact purge (DZ `exc=0.105>0.071230, surplus_u=9.8038e-5>10*TEXC_REL`), pre-merge surplus-trim (`TEXC_REL=5.0e-6` + re-purge), `_dc`-guarded merge (`W=48, W_ROW=48.5, AE=24`). `H3` supported by synthetic-incidence simulator `verify_live_filtsim_z6` (`w_mid===0.0`, `CR=ceil(pi(2^{Av})/6)` `1/6` `tau`-orbit reps, zero col exclusions), miniature filter check, small-prime row-weight ceiling (`<=3.3`/side in `avgw<=33.89<=48.5, k5<=7.537<=8.10`), and wheel col bound `ideals_ub/U'=5.3918e-8<=5.420e-8=SMALL_PRIME_UB` (`X=400000000`). 6 supercritical scales `2^{23}..2^{28}` (`28/28` zero-loss, monotone on `N_sw/U, N_l/U, ncols/U`, `min_ncols_27=162, min_ncols_28=301`; `u=28`: `N_sw/U=6.2306e-6<7.30e-6, N_l/U=5.5917e-6<6.60e-6, ncols/U=1.2275e-6<1.45e-6, k5_exp=7.4338 [max 7.5370<8.10], tab_r_max=0.6336<1.00`).
+
+## 4. Plan, `KNAP-1G` & `DESCBK` 6/6 (`part="descbk"`)
+
+`plan59` (`R_bot=73, BA=2, D2=2`): `two_logs<=76.544042830` (`two_dag<=76.277752, two_boot_exp<=73.975255`), `mu_min>=2007.54>=2000, p0_max<=0.0010, Phi_tree<=0.439657<=0.44, E[runs/log]<=1.784620<=1.79`, `w_dag_one<=5.1327e26` (`wc<=7.0790e26`), `phi_dag_one<=0.439657` (`wc<=0.629843`), `c_det_one<=439.66`, `bbw=4.0372e24, bbp=0.009444, bbc=9.444`, `boot_prob=4.4999e-15`, claim `77.677935960`.
+
+|Const|Typed|Now|Verified Count / Worst-Case Bound (`descbk`)|
+|---|---:|---:|---|
+|`SIEVE_HIT`|20.0|5.47|`desc_sieve_hit` (4) + `C_LAT_APPLY` (1.257) + flush (0.21) = `5.467<=5.47`|
+|`SCAN`/`ZERO`|2.0/0.25|22/64, 18/256|`desc_scan8_u8` (`0.34375`) / `desc_zero16` (`0.0703125`)|
+|`IDEAL`|2^{26}|2^{24}|WC ideal conv `16,602,300<=2^{24}`|
+|`PAIR_SETUP`|7.7088e7|24,237,444|`3/4` Bareiss `p<2^{59}` (`<=2^{24.54}`)|
+|`FIX_LLL`|2^{40}|165e9|`univ_boot_wc_ir_int=162,597,555,778` (`48D O_48 L^2`, `<=2^{37.25}`)|
+|`OMEGA_BITS`|16|20|`tdiv20` (`82,025` primes), `243` targets|
+
+All 6 switches active (`descbk_constants_ok=True`); lossless `BOUND_CELL=4.50` (`BOUND_KEEP===1.0`) verified by `_desc_bound_q2_bitmask64` (`4.0469<=4.50`, `v70_mont4_and_bound_ok=True`).
