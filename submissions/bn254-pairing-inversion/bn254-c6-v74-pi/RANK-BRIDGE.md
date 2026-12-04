@@ -1,0 +1,16 @@
+# `RANK-BRIDGE.md`: `H3` (`W=18`) + 4-Limb `mont4` Normal-Eq `G=D_R A^T D_L A` (Thms 1–4)
+
+`M_full in Z[w]^{R_0 x U'}` (`tau`-orbits, `chi=p^10 mod r`)+`s_sm=5` Schirokauer cols `S_full` (`eps_f=r^2-1, eps_g=r-1`; fail `<=5/r`). Stage-3 (`2^{u+30.4}` Ir): purge (`surplus~2.4610e-5 U'`), trim (`TEXC_REL=2.0e-6`+re-purge), `_dc`-merge (`W=18, W_ROW=22.5, AE=24`). `H3`: `verify_live_filtsim_z6` (`AI=0.80`, `w_mid` monotone `13.3464->0.8341<1.0`, `2^{24}..2^{28}`, `22/22` zero-loss, `min_s0>=105`, strict monotone `N_sw/U, N_l/U, ncols/U`), genuine-`C_6` filter, `avgw<=18.50 [18.07 at u=28]<=22.5, k5<=9.1293<9.60`, wheel `1.25643e-7<=1.30e-7`. Zero Schur (`LLA_ON=False`): `M_sw` (`R<=2.50e-6 U'<=2^{36.4147}, N_cols<=3.20e-7 U'<=2^{33.4489}, D=N_cols+5`)+`S_sw` form `A=[M_sw|S_sw]` (`R>=D`).
+
+0. **`H-SM`:** Standard `exploratory-v1` on `K_f` (deg 48), `K_g` (deg 12); `r` unramified, `[2,2,2,2]`/`[1,1]` mod `r`, `chi`-dims `4,1`; random `(W_f,W_g)` preserves rank 5 w.p. `>=1-5/r`.
+1. **`H-R`:** On trimmed (`TEXC_REL=2.0e-6`) post-merge `A=[M_sw|S_sw] in F_r^{R x D}` (`exc=0.055>0.048736>=exc_crit`, zero Schur), `rk(M_sw)=N_cols`, `rk(A)=D-1`, `ker(A)=span{v_true}` (`c_true!=0`).
+2. **4-Limb `mont4` Normal-Eq BW (`G=D_R A^T D_L A`, `m=96, n=8`, `la<=2^{68.399009789}`, `gen<=2^{58.604883738}`, `mem_1own<=2^{59.1147}` B):**
+   Uniform `D_L in (F_r^*)^R, D_R in (F_r^*)^D`, 64b `X^{m x D}, Z^{D x n}`. CSR(`M_sw`), CSC(`M_sw^T`), `S_sw, D_L, D_R, X` in `<=2^{59.1147}` B (`spmv<=2^{59.1110}, pm_basis<=2^{50.4825}`). 4-limb `kernels_v58.s` (`167/558/541 [dense 1,266]/24.0`), `mv_ir=R*(2*687.0+1266)+D*167` (`z6_spmv_ls64_2vec` `5.5058<=5.51`, `c_tail_z6=471.0>=470.26`). `d=ceil((D-1)/n), e=ceil((D-1)/m), L=d+e<=L_seq`; `S_l=X G^l(G Z)`, `s`-reduced PM-Basis, reverse `f_i`, invertible `F_0`, fresh `rho`, ONE Horner `v=sum G^u Z c_u`, verify `A v==0, c!=0`.
+   - **Thm 1 (Cauchy–Binet):** `(D-1)` cols `C` w/`rk(A_{:,C})=D-1`; `G_sym=A^T D_L A`, `det((G_sym)_{C,C})=sum_{|S|=D-1}(prod lam_i)det(A_{S,C})^2` (deg `D-1`, `r` odd) => `rk(G_sym)=D-1` w.p. `>=1-(D-1)/(r-1)` => `ker(G)=ker(A)=span{v_true}`.
+   - **Thm 2 (`D-1` Distinct Nonzero Eigvals & `u_0`):** `j_0` w/`(v_true)_{j_0}!=0`, `C_0={1..D}\{j_0}`; `(G_sym)_{C_0,C_0} in GL_{D-1}(F_r)`. Induction (`mu_i=eps` lift) => `disc_t(Q)!=0` (deg `(D-1)(D-2)`), `Q(0,mu)!=0` (deg `D-1`). Schwartz–Zippel => `D-1` distinct nonzero eigvals & simple `0` w.p. `>=1-(D-1)^2/(r-1)` => `F_r^D=im(G)(+)ker(G)`, `u_0 in ker(G^T)` w/`u_0^T v_true!=0`.
+   - **Thm 3 (Ctrl/Obs):** Block-Vandermonde: `rk(C_d(G Z))=D-1` (`<=(D-1)/2^{64}`), `O_e(X)` injective on `im(G)` (`<=(D-1)/2^{64}`), `P(u_0^T Z=0)<=2^{-512}`.
+   - **Thm 4 (Soundness & Horner):** `Z=v_true alpha^T+Z_im`, `f_i in K_Z`, `F_0 in GL_n(F_r)`, fresh `rho` vanishes w.p. `1/r`. Union bound: `P(LA fail)<=2(D-1)/2^{64}+2^{-512}+D(D-1)/(r-1)+1/r<=1.27125e-9`.
+
+## Live Witnesses (`hx_z6.py`)
+
+Live (`hx_z6.py`): `unplanted_two_sided_5sm_bw_check` (`p=1187,r=593,s_sm=5,rk=59/63,4SM=0,275^468==679`); `z6_schur_operator_check` (`Q=1000033, 0` errs, prod zero Schur); `preconditioned_fallback_check` (3 scales E2E Thms 1–4 `pm_horner_e2e_ok=True`+`D=9` ctrl `d9_ker_excitation_ctrl_ok=True`).
