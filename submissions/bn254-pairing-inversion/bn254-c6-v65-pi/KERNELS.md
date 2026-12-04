@@ -1,0 +1,34 @@
+# KERNELS.md: Scalar ARMv8.7-A `+ls64` (`-mgeneral-regs-only`, `simd=0`)
+
+`-march=armv8.7-a+ls64 -mgeneral-regs-only`: `simd=0`, no NEON/SVE/DC ZVA/fp64/C/`x18`. Disclosed `exploratory-v1` `1`-Ir atomics: `STADDB`/`LDADD` (FEAT_LSE), `LD64B`/`ST64B` (FEAT_LS64, 8 even GPRs `t<=22`, `Xn%64==0`, NC). All 3 `.s` files (`kernels_v32.s`, `kernels_v58.s`, `kernels_pt.s`) compile w/0 warnings (`clang -O3 -arch arm64 -march=armv8.7-a+ls64 -mgeneral-regs-only -Wall -Wextra -c`) & are live-emulated (0 errs; `part="kernels"`/`"pt"`/`"hx"`).
+
+## 1. Band-1, Band-2, `EMIT8`/`EMIT9` & Scan (`kernels_v32.s`)
+
+- **List Build & `bcast_ls64`:** `list_b1_p1_emit` `4.2656<=4.266`, `list_b1_apply_s2` `1.251` -> `5.517<=6.79`; `list_b2_p2_emit` `32.45<=33.6` (`4.266+1.16*32.45=41.91<=43.25`); `bcast_ls64` `1.03125<=1.035` Ir/16B; `b1_row_sec_emit` `30.89<=31.0`.
+- **Direct-Apply B1 `[2^{19},2^{44.00})`:** `b1_apply_256x` `1.251<=1.28`; `b1c_chord_emit` (`[37.0,44.00)`) `2.3975<=2.50` Ir/pt, `7.3696<=7.45` Ir/res (`C_B1C_ROW=25.7`).
+- **64/64-Shell `EMIT8` & `EMIT9` (`[2^{44.00},2^{64.00}]`):** `R_A_MAX=515` -> all `64/64` `128 KiB` shells (`T_m=4,088`, `0` outer 64 KiB, `p_overflow=0` on `[2^{44},2^{61.5}]`); `emit8_lazy_flush_ls64` `1.6719<=1.75` Ir/bucket (flush `80.96<=96.0` in `misc`) + `emit8_epoch_flush`; `EMIT9` bit-15 `<=0.008` + `lat_apply_128x` `<=1.268`; `C_LAT_LEAF=5.820` (`4.563+1.257`).
+- **Scan & `ExactScore2D` (`scale=1/3`):** `scan8_u8_zero16_ls64` (`773/4096=C_SCAN_G8`, `u8_max=173<=255`).
+
+## 2. `P_min=19` `L_g=8` `g`-SRT (`sos8_sqr_v2`), Hybrid NTT & Extended `NTT2`
+
+- **S1 (`stage1_bitlen_gate_g`, `SRT_G_KREJ=60.0`):** `B_1-60<=3*w_raw`, `14,327<=15,000` Ir.
+- **S2 (`L_g=8`, `STAGEB_G_SP=2,026`, `497,392` B):** `sos8_sqr_v2_body` (`627` ops) + `reg_bingcd8` -> `34,223<=34,250=C_SRT_G_LEAF`.
+- **Hybrid Length-Dispatch NTT (`kernels_v58.s`, `fd_bounds.py::verify_v58_ntt`) & Extended `NTT2` (`model_bn254_v6.py::A3`):** `N<=2^{53}` Signed Barrett-Shoup (`30.5`, `s53_handoff_ops=5`); `N>2^{53}` Lazy-Harvey `7p/8p` (`35.1`: `l8=122, l7=130, ls0=21, lr3=32, lq1=37, lr2=17`, `c_ntt3<=35.1, c_r3<=320`); extended exact-overflow-checked `NTT2` on verified `NTT2_52_PRIMES` (`15*2^{40}|p_i-1`, `5p_i<2^{63}`, `b in {54,52,50,48,46,44}`, dynamic integer check `N*(2^b-1)^2<p_1 p_2` + out-of-L3 `512*N` for `N>2^{26}`), `L_f=51` `F_0` (`<=2^{63.9278}` B, `B_f=2^{64.00}`).
+
+## 3. `+ls64` 2-Vec BW LA, `G_2` & Ate Pairing
+
+- **`z6_spmv_ls64_2vec` (`bw=(768,32)`, `TAB_R_CAP=1.0`, `0` `x18`):** `L=0` guard (3 ops), 10-entry blocks (`5.30` Ir/entry/vec), `rem 1..9`, preserves `x19..x30`+`sp`: `L=100` `5.5058<=5.51=C_UNIT_5`, tail `470.26<=480.0=c_tail_z6`. In `1.0x` reserved retry, `A` stays small-coeff `Z[omega]` untouched; 5-row mix `U` + `D_L` use live `seg_mont5_cios` (`+1920` Ir/row/vec) & 1-nnz/col `X'` uses `seg_mont5_cios` (`340` Ir/col/vec).
+- **`G_2` & Ate (`MONT5=286, g2_ver_ok=True`):** `[x]Q_0<=5,422,256` Ir (`<<2^{11.761903}` u); Ate `e(P_0,Q)==z<=40,297,005` Ir (`<2^{11.000001}` u).
+
+## 4. Descent (`4`-Op `EMIT8`), 48D `O_48` Boot `L^2` & 1-Rung T2 ECM
+
+Live-verified (`c6_adaptive.py`, `L<=20`, 0 errs): `desc_zero16` (`18/256`), `desc_scan8_u8` (`22/64`), 4-op `EMIT8` `desc_sieve_hit` (`ldadd x1,x0,[x2]; ldr x3,[x5],#8; str x3,[x0]; add x2,x2,x26`: `5.467<=5.60=SIEVE_HIT`), `seg_mont2_cios` (`47<=48`), `seg_mont5_cios` (`286`), `seg_cios_gen`, `seg_bingcd_gen`, `seg_modinv_gen`.
+Pure-int 3-stage `L^2` 48D `O_48` boot (`1/2->3/4->99/100`, caps `(40000,320000,85000)`, limbs `[8,12,12,8,6]`, `8/8` tests): `162,597,555,778<=165,000,000,000=FIX_LLL` (`2^{37.25}<=2^{37.27}`), `okf_idx_ok=okf_ring_ok=okf_disc_ok=t2_chol_102_ok=True`. 1-rung T2 Suyama-12 ECM: `228` targets/`274,821` ivs, `tdiv20` (`82,025` primes), RAM `<=573.84 MiB`.
+
+## 5. `kernels_pt.s`: Patch-Stencil (Levels 2..0), Theorems A & B
+
+55 `//@seg` (`.altmacro`), live E2E (`pt_l3_next`, `lat_sync_apply`, `level3_pt`/`level3_fallback`).
+**5.1 Prices:** `handoff3a` 10, `3b` 2, `3c` 21, `node_L2` 26, `row_disp` 6, `null_nl` 6, `null_last` 1, `l3_exit` 2 -> Row `6`, cand `27`, hand-off `38`, empty `33`; builders 37, global 9.
+**5.2 Tables:** `node_L2` keeps `E3CUR` in `x10` (`27`); `m=11..3` `pt_handoff3` (`38`), `m=2..0` `entry_m2..0`. 24B rows (`NULLSLOT=128`); period-9 `RTOWER`; `verify_in_place_atab_flush` (`4,088/4,089/4,090`).
+**5.3 Thm A:** (1) C1: `|x_k|<=CV[k]-1`, `|C_k-2^32 c_k|<=K_k-1`. (2) `en_k(l_k)<=2^38 E_k/T` -> levels `11..3` accept `x`, `rem3>=2^38(T-sum_{j>=3}E_j)/T` (`part="hx"`). (3) `dm(j)<=l_2` & C3 -> `j in J3`. (4) `rem1=rem3-en_2(l_2)<=top3-s(j)<=top`. (5) `en_1(dmin(y))<=en_1(l_1)<=rem1<=top` -> row `y` exists w/`W(y)>D_0`, `lo(y)<=x_0-t_0<=hi(y)` (`>=1` margin). []
+**5.4 Thm B:** C1: `|x_j|<=CV'[j]`, `|C_k-2^32 c_k|<=G_k=sum_{j>k}CV'[j]` (`k=0,1,2`). (a) `sum_{k>=2}E_k=(T/2^38)(2^38-rem1+sum_{k>=2}g_k)`, bounded by IH (`k=3..11`, `fd_bounds.py` `KAPPA=0.71`: `D1<=3.8938e-5<PT_D1/2^64`, Lemma E `min(k<=2)=+4.093>0` for `p<2^{64},475.0<=R_a`, exact integer-grid ellipsoid DP `_edp` `gb=2048` w/`d_j=max(0,j/2-2*eta_max-2^{-19})`, `w_G=KAPPA^{G-B}-2^{-64}`, `exact_nodes<=17,722`, `fp_above<=20,101`, `exact_node_ops=4,352`, charged `I=9,216>=2*4,352`, `exact_level_work_ir=165,315,951<=2^{27.31}=C_LAT_EXC`) & `eta2<=1.00113<1.003`. (b) `(top-rem1)/2^38<=sigma3`. (c) `a_1 dmin(y)^2/2^64<=e1/2^38+lm_1`, `a_0 W(y)^2/2^64<=(top-e1)/2^38+lm_0`. (d) `(E_1+E_0)/T<=top/2^38+ex` => `Q/T<=1+D1+eta2+sigma3+ex`. []
