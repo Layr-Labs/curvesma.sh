@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "target_profile": "bls12-381-fixed-g1-invert-g2",
+  "target_id": "bls12-381-fixed-g1-invert-g2",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "af94a59fd63a014f6dd199b84e54e5a8f8ab3e5b220d432610ba785d0abef888",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "stnfs-fp12-dlog",
+  "algorithm": "stnfs-aslice-descent-cap-recalibration-capfit-v1",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 123.794,
+    "time_unit": "dense-fp12-multiplications-at-C-20000",
+    "memory_log2_bytes": 105,
+    "preprocessing_log2": 122.1826,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    "The claim is analytic and exploratory under the NFS heuristics H1-H5 of the declared, HUMAN-ACCEPTED dependency gbotrel/stnfs-aslice-v25p (submissionId 11f6b29..., commit 81a25ab, status accepted, score 124); its proof.md section 9 states H1 (smoothness, Dickman/Murphy), H1' (retention), H2 (region), H3 (matrix: Schirokauer premises, r unramified and h(K_g)<r checked, r not dividing class numbers and the unit condition and one-dimensional kernel assumed with a factor-2 pad), H4 (kernel cost), H5 (descent). This submission adds NO new heuristic. It reuses the accepted dependency's sixteen ledger rows, kernels, construction, storage, failure terms and its descent expectation E[D]=2^120.466 VERBATIM, and changes EXACTLY ONE constant: the descent meter cap, from 2^122.5 to 2^121.9.",
+    "The success recomputation uses the dependency's OWN metered-descent Markov device: charged descent work = min(D, t) <= t, a run not finishing descent by the cap t aborts and is charged as a failure, and P(descent work > t) <= E[D]/t (Markov). At t=2^121.9, P(cap) <= 2^(120.466-121.9) = 2^-1.434 = 0.3701, so modelled success = (1-2^-190)(1-2*2.02e-3-2^-1.434) = 0.6259 >= 0.39. This Markov tail bound is itself conditional on the dependency's disclosed heuristic expectation E[D] = 2^120.466 (its proof section 6, [7]); it does not remove the H5 subtree assumptions used to derive E[D]."
+  ],
+  "limitations": [
+    "Analytic / exploratory bound under the accepted dependency's heuristics H1-H5; no production-size discrete log is executed and no instruction counts are measured here.",
+    "The sole contribution is a single-constant recalibration of the descent meter cap (2^122.5 -> 2^121.9) of the human-accepted dependency gbotrel/stnfs-aslice-v25p, spending the dependency's demonstrated unused success budget (modelled 0.752 vs the 0.39 floor) while PRESERVING the dependency's own robustness criterion (success >= 0.39 even at 1.5x the modelled descent work: 0.4408 at the chosen cap), and recomputing the ledger total (2^123.359515) and the global meter (2^123.793953 <= 2^123.794 < the dependency's 2^124, set 0.1462 bits above the x1.5-sieve stress ledger, the same absolute margin the dependency uses). No new cost row, kernel, instruction count, heuristic, or construction is introduced.",
+    "The ledger rows (relation collection 2^122.1826, linear algebra 2^120.9943, the small rows), the descent expectation E[D]=2^120.466, the boot and main-phase failure terms, the x1.5-sieve collection figure 2^122.7675 and the heuristics are the accepted dependency's; they are taken as authenticated by that submission's accepted status and are bundled under dependency-gbotrel-aslice-v25p/ for the reviewer to trace. This submission does not re-derive them.",
+    "experiment.py part B independently and unconditionally re-verifies only the field construction (Disc(h)=58673 squarefree, h irreducible over F_p, [0b] u*y non-square so g irreducible, [0] f(x^2->u*y) vanishes mod (p,h)); it does not re-verify the cost rows, which rest on the dependency's simulations and measurements.",
+    "Not claimed tight or optimal; deeper STNFS constructions with lower relation-collection cost remain eligible and would give lower bounds. No comparison to any other submission's score or rank is asserted."
+  ],
+  "lane": "exploratory"
+}

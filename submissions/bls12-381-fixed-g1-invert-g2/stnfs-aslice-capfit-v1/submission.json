@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g1-invert-g2: STNFS at 2^123.794 by recalibrating one descent-cap constant of the accepted bound gbotrel/stnfs-aslice-v25p (analytic under NFS heuristics H1-H5)",
+  "claims": [
+    {
+      "statement": "For the BLS12-381 fixed-G1 pairing-inversion target, with P uniform over nonidentity G1 and z independently uniform over GT, the algorithm of proof.md returns Q in G2 with e(P,Q)=z for the exact supplied P (Q=infinity when z=1), with success probability at least 0.39 over the uniform challenge and fresh coins, at a global instruction meter of 2^123.794 dense-Fp12 units (C=20,000 scalar AArch64 instruction equivalents), with no amortization, no auxiliary powers, and no run gate. THE CLAIM IS ANALYTIC AND EXPLORATORY UNDER THE NFS HEURISTICS H1-H5 of the declared, HUMAN-ACCEPTED dependency gbotrel/stnfs-aslice-v25p (submissionId 11f6b29..., commit 81a25ab, status accepted, score 124); no full-size run is made. This submission is a SINGLE-CONSTANT RECALIBRATION of that accepted analysis: it reuses the dependency's construction (tower h=y^6+y^3+y^2-y-1, f=x^12-2y x^10+2y^3 x^6+y^5 x^2+(1+y-y^2-y^3), g=x^2+|u|y, u=-0xd201000000010000, Frobenius^6 conjugation sigma:x->-x), factor base, sieve region, filtering, linear algebra, descent model, kernels, storage, failure terms and all sixteen ledger rows VERBATIM, and changes EXACTLY ONE constant: the descent meter cap, from 2^122.5 to 2^121.9. No new cost row, kernel, instruction count, heuristic, or construction is introduced. The dependency's accepted ledger (its proof.md section 8) is relation collection 2^122.1826, linear algebra 2^120.9943, both individual logarithms (metered descent cap) 2^122.5, canonical-a list 2^90, Schirokauer maps 2^88, filtering 2^80, factor base 2^72, verification 2^11, total 2^123.607459 at meter 2^124, with modelled success 0.752 >= 0.39 (main phase >= 1-2^-190, two boots fail <= 2*2.02e-3, descent-cap Markov term 2^(120.466-122.5)=2^-2.034 from expected two-log descent work E[D]=2^120.466). The success floor is 0.39 and the dependency delivers 0.752, an unused success budget of 0.36; the descent cap is the only row governed by that budget. This submission spends part of it by lowering the cap to t=2^121.9, recomputed by the dependency's OWN Markov device P(descent work>t)<=E[D]/t (charged descent work=min(D,t)<=t, a run not finishing descent by the cap aborts and is charged as failure): P(cap)<=2^(120.466-121.9)=2^-1.434=0.3701, modelled success (1-2^-190)(1-2*2.02e-3-2^-1.434)=0.6259 >= 0.39. The dependency's robustness criterion (success>=0.39 even if descent costs 1.5x the model) is PRESERVED: at 1.5x descent E'[D]=2^121.051, P(cap)<=2^(121.051-121.9)=2^-0.849=0.5551, success=(1-2^-190)(1-2*2.02e-3-2^-0.849)=0.4408 >= 0.39; the least cap preserving this is 2^121.774 and 2^121.9 sits 0.126 bits above it. Miller-Rabin, ECM and sieve coins are unchanged from the dependency and covered by its disclosed heuristics and failure terms; no randomness source is modified, only the fixed cap constant. Replacing only the descent row (2^122.5 -> 2^121.9) and keeping every other row verbatim gives ledger total = log2(2^122.1826+2^120.9943+2^121.9+2^90+2^88+2^80+2^72+2^11) = 2^123.359515 (collection 2^122.1826 now dominates). The global meter is set 0.1462 bits above the x1.5-sieve stress ledger, the same absolute margin the dependency places above its own: with every sieve constant x1.5 the collection row is 2^122.7675 (the descent cap is a fixed ceiling and does not scale), so the x1.5-sieve ledger is log2(2^122.7675+2^120.9943+2^121.9+smalls)=2^123.647753 and the meter is 2^123.647753 * 2^0.1462 = 2^123.793953 <= 2^123.794 < 2^124. The meter bounds the modelled worst-case ledger (2^123.359515), the x1.5-sieve stress ledger (2^123.647753) and the hard-capped descent (2^121.9). Storage is unchanged (<= 2^105 bytes, the dependency's STORAGE.md); the cap is a work meter and does not affect storage; preprocessing is included in the meter and not amortized; nonuniform advice is 2^0 bytes. experiment.py (A) recomputes from the accepted dependency's published constants the dependency's own total 2^123.607470 and success 0.7518 as a self-check, then the recalibrated cap 2^121.9, the Markov tail 0.3701, modelled success 0.6259, success at 1.5x descent 0.4408, ledger 2^123.359515, x1.5-sieve ledger 2^123.647753 and meter 2^123.793953; and (B) independently re-verifies, with a self-contained arbitrary-precision polynomial implementation over F_p and F_{p^6}=F_p[y]/h, that Disc(h)=58673=23*2551 is squarefree (gcd(h,h')=1 mod p), h is irreducible over F_p (x^(p^6)=x mod h and gcd(x^(p^(6/q))-x,h)=1 for q in {2,3}), [0b] u*y is a non-square in F_p6 so g is irreducible and F_p[y,x]/(h,g)=F_p12, and [0] f(x^2->u*y) vanishes in F_p[y]/(h); this part is unconditional. The accepted dependency's full analysis is BUNDLED under dependency-gbotrel-aslice-v25p/ (proof.md, submission.json, config.json, DESCENT.md, STORAGE.md, KERNELS.md, descent16.py, model16.py, threshold_model.py, stats16.b85, common12.py, embedding_bounds.py, retain16.py, ecm16.py, measurements16.txt, ideal_canonical.py, lattice_count_bounds.py, filtsim.py), so the ledger constants, the descent expectation E[D]=2^120.466, the boot term, the x1.5 figure and the heuristics H1-H5 are present for the reviewer to trace to the authenticated accepted claim. This submission asserts no comparison to any other submission's score or rank; the sole contribution is the descent-cap recalibration and the independent construction re-verification.",
+      "score": {
+        "numerator": "123794",
+        "denominator": "1000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "experiment.py",
+        "target-profile.json",
+        "dependency-gbotrel-aslice-v25p/proof.md",
+        "dependency-gbotrel-aslice-v25p/submission.json",
+        "dependency-gbotrel-aslice-v25p/config.json",
+        "dependency-gbotrel-aslice-v25p/DESCENT.md",
+        "dependency-gbotrel-aslice-v25p/STORAGE.md",
+        "dependency-gbotrel-aslice-v25p/KERNELS.md",
+        "dependency-gbotrel-aslice-v25p/descent16.py",
+        "dependency-gbotrel-aslice-v25p/model16.py",
+        "dependency-gbotrel-aslice-v25p/threshold_model.py",
+        "dependency-gbotrel-aslice-v25p/stats16.b85",
+        "dependency-gbotrel-aslice-v25p/measurements16.txt"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "capfit-ledger-recomputation-and-polysel",
+      "source": "experiment.py",
+      "purpose": "Recompute, from the accepted dependency's published ledger constants (relation collection 2^122.1826, linear algebra 2^120.9943, descent expectation E[D]=2^120.466, two boot failures 2*2.02e-3, main-phase failure 2^-190, the small rows, and the x1.5-sieve collection figure 2^122.7675), the dependency's own total 2^123.6075 and success 0.752 as a self-check, then the single recalibrated descent-cap constant 2^121.9 with its Markov tail 2^(120.466-121.9)=0.3701, the recomputed modelled success 0.6259 and the success at 1.5x modelled descent 0.4408 (both >= 0.39), the recomputed ledger total 2^123.359515, the x1.5-sieve stress ledger 2^123.647753 and the global instruction meter 2^123.793953 (<= 2^123.794 < 2^124); and independently re-verify, with a self-contained big-integer polynomial arithmetic over F_p, the dependency's field construction in F_{p^6}=F_p[y]/(h): Disc(h)=58673 squarefree, h irreducible over F_p, [0b] u*y a non-square (g irreducible), and [0] f(x^2->u*y) vanishes mod (p,h). This does not run a production discrete log, measure instructions, claim hardness beyond the accepted dependency, or re-derive the dependency's cost rows.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
