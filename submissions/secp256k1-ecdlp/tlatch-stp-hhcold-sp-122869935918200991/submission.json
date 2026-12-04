@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "title": "T_LATCH + H_LATCH local MMIO STP, hh_cold [sp] reload (H_HIT_DELTA=6), and BWDPK10 cleanup on secp256k1",
+ "claims": [
+  {
+   "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and fresh algorithm coins, the grouped stored-leaf search in proof.md has success probability at least 0.39 and an upper bound 122.869935918200991 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), 0.004345512841161 bits below 1cb4e426 (122.874281431042152), 0.015383274315402 bits below e52fb5f3 (122.885319192516393), 0.027117526362174 bits below 8f3df51a (122.897053444563165), and 0.043386391424788 bits below 4ba1c1a0 (122.913322309625779). All preprocessing, failed paths, arithmetic, address/control work, direct-home atomics, scans, transfers, verification and output are included across processors. Peak reserved memory is below 2^142 bytes (2^138.895302 B); there is no free advice or future-target amortization. Building directly on 1cb4e426's 48-byte H_LATCH STP (EMIT=5, XEMIT_HOT=18), PHIN_OVF Row-21 DEFWLT, 4-strip L2/Schmidt HH_INLINE (HB=43, 256 TiB/H, PAIRM_L2 < 1.01847*2^-131, D_LAB_SYM/2 <= 2^-9.6127), BT1 word-4 ROWSG fusion, P1_3WIN (101,101,54) with six 1-EiB zero-latch P1_W2 apertures, global W=115 SQ_TBL, and direct lock-free G->H CASP (N_REL=0, N_HOME=2^88), this submission introduces three verified improvements: (1) 256-byte local MMIO T_LATCH at [0x2000_0000_0000_0040, +256) exposing G's existing 32 per-FAM route latches latch[0..31] adjacent to H_LATCH (T_LATCH + 8*fam sets latch[fam]=w on the same blocking in-order bridge, zero 128-bit single-copy atomicity premise), fusing adjacent FAM latch writes into one STP in P1_3WIN (stp x2,x6,[x13] via unused EB word e+328, -6 insns/Y), BG's BLK3F_FUSED (stp q,c,[x12] via unused EB word e+320 kept live across P1_3WIN by swapping high carry x12->x26, -6 insns/Y), and fwd's LKP6_PAIR (stp x23,x28,[x29,#288] with x29=0x2000... hoisted and dead x0 temp, FWD_INC: 2585/48 -> 2577/48, -1 insn/Y); (2) replacing BWDPK10's redundant BWDKE(BHE)+BWDL and BWDK2(BH2)+BWDL with uniform BWDK(BHR), deleting 35 lines of dead macros and cutting BWD_INC from 31955/48 to 31851/48 (-13 insns/Y total in bwd); and (3) one-time owner boot zeroing yboot_yzero of bytes [0..15] across all 2^26 512-B slots of owner Buffer A / member YVIEW (2^76 + 2^51 insns explicitly inside COLD_EXPLICIT_BOUND << 2^114; yreceive_owner writes only [+64..+511] and caps count <= 2^26-1), replacing hh_cold's mov x18,xzr; mov x19,xzr with ldp x18,x19,[sp] (H_HIT_DELTA: 7 -> 6, _OVF_PER_REC_MAX: 15.125 -> 14.125). All 7 expanded kernel sources and 64 generic role/PE bindings (69 assemblies) assemble cleanly offline with Homebrew LLVM 23.1.3 (216,428 B assembled + 262,144 B analytic <= 1,048,576 B). The finite experiment verifies only its stated exact-rational certificate, 69-unit LLVM audit, finite EC simulation (144 leaves through H_LATCH+T_LATCH STP), SQ_TBL carry drops, BT1 word-4 negative control, finite-prime p_0=1009 1-interval/Schmidt and p_1=61 2D triangle Fourier L1 checks, integrated zero-synthesis builder-to-reader round-trip, 4-strip p[63:62] mismatch rejections, adversarial boundary tests, and 42 negative controls (incl. H_LATCH/T_LATCH OOB & zero-latch-P1_W2 rejection, yboot_yzero header-only zeroing, and hh_cold [sp] poison rejection), not production execution, RTL synthesis, or a production collision law.",
+   "score": {
+    "numerator": "122869935918200991",
+    "denominator": "1000000000000000"
+   },
+   "evidence": [
+    "archive_check.py",
+    "bank_checks.py",
+    "callbacks.md",
+    "certificate.py",
+    "encoding-audit.json",
+    "encoding_checks.py",
+    "fabric.md",
+    "lemmas.md",
+    "math_checks.py",
+    "numeric_check.py",
+    "proof.md",
+    "run.py",
+    "runtime.json",
+    "runtime2.json",
+    "selected-x.md",
+    "success.md",
+    "table_check.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify",
+   "source": "run.py",
+   "purpose": "Run exact-rational certificate plus independent schedule/logarithm/gate/memory/cost/fiber/L2 checks, finite GF1024/selected-X/SQ_TBL gcd(2c,2^64)/p0=1009 1-interval and Schmidt character-sum and p1=61 2D triangle Fourier L1 algebra, 144 exact EC leaves executed end-to-end through yboot_yzero_n/card44_init_n/fwd(T_LATCH STP)/bwd(T_LATCH STP+BWDPK10 cleanup+SQ_TBL+BT1-word4+P1_3WIN)/keys(hh_cold ldp [sp]) into 4-strip direct-home HH_INLINE via FEAT_LSE CASP + 48-B H_LATCH STP, direct SQ_TBL carry-drop exactness across c1..c4, integrated zero-synthesis builder-to-reader sparse-memory round-trip (36 exact EC leaves via tbldk/tbld_p1/tbld_sq01/tbld_sq2/tbld/tbldf/tbldf_bt1 with 6x 1-EiB zero-latch P1_W2), 8x fwd (n=0..9) and bwd (n=1..9) exact counts, 16x-unrolled ovf_scan (all three p[63:62] mismatch patterns rejected), Phase-0 xemit_ovf (48-B H_LATCH STP) -> ovf_scan_p0 -> hh_ovf_clr -> yhome_reset (zero HH_INLINE touches), 6 adversarial boundary tests, direct H<->G reqh/reqh0->dlvq->sendh_from_req/sendh, interleaved 2-sender generic_send/generic_receive SWP INBOX_LOCK + LDAXR/WFE monitor-wakeup test, yworker_once Phase-0/fin, chain-disjoint pfilt/psel/ptick, production archive/meter/driver boundaries incl. yboot_yzero, 5,000 bit-extraction vectors (incl. BT1 word4, P1 (101,101,54), SQ_TBL), 200 OFFS3_86/OFF3FF vectors, bounded table builds incl. tbldf_bt1/tbld_p1/tbld_sq01/tbld_sq2, 69-unit LLVM 23.1.3 audit hash/count verification, and 42 listed negative controls (incl. H_LATCH/T_LATCH OOB & zero-latch-P1_W2 rejection, yboot_yzero header-only zeroing, and hh_cold [sp] poison rejection). The wrapper restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored source file without running the suite.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "none",
+       "kernels/a64.py",
+       "kernels/generic.s",
+       "kernels/leaf.s",
+       "kernels/pointer_init.s",
+       "kernels/route.s",
+       "kernels/secp_fe.s",
+       "kernels/ystage.s",
+       "kernels/ytransport.s",
+       "experiment.py"
+      ]
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261123
+    }
+   ]
+  }
+ ]
+}
