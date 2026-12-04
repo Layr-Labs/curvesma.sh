@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: unconditional 8-stage streaming-hypercube paired linearized-label search on baseline scalar AArch64 (v7)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and input Q=[x]P for the fixed standard NIST P-256 (secp256r1) generator P, the gated paired-leaf (X_a +/- Y_u) search on an explicitly priced 8-stage streaming generalized hypercube (N_nodes=2^74, digit widths (9,9,9,9,9,9,10,10), stage radices 512/1024, 5,112 fixed 1-to-1 point-to-point neighbor links per node, SLOT_CAP_512=2^36, SLOT_CAP_1024=2^35, lockstep CHUNK=16384, G=16384, R_grp=16384, L_grp=103421800, HB=56, REC_MAX=2^57, CHAIN_CAP=64, CAND_CAP=2^26, T_REJ=16) with fused 167-bit shifted linearized fractional labels, explicit destination dispatch and deterministic capacity-drop enforcement on every stage, explicit 1-to-1 wire TX/RX transfer kernels, bounded 16-try scalar rejection sampling with abort branch, zero-retry Shamir point construction, and 9 verified pure baseline ARMv8-A scalar assembly kernels in proof.md and grid_kernels_p256.s has expected total computation at most 2^125.405986 target-group-operation equivalents (C=1,000 scalar AArch64 instructions per unit), including the 64-bit run gate (K_gate=7194868675417965013, charged on every run; closed gates count as failures), preprocessing, bounded sampling, hot compute/exception/TX/RX/home/zeroing kernels, chunk handshakes, stage barriers, collision-chain traversal, worst-case residual-event bounds, candidate resolution, verification, and output. Using strict upward rounding for all upper bounds, expected computation of an opened run is at most 2^126.764312 units and strict deterministic all-path per-run worst-case computation across every execution path (charging the verified exception-loop all-path maximum 21852+710*G on every Y-step, full 8-stage routing and chunk conservation bounds, CHAIN_CAP=64, and CAND_CAP=2^26) is at most 2^130.981122 units. Peak per-node memory is 5,190,961,521,605,214,208 bytes (at most 2^62.170708 < 2^63 bytes, natively 64-bit addressable) and peak cluster memory is at most 2^136.170708 bytes; preprocessing is at most 2^119.204159 units and is included in total work; nonuniform advice is 0 bytes (<= 2^0 bytes). With zero random-walk heuristics and zero unpriced port or routing primitives (proved unconditionally via fixed-s Arratia-Goldstein-Gordon Chen-Stein with b3(s)=0 and two-sided lambda_lo <= lambda(s) <= lambda_hi bounds, single-pair union bounds with uniform 8-stage Bernstein bounds giving delta_route <= 5.72e-50 and exact +29-ULP bleed bounds without first-collision conditioning, node-level removal decoupling with separate same-node occupancy bounds, pairwise-independence Chebyshev and truncated-Bernoulli Chernoff bounds, exact Montgomery sign-pairing, and Plancherel + Weil-Bombieri L^2 bounds under ideal raw uniform bit words), overall algorithmic success probability is at least 0.390001 (>0.39) over uniform challenges and fresh coins. This is a classical cold analytic complexity bound with no uncharged advice or quantum steps, not a practical break of P-256.",
+      "score": {
+        "numerator": "62702993",
+        "denominator": "500000"
+      },
+      "evidence": [
+        "proof.md",
+        "grid_kernels_p256.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-grid-linlabel-v7-verify",
+      "source": "experiment.py",
+      "purpose": "Fast (<1s) self-contained verification constructing and simulating exact byte-for-byte grid_kernels_p256.s (9 exported baseline ARMv8-A kernels, verified by SHA-256) on real shifted P-256 paired-leaf vectors (X_a +/- Y), verifying exact linear instruction bounds for both clean and all-path exception runs of grid_pair_step_p256 (0, 1 at G-1, 1 at 0, 2, and G exceptions), measuring all 6 explicit 1-to-1 wire TX/RX routing kernels plus grid_home_step and grid_zero_heads, testing forced capacity drops with canary guards on every dispatch stage and end-to-end 8-stage routing traces, testing REC_MAX clamping, CHAIN_CAP=64 truncation, bounded T_REJ=16 sampling, 512-bit Barrett quotients, Montgomery sign-pairing, zero-retry SampleFinitePoint(), and dual-sign mod-r recovery; running 4-stage streaming binary-hypercube trials on E/F_10007; and checking the exact unconditional fixed-s Chen-Stein + 8-stage Bernstein + node-level rational gated expected-work ledger with strict upward-ceiling assertions.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_grid_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "seed",
+          "small_grid_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261201,
+          "small_grid_trials": 40
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: negation-map K=2048-adding distinguished-points Pollard's rho, gated, with conservative fruitless-cycle accounting on baseline scalar AArch64 (rho-neg-dp-v1)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and input Q=[x]P for the fixed standard NIST P-256 (secp256r1) generator P, the negation-map K=2048-adding distinguished-points Pollard's rho with early stopping, Montgomery-batched affine additions using the P-256 mu=1 reduction (verified per-addition cost reused from declared dependency 570529b2-ced1-4396-93bc-e02c16d7b886), online 2-universal DP hash table with immediate early stopping, conservative fruitless-2-cycle detection-and-doubling escape, and a Las Vegas 64-bit run gate has expected total computation at most 2^126.173 target-group-operation equivalents (C=1,000 scalar AArch64 instructions per unit), i.e. strictly below the claimed score 2^(505/4)=2^126.25, including the run gate (charged on every run; closed gates count as failures), preprocessing, hot batch loops, negation-class canonicalization, fruitless-cycle escape, online DP restarts/probes/recoveries, exceptional additions, verification, and output. The negation map acts on the (r+1)/2 points of the quotient E/+-1, giving first-collision time sqrt(pi*r/4); we claim only a conservative net 1.33x step-count reduction versus a plain walk (below the ideal sqrt(2)=1.414x) to absorb the fruitless-cycle overhead. Expected computation of an opened run is below 2^127.530 units and strict deterministic per-run worst-case computation across all execution paths is below 2^129.47 units. Peak memory is at most 2^39.907083 bytes (1,030,929,252,352 bytes, natively 64-bit addressable); preprocessing is at most 2^30 units and is included in total work; nonuniform advice is 0 bytes. Under the two disclosed heuristics (Teske K=2048 random-mapping behavior of the K-adding walk, and a net >=1.33x negation-map speedup after fruitless-cycle handling), overall algorithmic success probability is at least 0.3900 (>0.39) over uniform challenges and fresh coins. This is a classical cold analytic complexity bound with no uncharged advice or quantum steps; it is NOT a practical break of P-256. The sub-128 scored number arises only from benchmark conventions (success floor 0.39 via the Las Vegas gate, and a P-256 group addition costing ~0.766 units), not from any structural weakness of P-256; the generic-group sqrt(r) lower bound stands and this bound confirms P-256's ~128-bit security.",
+      "score": {
+        "numerator": "505",
+        "denominator": "4"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-rho-neg-dp-v1-verify",
+      "source": "experiment.py",
+      "purpose": "Stdlib-only: checks P-256 params + mu=1; confirms |E/+-|=(n+1)/2 exactly; runs negation-map K-adding DP rho end-to-end on a small curve, recovering every discrete log ([x_rec]G==Q) in ~sqrt(pi*n/4) steps; recomputes the exact rational ledger (fractions.Fraction) asserting E[W_total] < 2^(505/4), constants rounded outward. Small-curve runs are mechanics evidence at their scope only.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "instances": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 400
+          },
+          "small_K": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 512
+          }
+        },
+        "required": [
+          "seed",
+          "instances",
+          "small_K"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261204,
+          "instances": 200,
+          "small_K": 128
+        }
+      ]
+    }
+  ]
+}
