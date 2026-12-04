@@ -1,0 +1,64 @@
+{
+ "version": 1,
+ "title": "BLS12-381 Fixed-G1 Pairing Inversion (G2 Recovery) in < 4 TB RAM via Frobenius-12 Eisenstein-Hexagonal Lazy Toom-6 DP Pollard Rho (v16)",
+ "claims": [
+  {
+   "statement": "For the full production BLS12-381 fixed-G1 pairing inversion target (uniform nonidentity P in G1, independent uniform z in GT, pinned py_ecc v8.0.0 pairing), the randomized-gate Frobenius-12 Eisenstein-hexagonal lazy Toom-6 DP Pollard-rho algorithm in proof.md and F1_ANALYSIS.md returns canonical Q in G2 with e(P, Q) = z with exploratory algorithmic success probability at least 0.39052511 (> 0.39), using expected total classical computation strictly less than 2^123 dense Fp12 multiplication units (exact 50-digit ledger 2^122.949909 at C = 20,000 scalar ARMv8.0-A -mgeneral-regs-only Ir/unit, +0.050091 bits headroom; all 7 scalar kernels statically bounded by exact Control-Flow-Graph longest-path DP over the emitted assembly: root_key 2,377/2,760 Ir, lazy_step 3,330/3,713 Ir, flush_toom6 16,144 Ir, cyclotomic_sqr 7,656 Ir, fp12_conj 194 Ir, hex_step_glue 595 hot/1,074 det Ir charged 595/1,100 Ir, exp_update 970 Ir charged 1,060 Ir, plus outer-loop dispatch 40 Ir and flush/escape wrappers 300/900 Ir; full-run expected 2^124.302456; literal pointwise hard cap W_exec <= M_tot <= 2^132.0 enforced by a 192-bit conservative instruction meter debiting M_step = 4,853 Ir, M_flush = 20,264 Ir, M_esc = 60,808 Ir, plus lockstep/symmetric-escape debits on rare K_ord ties; using the exact pointwise flush decomposition N_flush_tot = N_flush_comm + N_flush_rb <= floor((T_normal + T_det_rev)/13) + 1 + N_rb, BOTH executed work W_exec and metered variable debits M_var charge a FULL 1.0 speculative extra flush on every rollback probe at rate 0.0165 covering normal and 1-rev scan rollbacks plus 0.00045 tier-flush remainder, and charging cycle escapes at rate 0.0080 (measured 0.00550 on real BLS12-381), giving M_rb_wc = 25,117 Ir, E[M_var] = 2^121.8356 against M_var_cap = 2^131.9573, Markov early-abort probability <= 0.00089761, DP overflow <= 0.00053259, setup-M_good + formal-tape + causal fixed-block Azuma-Hoeffding abort-on-first-TRAIL_TIMEOUT failure probability <= 0.00131467 via Theorem 4.4, bad-multiplier setup Pr[~M_good] <= 3.025e-16, and total conditional failure budget <= 0.00274487 at p_gate = 0.3916) and peak total storage of 3,120,009,698,976 bytes (3.120010 TB = 2.837632 TiB, memory_log2_bytes = 41.504688, strictly below 4 TB) with zero nonuniform advice. Explicitly acknowledging that raw c1(y) in F_{p^2} on the order-r subgroup G_T has TV >= 1 - r/p^2 ~ 1 from Unif(F_{p^2}), the algorithm inspects exclusively the 4-observable projection O(u) = (j*(u), r_0 = K mod 3, DP = (K mod 2^107 == 0), K_ord = K[5] >> 36) whose effective joint resolution (~2^131.7 states) is 2^119 times smaller than N = (r-1)/12 ~ 2^251.27 orbits. Three explicit host cold-dispatch rules ensure zero lower-bit K and zero raw-F_{p^2} reads: (a) on TRAIL_TIMEOUT (flags & 128 at T_trail = 24*2^107, checked after DP_HIT), the run immediately aborts and outputs failure (U_to = empty identically); (b) the open-addressing DP table uses 128-bit (K[3], K[2]) strictly as an internal hash index, verifying exact orbit equality across all 12 Frobenius shifts on any tag match and advancing linear probing without halting on false tag collisions (< 2^-65); and (c) RING8_HIT and TIER_HIT cycle escapes apply the universal 4-observable symmetric escape E_sym(v_0; C) = (prod_{m=0}^{k-1} pi^{-m*Delta_j}(canon(v_m)))^(2*k^-1 mod r) on S_min(C) = argmin sig(v) over coupled (K_ord, r_0, j_1) (canon(v_0)^2 on >99.99997% unique-K_ord cycles, O(1)-RAM lockstep on rare ties, 100% cyclically invariant, exact x_0-multiplier = 2 for all k >= 1, zero lower-bit K and zero x_0 dependence, unconditional H1(a) tie-break cost <= 0.003089 Ir/step covered >150x by ir_misc = 0.5 and >3,000x by M_misc = 10.0). Under explicitly disclosed Observable-Level Heuristic H1(a) (4-observable random-oracle law matching Lemma 4.1a's ideal orbit benchmark, where Lemma 4.1a proves zero intrinsic algebraic correlation with within-ideal discretization residual TV_ideal <= 3.1476e-50 / T_max*TV_ideal <= 1.561e-11, NOT a real-G_T-to-F_{p^2} TV transfer) H1(b) (collision scale c_rho = 1.12 and Rayleigh tail) and H2 (short-scale walk rates), F1_ANALYSIS.md derives items (1)-(3) and Theorem 4.4's per-trail bound from H1(a), with Theorem 4.4's run-level sums additionally using H1(b): (1) Section 2 lifted-coordinate covering map Phi(h) = y_ref*Pi(h) with exact orbit size 12, zero cocycle drift j_1 = (j_rel(h+d) - j_rel(h)) mod 12, and <= 1,188 bad involution orbits B_inv; (2) Lemma 4.2a exact 2-step coupling chain (381b ring/tier checkpoint <-> exact-orbit check with conservative subgroup-entropy bound p_fail_381key = 240*T_max/N = 2.723e-35 < 2^-114 <-> 4-observable product oracle via H1(a)) on the DP-capped reference process (|U_DP^clean| <= 2^30 deterministically) plus 5-way disjoint partition proving Claims 1-5 for all L >= 2, exact product-cylinder conditioning, and inflation <= 36/35 (off-cycle redirect <= 1/70); (3) Lemma 4.2b + Theorem 4.3 complete matching expansion with Q* (0, 1/24, 71/2520; rho* = 2519/2520; ||E_perp||_2 <= 1/24 = eps) and pointwise Branch-2 REDIR_2C bound bounding F1 detection + 1-rev overhead across all L in [9, 2^35] by <= 0.015957 (charged 0.0160), tier escapes <= 0.000417, L in [3, 8] <= 0.027869, ALL algebraic L = 2 cycles (4-case) <= 0.001605, and L > 2^35 <= 2^-158.03/step; and (4) Theorem 4.4 unconditional setup-only good multiplier event M_good (Pr[~M_good] <= 3.025e-16 < 2^-51.5), causal fixed-block B = 2^70 Azuma-Hoeffding (mu_wasted = 0.045431, exp(-7.8324e7)), formal-variable unwrapped tape coupling W_tilde(xi) via exact ord_r(2) = (r-1)/16 => m_min = (r-1)/192 > 7e40*T_trail (p_to_pre <= 2.1199e-9, tower-law sum 0.00121229 using E[tau_stop] <= E[T_tot]/2^107 + 1), and merge bound 2.255*e^-10 = 0.00010238 (using E[T_coll^2] <= 2*c_rho^2*N), giving p_fail_timeout_abort <= 0.00131467. Observable-Level Heuristics H1(a)-H1(b) and H2 are empirically supported across a 4-scale 100%-faithful real F_{q^12}^* exact-walk ladder (N in [2,058, 819,280] including exact small BLS12 curve u = -56 with q^2/r ~ 2^44 and raw TV(c1, Unif(Fq^2)) >= 1 - 8.67e-14, running exact r_0 = K % 3, truncated K_ord, E_sym(C), abort-on-first-TRAIL_TIMEOUT, empirical collision-tail checks, and identical-rule random-oracle abort controls) plus direct real 381-bit BLS12-381 multi-density DP diagnostics; all six per-scale collision-time means lie below c_rho = 1.12 (maximum 1.0889 +- 0.0238 on Phi12-N2k), and the four per-scale upper-tail quantiles exceeding the c_rho = 1.12 Rayleigh curve (all in 32-trial runs, each by <= 1.5 trials) are reported in h1b_c_rho_support; these checks provide consistency evidence at their tested scales rather than an unconditional production-scale proof.",
+   "score": {
+    "numerator": "123",
+    "denominator": "1"
+   },
+   "evidence": [
+    "proof.md",
+    "F1_ANALYSIS.md",
+    "KERNELS.md",
+    "asm_core.py",
+    "kernels.py",
+    "bls12_math.py",
+    "fq12_census.py",
+    "experiment.py",
+    "README.md"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "bls12-381-hex-lazy-toom6-v16-verification",
+   "source": "experiment.py",
+   "purpose": "Self-contained stdlib-only verification with zero external path dependencies: proves exact static Control-Flow-Graph (CFG) longest-path instruction bounds across all 7 emitted ARMv8.0-A kernels (root_key 2377/2760, lazy_step 3330/3713, flush_toom6 16144, cyclotomic_sqr 7656, fp12_conj 194, hex_step_glue 595 hot/1074 det, exp_update 970), checks exact BLS12-381 identities, py_ecc v8.0.0 pairing vectors, live lifted-coordinate identity j_1 == (j_rel(h+d) - j_rel(h)) mod 12 on real BLS12-381 GT, complete prime factorization of r-1 = u^2*(u-1)*(u+1) proving ord_r(2) = (r-1)/16 and m_min = (r-1)/192 > 7e40*T_trail, exact H_0 = 2^63 <= |u|-2 non-vanishing of alpha_i(h) mod r and M_good Markov bound Pr[~M_good] <= 3.025e-16, and live real BLS12-381 GT verification of universal symmetric escape E_sym(v_0; C) for k in {1, 2, 3}, verifies Lemma 4.1a's ideal-orbit structural non-degeneracy across all p^2 pairs for p in {31, 61, 97, 307} and BLS12-381's Gauss-reduced bases (TV_ideal <= 3.1476e-50, T_max*TV_ideal <= 1.561e-11), verifies the 36x36 sub-stochastic Q* matrix, Weyl trace, ALL-36 pointwise REDIR_2C bounds, exact rational Bernstein identity, 50-digit Franel-EGF bounds (det_rev <= 0.015957, tier_esc <= 0.000417, L=3..8 <= 0.027869, 4-case L=2 <= 0.001605, E_sym tie-break <= 0.003089 Ir/step, tail <= 2^-158.03), and TWO-PHASE multi-trail shared-oracle adaptive-exposure verification of Lemma 4.2a Claims 1-5 (600 Z[zeta_6]^6 + 8,000 Frobenius-12 N=50 runs, 0 violations), NZCV-emulates all 7 scalar ARMv8.0-A kernels on real BLS12-381 GT (+ early/late slow_min 2760/3713 Ir, 4 mutants, 192-bit CAP_ABORT, exact K mod 3 + 2^107|K DP, TRAIL_TIMEOUT, direct ARM64 pre-overwrite 381-bit FP rejection & hits, global cross-shell injectivity & rank=0 fetch disambiguation, and zero-Python-snapshot end-to-end BLS12-381 walks bit-exact against ref_F1), runs an 8,000-step real BLS12-381 GT walk with multi-density DP diagnostics (d in {4, 6, 8, 10}), validates the 12-tier detector on 16 adversarial periods, runs the 4-scale 100%-faithful real F_{q^12}^* exact-walk ladder (Phi12-N2k, Phi12-N8k full-subgroup 4-observable & exact mu2(F_1) audits + 1,024 pooled dense DLP solves & upper collision tails; live Phi12-N32k & exact small BLS12 curve u = -56 at N = 819,280 with q^2/r ~ 2^44, sparse DP + exact abort-on-first-TRAIL_TIMEOUT, identical-rule random-oracle abort controls, and 36k-orbit 4-observable & multi-density DP audits), and reproduces the 50-digit storage/work/metered-Markov/M_good-formal-tape-causal-Azuma-Hoeffding timeout ledger. Finite-scale real-subgroup checks support H1(a)-H1(b) and H2 at their tested scales only. Also reports the per-scale H1(b) audit h1b_c_rho_support (every collision-time estimate and every Rayleigh-tail exceedance against c_rho = 1.12, none pooled away) and distinct-orbit vs K_ord coincidence counts on the 8,000-step real BLS12-381 walk.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+     },
+     "fq12_trials": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 64
+     },
+     "orbit_trials": {
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 512
+     }
+    },
+    "required": [
+     "seed",
+     "fq12_trials",
+     "orbit_trials"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261202,
+     "fq12_trials": 32,
+     "orbit_trials": 256
+    }
+   ]
+  }
+ ]
+}
