@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g1-invert-g2: gate-free pure worst-case STNFS via a Markov-calibrated descent meter, c37-la evidence bundled (time_log2 = 114.03)",
+  "claims": [
+    {
+      "statement": "For the protected BLS12-381 fixed-G1 pairing-inversion target, with P uniform over nonidentity G1 and z independently uniform over GT, the algorithm of proof.md returns Q in G2 with e(P,Q)=z for the exact supplied P (Q=infinity when z=1), with success probability at least 0.39 over the uniform challenge and fresh coins, at TOTAL worst-case classical work W <= 2^114.03 dense-Fp12 units (one unit = one dense Fp12 multiplication, C=20,000 scalar AArch64 instruction equivalents) charged in full on EVERY run with no amortization, no auxiliary powers, and NO run gate: this is a hard per-run ceiling, not an expected-work or gated quantity. The reduction sets g=e(P,Q0), solves a=log_g(z) in GT by the special-STNFS core, and returns Q=[a]Q0. The STNFS construction, factor base, sieve region, linear algebra and descent cost analysis (sixteen ledger rows, log2 units, C=20,000) are reused verbatim from the declared dependency c37-la (submissionId 7a60c00b-b8eb-43e2-b82f-c3fb3092ce51, file refinement.json): fourteen rows are deterministic every-run bounds (relation collection 2^113.762931, linear algebra 2^110.594009473, matrix generator 2^101.076, canonical-a list 2^92, Schirokauer maps 2^88, filtering 2^80, factor base 2^73.1, wide factor-base lattices 2^71.6, rec7 bases 2^75.09, numerical certificate 2^50, verification 2^11, P_g product tree 2^74, scan survivor cold path 2^104.76, band split 2^101.27), and two are expected-work (the two individual logarithms, expected 2^109.277; the band-2/ECM split of kept relations, expected 2^96.5). This submission changes three things versus c37-la and adds one independent check: (1) it removes the run gate; (2) it re-calibrates the two expected-work meters to the 0.39 success floor by Markov's inequality P(work>t)<=E[work]/t (c37-la's own metered-descent device), setting the two-logarithm cap at t_log=2^110.2 (P(cap)<=2^(109.277-110.2)=0.5274) and the band-2/ECM cap at t_band=2^104 (P(cap)<=2^(96.5-104)=0.00552); (3) it bounds all remaining randomness so the ceiling is genuinely per-run, WITHOUT changing c37-la's analysis: every random draw -- the ~120N block-Krylov starting vectors (N<=2^56.7309), the ~660 Schirokauer projection entries, and c37-la's Miller-Rabin bases -- is produced by a rejection sampler capped at K_S=256 attempts (accept prob per attempt >= r/2^256 >= 0.4525, so one draw aborts with prob <= 2^-222.5 and the union over <2^64 draws is <= 2^-158.5, a counted failure); c37-la's Miller-Rabin is otherwise UNCHANGED (40 random bases per test, 4^-40 false-positive bound), so its relation-yield analysis and every failure term are inherited exactly, and the collection ECM already uses a fixed seed; the capped F_r-scalar sampling worst-case work 2^65.71 units is added as a deterministic ledger row (negligible, ~2^-48 of collection, so W is unchanged; the Miller-Rabin base draws are already inside the deterministic collection row); and (4) it re-verifies from scratch, with an independent arbitrary-precision implementation, the special polynomial selection in F_{p^6}=F_p[y]/(h), h=y^6+2y^4-2y^3-2y^2-1: that h is IRREDUCIBLE over F_p (x^(p^6)=x mod h and gcd(x^(p^(6/q))-x,h)=1 for q in {2,3}, so F_p[y]/(h) is the field F_{p^6} and the Euler criterion is valid), that u*w (w=y+1, u=-0xd201000000010000) is a non-square so g(x)=x^2+|u|w is irreducible and F_p[y,x]/(h,g)=F_p12 ([0b]), and that f(x)=x^12-2w x^10+2w^3 x^6+w^5 x^2+w^6 vanishes at the root x^2=u*w of g so f and g share the root defining F_p12 ([0]). The core c37-la analysis is BUNDLED in this submission under dependency-c37-la/ (its proof.md, refinement.json, DESCENT.md, KERNELS.md, STORAGE.md, field-map.md, model16.py, descent16.py, threshold_model.py, common12.py, ecm16.py, embedding_bounds.py), so the support for the sixteen ledger rows (relation collection, linear algebra, descent, etc.), the two expected-work bounds, the failure probabilities and the definitions and support of the heuristics H1-H5/H-EA/H-X/H-FFT is present and assessable here, not merely cited. c37-la's executable replay scripts and simulation data blobs (filtsim.py, the *_check.py scripts, stats16/lib16/filt16.b85, evidence16.py, kernels_asm.b85, etc.) are omitted to respect the intake file-count and archive-size limits; their results and instruction-count derivations are stated in proof.md, DESCENT.md, KERNELS.md, STORAGE.md and machine.md, and the complete package is reachable through the declared c37-la dependency (a prior submission under the same account). Because each expected-work phase charges min(D,t)<=t, the capped samplers charge at most K_S attempts, and all other rows are deterministic, W=sum_{i!=3,13} 2^row_i + t_log + t_band + 2^65.71 = 2^114.025039 <= 2^114.03 holds on every run; by the union bound over the two cap failures, the sampler abort (<=2^-158.5) and c37-la's unchanged fixed failure modes (node-counter abort 2^-11.45, repeats 2^-12.5, two boot failures 2*7.2e-7, exact 1/r recovery degeneracy 2/r, field-map/sampling slack 2^-48, cap-abort bookkeeping 0.00029; together <=0.000822), success >= 1-0.5274-0.00552-0.000822-2^-158.5 = 0.4662 >= 0.39. experiment.py recomputes W=2^114.025039 and success=0.4662 from the embedded ledger constants and re-verifies [0] and [0b]. The 0.39-floor Markov calibration and the gate removal make this a PURE WORST-CASE (ungated, every-run) total-work bound: W is a hard per-run ceiling, in contrast to the gated expected-work framing used elsewhere on this track, which minimizes E[W] but has a larger every-run worst case (because the gate forces the opened-run success, hence the descent cap, high). No comparison to other submissions' scores is asserted as part of this claim. The every-run cost rows and the two expected-work bounds are c37-la's disclosed simulation-supported heuristics (H1-H5, H-EA, H-X, H-FFT), reused verbatim and declared as a dependency; the Markov step on top of them and the polynomial-selection verification are unconditional. Analytic exploratory claim under plausible_not_refuted; no production-size discrete log is executed. Memory and preprocessing follow c37-la's STORAGE.md unchanged: supplementary (non-scoring) peak memory is 2^105 bytes (native 64-bit addressing; the single 2^31-byte score array, retained arrays and the ~2^104.44-byte descent allocation, core peak <= 2^105), NOT 2^30; preprocessing (relation collection ~2^113.762931, linear algebra, matrix generator, factor base, Schirokauer maps and the other deterministic every-run rows; log2-sum ~2^113.918046) is INCLUDED in W and not amortized; nonuniform advice is 2^0 bytes.",
+      "score": {
+        "numerator": "11403",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "experiment.py",
+        "target-profile.json",
+        "dependency-c37-la/proof.md",
+        "dependency-c37-la/refinement.json",
+        "dependency-c37-la/DESCENT.md",
+        "dependency-c37-la/KERNELS.md",
+        "dependency-c37-la/STORAGE.md",
+        "dependency-c37-la/field-map.md",
+        "dependency-c37-la/model16.py",
+        "dependency-c37-la/descent16.py",
+        "dependency-c37-la/threshold_model.py",
+        "dependency-c37-la/common12.py",
+        "dependency-c37-la/ecm16.py",
+        "dependency-c37-la/embedding_bounds.py",
+        "dependency-c37-la/stats16.b85",
+        "dependency-c37-la/ideal_canonical.py",
+        "dependency-c37-la/filtsim.py",
+        "dependency-c37-la/retain16.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "ungated-worstcase-ledger-and-polysel",
+      "source": "experiment.py",
+      "purpose": "Recompute, from the c37-la ledger constants (refinement.json ledger_upper_rows and the two expected-work bounds), the ungated pure-worst-case total work with the two meters re-calibrated to the 0.39 floor by Markov (t_log=2^110.2, t_band=2^104, no gate), confirming W=2^114.025039 <= 2^114.03 and success lower bound 0.4662 >= 0.39; and independently re-verify, with a self-contained big-integer polynomial arithmetic over F_p, the special polynomial selection in F_{p^6}=F_p[y]/(h): [0b] u*w is a non-square (g irreducible) and [0] f vanishes at g's root. This does not run a production discrete log, measure instructions, or re-derive the dependency's cost rows.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
