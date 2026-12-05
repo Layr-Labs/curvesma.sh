@@ -1,0 +1,566 @@
+"""Checks of the 132-FAM shared table banks for 5-bank joint ZZ2_W2 + 12-FAM joint-packed K=6 (MX=24), run in experiment.py's namespace:
+producer macros (WORDS + OFFS_K6_B3/A2..A5 + FFAST_STORE), SQ_TBL carry-drop exactness,
+strict-provenance 132-FAM builder-to-reader round-trip (tbld_p1_dir_pp/pm, 64x tbld_fe1, tbld_o2_fe1_dir, tbld, tbld_sq),
+fwd(n=0..5) & bwd(n=1..4) counts, traffic table cross-check, and exhaustive 2 x 4^144-path fused bwd DAG proof."""
+_SECP = (K / "secp_fe.s").read_text()
+_DRV = '''
+.globl t_fwd
+t_fwd:
+OFFS_K6_B3
+ret
+.globl t_a2
+t_a2:
+OFFS_K6_A2 x10,x11,x12,x13,x14,x15,x16
+ret
+.globl t_a3
+t_a3:
+OFFS_K6_A3 x10,x11,x12,x13,x14,x15,x16
+ret
+.globl t_a4
+t_a4:
+OFFS_K6_A4 x10,x11,x12,x13,x14,x15,x16
+ret
+.globl t_a5
+t_a5:
+OFFS_K6_A5 x10,x11,x12,x13,x14,x15,x16
+ret
+.globl t_words
+t_words:
+str x30,[sp,#400]
+WORDS sp,448,464
+ldr x30,[sp,#400]
+ret
+'''
+code_drv, lbl_drv = a64.a64_load(_SECP + _DRV)
+class _ZM(dict):
+    def __missing__(self, a): return 0
+
+# 4a. Producer macros OFFS2_FWD_24 / A2..A5 (200 random vectors) + full WORDS dynamic check on Ys[0]!
+prod_rng = random.Random(SEED + 7); prod_counts = {}
+for _ in range(200):
+    bb_ = prod_rng.randrange(p); b3_ = pow(bb_, 3, p); A_ = (b3_ + 7) % p
+    A2_ = pow(A_, 2, p); A3_ = pow(A_, 3, p); A4_ = pow(A_, 4, p); A5_ = pow(A_, 5, p)
+    e_ = Y_VIEW + 2048 * prod_rng.randrange(1 << 20)
+    want = yptr_words_24(b3_ & ((1 << 214) - 1), A_, e_)
+    want_no_z = {a_: v_ for a_, v_ in want.items() if a_ - e_ not in (1184, 1192, 1200, 1208)}
+    zm = _ZM()
+    for ent, v in (("t_fwd", b3_), ("t_a2", A2_), ("t_a3", A3_), ("t_a4", A4_), ("t_a5", A5_)):
+        regs = {"x8": e_, "x30": SNT}
+        for i in range(4): regs[f"x{10 + i}"] = (v >> (64 * i)) & M64
+        prod_counts[ent] = a64.a64_run(code_drv, lbl_drv, ent, regs, zm, out_regs=dict(regs))
+    got = {a_: zm[a_] for a_ in want_no_z}
+    assert got == want_no_z and set(zm) == set(want_no_z)
+
+_wm = _ZM(); _wsp = Y_VIEW + (1 << 21); _w29 = _wsp + 0x4000; _wout = Y_VIEW + (1 << 22)
+_wls = ([(_wsp, _wsp + 4096)], [(_wsp, _wsp + 4096)])
+_yb, _yy = Ys[0]; _yA = _yy * _yy % p; _yb2 = _yb * _yb % p; _yb3 = pow(_yb, 3, p)
+put(_wm, _wsp + 448, _yb); put(_wm, _wsp + 480, _yy); put(_wm, _wsp + 352, BETA)
+_wm[_wsp + 384] = C0; _wm[_wsp + 1016] = 1; _wm[_w29 + 2240] = _wout
+_cnt_shx_init = a64.a64_run(code_drv, lbl_drv, "yshx_beta_init", {"sp": _wsp, "x4": C0, "x30": SNT}, _wm, ls64=_wls)
+_cnt_words = a64.a64_run(code_drv, lbl_drv, "t_words", {"sp": _wsp, "x4": C0, "x29": _w29, "x30": SNT}, _wm, ls64=_wls)
+assert _wm[_w29 + 2240] == _wout + 2048 and _cnt_words == cert.YR_WORDS_NEW, (_cnt_words, cert.YR_WORDS_NEW)
+_want_all = yptr_words_24(_yb3 & ((1 << 214) - 1), _yA, _wout)
+_want_all[_wout + 56] = _yb3 >> 214
+for _off, _val in ((64, _yA), (768, pow(_yA, 6, p)), (1216, pow(_yA, 4, p))):
+    for _i in range(4): _want_all[_wout + _off + 8 * _i] = (_val >> (64 * _i)) & M64
+_consts_w = [_yb, BETA*_yb%p, _yb2, BETA*_yb2%p, (-_yb*_yy)%p, BETA*_yb*_yy%p, BETA2*_yy%p, (-_yy)%p, (-_yb2*_yy)%p, BETA*_yb2*_yy%p]
+for _ci, _cv in enumerate(_consts_w):
+    for _wi, _wv in enumerate(ffast_words(_cv)):
+        _want_all[_wout + FF_OFFS[_ci] + 8 * _wi] = _wv
+_want_all[_wout + 2032] = 0; _want_all[_wout + 2040] = 0
+_got_frame = {a_: v_ for a_, v_ in _wm.items() if _wout <= a_ < _wout + 2048}
+assert _got_frame == _want_all, [hex(a_ - _wout) for a_ in set(_want_all) | set(_got_frame) if _got_frame.get(a_) != _want_all.get(a_)]
+# Direct fe_inv + ordinary/mining yround verification (1-chain & 2-chain exact counts + all 33 Y_VIEW frames + C_new):
+def _ec_add_yr(P_, Q_):
+    x1_, y1_ = P_; x2_, y2_ = Q_
+    if x1_ == x2_:
+        l_ = (3 * x1_ * x1_ * pow((2 * y1_) % p, p - 2, p)) % p
+    else:
+        l_ = ((y2_ - y1_) * pow((x2_ - x1_) % p, p - 2, p)) % p
+    x3_ = (l_ * l_ - x1_ - x2_) % p; y3_ = (l_ * (x1_ - x3_) - y1_) % p
+    return (x3_, y3_)
+_inv_m = _ZM(); put(_inv_m, _wsp + 64, _yb)
+_cnt_inv = a64.a64_run(code_drv, lbl_drv, "fe_inv", {"sp": _wsp, "x0": _wsp + 96, "x1": _wsp + 64, "x4": C0, "x30": SNT}, _inv_m, ls64=_wls)
+assert _cnt_inv == cert.INV and (sum(_inv_m[_wsp + 96 + 8 * _i] << (64 * _i) for _i in range(4)) * _yb) % p == 1
+def _run_yround_test(nchains, mode):
+    _ym = _ZM(); _sp0 = _wsp; _cb0 = _wsp + 0x10000; _out0 = _wsp + 0x40000
+    put(_ym, _sp0 + 352, BETA); _ym[_sp0 + 384] = C0; _ym[_sp0 + 1016] = mode
+    _ym[_sp0 + 424] = _cb0; _ym[_sp0 + 416] = _cb0 + 2304 * nchains
+    put(_ym, _cb0 - 128, 1)
+    _Cs, _Ss = [], []
+    for _ci_y in range(nchains):
+        _C_y = Ys[_ci_y % len(Ys)]; _S_y = Ys[(_ci_y + 1) % len(Ys)]
+        _Cs.append(_C_y); _Ss.append(_S_y); _cb = _cb0 + 2304 * _ci_y
+        put(_ym, _cb + 0, _C_y[0]); put(_ym, _cb + 32, _C_y[1])
+        _kS = _S_y
+        for _k in range(1, 17):
+            put(_ym, _cb + 64 * _k, _kS[0]); put(_ym, _cb + 64 * _k + 32, _kS[1])
+            _kS = _ec_add_yr(_kS, _S_y)
+        _S33 = _ec_add_yr(_ec_add_yr(_kS, _kS), (_S_y[0], (-_S_y[1]) % p))  # 2*17S - S = 33S
+        put(_ym, _cb + 1088, _S33[0]); put(_ym, _cb + 1120, _S33[1])
+        _ym[_cb + 2240] = _out0 + _ci_y * (33 * (2048 if mode else 512))
+    _cnt_y = a64.a64_run(code_drv, lbl_drv, "yround", {"sp": _sp0, "x30": SNT}, _ym, ls64=_wls, limit=5000000)
+    # Verify chain 0 all 33 emitted frames + updated C + 33*S:
+    _C0, _S0 = _Cs[0], _Ss[0]; _kSs = [None]
+    _cur = _S0
+    for _k in range(1, 34):
+        _kSs.append(_cur); _cur = _ec_add_yr(_cur, _S0)
+    _seq = []
+    for _k in range(16, 0, -1):
+        _seq.append(_ec_add_yr(_C0, _kSs[_k]))
+        _seq.append(_ec_add_yr(_C0, (_kSs[_k][0], (-_kSs[_k][1]) % p)))
+    _seq.append(_C0)
+    for _q_y, (_bx, _by) in enumerate(_seq):
+        _Ay_ = _by * _by % p
+        if mode:
+            _fe = _out0 + 2048 * _q_y; _b3_ = pow(_bx, 3, p); _b2_ = _bx * _bx % p
+            _wf = yptr_words_24(_b3_ & ((1 << 214) - 1), _Ay_, _fe); _wf[_fe + 56] = _b3_ >> 214
+            for _off, _val in ((64, _Ay_), (768, pow(_Ay_, 6, p)), (1216, pow(_Ay_, 4, p))):
+                for _i in range(4): _wf[_fe + _off + 8 * _i] = (_val >> (64 * _i)) & M64
+            for _ci2, _cv2 in enumerate([_bx, BETA*_bx%p, _b2_, BETA*_b2_%p, (-_bx*_by)%p, BETA*_bx*_by%p, BETA2*_by%p, (-_by)%p, (-_b2_*_by)%p, BETA*_b2_*_by%p]):
+                for _wi2, _wv2 in enumerate(ffast_words(_cv2)): _wf[_fe + FF_OFFS[_ci2] + 8 * _wi2] = _wv2
+            _wf[_fe + 2032] = 0; _wf[_fe + 2040] = 0
+            assert {a_: _ym[a_] for a_ in _wf} == _wf, (_q_y,)
+        else:
+            _fe = _out0 + 512 * _q_y
+            assert sum(_ym[_fe + 376 + 8 * _i] << (64 * _i) for _i in range(4)) == _Ay_, (_q_y,)
+    _Cnew = _ec_add_yr(_C0, _kSs[33])
+    assert sum(_ym[_cb0 + 8 * _i] << (64 * _i) for _i in range(4)) == _Cnew[0]
+    assert sum(_ym[_cb0 + 32 + 8 * _i] << (64 * _i) for _i in range(4)) == _Cnew[1]
+    return _cnt_y
+_cy1 = _run_yround_test(1, 1); _cy2 = _run_yround_test(2, 1)
+assert _cy1 == cert.YR_FIX + cert.YR_BLK and _cy2 - _cy1 == cert.YR_BLK, (_cy1, _cy2)
+_cym1 = _run_yround_test(1, 0); _cym2 = _run_yround_test(2, 0)
+assert _cym1 <= cert.YR_FIX + cert.YR_BLK_MINE and _cym2 - _cym1 == cert.YR_BLK_MINE, (_cym1, _cym2)
+res_producer = dict(vectors=200, insns_b3=prod_counts["t_fwd"] - 1, insns_a2=prod_counts["t_a2"] - 1,
+                    insns_a3=prod_counts["t_a3"] - 1, insns_a4=prod_counts["t_a4"] - 1, insns_a5=prod_counts["t_a5"] - 1,
+                    yshx_beta_init_insns=_cnt_shx_init, full_words_insns=_cnt_words, full_words_checked=len(_want_all),
+                    fe_inv_insns=_cnt_inv, yr_fix=_cy1 - (_cy2 - _cy1), yr_blk=_cy2 - _cy1, yr_blk_mine=_cym2 - _cym1)
+
+# 4b. Direct SQ_TBL execution verifying exact mod-p formula z^2 - (c1+c4)*2^128 - c2*2^192 - c3*2^256 (mod p)
+_LT = (K / "leaf.s").read_text()
+_GLD = ([(lo, hi) for _, lo, hi in cert.G_MEM_REGIONS]
+        + [(Z_AP_LO, Z_AP_HI), (cert.T_AP_LO, cert.T_AP_HI),
+           (SQ_T0_BASE, SQ_T0_END), (SQ_T1_BASE, SQ_T1_END), (SQ_T2_BASE, SQ_T2_END)])
+code_sq, lbl_sq = a64.a64_load(_LT[:_LT.index(".globl fwd")] + "\n.globl t_sq\nt_sq:\nSQ_TBL x8,x9,x10,x11\nt_sq_end:\nret\n")
+def sq_run_and_model(z_val):
+    mem_sq = DirectHomeMem({})
+    z0, z1, z2, z3 = (z_val >> 0) & M64, (z_val >> 64) & M64, (z_val >> 128) & M64, (z_val >> 192) & M64
+    out_sq = {}
+    _s22 = {f"x{k}": 0xCAFE0000 + k for k in range(22, 28)}
+    regs_sq = dict(x4=C0, x8=z0, x9=z1, x10=z2, x11=z3, x20=SQ_T0_BASE, x21=SQ_T2_BASE, x29=G34_SCRATCH_K6, x30=SNT)
+    regs_sq.update(_s22)
+    cnt_sq = a64.a64_run(code_sq, lbl_sq, "t_sq", regs_sq,
+                         mem_sq, ls64=(_GLD, [(SQ_T0_BASE, SQ_T0_BASE + 64)]), stop_pc=lbl_sq["t_sq_end"][0], out_regs=out_sq)
+    assert cnt_sq == 43 and out_sq["x29"] == G34_SCRATCH_K6 and all(out_sq[k] == v for k, v in _s22.items()), cnt_sq
+    got_sq = out_sq["x16"] + (out_sq["x17"] << 64) + (out_sq["x18"] << 128) + (out_sq["x19"] << 192)
+    c_ = z0 & mask(30); m_ = 2 * c_
+    hi0 = (m_ * z0) >> 64; s1 = ((m_ * z1) & M64) + hi0; c1 = s1 >> 64
+    hi1 = (m_ * z1) >> 64; s2 = ((m_ * z2) & M64) + hi1; c2 = s2 >> 64
+    hi2 = (m_ * z2) >> 64; s3 = ((m_ * z3) & M64) + hi2; c3 = s3 >> 64
+    hi3 = (m_ * z3) >> 64
+    a_ = (z_val >> 30) & mask(113); b_ = (z_val >> 143) & mask(113)
+    t0_ = (SQ_K0 * a_ * a_ - SQ_BIAS) % p; t1_ = (SQ_K1 * b_ * b_) % p; t2_ = (SQ_K2 * (a_ + b_) * (a_ + b_)) % p
+    cz_low = ((m_ * z0) & M64) + ((s1 & M64) << 64) + ((s2 & M64) << 128) + ((s3 & M64) << 192)
+    tot_ = t0_ + t1_ + t2_ + cz_low + (hi3 << 256)
+    car_ = tot_ >> 256; low256_ = tot_ & ((1 << 256) - 1)
+    delta_ = (car_ + (1 << 28)) * C0 - c_ * c_
+    assert 0 < delta_ < (1 << 64)
+    c4 = ((low256_ & ((1 << 128) - 1)) + delta_) >> 128
+    want_mod_p = (z_val * z_val - (c1 + c4) * (1 << 128) - c2 * (1 << 192) - c3 * (1 << 256)) % p
+    assert got_sq % p == want_mod_p
+    return (c1, c2, c3, c4), got_sq % p, z_val * z_val % p
+
+sq_rng = random.Random(SEED + 19)
+sq_vecs = [sq_rng.getrandbits(256) for _ in range(30)] + [0, 1, p - 1, (1 << 256) - 1]
+_c_max = (1 << 30) - 1; _m_max = 2 * _c_max
+_z_hi = (((_m_max - 1) << 64) - 1) // _m_max
+sq_vecs.append(M64 | (_z_hi << 64) | (1 << 128) | (1 << 192))
+sq_vecs.append(M64 | (_z_hi << 64) | (_z_hi << 128) | (1 << 192))
+sq_vecs.append(M64 | (_z_hi << 64) | (_z_hi << 128) | (_z_hi << 192))
+for _k4 in range(1, 50):
+    _cand_sq = (_k4 << 128) % p
+    if pow(_cand_sq, (p - 1) // 2, p) == 1:
+        sq_vecs.append(pow(_cand_sq, (p + 1) // 4, p)); break
+_sq_hits = [0, 0, 0, 0]; _sq_drop_rej = [False, False, False, False]
+_sq_w = (1 << 128, 1 << 192, 1 << 256, 1 << 128)
+for _zv in sq_vecs:
+    _cs, _got_p, _z2_p = sq_run_and_model(_zv)
+    for _ii in range(4):
+        _sq_hits[_ii] += _cs[_ii]
+        if _cs[_ii]:
+            _omit = (_z2_p - sum(_cs[_jj] * _sq_w[_jj] for _jj in range(4) if _jj != _ii)) % p
+            if _got_p != _omit: _sq_drop_rej[_ii] = True
+assert all(h_ >= 1 for h_ in _sq_hits)
+nc_sq_tbl_drops_exact = all(_sq_drop_rej)
+assert nc_sq_tbl_drops_exact
+res_sq_fold = dict(sq_tbl_vectors=len(sq_vecs), sq_tbl_drop_hits=_sq_hits)
+
+# 4c. Integrated builder-to-reader sparse-memory round-trip (1 Y x 24 X = 144 leaves; every consumed
+#     table word is written strictly by the executed AArch64 builders, while the 4 unconsumed padding
+#     words +128..+159 of Z slice 2 are poisoned with 0xdeadbeefcafebabe to verify EO_INC ignores them):
+_rt_shared, _rt_sq0, _rt_sq1, _rt_sq2 = set(), set(), set(), set()
+class _TraceMem(DirectHomeMem):
+    def __missing__(self, a):
+        dt = decode_t_addr(a)
+        if dt is not None:
+            fam, sub_off = dt; latch = self.latches[fam]
+            kind, k, jj, idx, rb, sh = bank_row(fam, latch, sub_off)
+            _rt_shared.add((fam, latch, sub_off >> rb, kind, k, jj, idx, rb, sh))
+        elif SQ_T0_BASE <= a < SQ_T0_END: _rt_sq0.add((self.latch_sq0, (a - SQ_T0_BASE) >> 6))
+        elif SQ_T1_BASE <= a < SQ_T1_END: _rt_sq1.add((self.latch_sq1, (a - SQ_T1_BASE) >> 6))
+        elif SQ_T2_BASE <= a < SQ_T2_END: _rt_sq2.add((self.latch_sq2, (a - SQ_T2_BASE) >> 6))
+        return super().__missing__(a)
+_tr_res = run_leaf_pipeline(nys=1, mem_factory=_TraceMem)
+assert _tr_res["matched"] == 144
+
+_rt_route = a64.a64_load(_rt_raw[_rt_raw.index('.globl tbld\n'):_rt_raw.index('.globl tinit\n')] + "\n" + _rt_raw[_rt_raw.index('// 8-insn/row'):])
+_RT_SLO, _RT_SP, _RT_AB = 0x800000, 0x810000, 0x814000
+_M192 = (1 << 192) - 1
+def _to_t192(v): return (((v % p) << 193) + p) // (2 * p) & _M192
+def _put_n(m_, a_, v_, n_):
+    for i_ in range(n_): m_[a_ + 8 * i_] = (v_ >> (64 * i_)) & M64
+def _rt_run(prog, entry, bmem, regs, blo=None, bhi=None, drop_addr=None):
+    class _BM(dict):
+        def __init__(self): super().__init__(); self.min_sp = _RT_SP; self.written = set()
+        def _chk_addr(self, a):
+            if blo is not None and a >= (1 << 48): assert blo <= a < bhi, (hex(a), hex(blo), hex(bhi))
+        def __missing__(self, a): self._chk_addr(a); return 0
+        def __getitem__(self, a): self._chk_addr(a); return super().__getitem__(a)
+        def instruction(self, pc, op, args, r, ev):
+            assert _RT_SLO <= r['sp'] <= _RT_SP
+            if r['sp'] < self.min_sp: self.min_sp = r['sp']
+        def __setitem__(self, a, v):
+            self._chk_addr(a)
+            if drop_addr is not None and a == drop_addr: return
+            self.written.add(a); super().__setitem__(a, v)
+    bm = _BM()
+    for a_, v_ in bmem.items(): dict.__setitem__(bm, a_, v_)
+    rr = dict(sp=_RT_SP, x30=SNT); rr.update(regs)
+    a64.a64_run(*prog, entry, rr, bm, ls64=([(0, 1 << 64)], [(0, 1 << 64)]), out_regs=rr, limit=200000)
+    assert rr['sp'] == _RT_SP and rr['x30'] == SNT
+    return bm
+
+def _rt_copy_strict(out_m, dst, nbytes, dest_dict, skip_offs=()):
+    for off in range(0, nbytes, 8):
+        if off in skip_offs: continue
+        addr = dst + off
+        if addr not in out_m.written: raise KeyError(('builder_omitted_word', hex(addr)))
+        dest_dict[addr] = dict.__getitem__(out_m, addr)
+
+def _fam_bank_sz(fam):
+    if fam in cert.Z_128T_FAMS: return cert.Z_128T_BYTES
+    if fam in cert.Z_64T_FAMS: return cert.Z_64T_BYTES
+    return cert.SUB_AP_64P
+
+_rt_banks, _rt_sq0_banks, _rt_sq1_banks, _rt_sq2_banks, _rt_priv = {}, {}, {}, {}, {}
+_rt_counts = dict(tbld=0, tbld_p1_dir=0, tbld_fe1=0, tbld_o2_fe1_dir=0, tbld_sq=0)
+def _rt_p1_dir(dst_blk, s0, t0, ds, dt, row_stride, n_rows, blo, bhi):
+    is_pm = (dt > p // 2)
+    dt_mag = (p - dt) % p if is_pm else dt
+    bm = {}
+    put(bm, _RT_AB+0, s0); put(bm, _RT_AB+32, t0); put(bm, _RT_AB+64, ds); put(bm, _RT_AB+96, dt_mag)
+    put(bm, _RT_AB+128, 0); put(bm, _RT_AB+160, 0); put(bm, _RT_AB+192, ds); put(bm, _RT_AB+224, dt)
+    fn = 'tbld_p1_dir_pm' if is_pm else 'tbld_p1_dir_pp'
+    return _rt_run(_rt_route, fn, bm, dict(x0=dst_blk, x1=_RT_AB, x2=n_rows, x3=1, x4=row_stride, x5=row_stride), blo, bhi)
+def _rt_o2_dir(dst_blk, o2_0, o2_d, t0_, t1_, s0_, s1_, n_rows, blo, bhi):
+    bm = {}
+    put(bm, _RT_AB+0, o2_0); _put_n(bm, _RT_AB+32, t0_, 3); _put_n(bm, _RT_AB+56, t1_, 3)
+    put(bm, _RT_AB+80, o2_d); _put_n(bm, _RT_AB+112, s0_, 3); _put_n(bm, _RT_AB+136, s1_, 3)
+    put(bm, _RT_AB+160, 0); put(bm, _RT_AB+192, o2_d); _put_n(bm, _RT_AB+224, s0_, 3); _put_n(bm, _RT_AB+248, s1_, 3)
+    return _rt_run(_rt_route, 'tbld_o2_fe1_dir', bm, dict(x0=dst_blk, x1=_RT_AB, x2=n_rows, x3=1, x4=256), blo, bhi)
+for fam, latch, r_phys, kind, k, jj, idx, rb, sh in sorted(_rt_shared):
+    blo = sub_base(fam); bhi = blo + _fam_bank_sz(fam)
+    dst = blo + (r_phys << rb); bk = _rt_banks.setdefault((fam, latch), {})
+    if kind in ('Z', 'Z2', 'ZZ2'):
+        c = XCOEFFS[jj]
+        if kind == 'ZZ2':
+            r_blk = r_phys & ~15; dst_blk = blo + (r_blk << 8)
+            dz = (latch & mask(51)) << 103
+            dz2_0 = (((latch >> 51) & mask(13)) << 103) | (r_blk << 116)
+            stp2 = 1 << 116
+            out_m = _rt_p1_dir(dst_blk, (c["E0_z"]*dz + c["E0_z2"]*dz2_0)%p, (c["E2_z"]*dz + c["E2_z2"]*dz2_0)%p, (c["E0_z2"]*stp2)%p, (c["E2_z2"]*stp2)%p, 256, 16, blo, bhi)
+            _rt_copy_strict(out_m, dst, 64, bk); _rt_counts['tbld_p1_dir'] += 1
+            out_m = _rt_p1_dir(dst_blk+64, (c["O0_z"]*dz + c["O0_z2"]*dz2_0)%p, (c["O1_z"]*dz + c["O1_z2"]*dz2_0)%p, (c["O0_z2"]*stp2)%p, (c["O1_z2"]*stp2)%p, 256, 16, blo, bhi)
+            _rt_copy_strict(out_m, dst+64, 64, bk); _rt_counts['tbld_p1_dir'] += 1
+            e1_0 = (c["E1_z"]*dz + c["E1_z2"]*dz2_0)%p; e1_d = (c["E1_z2"]*stp2)%p
+            o2_0 = (c["O2_z2"]*dz2_0)%p; o2_d = (c["O2_z2"]*stp2)%p
+            t0_ = (_to_t192((-BETA2*e1_0)%p) + (1 << 63)) & _M192
+            t1_ = (_to_t192((-e1_0)%p) + (1 << 63)) & _M192
+            s0_ = _to_t192((-BETA2*e1_d)%p); s1_ = _to_t192((-e1_d)%p)
+            out_m = _rt_o2_dir(dst_blk+128, o2_0, o2_d, t0_, t1_, s0_, s1_, 16, blo, bhi)
+            _rt_copy_strict(out_m, dst+128, 64, bk); _rt_counts['tbld_o2_fe1_dir'] += 1
+        else:
+            is_z2 = (kind == 'Z2')
+            r_blk = r_phys & (~15 if is_z2 else ~63); dst_blk = blo + (r_blk << 8)
+            if k == 0: dval = latch + (r_blk << 64); stp = 1 << 64
+            else: dval = (latch << 192) + (((~r_blk) & mask(38)) << 154); stp = (-(1 << 154)) % p
+            c0_ = c["E0_z2"] if is_z2 else c["E0_z"]; c1_ = c["E2_z2"] if is_z2 else c["E2_z"]
+            c2_ = c["O0_z2"] if is_z2 else c["O0_z"]; c3_ = c["O1_z2"] if is_z2 else c["O1_z"]
+            n_s = 16 if is_z2 else 64
+            out_m = _rt_p1_dir(dst_blk, c0_*dval%p, c1_*dval%p, c0_*stp%p, c1_*stp%p, 256, 16, blo, bhi) if is_z2 else _rt_p1_dir(blo + ((r_phys & ~15) << 8), c0_*(latch + ((r_phys & ~15) << 64) if k == 0 else (latch << 192) + (((~(r_phys & ~15)) & mask(38)) << 154))%p, c1_*(latch + ((r_phys & ~15) << 64) if k == 0 else (latch << 192) + (((~(r_phys & ~15)) & mask(38)) << 154))%p, c0_*stp%p, c1_*stp%p, 256, 16, blo, bhi)
+            _rt_copy_strict(out_m, dst, 64, bk); _rt_counts['tbld_p1_dir'] += 1
+            out_m = _rt_p1_dir(dst_blk+64, c2_*dval%p, c3_*dval%p, c2_*stp%p, c3_*stp%p, 256, 16, blo, bhi) if is_z2 else _rt_p1_dir(blo + ((r_phys & ~15) << 8) + 64, c2_*(latch + ((r_phys & ~15) << 64) if k == 0 else (latch << 192) + (((~(r_phys & ~15)) & mask(38)) << 154))%p, c3_*(latch + ((r_phys & ~15) << 64) if k == 0 else (latch << 192) + (((~(r_phys & ~15)) & mask(38)) << 154))%p, c2_*stp%p, c3_*stp%p, 256, 16, blo, bhi)
+            _rt_copy_strict(out_m, dst+64, 64, bk); _rt_counts['tbld_p1_dir'] += 1
+            bm = {}
+            if not is_z2:
+                e1_0 = c["E1_z"]*dval%p; e1_d = c["E1_z"]*stp%p
+                _put_n(bm, _RT_AB+0, (_to_t192((-BETA2*e1_0)%p) + (1 << 63)) & _M192, 3)
+                _put_n(bm, _RT_AB+24, (_to_t192((-e1_0)%p) + (1 << 63)) & _M192, 3)
+                _put_n(bm, _RT_AB+48, _to_t192((-BETA2*e1_d)%p), 3); _put_n(bm, _RT_AB+72, _to_t192((-e1_d)%p), 3)
+                out_m = _rt_run(_rt_route, 'tbld_fe1', bm, dict(x0=dst_blk+128, x1=_RT_AB, x2=1), blo, bhi)
+                _rt_copy_strict(out_m, dst+160, 32, bk); _rt_counts['tbld_fe1'] += 1
+                for zi in range(4): bk[dst + 128 + 8 * zi] = 0xDEADBEEFCAFEBABE
+            else:
+                e1_0 = (c["E1_z2"]*dval + (c["E1_0"] if k == 0 else 0))%p; e1_d = c["E1_z2"]*stp%p
+                o2_0 = c["O2_z2"]*dval%p; o2_d = c["O2_z2"]*stp%p
+                t0_ = (_to_t192((-BETA2*e1_0)%p) + (1 << 63)) & _M192
+                t1_ = (_to_t192((-e1_0)%p) + (1 << 63)) & _M192
+                s0_ = _to_t192((-BETA2*e1_d)%p); s1_ = _to_t192((-e1_d)%p)
+                out_m = _rt_o2_dir(dst_blk+128, o2_0, o2_d, t0_, t1_, s0_, s1_, 16, blo, bhi)
+                _rt_copy_strict(out_m, dst+128, 64, bk); _rt_counts['tbld_o2_fe1_dir'] += 1
+    elif kind == 'K6_16':  # 7-bank joint K6_16 (FAM 120..126, R=47, 512-B) built by 8x tbld_p1_dir
+        _, rdeg, rsh, pdeg, pbits, psh = K6_16_SPEC[k]
+        r_row = idx & mask(47); r_blk = r_row & ~15; dst_blk = sub_base(fam) + (r_blk << 9)
+        d_prev = (latch & mask(pbits)) if pbits else 0
+        d_blk = ((latch >> pbits) << 47) | r_blk
+        for pair in range(8):
+            v0, v1 = 2 * pair, 2 * pair + 1
+            al0, al1 = POLY16[v0][rdeg], POLY16[v1][rdeg]
+            c0_ = (POLY16[v0][pdeg] * (d_prev << psh)) % p if pbits else 0
+            c1_ = (POLY16[v1][pdeg] * (d_prev << psh)) % p if pbits else 0
+            s0 = (c0_ + al0 * (d_blk << rsh)) % p; t0 = (c1_ + al1 * (d_blk << rsh)) % p
+            ds = (al0 * (1 << rsh)) % p; dt = (al1 * (1 << rsh)) % p
+            out_m = _rt_p1_dir(dst_blk + 64 * pair, s0, t0, ds, dt, 512, 16, blo, bhi)
+            _rt_copy_strict(out_m, dst + 64 * pair, 64, bk); _rt_counts['tbld_p1_dir'] += 1
+    else:  # 5-bank joint K6_4 (FAM 127..131, R=49, 128-B) built by 2x tbld_p1_dir
+        _, rdeg, rsh, pdeg, pbits, psh = K6_4_SPEC[k]
+        r_row = idx & mask(49); r_blk = r_row & ~15; dst_blk = sub_base(fam) + (r_blk << 7)
+        d_prev = (latch & mask(pbits)) if pbits else 0
+        d_blk = ((latch >> pbits) << 49) | r_blk
+        for pair in range(2):
+            v0, v1 = 2 * pair, 2 * pair + 1
+            al0, al1 = POLY16[v0][rdeg], POLY16[v1][rdeg]
+            c0_ = (POLY16[v0][pdeg] * (d_prev << psh)) % p if pbits else 0
+            c1_ = (POLY16[v1][pdeg] * (d_prev << psh)) % p if pbits else 0
+            s0 = (c0_ + al0 * (d_blk << rsh)) % p; t0 = (c1_ + al1 * (d_blk << rsh)) % p
+            ds = (al0 * (1 << rsh)) % p; dt = (al1 * (1 << rsh)) % p
+            out_m = _rt_p1_dir(dst_blk + 64 * pair, s0, t0, ds, dt, 128, 16, blo, bhi)
+            _rt_copy_strict(out_m, dst + 64 * pair, 64, bk); _rt_counts['tbld_p1_dir'] += 1
+
+for _pts_sq, _base_sq, _end_sq, _k_const, _bias_sq, _w4_sq, _banks_sq in (
+    (_rt_sq0, SQ_T0_BASE, SQ_T0_END, SQ_K0, SQ_BIAS, SQ_T1_BASE, _rt_sq0_banks),
+    (_rt_sq1, SQ_T1_BASE, SQ_T1_END, SQ_K1, 0, 0, _rt_sq1_banks),
+    (_rt_sq2, SQ_T2_BASE, SQ_T2_END, SQ_K2, 0, 1 << 28, _rt_sq2_banks),
+):
+    _stp2_sq = (2 * _k_const * pow(2, 128, p)) % p
+    for _k_sq, _r_sq in sorted(_pts_sq):
+        _r_blk = _r_sq & ~7; _dst_blk = _base_sq + (_r_blk << 6); _dst_row = _base_sq + (_r_sq << 6)
+        _xs_ = (_r_blk << 64) | _k_sq; _bm = {}
+        for _ii, _vv in enumerate(((_k_const * _xs_ * _xs_ - _bias_sq) % p, (_k_const * (2 * _xs_ * (1 << 64) + (1 << 128))) % p, _stp2_sq)):
+            put(_bm, _RT_AB + 32 * _ii, _vv)
+        _out_sq = _rt_run(_rt_route, 'tbld_sq', _bm, dict(x0=_dst_blk, x1=_RT_AB, x2=1, x3=64, x4=_w4_sq), _base_sq, _end_sq)
+        _rt_copy_strict(_out_sq, _dst_row, 64, _banks_sq.setdefault(_k_sq, {})); _rt_counts['tbld_sq'] += 1
+
+# Negative control: omitted true-zero store (value == 0) caught by _rt_copy_strict!
+_ad0_rt = sub_base(122)
+_bm_zero = {}
+for v_ in range(16):
+    put(_bm_zero, _RT_AB + 64 * v_, 0); put(_bm_zero, _RT_AB + 64 * v_ + 32, 0)
+_ok_z = _rt_run(_rt_route, 'tbld', _bm_zero, dict(x0=_ad0_rt, x1=_RT_AB, x2=1, x3=1, x4=16, x5=512, x6=0), sub_base(122), sub_base(122) + cert.SUB_AP_64P)
+assert dict.__getitem__(_ok_z, _ad0_rt) == 0 and _ad0_rt in _ok_z.written
+_dropped_w = _rt_run(_rt_route, 'tbld', _bm_zero, dict(x0=_ad0_rt, x1=_RT_AB, x2=1, x3=1, x4=16, x5=512, x6=0), sub_base(122), sub_base(122) + cert.SUB_AP_64P, drop_addr=_ad0_rt)
+try: _rt_copy_strict(_dropped_w, _ad0_rt, 512, {}); nc_strict_omitted_zero_store = False
+except KeyError as _ke: nc_strict_omitted_zero_store = (_ke.args[0] == ('builder_omitted_word', hex(_ad0_rt)))
+assert nc_strict_omitted_zero_store
+
+class _StrictFabricMem(DirectHomeMem):
+    def __missing__(self, a):
+        dt = decode_t_addr(a)
+        if dt is not None:
+            fam, sub_off = dt; latch = self.latches[fam]
+            assert latch is not None and fam in cert._ALL_T_FAMS and sub_off < _fam_bank_sz(fam)
+            bk = _rt_banks.get((fam, latch))
+            if bk is None or a not in bk: raise KeyError(('missing_word', fam, hex(latch), hex(a)))
+            return bk[a]
+        for lo_, hi_, nm_, l_, banks_ in (
+            (SQ_T0_BASE, SQ_T0_END, 'sq0', self.latch_sq0, _rt_sq0_banks),
+            (SQ_T1_BASE, SQ_T1_END, 'sq1', self.latch_sq1, _rt_sq1_banks),
+            (SQ_T2_BASE, SQ_T2_END, 'sq2', self.latch_sq2, _rt_sq2_banks),
+        ):
+            if lo_ <= a < hi_:
+                assert l_ is not None; bk = banks_.get(l_)
+                if bk is None or a not in bk: raise KeyError((f'missing_{nm_}', hex(l_), hex(a)))
+                return bk[a]
+        return super().__missing__(a)
+
+_res_strict = run_leaf_pipeline(nys=1, mem_factory=_StrictFabricMem, skip_priv_synth=True)
+assert _res_strict["matched"] == 144 and len(_res_strict["emitted"]) == 144
+assert sorted(_res_strict["emitted"]) == sorted(_tr_res["emitted"])
+assert all(_res_strict["mem"].latches[f_] is None for f_ in range(132, 136))
+assert _res_strict["c_fwd"] == cert.fwd_count(24) and cert.bwd_count_min(24) <= _res_strict["c_bwd"] <= cert.bwd_count(24)
+
+# Multi-slice proof-of-independence check: find a real secp256k1 point Y_alt in a DIFFERENT slice s_alt != s_slice
+# sharing the EXACT SAME low 214 bits of b^3 (so it addresses the exact same shared FWD_W0/FWD_W1 rows!),
+# verify 144/144 exact EC leaves with only the 512-B per-G G_FWD_CONST updated for s_alt (reusing _rt_banks),
+# plus negative control verifying mismatched G_FWD_CONST breaks leaf matches:
+_b3_lo0 = pow(Ys[0][0], 3, p) & ((1 << 214) - 1)
+_s_alt = None; _Y_alt = None
+for _cand_s in range(1, 200):
+    if _cand_s == s_slice: continue
+    _b3a = (_cand_s << 214) | _b3_lo0
+    if _b3a >= p: continue
+    _Aya = (_b3a + 7) % p
+    if pow(_Aya, (p - 1) // 2, p) == 1 and pow(_b3a, (p - 1) // 3, p) == 1:
+        _xya = pow(_b3a, CUBE_EXP, p); _yya = pow(_Aya, (p + 1) // 4, p)
+        if pow(_xya, 3, p) == _b3a and pow(_yya, 2, p) == _Aya:
+            _s_alt = _cand_s; _Y_alt = (_xya, _yya); break
+assert _Y_alt is not None and _s_alt != s_slice
+class _SharedFwdMem(DirectHomeMem):
+    def __missing__(self, a):
+        dt = decode_t_addr(a)
+        if dt is not None and dt[0] in (120, 121):
+            fam, sub_off = dt; latch = self.latches[fam]
+            bk = _rt_banks.get((fam, latch))
+            assert bk is not None and a in bk, ('shared_fwd_row_mismatch', fam, hex(latch), hex(a))
+            return bk[a]
+        return super().__missing__(a)
+_res_alt_slice = run_leaf_pipeline(nys=1, mem_factory=_SharedFwdMem, y_subset=[_Y_alt], s_override=_s_alt)
+assert _res_alt_slice["matched"] == 144 and len(_res_alt_slice["emitted"]) == 144
+_res_wrong_slice = run_leaf_pipeline(nys=1, mem_factory=_SharedFwdMem, y_subset=[_Y_alt], s_override=s_slice)
+nc_wrong_slice_const_rejected = (_res_wrong_slice["matched"] == 0)
+assert nc_wrong_slice_const_rejected
+
+# Negative control: missing FWD_W0 (FAM 120) bank word fails strict reader!
+_fwd0_key = next(k_ for k_ in _rt_banks if k_[0] == 120); _fwd0_a = next(iter(_rt_banks[_fwd0_key]))
+_saved_priv = _rt_banks[_fwd0_key].pop(_fwd0_a)
+try: run_leaf_pipeline(nys=1, mem_factory=_StrictFabricMem, skip_priv_synth=True); nc_strict_missing_priv_word = False
+except KeyError as _ke: nc_strict_missing_priv_word = (_ke.args[0][0] == 'missing_word' and _ke.args[0][1] == 120)
+finally: _rt_banks[_fwd0_key][_fwd0_a] = _saved_priv
+assert nc_strict_missing_priv_word
+
+# Negative control: missing SQ_0 bank fails strict reader!
+_sq_k_nc = next(iter(_rt_sq0_banks)); _saved_sq = _rt_sq0_banks.pop(_sq_k_nc)
+try: run_leaf_pipeline(nys=1, mem_factory=_StrictFabricMem, skip_priv_synth=True); nc_strict_missing_sq_bank = False
+except KeyError as _ke: nc_strict_missing_sq_bank = (_ke.args[0][0] == 'missing_sq0')
+finally: _rt_sq0_banks[_sq_k_nc] = _saved_sq
+assert nc_strict_missing_sq_bank
+
+# Negative control: illegal ST64B multi-latch targets rejected!
+nc_st64b_illegal = True
+for _bad_st64, _want_s in (
+    (SQ_T0_BASE + 64, "illegal ST64B SQ"), (SQ_T1_BASE, "illegal ST64B SQ"), (SQ_T2_BASE, "illegal ST64B SQ"),
+    (SQ_T0_BASE + 8, "unaligned ST64B"),
+    (sub_base(1), "illegal ST64B multi-latch FAM"), (sub_base(0) + 64, "illegal ST64B multi-latch FAM"),
+    (sub_base(49), "illegal ST64B multi-latch FAM"), (sub_base(48) + 64, "illegal ST64B multi-latch FAM"),
+    (sub_base(96), "illegal ST64B multi-latch FAM"), (sub_base(120), "illegal ST64B multi-latch FAM"),
+    (T_LATCH_BASE, "illegal ST64B T_LATCH fam"),
+    (T_LATCH_BASE + 8, "unaligned ST64B"), (T_LATCH_END - 8, "unaligned ST64B"),
+    (T_LATCH_END, "out-of-range store"),
+):
+    try: DirectHomeMem({}).st64b(_bad_st64, [1] * 8); nc_st64b_illegal = False
+    except AssertionError as _ae: nc_st64b_illegal &= (_want_s in str(_ae))
+assert nc_st64b_illegal
+res_roundtrip = dict(shared_rows_built=len(_rt_shared), sq0_rows_built=len(_rt_sq0), sq1_rows_built=len(_rt_sq1), sq2_rows_built=len(_rt_sq2),
+                     builders_executed=_rt_counts, leaves_matched=_res_strict["matched"],
+                     omitted_zero_store_rejected=nc_strict_omitted_zero_store,
+                     missing_priv_word_rejected=nc_strict_missing_priv_word,
+                     missing_sq_bank_rejected=nc_strict_missing_sq_bank)
+
+# 4d. Verify 4x-unrolled fwd on n=0..5 and 2x bwd on n=1..4:
+_m_fwd0 = _ZM()
+_c_fwd0 = a64.a64_run(code_leaf, lbl_leaf, "fwd", {"x0": 0, "x3": FWD_ACC_END, "sp": Y_VIEW + 0x200000, "x30": SNT}, _m_fwd0)
+assert _c_fwd0 == cert.fwd_count(0)
+for n_ in (1, 3, 4):
+    r_ = run_leaf_pipeline(nys=n_, y_subset=[Ys[i % len(Ys)] for i in range(n_)])
+    assert r_["c_fwd"] == cert.fwd_count(24 * n_) and cert.bwd_count_min(24 * n_) <= r_["c_bwd"] <= cert.bwd_count(24 * n_) and r_["matched"] == 144 * n_, n_
+_r5 = run_leaf_pipeline(nys=1, y_subset=[Ys[0]]); _m5 = _r5["mem"]
+for _u5 in range(1, 5):
+    for _off in range(0, 2048, 8): _m5[Y_VIEW + 2048 * _u5 + _off] = _m5[Y_VIEW + _off]
+_prod1 = 1
+for _j5 in range(24): _prod1 = (_prod1 * (Ys[0][0] ** 3 - Xs[_j5][0] ** 3)) % p
+_G_LS64_5 = (
+    [(lo, hi) for _, lo, hi in cert.G_MEM_REGIONS]
+    + [(cert.T_AP_LO, cert.T_AP_HI), (0x0100_0000_0000_0000, 0x0800_0000_0000_0000),
+       (0x0d00_0000_0000_0000, 0x1000_0000_0000_0000)],
+    [(lo, hi) for nm, lo, hi in cert.G_MEM_REGIONS if nm in ("EB", "YQ_YVIEW", "G34_CTRL_MMIO")]
+    + [(T_LATCH_BASE, T_LATCH_END)],
+)
+_rf5 = {"x0": 24 * 5, "x1": Y_VIEW + 768, "x3": FWD_ACC_END - 256 * 5, "sp": (34 << 40) + 0x7000000, "x30": SNT, "x24": 1, "x25": 0, "x26": 0, "x27": 0}
+_cf5 = a64.a64_run(code_leaf, lbl_leaf, "fwd", _rf5, _m5, ls64=_G_LS64_5, out_regs=_rf5, limit=20000000)
+_acc5 = sum(_rf5[f"x{24 + i}"] << (64 * i) for i in range(4)) % p
+assert _cf5 == cert.fwd_count(24 * 5) and _acc5 == pow(_prod1, 5, p)
+
+# 4e. Exact shared-T traffic census (2 Ys = 48 incidences) + proof.md table match:
+_ld = res_ok["mem"].lds; _sto = res_ok["mem"].sto
+assert (_ld["Z"], _ld["Z2"], _ld["ZZ2"], _ld["SQ_0"], _ld["SQ_1"], _ld["SQ_2"], _ld["K6_16"], _ld["K6_4"]) == (
+    48 * 6, 48 * 6, 48 * 3, 48 * 1, 48 * 1, 48 * 1, 2 * 56, 2 * 10), _ld
+assert res_ok["mem"].nloads == 48 * cert.T_LOADS_INC, (res_ok["mem"].nloads, 48 * cert.T_LOADS_INC)
+_k6_lds = _ld["K6_16"] + _ld["K6_4"]
+for needle in (
+    f"| `Z` (`Z_0/Z_1`) | {_sto['Z']} | {_ld['Z']} |",
+    f"| `Z2` (`Z2_0/Z2_1`) | {_sto['Z2']} | {_ld['Z2']} |",
+    f"| `ZZ2_W2` (joint `W2`) | 0 | {_ld['ZZ2']} |",
+    f"| `SQ_0`/`SQ_1`/`SQ_2` | {_sto.get('SQ_0', 0)} | {_ld['SQ_0'] + _ld['SQ_1'] + _ld['SQ_2']} |",
+    f"| `K=6` (`K6_16`, `K6_4`) | {_sto.get('T_LATCH_64B', 0)} | {_k6_lds} |",
+    f"| all | {sum(_sto.values())} | {sum(_ld.values())} |",
+):
+    assert needle in proof_txt, f"Missing {needle} in proof.md"
+
+# 4f. Exhaustive bottom-up DAG induction over all 4^144 CFG paths of BOTH fused bwd halves (E24A and E24B) in code_leaf:
+_bs0 = lbl_leaf["bwd"][0]; _br2 = lbl_leaf["bwd_r2"][0]; _br1 = lbl_leaf["bwd_r1"][0]
+_be0 = next(i for i in range(_bs0, len(code_leaf)) if code_leaf[i][0] == "ret") + 1
+_bdsb = next(i for i in range(_br1, _be0) if code_leaf[i][0] == "dsb")
+assert (_br2 - _bs0) == 23 and (_be0 - _bdsb) == 10 and code_leaf[_br2 - 1] == ("sub", ["sp", "sp", "#2048"])
+_blmap = {k: v[0] for k, v in lbl_leaf.items() if len(v) == 1}
+_bl9s = sorted(lbl_leaf.get("9", []))
+def _bwd_dag(lo_, hi_):
+    dp_ = {hi_: (0, ())}
+    for pc_ in range(hi_ - 1, lo_ - 1, -1):
+        op_, args_ = code_leaf[pc_]
+        if op_ == "b":
+            if args_[0].startswith("fs_bor_"):
+                dp_[pc_] = None
+            else:
+                tgt_ = _blmap[args_[0]]; assert pc_ < tgt_ <= hi_
+                b_, ds_ = dp_[tgt_]; dp_[pc_] = (b_ + 1, ds_)
+        elif op_ in ("b.hs", "b.lo"):
+            tgt_ = _blmap[args_[0]] if args_[0] in _blmap else next(v for v in _bl9s if v > pc_)
+            assert pc_ < tgt_ <= hi_
+            b_, ds_ = dp_[tgt_]; dp_[pc_] = (b_ + 1, ds_)
+        elif (op_ == "cbnz" and args_[0] == "x16") or (op_ == "b.ne" and args_[0] == "1b"):
+            b_, ds_ = dp_[pc_ + 1]; dp_[pc_] = (b_ + 1, ds_)
+        elif op_ == "cbhi":
+            tgt_ = _blmap[args_[2]]; assert pc_ < tgt_ <= hi_
+            bf_, df_ = dp_[pc_ + 1]; bt_, dt_ = dp_[tgt_]
+            assert df_ == dt_, f"cross-leaf interaction at cbhi PC {pc_}"
+            dp_[pc_] = (bf_ + 1, ((0, bt_ - bf_),) + df_)
+        elif op_ == "cbhs":
+            tgt_ = _blmap[args_[2]]; assert pc_ < tgt_ <= hi_
+            bf_, df_ = dp_[pc_ + 1]; bt_, dt_ = dp_[tgt_]
+            assert df_[1:] == dt_[1:], f"cross-leaf interaction at cbhs PC {pc_}"
+            d0_, d2a_ = df_[0]; d1_, d2b_ = dt_[0]; c0_ = bf_ + 1 + d0_
+            dp_[pc_] = (c0_, ((0, (bt_ + 1 + d1_) - c0_, (bf_ + 1 + d2a_) - c0_, (bt_ + 1 + d2b_) - c0_),) + df_[1:])
+        else:
+            b_, ds_ = dp_[pc_ + 1]; dp_[pc_] = (b_ + 1, ds_)
+    return dp_[lo_]
+_ba, _dsa = _bwd_dag(_br2, _br1)
+_bb, _dsb = _bwd_dag(_br1, _bdsb)
+assert 1 + _ba + _bb == cert.BWD_BASE_2Y == 34293 and _bb == cert.BWD_REM[1] == 17147
+for _ds in (_dsa, _dsb):
+    assert len(_ds) == 144 and _ds.count((0, 1, 1, 1)) == 104 and _ds.count((0, 1, 0, 0)) == 16 and _ds.count((0, 0, 0, 0)) == 24
+assert Fr(104 * 2 + 16 * 1, 144 * 3) == Fr(14, 27)
+# Verify every W7b cold fs_bor_* block has exact shape (+3 borrow / +7 SD fixup, matching FIX_EXTRA["FS"]=7 and P_FS_BORROW=(4/3)*P_A_SMALL_HI):
+_fs_bor_lbls = sorted(k for k in _blmap if k.startswith("fs_bor_"))
+assert len(_fs_bor_lbls) == 16
+for _fb in _fs_bor_lbls:
+    _ok = "fs_ok_" + _fb[7:]; _p = _blmap[_fb]
+    assert code_leaf[_p:_p + 9] == [
+        ("subs", ["x22", "x22", "x4"]), ("b.hs", [_ok]),
+        ("sbcs", ["x23", "x23", "xzr"]), ("sbcs", ["x24", "x24", "xzr"]), ("sbc", ["x25", "x25", "xzr"]),
+        ("mov", ["x18", "#0x7000000"]), ("movk", ["x18", "#0x2200", "lsl #32"]), ("stadd", ["x4", "[x18]"]),
+        ("b", [_ok]),
+    ], (code_leaf[_p:_p + 9], _fb)
+res_keys_cfg = dict(prologue_even=21, prologue_odd=22, epilogue=10, e24a_base=_ba, e24b_base=_bb,
+                    loop_2y_base=cert.BWD_BASE_2Y, delta23_leaves=104, delta13_leaves=16, delta0_leaves=24,
+                    exact_pj_base="14/27", exact_linear_exp="103327/144", fs_bor_blocks_verified=16, paths_proved="2 x 4^144")
