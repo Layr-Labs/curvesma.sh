@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: flat64-cohort-v11 (zero-heuristic flat 64-bit grid72 cohort-pipelined 6-window LDEC with distributed barriers, strided-lane Y-chain schedule, 8-topology Sidon proof, and Theorem 1 pairing)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, order r) and fresh independent algorithm coins, the classical cold attack flat64-cohort-v11 in proof.md and machine.md runs on standard flat 64-bit grid72 (N=2^72 scalar ARMv8.7-A +ls64+lse+rng nodes with 256B DC ZVA, idealized always-available uniform 64-bit random-word mrs Xd, rndr oracle matching classical-group-work-v2.json, local-port transition-only ARMv8 WFE wakeups with zero external barrier hardware, private flat 64-bit RAM <= 2^63.844021 B < 2^64 B per node including 18,176 B bounded 1-packet hardware FIFOs across 5 physically separate channels PORT_COL/PORT_ROW/PORT_YPIPE/PORT_BAR_COL/PORT_BAR_ROW supporting both FEAT_LS64 and sequential 8-word scalar FIFO subaccess, zero custom bridge or remote atomics), succeeds with provable probability at least 0.39 (p_gate * lo_run >= 0.39 with exact 6-insn constant-time gate p_gate = K_gate/2^128 and lo_run >= 0.999978129624565), and has total expected classical work at most 2^124.649403729955097 target-group-operation equivalents (exact reduced rational 124649403729955097/1000000000000000, C=1,000 scalar AArch64 insts/unit, zero heuristics, zero Weil character sums, branchless strictly canonical [0,p) gfp_mul_p256/gfp_sqr_p256 and entry-canonicalized gfp_inv_p256 plus internal Montgomery-to-standard yY conversion in yprep_p256, exact Theorem 1 Montgomery sign-pairing S(a,b)+S(p-a,b) in {p,2p} < 2R, exact ychain_batch_p256 5B-3 mul / 6B sub / B sqr / 1 inv accounting plus explicit single-segment 11-round binary-doubling strided-lane Y-chain schedule [seg_init_wc = 5,595,441 insts, 393,344 B = 384 KiB + 128 B workspace in SCRATCH_CODE, zero cross-segment interleaving], pairwise-independent Phase-0 chains with 2,048-chain batching, 64B-record routing, bin-ID-only z[183:58] radix sort, strictly linear exact-size-2 local-swap scan on z[57:0] [delta_p0_bin3 <= 3.71e-17], P0_TAKE-bounded 2D binary-tree collect, and charged 100% deterministic 2-pass radix-sort Sidon filter with complete unconditional pre-selection derivation across all 8 (m,k) topologies and masked 2nd-moment E[N_tilde_bad_C^2] <= 72.000002 eliminating all partial-chain overlaps, exact |E_good|-8 conditional law, complete rank-1/rank-2 2x2 determinant proof of Lemma 3 for same-step-pair collisions, direct R/2^192Z real-value deterministic [-21,+9] LDEC error envelope and expanded-cell preimage bounds covering 100% of approximate LDEC records including E_bad, strictly segment-local L_SEG=512*B_Y batching and (f,sigma_1)-conditioned Efron-Stein stopping-time conditional probing proof with zero-batch guards, assembled 5-level deadlock-free bounded-FIFO schedulers and distributed binary-tree quiescence/global-stop barrier kernels [bar_drain_tx_p256, bar_send_p256, bar_recv_p256, bar_tree_pass_p256, bar_quiesce_axis_p256; 3,168 insts/node/group] with exact deterministic Packet-Event Charging on every poll and WFE instruction, assembled count-aware end-of-group partial drain kernels with zero stale-tail retransmission, global zero-batch exclusion delta_zero_batch, bounded modular rejection T_REJ=16, strict finite every-run worst case <= 2^132.448210 units). Peak cluster memory is 78,185,280,214,133,441,601,999,525,702,990,970,224,640 bytes (<= 2^135.844021 B); preprocessing (Phase-0 mining, bin-only sort + local-swap linear scan, bounded collect, deterministic Sidon filter, 14 EiB DC ZVA zeroing, and 6-window table construction) is <= 2^119.748375 target-group-operation equivalents and is included in total work; nonuniform advice is 0 bytes (2^0 B). Exact no-LS64 sensitivity (with explicitly specified and simulated sequential 8-word scalar FIFO subaccess protocol on +0x40..+0x78 / +0xC0..+0xF8 and Phase-0 radix sort) is 124.852473843718690 (+84.32 insts/inc). This is an analytical classical complexity bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "124649403729955097",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "bwd_emit_p256.s",
+        "route_home_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-flat64-cohort-v11",
+      "source": "experiment.py",
+      "purpose": "Independently verify exact pure-Fraction certificate reproduction, assembly encoding audit (3,572 insns), strict [0,p) canonicalization of gfp_mul_p256/gfp_sqr_p256/gfp_inv_p256/yprep_p256 on adversarial boundary inputs including p-2^128 (sigma_neg=1) and lazy [p,2^256) operands, exact ychain_batch_p256(B) formula and per-lane slope plus live binary-doubling strided-lane segment expansion and consecutive batch production via assembled ychain_batch_p256, yprep_p256 internal yY conversion and table-builder bounds, concurrent multi-node MeshClusterSim execution over strict 1-packet bounded hardware FIFOs (18,176 B/node) with ZERO host-side quiescence shortcuts verifying: (a) 1x3 cohort Y-pipeline with simultaneous Hop-1/Hop-2 preemption and distributed quiescence, (b) full 2x2 all-to-all saturated 1-packet FIFO deadlock-freedom stress test running the complete assembled distributed quiescence protocol (Sub-barrier 1 bar_quiesce_axis(0,col) -> Sub-phase 1 drain_tx_col_sched -> Sub-barrier 2A bar_quiesce_axis(1,col) -> Sub-barrier 2B bar_quiesce_axis(2,row) -> Sub-phase 2 drain_tx_row_sched -> Sub-barrier 3A bar_quiesce_axis(3,row) -> Sub-barrier 3B 2D global-stop bar_tree_pass(4,row)+bar_tree_pass(4,col)) across multiple scheduling quantums with poisoned stale tails, exact collision recovery, and WFE_count <= TX+RX wakeup-bound verification across all 5 ports, (c) explicit no-LS64 sequential 4-stp/4-ldp scalar FIFO subaccess protocol on all 5 port types plus out-of-order rejection negative control, (d) heavy-bin-safe strictly linear exact-size-2 Phase-0 scan after bin-ID-only sort with local compare-and-swap on z[57:0] (testing ascending, descending, equal-x, same-chain, and adversarial 500-rec heavy bin), (e) deterministic 2-pass Sidon filter across all 8 topologies (incl. 3a_u == -a_v), (f) Lemma 3 Rank-1 (0 solns) and Rank-2 (exact 2/r^2 solns) brute-force verification on Z_67, (g) segment-local L_SEG=512*B_Y batching invariance, (h) 2-slot linear-probing order-invariance and monotonicity, (i) expanded-cell containment on P-256 E_bad boundary records, (j) zero-synthesis end-to-end 2-hop P-256 wiring for sigma_1=+-1, 14 EiB umulh wrap-around and PROBE_CAP=128 truncation, constant-time 6-step gate_p256, exact R/2^192Z [-21,+9] LDEC envelope, exact Theorem 1 pairing (m(a,b)+m(p-a,b) in {R-b,2R-b} and S(a,b)+S(p-a,b) in {p,2p}), RCB Alg 4/6 formulas, small-curve E/F_2003 trials, and 7 negative controls. Finite kernel and mathematical-property verification only; production success and work bounds are established analytically by proof.md and ledger.py.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261202,
+          "small_trials": 6
+        }
+      ]
+    }
+  ]
+}
