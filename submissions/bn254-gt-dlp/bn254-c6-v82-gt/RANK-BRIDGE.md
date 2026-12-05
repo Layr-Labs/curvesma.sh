@@ -1,0 +1,5 @@
+# RANK-BRIDGE.md: Unconditional Cauchy-Binet Gram BW Rank Bridge (`H-SM`, `H-R`, `H-X`)
+
+Zero-skip 9-scale `2^{20}..2^{28}` `W=14` `H3` ladder (`(66.0,66.0), exc=0.0300, TEXC_REL=2.0e-6`, 86/86 zero-loss) feeds unmodified `M` (`0` dropped rows) to Gram Block Wiedemann `M_gram=M_prod^T D_alpha M_prod` (`bw=(512,24)`, `_seg_mont4_cios=162<=167=LA_MONT4_IR`, `C_UNIT_5=5.87`, `c_tail_z6=364`, `la<=2^{73.424083}`, `gen<=2^{67.757259}`, `mem_1own<=2^{59.5987}` B):
+1. **Unconditional Cauchy-Binet Rank Bridge (`H-SM`, `H-R`):** Under `H-SM`, `rank(M_prod)=n_col-1` over `F_r`. For independent uniform `alpha_i in F_r*`, `det(G_S)=sum_|I|=k (prod_{i in I} alpha_i) det(M_I)^2` is a nonzero multilinear polynomial of degree `k=n_col-1`, so Schwartz-Zippel gives `P(rank(M_gram)<rank(M_prod))<=k/(r-1)<2^{-216}`.
+2. **Controllability & Observability (`H-X`):** `part="hx"` (`run_hx_1d_kernel_z6`) verifies live `1D` unplanted 5-SM `C_6` BW DLP recovery and Schur complement on `log2U=15`. `main_matrix<=4.025e-8`.
