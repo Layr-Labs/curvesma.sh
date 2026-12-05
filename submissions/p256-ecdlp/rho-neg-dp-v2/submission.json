@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: negation-map K=2048-adding distinguished-point Pollard's rho, gated, with the per-operation instruction cost reproduced in-submission on a baseline ARMv8-A single-carry-flag machine (rho-neg-dp-v2)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and Q=[x]P on the fixed standard NIST P-256 (secp256r1) generator P, a negation-map K=2048-adding distinguished-point Pollard's rho (van Oorschot-Wiener, B continuous chains sharing a 2-universal DP table, early stopping, conservative fruitless-2-cycle detection-and-doubling escape) with a Las Vegas 64-bit run gate has expected total computation E[W_total] = 2^126.766 < 2^(634/5) = 2^126.8 target-group-operation equivalents (C=1,000 scalar AArch64 instructions per unit), charging the gate on every run (closed gates are failures), preprocessing, hot loops, negation canonicalization, fruitless-cycle escape, online DP probes/recoveries, exceptional additions, verification and output. The per-operation cost is REPRODUCED in this submission (experiment.py), not cited: a correctness-validated 4-limb CIOS Montgomery multiply with mu=1 on the cost model's baseline ARMv8-A scalar machine (single carry flag, no MULX/ADX dual-carry) is 186 instructions (500/500 products correct), so a batched incomplete affine addition (6M convention, S=M, A=0) is 1116 instructions = 1.116 units and the per-step charge is 1156 instructions = 1.156 units. The negation map is an EXACT 2-fold space reduction, |E/+-1|=(r+1)/2 (verified exactly on a small curve), giving ideal first-collision time sqrt(pi*(r+1)/4); a conservative 1/16 fruitless-cycle overhead is added, so E[steps] <= (17/16)*sqrt(pi*(r+1)/4) = 2^127.913. Opened-run expected is below 2^128.123 units and the deterministic per-run worst case below 2^129.8 units. Peak memory <= 2^40 bytes; advice 0 bytes; preprocessing <= 2^20 units, included. Under the two disclosed heuristics (H1 Teske K=2048 random-mapping; H2 fruitless-2-cycle rate ~1/(2K) with doubling escape), overall success is at least pi_gate*(1 - e^-8 - 2^-20) = 0.390592847*0.99966358 = 0.39046 > 0.39 over uniform challenges and fresh coins; the sqrt(2) space reduction itself is exact, not heuristic. This is a classical cold analytic bound with no uncharged advice or quantum steps; it is NOT a break of P-256, and by design does NOT beat the lower-scoring entries on this track: on the stated single-carry-flag machine a faithful P-256 addition costs 1116 instructions, not the ~737 those entries assume, so the honest floor here is ~2^126.8, above them. proof.md section 7 shows the sub-128 grid-linlabel line (~321 instr/addition) is an unsupported per-op undercharge and that even rho1024-dp-gated-v3's ~123/mul is optimistic here. The generic sqrt(r) lower bound stands; this confirms P-256's ~128-bit security.",
+      "score": { "numerator": "634", "denominator": "5" },
+      "evidence": [ "proof.md", "experiment.py" ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-rho-neg-dp-v2-verify",
+      "source": "experiment.py",
+      "purpose": "Stdlib-only; reads a JSON config on stdin, prints one JSON result with all_checks. (A) checks production p,r,a=-3,mu=1; (B) reproduces the per-op cost: a correctness-validated 4-limb CIOS Montgomery multiply (mu=1) on a baseline ARMv8-A single-carry-flag model, tallying fp_mul=186 (500/500 products correct); (C) runs the negation-map DP rho (B continuous chains) through the gate over ALL attempts (gate-closed and capped failures counted), recovers logs with zero wrong recoveries, verifies |E/+-1|=(n+1)/2 exactly, and recomputes the exact rational ledger asserting E[W_total]<2^(634/5), constants rounded outward. Small-curve numbers are evidence at their scope only.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+          "instances": { "type": "integer", "minimum": 50, "maximum": 400 },
+          "small_K": { "type": "integer", "minimum": 8, "maximum": 128 }
+        },
+        "required": [ "seed", "instances", "small_K" ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [ { "seed": 20261205, "instances": 240, "small_K": 32 } ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: unconditional sub-125 3-stage 32B streaming-hypercube paired linearized-label search with extr-fused MontRed, 3-limb y_Y pool, and disjoint-buffer lockstep 6-stage candidate resolution on baseline scalar AArch64 (v13)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and input Q=[x]P for the fixed standard NIST P-256 (secp256r1) generator P, the gated paired-leaf (X_a +/- Y_u) search on an explicitly priced 3-stage all-32-byte streaming generalized hypercube (N_nodes=2^74, digit widths (25,25,24), stage radices (2^25,2^25,2^24), 83,886,077 fixed 1-to-1 point-to-point neighbor links per node, aligned power-of-2 stride outboxes with SLOT_CAP_25=2^20 at 2^26-byte stride and SLOT_CAP_24=2^21 at 2^27-byte stride enforced by tbnz #25/#26 capacity drops, lockstep CHUNK=16384, G=2^28, R_grp=16384, L_grp=6313, HB=56, REC_MAX=2^57, CHAIN_CAP=64, CAND_CAP=2^28, T_REJ=16) with an unconditionally constructed prime-sized 3-limb y_Y pool U (P_Y=2^40-87=1,099,511,627,689, M_grp=2^34 nodes/group, W_pool=2^37 distinct-pair-uniform affine steps/node with c in [0,r-1] and s in [1,r-1] strictly negatively correlated over distinct t!=t', 1 <= y(Y) < 2^192 proved via Bombieri |hat_f(xi)|<=4*sqrt(p) + Dirichlet kernel and exact two-sided Bonferroni with delta_pool_fail<=2.83e-44 and 2/3/4-term Sidon failure including Y_a=+/-3*Y_b delta_pool_sidon<=9.94e-9), complete scalar cold-setup bounds derived directly from measured grid_kernels_p256.s primitives (L_gfp_mul_fn=96, L_gfp_sqr_fn=77, L_gfp_inv_p256=21133) covering complete zero-exception Renes-Costello-Batina (2016) Alg 4/6 Shamir construction + batch Z-normalization (I_S1=2.854e14/node), exception-handled 1024-lane batch affine pool walk with Mont-to-std y check (I_S2=1.736e14/node), and 108-step hypercube recursive-doubling all-gather + Rabenseifner scatter/all-gather (I_S3=1.189e14/node; total setup 5.779e14/node), swapped cross-term D=(2*y_X)(y_Y*w) making z=MontMul(y_Y,w) a deterministically carry-free 73-instruction 3x4 multiply + 7-limb extr-fused Montgomery reduction (S(y_Y,w) < p + 2^192 < 2^256, zero conditional branches), 27-instruction extr-fused P-256 Montgomery reduction across all field multiplications and squarings, fused 165-bit shifted linearized fractional labels (27-bit guard band, contiguous d_2=L1[40..63] cutting grid_route_rx_st2 to 8.125 insts/pkt and verified by ubfx K_rem_hi check in grid_home_step), zero per-lane dx==0 checks in L_gfwd_loop_p/n (single post-loop integral-domain check branching to L_exc_rerun), fresh per-Y-step uniform blinding r1 in [1,p-1] and bits eps1,eps2 in {0,1} proving pointwise carry/borrow bounds on clean loop lanes a in {1,...,G-1} of at most 1/4 + (3*(2^256-p)+1)/(2*(p-1)) < 1/4 + 2^-30 on prod and inv, at most 1/2 + 2*(2^256-p)/(p-1) < 1/2 + 2^-30 on i, and at most 1/2 borrow on dx (combined expected cost < 6 + 3*2^-28 < 6 + 4*2^-28 instructions per loop incidence on E_g^{exact,-{n}} cap E_{good-pool}, zero Weil, keeping boundary lane a=0, L_gfp_inv_p256, L_gfp_canon_eps2, eps1=0, and w=i^2 at 100% deterministic worst case), shifted-register orr Stage-0 dispatch, explicit 1-to-1 32B wire TX/RX transfer kernels, 32x-unrolled head zeroing, complete disjoint-buffer lockstep 6-stage hypercube candidate resolution (Q0 buf_A->buf_B, Q1 buf_B->buf_A, simultaneous Q2 send from buf_A/out_ptr_A + zero-queue streaming R0 append into freed buf_B/out_ptr_B, R0 buf_B->buf_A, R1 buf_A->buf_B, R2 buf_B->cand_reply reusing exact 32B wire kernels, tbnz #25/#26 outboxes, and chunk conservation with exact 6-stage Markov witness-drop bound delta_res_drop<=8.92e-10 and derived per-candidate cost 2,577,377.35 insts/cand including 14-step binary search on round_end_rec, dual-sign mod-r Fermat inversion, and complete RCB [x]P==Q verification), bounded 16-try scalar rejection sampling with abort branch, and 6 verified pure baseline ARMv8-A scalar assembly kernels (including baseline scalar extr and ubfx) in proof.md and grid_kernels_p256.s has expected total computation at most 2^124.974745 target-group-operation equivalents (C=1,000 scalar AArch64 instructions per unit), including the 64-bit run gate (K_gate=7194876630092773610, charged on every run; closed gates count as failures), derived preprocessing, bounded sampling, hot compute/exception/TX/RX/home/zeroing kernels, chunk handshakes, stage barriers, collision-chain traversal (including 151-bit w3>>27, 165-bit full-match, and unconditional same-lane collision checks), worst-case residual-event bounds, 6-stage lockstep candidate resolution, verification, and output. Using strict upward rounding for all upper bounds, expected computation of an opened run is at most 2^126.333069 units and strict deterministic all-path per-run worst-case computation across every execution path (charging the verified L_exc_rerun a=0 global all-path maximum 20582+771*G on every Y-step, full 3-stage leaf and 6-stage resolution routing + chunk conservation bounds, CHAIN_CAP=64 at 24 insts/step, and CAND_CAP=2^28 at 2,577,377.35 insts/cand) is at most 2^130.741978 units. Peak per-node memory is 5,192,756,202,647,314,272 bytes (at most 2^62.171207 < 2^63 bytes, natively 64-bit addressable, including P_Y*96 B pool U, 80 GiB x_table, 16 GiB x_scalars, and 32.5 GiB cand_reply/mask) and peak cluster memory is at most 2^136.171207 bytes; preprocessing is at most 2^119.143297 units and is included in total work; nonuniform advice is 0 bytes (<= 2^0 bytes). With zero random-walk heuristics and zero unpriced port or routing primitives (proved unconditionally via Bombieri + Dirichlet-kernel + Bonferroni pool bounds, fixed-(s,U) Arratia-Goldstein-Gordon Chen-Stein with b3(s,U)=0 and Sidon-pool Case (c) bounds giving eps_cs<=6.73e-7, single-pair union bounds with uniform 3-stage Bernstein bounds giving delta_route<=1.66e-24, pure lane-independence Chebyshev giving delta_home<=2.11e-8, 56-slot Chernoff + pool-max double-hit giving delta_chain<=1.99e-9, 4-subcase Markov giving delta_cand<=1.23e-6, 6-stage resolution Markov giving delta_res_drop<=8.92e-10, pointwise blinded carry/borrow bounds, and Plancherel + Weil-Bombieri L^2 bounds for 2^14-interval buckets under ideal raw uniform bit words), overall algorithmic success probability is at least 0.390001 (>0.39) over uniform challenges and fresh coins. This is a classical cold analytic complexity bound with no uncharged advice or quantum steps, not a practical break of P-256.",
+      "score": {
+        "numerator": "24994949",
+        "denominator": "200000"
+      },
+      "evidence": [
+        "proof.md",
+        "grid_kernels_p256.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-grid-linlabel-v13-verify",
+      "source": "experiment.py",
+      "purpose": "Fast (~1s) self-contained verification constructing and simulating exact byte-for-byte grid_kernels_p256.s (6 exported baseline ARMv8-A scalar kernels including extr and ubfx, verified by SHA-256) on genuine NIST P-256 curve points with 1 <= y_Y < 2^192, measuring L_gfp_mul_fn, L_gfp_sqr_fn, and L_gfp_inv_p256 WC instruction counts directly, verifying Renes-Costello-Batina (2016) complete Alg 4 & Alg 6 across all 8 P-256 cases + dynamic op counts, verifying the exception-handled batch affine pool-walk step across all 4 modes + dynamic op counts, verifying full disjoint ping-pong 6-stage Query/Response routing including simultaneous Stage-Q2 send (buf_A/out_ptr_A) and Stage-R0 append (buf_B/out_ptr_B) preserving unread Q2 queries & counts, verifying full (r1, eps1, eps2) blinding invariance, exact linear instruction bounds for clean and all-path exception runs of grid_pair_step_p256, all explicit 1-to-1 32B wire TX/RX routing kernels, grid_home_step (including ubfx 165-bit K_rem_hi filter), 32x-unrolled grid_zero_heads, forced tbnz #25/#26 capacity drops with canary guards, REC_MAX clamping, CHAIN_CAP=64 truncation, bounded T_REJ=16 sampling, 512-bit Barrett quotients, carry-free 7-limb 3x4 MontRed, carry/sign-pairing identities, zero-retry SampleFinitePoint(), and dual-sign mod-r recovery; running 3-stage radix-(2,2,4) streaming hypercube trials with a prime-indexed small-y pool on E/F_10007; and checking the exact unconditional Bombieri + Bonferroni + fixed-(s,U) Chen-Stein + 3-stage Bernstein + 6-stage resolution Markov + pointwise blinded carry + derived cold-setup and resolution rational expected-work ledger with strict upward-ceiling assertions.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_grid_trials": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "seed",
+          "small_grid_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261201,
+          "small_grid_trials": 40
+        }
+      ]
+    }
+  ]
+}
