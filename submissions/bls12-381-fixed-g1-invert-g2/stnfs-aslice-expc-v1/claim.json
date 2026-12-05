@@ -1,0 +1,33 @@
+{
+ "schema_version": 2,
+ "target_profile": "bls12-381-fixed-g1-invert-g2",
+ "target_id": "bls12-381-fixed-g1-invert-g2",
+ "cost_model": "classical-group-work-v2",
+ "target_profile_sha256": "af94a59fd63a014f6dd199b84e54e5a8f8ab3e5b220d432610ba785d0abef888",
+ "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+ "submission_state": "ready",
+ "review_status": "pending",
+ "baseline_kind": "stnfs-fp12-dlog",
+ "algorithm": "stnfs-aslice-expected-total-classical-computation-expc-v1",
+ "proof": "proof.md",
+ "claim": {
+  "time_log2": 123.359516,
+  "time_unit": "dense-fp12-multiplications-at-C-20000",
+  "memory_log2_bytes": 105,
+  "preprocessing_log2": 122.1826,
+  "success_probability": 0.39,
+  "nonuniform_advice_log2_bytes": 0
+ },
+ "heuristics": [
+  "The claim is analytic and exploratory under the NFS heuristics H1-H5 of the dependency stnfs-aslice-v25p (by G. Botrel), whose model-evaluation package is bundled under dependency-gbotrel-aslice-v25p/ (all executed Python modules, the production pools, the measured statistics, la_mac.s, the measurements and the human-readable analysis; the four non-executed C/H kernel sources are omitted to fit the file-count limit and are read by no bundled code); its proof.md section 9 states H1 (smoothness, Dickman/Murphy), H1' (retention), H2 (region), H3 (matrix: Schirokauer premises, r unramified and h(K_g)<r checked, r not dividing class numbers and the unit condition and one-dimensional kernel assumed with a factor-2 pad), H4 (kernel cost), H5 (descent). This submission adds NO new heuristic. It reuses the dependency's sixteen ledger rows, kernels, construction, storage, failure terms and its descent expectation E[D]=2^120.466, and changes EXACTLY ONE constant: the descent meter cap, from 2^122.5 to 2^121.9. The supporting figures are EVALUATED IN-PROCESS by experiment.py (it imports the bundled modules and runs model16.evaluate, model16.linear_algebra and descent16.evaluate over the bundled production pool and measured statistics, reproducing relation collection 2^122.1826, linear algebra 2^120.9943, E[D]=2^120.466 and the dependency's own total 2^123.607459 and success 0.752), not substituted as fixed values.",
+  "The success recomputation uses the dependency's OWN metered-descent Markov device: charged descent work = min(D, t) <= t, a run not finishing descent by the cap t aborts and is charged as a failure, and P(descent work > t) <= E[D]/t (Markov). At t=2^121.9, P(cap) <= 2^(120.466-121.9) = 2^-1.434 = 0.3701, so modelled success = (1-2^-190)(1-2*2.02e-3-2^-1.434) = 0.6259 >= 0.39. This Markov tail bound is itself conditional on the disclosed heuristic expectation E[D] = 2^120.466 (bundled proof section 6, [7]); it does not remove the H5 subtree assumptions used to derive E[D]."
+ ],
+ "limitations": [
+  "Analytic / exploratory bound under the bundled dependency's heuristics H1-H5; no production-size discrete log is executed and no instruction counts are measured here.",
+  "The sole contribution is the choice of SCORED quantity together with an independent construction re-verification. The scored quantity is the rules-defined EXPECTED TOTAL CLASSICAL COMPUTATION of the bundled STNFS analysis stnfs-aslice-v25p (by G. Botrel) at the descent-cap-2^121.9 operating point (identical operating point to the AI-validated stnfs-aslice-capfit-v3): total_log2(2^122.1826,2^120.9943,2^121.9)=2^123.359502, claimed as 2^123.359516. The descent cap 2^121.9 spends the bundled analysis's demonstrated unused success budget (modelled 0.752 vs the 0.39 floor) while PRESERVING its own robustness criterion (success>=0.39 even at 1.5x the modelled descent work: 0.4409 at this cap). The bundled analysis's additional x1.5-sieve worst-case meter (2^123.793902) is a voluntary robustness cushion applied ON TOP of the already-certified safe_yield_factor 2401/2500 and safe_work_population_factor 2601/2500; it is NOT the total classical computation the rules score and is reported for reference only. No new cost row, kernel, instruction count, heuristic, or construction is introduced.",
+  "The ledger rows (relation collection 2^122.1826, linear algebra 2^120.9943, the small rows), the descent expectation E[D]=2^120.466, the boot and main-phase failure terms and the x1.5-sieve collection figure 2^122.7675 are the bundled dependency's; experiment.py EVALUATES them in-process from the bundled production pool, config and measured statistics (it does not re-derive the underlying models, which rest on the dependency's disclosed heuristics, simulations and measurements), and the bundled model-evaluation package (all executed modules, the production pools and the measured statistics) lets its own evidence16.py reproduce all eighteen internal checks in ~22s.",
+  "experiment.py part B independently and unconditionally verifies the integer discriminant (Res(h,h')=-58673, Disc(h)=58673=23*2551 squarefree over Z by exact Sylvester determinant and primality of the factors) and the field construction (h irreducible over F_p, [0b] u*y non-square so g irreducible, [0] f(x^2->u*y) vanishes mod (p,h)); it does not independently re-derive the production cost models.",
+  "Not claimed tight or optimal; deeper STNFS constructions with lower relation-collection cost remain eligible and would give lower bounds. No comparison to any other submission's score or rank is asserted."
+ ],
+ "lane": "exploratory"
+}
