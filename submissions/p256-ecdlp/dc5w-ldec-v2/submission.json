@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: decoupled compute/storage 5-window LDEC (dc5w-ldec-v2)",
+  "claims": [
+    {
+      "statement": "For uniform full-production NIST P-256 Q=[x]P (x in 0..r-1, Q=infinity -> x=0), the classical cold-attack decoupled compute/storage 5-window LDEC algorithm in proof.md recovers x with probability at least 0.39 using expected total computation at most 2^(12457/100) = 2^124.57 target-group-operation equivalents (C=1,000 scalar ARMv8.7-A instructions per unit, zero SIMD/NEON/SVE, zero nonuniform advice, zero multi-target amortization). Preprocessing (Phase-0 mining of M_mine=2^111 points + 32 TiB/storage-node temporary mining-HT zeroing + deterministic Sidon check, 5-window table build on N_c=2^60 compute nodes, and 8.0 EiB DC ZVA zeroing on N_s=2^73 storage nodes, <= 2^119.08 units) is charged 100% in total work. Every node stays strictly within flat 64-bit RAM (< 2^64 B: compute <= 2^63.8581 B including 1 PiB true-random segment log, storage <= 2^63.000001 B; cluster peak <= 2^136.001 B). Strict deterministic all-path worst case is <= 2^139.43 units (R_max=2^18-1, PROBE_CAP=32,768, CAND_CAP_NODE=64), and exact no-LS64/no-DC-ZVA sensitivity is <= 2^124.84 units. This is an analytical complexity bound under the disclosed ARMv8.7-A (+ls64+lse+rng) and 2D-grid FIFO premises, not a practical break of NIST P-256.",
+      "score": {
+        "numerator": "12457",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "field_ldec_p256.s",
+        "route_home_p256.s",
+        "a64_sim.py",
+        "ledger.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "dc5w-ldec-v2-kernels-routing-and-ledger",
+      "source": "experiment.py",
+      "purpose": "Verify bit-exact lazy [0, 2^256) P-256 Montgomery arithmetic, 255S+12M inversion, unrolled paired batch-inv and table-build kernels, exact 1,929-insn 8-inc 5-window LDEC error envelope [-9,+19] and 68-bit src_step packing on real P-256 points, end-to-end 2-hop FIFO routing, twin collision and key recovery, negative controls (incl. PROBE_CAP), small-group disjoint-family diagnostic, and exact pure-Fraction rational score <= 12457/100.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 128
+          }
+        },
+        "required": [
+          "seed",
+          "trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261206,
+          "trials": 32
+        }
+      ]
+    }
+  ]
+}
