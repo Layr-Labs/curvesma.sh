@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp: cheon-glv6-v1 (zero-heuristic flat 64-bit 6-fold GLV Cheon BSGS with unsigned 5-window comb, 3-wise Vandermonde lockstep routing, and 20-step dyadic Pohlig-Hellman lift)",
+  "claims": [
+    {
+      "statement": "For any auxiliary powers-sequence length 1 <= n < r on the protected BLS12-381 G1 target (curve y^2 = x^3 + 4 over F_p, subgroup G_1 = <P_0> of 255-bit prime order r = u^4 - u^2 + 1 with 2^32 * 3 | (r - 1)), uniform secret s in {1, ..., r - 1}, public powers A_i = [s^i mod r]P_0 (1 <= i <= n), target T = [s]P_0 = A_1, and fresh independent algorithm coins, the classical cold attack cheon-glv6-v1 in proof.md and machine.md selects dyadic divisor d(n) = 2^{min(31, floor(log2 n))} <= n (reading and validating only the k(n) + 1 dyadic points A_{2^0}, ..., A_{2^{k(n)}}), runs on a flat 64-bit 2D mesh of N_nodes(n) = SIDE(n)^2 scalar AArch64 processors (N_nodes = 2^64 with private RAM <= 2^62.377608 B < 2^64 B per node at the scoring value n = 2^20 = 1,048,576), succeeds with provable unconditional probability at least 0.399357209 >= 0.39 (zero heuristics: exact (6*d)-to-1 quotient on F_r^*, proven zero-exception unsigned 51-bit comb Lemma 2, exact 3x3 Vandermonde 3-wise conditional Chebyshev survival across 2-hop lockstep XOR routing and 16-slot buckets, and exact k(n)-step dyadic Pohlig-Hellman lift), and has total deterministic all-path worst-case classical work W(1048576) at most 2^119.482793872220 target-group-operation equivalents (exact reduced rational 5974139693611/50000000000, C = 2,000 scalar AArch64 instruction equivalents per unit; H + R/C reference-addition sensitivity: 119.061434). At n = 2^20, peak cluster storage is 110,576,472,331,206,660,113,189,478,940,426,240,000 bytes (<= 2^126.377608 B); preprocessing (comb construction, 2D binary-tree broadcast, and DC ZVA zeroing) is at most 2^112.450270 target-group-operation equivalents and is included in W(1048576); nonuniform advice is 0 bytes (log2(max(1, advice)) = 0). Closed-form W(n) holds across all 1 <= n < r. This is an analytical classical complexity bound, not a practical break of BLS12-381.",
+      "score": {
+        "numerator": "5974139693611",
+        "denominator": "50000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "ledger.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-cheon-glv6-v1",
+      "source": "experiment.py",
+      "purpose": "Independently reproduce the exact pure-Fraction rational certificate W(n) across n in {1, 2^10, 2^20, 2^31}, verify 381-bit 6-limb CIOS and 255-bit 4-limb CIOS canonicality and T_next < 2p < 2^384 overflow-freedom on adversarial boundary vectors, verify BLS12-381 G1 subgroup order, r - 1 prime factorization, primitive root g = 7, 320-bit cube root omega_1, endomorphism phi_1(P_0) = [-u^2 mod r]P_0, and 1-mul Montgomery 6-orbit canonicalization, exhaustively check 3-wise Vandermonde hash uniformity over F_19^3, and execute the actual 6-fold GLV Cheon + unsigned comb + 2-hop lockstep 2D mesh XOR routing + 16-slot bucket + dyadic Pohlig-Hellman pipeline end-to-end on Mini-BLS12 (u = -56) plus 4 negative controls. Finite algebraic and small-group verification only; production complexity and success bounds are analytic.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261206,
+          "small_trials": 8
+        }
+      ]
+    }
+  ]
+}
