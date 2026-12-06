@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g1-invert-g2: voronoi-z12-gt-v1 (zero-heuristic flat 64-bit 12-fold 4D cyclotomic Voronoi GT BSGS with 32-mul Frobenius canonicalizer and alpha-compressed Vandermonde routing)",
+  "claims": [
+    {
+      "statement": "For independently uniform nonidentity P in G_1 \\ {infinity} and uniform target z in G_T (including identity z = 1, no auxiliary powers) on the protected BLS12-381 FAPI-1 target and fresh independent algorithm coins, the classical cold attack voronoi-z12-gt-v1 in proof.md and machine.md validates P and z, returns Q = null immediately when z = 1, otherwise evaluates one pinned pairing g = e(P, Q_0) = pairing(Q_0, P) and runs a 12-fold 4D cyclotomic Z[zeta_12] Voronoi BSGS on a flat 64-bit 2D mesh of N_nodes = 2^72 scalar AArch64 processors (SIDE = 2^36 x 2^36, private RAM <= 2^63.332705 B < 2^64 B per node) to recover a with g^a = z and return Q = [a]Q_0 in G_2 satisfying e(P, Q) = z for that exact P, succeeding with provable unconditional probability at least 0.409646720 >= 0.39 (zero heuristics: elementary AM-GM kernel bound Q_4(k) >= u^2 proving 100% injectivity of B_4 = {Q_4(a) <= floor((u^2 - 1)/4)}, exact 4D Gauss lower bound >= 0.411234*r, exact free 12-to-1 partition of (H_m x H_m) \\ {0} by B_{12,+}, 3-step unimodal Riemann-decimation per-node giant caps, and alpha-compressed 3-wise Vandermonde Chebyshev bounds accounting for 3/p linear collision variance and giant Z_12-orbit multiplicity <= 12) and total deterministic all-path worst-case classical work at most 2^127.354325321331 target-group-operation equivalents (exact reduced rational 127354325321331/1000000000000 under W = H + R/C with C = 20,000 scalar AArch64 instruction equivalents per reference dense Fp12 multiplication; standalone pure-instruction 3-level Karatsuba sensitivity without H = 1: 127.825728). Peak cluster storage is 54,812,681,829,344,771,860,305,791,488,833,283,194,880 bytes (<= 2^135.332705 B); one-instance preprocessing (including g = e(P, Q_0), DC ZVA zeroing, and full baby-table construction/routing without amortization across P) is at most 2^126.350334 target-group-operation equivalents and is included in total work; nonuniform advice is 0 bytes (log2(max(1, advice)) = 0). This is an analytical classical complexity bound, not a practical break of BLS12-381.",
+      "score": {
+        "numerator": "127354325321331",
+        "denominator": "1000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "ledger.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-voronoi-z12-gt-fapi1",
+      "source": "experiment.py",
+      "purpose": "Independently reproduce the pure-Fraction rational certificate, verify all 12 coefficients of full 381-bit BLS12-381 e(P_0, Q_0) against the official py_ecc fixture plus pi(g) = g^(u mod r) and 32-fp_mul 12-way Frobenius orbit canonicalization, verify the AM-GM kernel bound Q_4(k) >= u^2, B_4 injectivity, and closed-form B_{12,+} index bijection, and execute live end-to-end FAPI-1 preimage recovery (returning Q in G_2 with e(P, Q) = z for instance-specific P = [b]P_0, including z = 1 -> Q = null) on Mini-BLS12 (u = -56) plus 3 negative controls. Finite algebraic and small-group verification only; production bounds are analytic.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261206,
+          "small_trials": 6
+        }
+      ]
+    }
+  ]
+}
