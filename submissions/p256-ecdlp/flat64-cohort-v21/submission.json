@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: flat64-cohort-v21 (bfi/bic/csel aligned windows, dual-pair tau0 + 2D eps_tab, bic ~d0/~d1, K_HH=1005, 124.4684)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, order r) and fresh independent algorithm coins, the classical cold attack flat64-cohort-v21 in proof.md, machine.md, and appendix.md runs on standard flat 64-bit grid72 (N=2^72 scalar ARMv8.7-A +ls64+lse+rng nodes, ARMv8 2,048B DC ZVA [BS=9, with 256B BS=6 sensitivity 124.479671203738367 disclosed], idealized always-available uniform 64-bit mrs rndr oracle with non-deadlocking T_REJ=16 fallback-scalar-1 protocol, local-port transition-only ARMv8 WFE wakeups over 5 physically separate 1-packet hardware FIFOs [51,712 B/node] with disclosed passive 9-level 16-ary 1D axis crossbars, private flat 64-bit RAM <= 2^63.998723 B < 2^64 B per node, zero custom bridge or remote atomics), succeeds with provable probability at least 0.39 (p_gate * lo_run >= 0.39 with exact 6-insn constant-time gate p_gate = K_gate/2^128 <= 0.390007234015326 and lo_run >= 0.999981451586804), and has total expected classical work at most 2^124.468496133951887 target-group-operation equivalents (exact reduced rational 124468496133951887/1000000000000000, C=1,000 scalar AArch64 insts/unit, zero heuristics, zero Weil character sums, 13,323 static scalar AArch64 insts across 6 clang -Werror audited units = 53,292 B .text; 6x-dual-pair 64B-packed tau0 fwd_pair_p256 [277 hot / 293 WC per dual-pair = 138.5 hot/pair, 4 KiB 2D eps_tab_2d, ld64b x0,[sp], zero ld64b reload on Pair B MontMul], 3x-unrolled bwd_pair[_neg]_p256 [777 hot / 808 WC arith: bfi/bic/csel aligned 2^49/2^48-byte c1+comb windows -24/pair, Win5_c0/Win5_c1 in comb ptr words 5/7, bic ~d0 HOP1_PTRS -4/pair with ubfx flush recovery], bic ~d1 HOP2_PTRS relay1_block_p256 [1,426 hot, dr1_var_wc 1,942], 15.7031 EiB K_HH=1005 [0x03ED] zero-fill + Slot-1-swap ST64B home_block_p256 [1,437 hot], dual-half stp+stp Dirichlet-32x tbld_tau0_p256 [258 hot, zero st64b], unconditional weight-1 own_l1/own_174 accounting [zero f-coupling], exhaustive all-8-topologies Phase-0 Sidon proof in appendix.md, strict finite all-path worst case <= 2^132.807461 units). Peak cluster memory is 87,035,197,331,970,523,974,909,252,126,536,963,719,168 bytes (<= 2^135.998723 B); preprocessing is <= 2^117.991346 target-group-operation equivalents and is included in total work; nonuniform advice is 0 bytes (2^0 B). Exact sensitivities: no-LS64 is 124.723955253238814 (+96.31 insts/inc); 256B DC ZVA (BS=6) is 124.479671203738367 (+3.89 insts/inc). This is an analytical classical complexity bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "124468496133951887",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "appendix.md",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "fwd_p256.s",
+        "bwd_pos_p256.s",
+        "bwd_neg_p256.s",
+        "route_p256.s",
+        "home_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-flat64-cohort-v21",
+      "source": "experiment.py",
+      "purpose": "Independently verify exact pure-Fraction certificate reproduction (124.468496133951887), assembly encoding audit (13,323 insns across 6 clang -Werror units), strict [0,p) canonicalization of core P-256 arithmetic, dual-half stp+stp tbld_tau0_p256 + bit-inverted tbld_c1_p256 + Dirichlet-32x tbld_comb_p256, concurrent multi-node MeshClusterSim execution over 5 strict 1-packet bounded hardware FIFOs (51,712 B/node) with zero host-side quiescence shortcuts, non-deadlocking T_REJ=16 fallback-scalar-1 cohort YPIPE+barrier test, sequential 4-stp/4-ldp no-LS64 scalar FIFO subaccess on all 5 ports, heavy-bin-safe Phase-0 linear scan, deterministic 2-pass Sidon filter across all 8 topologies, Lemma 3 Rank-1/Rank-2 verification on Z_67, 2-slot linear-probing order-invariance, expanded-cell containment on E_bad boundary records, zero-synthesis end-to-end 2-hop P-256 secret recovery across all 4 sign combinations (sigma_1, sigma_2) with aligned 2^49/2^48-byte tables, genuinely distinct Pair A != Pair B dual-pair 64B-packed tau0 + 2D eps_tab_2d, full production 24-pair (12 dual-pair) fused batch_y_driver_p256 / fwd_pair_p256 / bwd_pair[_neg]_p256 (bfi/bic/csel + bic ~d0 HOP1_PTRS + ubfx flush recovery), exact relay1_block_p256 (1,426 hot, bic ~d1 HOP2_PTRS + ubfx) and K_HH=1005 (15.7031 EiB) home_block_p256 (1,437 hot, exact 1,440/1,453/2,965/2,972 probing), count-aware partial drains k=0,1,5,6,256, constant-time 6-step gate_p256, LDEC [-21,+9] envelope, Theorem 1 pairing, RCB Alg 4/6, small-curve E/F_2003 trials, and 7 negative controls. Finite kernel and mathematical-property verification only; production success and work bounds are established analytically by proof.md, appendix.md, and ledger.py.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261206,
+          "small_trials": 6
+        }
+      ]
+    }
+  ]
+}
