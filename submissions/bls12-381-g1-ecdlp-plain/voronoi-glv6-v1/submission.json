@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: voronoi-glv6-v1 (zero-heuristic flat 64-bit 6-fold hexagonal Eisenstein Voronoi BSGS with guarded batched affine stepping and multiplicity-bounded 3-wise Vandermonde lockstep routing)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge T = [x]P_0 in G_1 (x uniform in {0, ..., r - 1}, including T = infinity with x = 0, no auxiliary powers) on the protected BLS12-381 G_1 target (y^2 = x^3 + 4 over F_p, order r = u^4 - u^2 + 1) and fresh independent algorithm coins, the classical cold attack voronoi-glv6-v1 in proof.md and machine.md runs on a flat 64-bit 2D mesh of N_nodes = 2^72 scalar AArch64 processors (SIDE = 2^36 x 2^36, private RAM <= 2^63.451404 B < 2^64 B per node), succeeds with provable unconditional probability at least 0.399928111 >= 0.39 (zero heuristics: exact Euclidean-norm injectivity and Gauss lower bound >= 0.403389*r on the Eisenstein disk D_cut = {a^2 + a*b + b^2 <= ceil(0.1112*r)}, exact 1/6 hexagonal Voronoi decomposition into B_+ and Q at scale m = 2^64 - 2, exact unimodal cyclic block caps, and 3-wise Vandermonde conditional Chebyshev bounds accounting for exact baby multiplicity 1 and giant mu_6-orbit multiplicity <= 6), and has total deterministic all-path worst-case classical work at most 2^128.027560420257 target-group-operation equivalents (exact reduced rational 128027560420257/1000000000000, C = 2,000 scalar AArch64 instruction equivalents per unit; H + R/C reference-addition sensitivity: 127.703298). Peak cluster storage is 59,560,261,208,588,505,642,847,738,679,534,113,587,200 bytes (<= 2^135.451404 B); preprocessing (setup, DC ZVA zeroing, and full baby-wedge construction/routing, charged in full without amortization) is at most 2^126.962255 target-group-operation equivalents; nonuniform advice is 0 bytes (log2(max(1, advice)) = 0). This is an analytical classical complexity bound, not a practical break of BLS12-381.",
+      "score": {
+        "numerator": "128027560420257",
+        "denominator": "1000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "ledger.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-voronoi-glv6-v1",
+      "source": "experiment.py",
+      "purpose": "Independently reproduce the pure-Fraction rational certificate, verify closed-form |B_+| exactness across all even m in [2, 200] and 381-bit BLS12-381 6-limb CIOS & 1-mul Montgomery 6-orbit canonicalization, exhaustively verify D_cut injectivity, Gauss lower bound, zero-gap (Q, B_+) hexagonal Voronoi decomposition, unimodal cyclic block bounds, and giant orbit-multiplicity <= 6 on Mini-BLS12 (u = -56), and execute live end-to-end guarded batched affine Voronoi BSGS with 2-hop lockstep routing across T = infinity, exact multiple x = m*q_0, exceptional dx == 0 lanes, and random challenges plus 3 negative controls. Finite algebraic and small-group verification only; production bounds are analytic.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261206,
+          "small_trials": 8
+        }
+      ]
+    }
+  ]
+}
