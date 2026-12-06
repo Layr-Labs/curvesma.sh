@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: flat64-cohort-v19 (emit[sp], hoisted p-consts, 62/42/26-inst arith, ST64B home, 32b seg_idx, 124.5347)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, order r) and fresh independent algorithm coins, the classical cold attack flat64-cohort-v19 in proof.md and machine.md runs on standard flat 64-bit grid72 (N=2^72 scalar ARMv8.7-A +ls64+lse+rng nodes with ARMv8 architectural 2,048B DC ZVA [DCZID_EL0.BS=9, with exact 256B BS=6 sensitivity disclosed], idealized always-available uniform 64-bit random-word mrs Xd, rndr oracle matching classical-group-work-v2.json, local-port transition-only ARMv8 WFE wakeups with zero external barrier hardware, private flat 64-bit RAM <= 2^63.998547 B < 2^64 B per node including 51,712 B bounded 1-packet hardware FIFOs across 5 physically separate channels PORT_COL/PORT_ROW/PORT_YPIPE/PORT_BAR_COL/PORT_BAR_ROW supporting both FEAT_LS64 and sequential 8-word scalar FIFO subaccess, zero custom bridge or remote atomics), succeeds with provable probability at least 0.39 (p_gate * lo_run >= 0.39 with exact 6-insn constant-time gate p_gate = K_gate/2^128 and lo_run >= 0.999981451361818), and has total expected classical work at most 2^124.534749595161646 target-group-operation equivalents (exact reduced rational 62267374797580823/500000000000000, C=1,000 scalar AArch64 insts/unit, zero heuristics, zero Weil character sums, 62-insn 6-chain 4x4 mul, 42-insn umulh<=2^64-2 4x4 sqr, 26-insn exact mod-2^256 P-256 MontRed, 7-insn shifted-reg 1w MontRed, zero-frame branchless strictly canonical [0,p) gfp_mul_p256/gfp_sqr_p256 [107/85 insts] and entry-canonicalized gfp_inv_p256 [25,526 WC] plus 448-bit F_fast 576B Y_entry preparation in yprep_p256 [4,049 WC, 2x yprep_frac256_p256 outputting exact Q and canonical remainder r_1, 4 sigma1'/sigma2 modes], straight-line batch_y_driver_p256 [0 insts/Y, 42 pro/epi, 64B-aligned 128B frame, max stack <= 848 B], fused-B_Y LS64-dense fwd_pair_p256 [149 hot, 9/Y outer, 24 pro/epi] and symmetric fused-B_Y bwd_pair_p256 / bwd_pair_neg_p256 [808 hot, 839 WC arith, 15/Y outer, 27 pro/epi, 64B-aligned 384B frame: emit_cfg at [sp,#0] loaded via single ld64b x20,[sp] twice/pair, B_next computed before I12 to free x24..x27 and hoist (x24=0xFFFFFFFF, x25=0xFFFFFFFF00000001) across all five sub/add p branches (4-insn B_next/I12/t-x2/i1 branches, 5-insn rare c_red=1 branch-out L_bp[n]_i2_cred1 with exact factor-4 quadratic multiplicity prob <= (4*2^248+4*eps)/r, 5-insn Theorem 1 fold1 with prob <= 1/2 + 16*eps/r, deterministic 5-insn fold2 with prob <= 16*eps/r), zero-add x14=3 carry_fold via comb header word 6, single-ld64b 448-bit F_fast truncated product preserving exact Delta_B < 9 and [-21,+9] LDEC error envelope, GUARD_BITS=20 / KEY_BITS=172], exact Theorem 1 Montgomery sign-pairing AND Theorem 1B sigma_2 sign-pairing on t-x2, 16-Y packetized 144-line PORT_YPIPE [ypipe_tx_pkt16_p256 487 WC, y_pipe_step_p256 622 WC, 2,048 pkts/batch], 256-record (8 KiB) 2-iter-unrolled block transport [16 KiB staging stride tbnz #13 / bic #0x3FFF, block_tx_256_p256 392, source-packed src_row + full 32-bit seg_idx (2,366,400,000 < 2^32) + 7-bit u_hi (u_step>>13) relay1_block_p256 1,681 hot / drain_relay1_var 2,197 WC, exact parsed 48,981,536-inst/cand 8,192-step resolution identical in row_sync_res and W_opened_wc, zero-fill ST64B home_block_p256 1,437 hot with +5-inst net Slot-1 fast path, +3-inst full-bucket init, 12-inst byte-pointer x29+=64 probing on 15.6719 EiB = 1003*2^48 buckets via movz x23,#0x03EB,lsl#48], 256x-unrolled zero_zva_2048 [514 insts/512 KiB], deterministic Dirichlet-stride [K_dir=1,024, d_small <= floor(p/1,024), telescoping borrow bound <= N/1,024+1,024] 32x-unrolled table builders [tt_32_hot=226, tc1_32=194, tcb_32_hot=354, explicit 1x tails + 2M/win search], exact ychain_batch_p256 5B-3 mul / 6B sub / B sqr / 1 inv accounting plus single-segment 15-round binary-doubling strided-lane Y-chain schedule [B_Y=32,768, seg_init_wc = 30,513,433 insts, 6,291,584 B workspace in 256 MiB SCRATCH_CODE], pairwise-independent Phase-0 chains with D_STAR_BITS=56, P_X=24, G_GRP=2,900, SEGS_PER_GRP=816,000 = 3*272,000, swap-free same-pool pairs (k_1 < k_2) with 0 Rank-1 solutions in Lemma 3, Lemma 6 exact unconditional raw-collision pass-through + 3-stage independent-Bernoulli zero-mid-run-drain flushing [threshold 255, mu_fl_1/2 >= 358.30/358.19, delta_flush_1leaf <= 4.0979e-7, max_flush_prob_g <= 8.9423e-6, non-final barriers = 2,522 insts/node/group, single final deterministic count-aware partial drain preserving zero flush loss in lo_run], 1,536 batches of 2,048 Phase-0 chains/node, 64B-record routing, bin-ID-only z[183:56] radix sort, strictly linear exact-size-2 local-swap scan on z[55:0] [delta_p0_bin3 <= 9.86e-19], P0_TAKE-bounded 2D binary-tree collect, and charged 100% deterministic 2-pass radix-sort Sidon filter across all 8 (m,k) topologies, CAND_CAP=2^43 [512 TiB], REQ_CAP_NODE=2^44 [1 PiB], exact |E_good|-8 conditional law, direct R/2^192Z real-value deterministic [-21,+9] LDEC error envelope and expanded-cell preimage bounds covering 100% of approximate LDEC records including E_bad, strictly segment-local L_SEG=32*B_Y batching and self-contained Steps A-D (f,sigma_1,sigma_2)-conditioned Efron-Stein stopping-time conditional probing proof with zero-batch guards, exact 1-line K_HH=1003 L>=16 tail dominance ceil(65536L/1003)/L <= (65536*16+1002)/(1003*16), and block-4 monotone upper bound, assembled 5-level deadlock-free bounded-FIFO schedulers and distributed binary-tree quiescence/global-stop barrier kernels with exact Packet-Event Charging, global zero-batch exclusion delta_zero_batch, bounded modular rejection T_REJ=16, strict finite every-run worst case <= 2^132.809686 units). Peak cluster memory is 87,024,563,508,004,244,647,926,021,670,054,720,962,560 bytes (<= 2^135.998547 B); preprocessing (Phase-0 mining, bin-only sort + local-swap linear scan, bounded collect, deterministic Sidon filter, 15.6719 EiB DC ZVA zeroing, and 6-window Dirichlet-32x table construction for P_X=24) is <= 2^117.969175 target-group-operation equivalents and is included in total work; nonuniform advice is 0 bytes (2^0 B). Exact sensitivities: no-LS64 (sequential 8-word scalar FIFO subaccess + Phase-0 sort) is 124.793883551521652 (+102.35 insts/inc); 256B DC ZVA (DCZID_EL0.BS=6) is 124.545403758223295 (+3.88 insts/inc). This is an analytical classical complexity bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "62267374797580823",
+        "denominator": "500000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "bwd_emit_p256.s",
+        "route_p256.s",
+        "home_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-flat64-cohort-v19",
+      "source": "experiment.py",
+      "purpose": "Independently verify exact pure-Fraction certificate reproduction, assembly encoding audit (8,666 insns across 4 units), strict [0,p) canonicalization of zero-frame gfp_mul_p256/gfp_sqr_p256 (107/85 insts: 62-insn 6-chain mul, 42-insn sqr, 26-insn exact mod-2^256 MontRed) / gfp_inv_p256 / yprep_frac256_p256 / yprep_p256 (576B Y_entry, 448-bit F_fast, 4 sigma1'/sigma2 modes) on adversarial boundary inputs, Theorem 1B pointwise mutual exclusion on t-x2, exact ychain_batch_p256(B) slope and live strided-lane tree expansion, Dirichlet-stride 32x table builders with forward/backward strides and tails, 256x-unrolled 512 KiB zero_zva_2048, concurrent multi-node MeshClusterSim execution over strict 1-packet bounded hardware FIFOs (51,712 B/node, 144-line 16-Y YPIPE, 129-line 256-rec COL/ROW) with ZERO host-side quiescence shortcuts, explicit no-LS64 sequential 4-stp/4-ldp scalar FIFO subaccess on all 5 port types, heavy-bin-safe linear Phase-0 scan, deterministic 2-pass Sidon filter across all 8 topologies, exhaustive Lemma 3 Rank-1/Rank-2 verification on Z_67 for BOTH cross-pool AND swap-free same-pool pairs (k_1 < k_2), segment-local batching invariance, 2-slot linear-probing order-invariance, expanded-cell containment on P-256 E_bad boundary records, zero-synthesis end-to-end 2-hop P-256 wiring across ALL 4 sign combinations (sigma_1, sigma_2) with full 32-bit seg_idx = 2,366,399,999 > 2^31 and 7-bit u_hi = 127 plus live B_Y=2 fused batch_y_driver_p256 (64B-aligned 128B stack) / fwd_pair_p256 / bwd_pair[_neg]_p256 (ld64b x20,[sp] emit_cfg + hoisted p-constants) test and live block resolver, 256-record block_tx_256 (392) / relay1_block (1,681) / zero-fill ST64B home_block (1,437 hot, exact 1,442/1,453/2,965/2,972 probing steps, 15.6719 EiB umulh wrap, PROBE_CAP=128), partial drains k=0,1,5,6,256, constant-time 6-step gate_p256, exact [-21,+9] LDEC envelope, Theorem 1 pairing, RCB Alg 4/6, small-curve E/F_2003 trials, and 7 negative controls. Finite kernel and mathematical-property verification only; production success and work bounds are established analytically by proof.md and ledger.py.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261202,
+          "small_trials": 6
+        }
+      ]
+    }
+  ]
+}
