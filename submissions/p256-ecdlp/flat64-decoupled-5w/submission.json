@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: flat64-decoupled-5w (zero-heuristic decoupled flat 64-bit G=2^63 + H=2^72 5-window LDEC with 2-pair-packed tau0, single-LD64B F_448 exact 192-bit TP, batched multi-Y fwd/bwd, and 15 EiB home table)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, order r) and fresh independent algorithm coins, the classical cold attack flat64-decoupled-5w in proof.md and machine.md runs on a standard decoupled flat 64-bit scalar AArch64 cluster (N_G=2^63 generator nodes + N_H=2^72 home/relay nodes, ARMv8.7-A +ls64+lse+rng, 256B DC ZVA, idealized uniform 64-bit mrs Xd, rndr coin oracle matching classical-group-work-v2.json, local-port transition-only ARMv8 WFE wakeups with zero external barrier hardware, private flat 64-bit RAM <= 2^63.859604 B per G-node and <= 2^63.907149 B per H-node [both < 2^64 B] including 23,040 B bounded 1-packet hardware FIFOs across 5 physically separate channels PORT_COL/PORT_ROW/PORT_YPIPE/PORT_BAR_COL/PORT_BAR_ROW supporting both FEAT_LS64 and sequential 8-word scalar FIFO subaccess, zero custom bridge or remote atomics), succeeds with provable probability at least 0.39 (p_gate * lo_run >= 0.39 with exact 6-insn constant-time gate p_gate = K_gate/2^128 <= 0.390007024146768 and lo_run >= 0.999981989691640), and has total expected classical work at most 2^124.582562523732831 target-group-operation equivalents (exact reduced rational 124582562523732831/1000000000000000, C=1,000 scalar AArch64 insts/unit, zero heuristics, zero Weil character sums, 5-window (52,51,51,51,51)/(52,51,51,51,52) flat lookup tables totaling 14.50 EiB on G-nodes only with 2-pair-packed tau0, 15.00 EiB 15*2^54-bucket HH_TABLE on H-nodes only, single-LD64B F_448 exact 192-bit truncated product tightening the deterministic R/2^192Z LDEC error envelope to [-19,+9] [28 forbidden residues mod 2^18, eta_guard <= 0.000213624], compact 384-byte YPrep pipelined 8 Ys per 48-line PORT_YPIPE packet across K_coh=2,048 G-cohorts, batched n_Y=B_Y=16,384 outer loops inside fwd_pair_p256 and bwd_pair_p256, complete lossless 129-bit leaf ID + exact 174-bit key via relay1 g_row injection, explicit S_{-e} = {S_c : c not in {c1,c2}} conditioning with full 5-case CAND_CAP=2^42 and 3-case REQ_CAP_G=2^48 derivations, strictly segment-local L_SEG=2^22=256*B_Y batching and (f,sigma_1)-conditioned Efron-Stein stopping-time probing proof, decoupled 5-level deadlock-free bounded-FIFO schedulers and distributed binary-tree quiescence/global-stop barriers, bounded modular rejection T_REJ=16, and strict finite every-run worst case <= 2^132.455038 units). Peak cluster memory is 81,836,756,116,663,492,655,476,196,539,717,312,839,680 bytes (<= 2^135.909873 B); preprocessing (Phase-0 mining on H, 15.0 EiB DC ZVA on H, and 5-window table builds on G) is <= 2^119.087816 target-group-operation equivalents and is included in total work; nonuniform advice is 0 bytes (2^0 B). Exact no-LS64 sensitivity (with explicitly specified and simulated sequential 8-word scalar FIFO subaccess protocol on all 5 ports) is 124.771919610502939 (+75.17 insts/inc). This is an analytical classical complexity bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "124582562523732831",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "bwd_emit_p256.s",
+        "route_home_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-flat64-decoupled-5w",
+      "source": "experiment.py",
+      "purpose": "Independently verify exact pure-Fraction rational certificate reproduction (124.582562523732831; no-LS64 124.771919610502939), byte-for-byte SHA-256 assembly encoding audit (3,668 static AArch64 insns, clang -Werror rc=0), static call-stack depth audit (G <= 416 B, H <= 512 B), manifest and proof/machine doc consistency, protected NIST P-256 parameters, strict [0,p) canonicalization of field ops on adversarial boundaries including p-2^128 and lazy [p,2^256) operands, live ychain_batch_p256 scratch extent (exact 64*B+128) and 48-consecutive strided-lane expansion, compact 384-byte yprep_p256 and 2,000-trial single-LD64B F_448 192-bit TP error bound in [0,9), 5-window table builders (incl. tbld_tau0_2pair_p256), concurrent 3-node G-cohort 8-Y (48-line) YPIPE daisy-chain, concurrent 8-core DecoupledMeshSim (4 G + 4 H) end-to-end distributed quiescence protocol (Sub-barriers 1/2A/2B/3A/3B, count-aware partial drains with poisoned tails, relay1 g_row injection, 15.0 EiB home buckets, WFE <= TX+RX wakeup bound) across two scheduling quanta (q=7, q=23), live no-LS64 sequential 4-stp/4-ldp scalar FIFO subaccess on all 5 port types, end-to-end batched multi-Y planted NIST P-256 ECDLP recovery (both sigma_1=+-1 plus Q=O -> x=0), PROBE_CAP=128 truncation, constant-time 6-inst gate_p256, zero_zva_256, Phase-0 bin-ID-only linear exact-size-2 swap scan, 2-slot LP permutation invariance/monotonicity, 5-window LDEC [-19,+9] error envelope, Theorem 1 exact Montgomery sign-pairing, small a=-3 prime-order curve trials, and 7 negative controls. Finite kernel and property verification only; production success and work bounds are established analytically by proof.md and ledger.py.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261205,
+          "small_trials": 32
+        }
+      ]
+    }
+  ]
+}
