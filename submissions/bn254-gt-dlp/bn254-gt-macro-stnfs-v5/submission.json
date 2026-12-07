@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp: Certified u128/i320 Pure-Int Homotopy 12D LLL, Single-Hop Flat-b E3 Sieve, Unmodified Cauchy-Binet Gram LA & 2-Pass Resieve Descent + Multi-Factor Union-Bound 12-Gate BSGS-ECM Boot",
+  "claims": [
+    {
+      "statement": "For the full protected Ethereum BN254 (alt_bn128) target and uniform z=g^x in GT, the (6,2) Special Tower Number Field Sieve algorithm in proof.md recovers x with g^x=z with exploratory success probability at least 0.39 using expected total classical computation at most 2^75.631800123 reference units (20,000 scalar AArch64 instruction equivalents per unit, exact rational score 75631800123/1000000000), peak per-node storage at most 2^62.01 bytes (strictly <2^63 B and programmatically verified <= declared bounds on all 5 node types: Stage-1/2 emitter <= 2^62.01 B, Stage-1/2 score <= 2^61.62 B, Stage-3 LA owner <= 2^59.53 B, Stage-4 descent score <= 2^55.97 B holding both f and g arenas simultaneously, Stage-4 descent emitter <= 2^42.27 B), aggregate peak storage at most 2^98.46 bytes, single-target preprocessing at most 2^76.81 units (charged in full with zero amortization), and 0 bytes of uncharged non-uniform advice. Total work charges all preprocessing, relation collection, score-arena initialization (init_256b_const, zero DC ZVA) and scanning (scan_128b_fast), explicit cross-node memory movement (copy_64b_32x), cursor resets, filtering, unmodified Cavallar M_prod (0 rows dropped) Cauchy-Binet Gram Block Wiedemann linear algebra (mont4_cios_bw=210 Ir), 12-gate 1-LP Free-MR progressive boot (B_boot=176, B_last=146; exact trial division <= 2^16 at Gate 1 with p_miss=0 unconditionally; Gates 2-12 multi-factor union bound det_union=0.911317 conditional on disclosed exploratory H5-ECM), fully specified and costed exact-1b 386-node 2-pass resieve Stage-4 descent (unified 5-step i320 certified LLL priced at 1.0B Ir for all q>65b; Stage-1-subset [2^13, 2^s] Pass-1 score sieve D2a + Pass-2 exact resieve prime-factor extraction D2b via compiled resieve_check_32x with 2.0x full 25M Ir certified LLL on all 2.05*pi(2^s) ideals and s<=55<64.5; exact division of all recovered [2^13, 2^s] primes in D3 + progressive early-abort BSGS ECM with multi-factor miss union bound <=0.02/side under disclosed H5-ECM; Cantor-Zassenhaus child ideal splitting directly from (a,b) with zero factor base >64.5 bits; fixed DP-planned radius R under disclosed exploratory H5 p0=max(2/(mu+2), 0.001) with mu>=500.30 and p0<=0.003982 on all 386 nodes), exact multi-limb Bareiss-certified 12D LLL with 1% fallback reserve (p_num=0 unconditionally), attack-side g^x==z verification, and canonical JSON output via an exact rational Bernoulli gate K=7194244577235879602 over a full run of expected work at most 2^76.990251208 units and conditional exploratory success at least 0.999998. All exploratory heuristics (H1-H5, H5-ECM) and 1-Ir scalar FEAT_LSE/FEAT_LS64 ISA assumptions are explicitly disclosed in proof.md and machine.md; no production-scale attack execution or unconditional complexity theorem is claimed.",
+      "score": {
+        "numerator": "75631800123",
+        "denominator": "1000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "kernels.c",
+        "algebra_and_checks.py",
+        "model_bn254_macro.py",
+        "verify_all.py",
+        "data_calibrated.json",
+        "pool_quad.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-macro-stnfs-verify",
+      "source": "verify_all.py",
+      "purpose": "Pure-stdlib verification of BN254 GT bridge & canonical JSON I/O, C6 tower algebra, Dedekind maximal-order certificates, outward-rounded 60-digit interval JointVor + Rouche + Fincke-Pohst unit_index1 proof, CRT Schirokauer map mod r^2, NTT3 primes & Garner CRT, live Poisson Retention, first-principles 15-row ledger & explicit per-node storage upper-bound parity across Stages 1-4, bit-exact kernels.c 12D homotopy LLL over [2^41,2^64.5] (full __uint128_t p + u64 truncation negative control) and 254b Boot + exact integer Bareiss certification, flat-b E3 zero-missed-hit check, genuine 2-side Z[i] NFS unmodified Cauchy-Binet Gram rank & virtual-log recovery, live 3-scale single-prime BSGS Stage-2 Montgomery ECM ladder (20b/28b/36b), live real BN254 special-q certified calibration at exact submitted plan (Bc,R,s), live genuine 12D K_h MONIC_M1 special-q relation collection + D2b sieved-prime division + Cantor-Zassenhaus child ideal splitting (zero factor base), supplementary H5 empirical Fano check, exact-1b 386-node 2-pass-resieve Stage-4 DP, miniature E2E DLP recovery, 9-case sensitivity, and 4-pillar ablation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "maxLength": 11,
+            "enum": [
+              "default",
+              "algebra",
+              "sieve",
+              "lll",
+              "la",
+              "descent",
+              "mini_dlp",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "part"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "part": "default"
+        }
+      ]
+    }
+  ]
+}
