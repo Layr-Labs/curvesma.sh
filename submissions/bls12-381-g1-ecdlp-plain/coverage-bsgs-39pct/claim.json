@@ -1,0 +1,45 @@
+{
+  "schema_version": 2,
+  "target_profile": "tracks/bls12-381-g1-ecdlp-plain/target-profile.json",
+  "target_id": "bls12-381-g1-ecdlp-plain",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "5094e8348d457a4f9eaf7f08564a7a9f5aa5b9860cc46cce877296a886629514",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "generic-accounting-control",
+  "algorithm": "coverage-bsgs-bucketed-index-v1",
+  "proof": "proof.md",
+  "ledger": "ledger.py",
+  "claim": {
+    "time_log2": 128.203705,
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes": 139.321928,
+    "preprocessing_log2": 127.230203,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "coverage": {
+    "fraction": "390001/1000000",
+    "M": "20450043754174389413175098245933034862665153165758279278453249496634746600542",
+    "m": "170141183460469231731687303715884105728",
+    "h": "120194554535502995931794138175292242902"
+  },
+  "heuristics": [
+    {
+      "id": "H1",
+      "name": "random-function model for the folded multiplicative bucket index",
+      "support": "standard random-function/random-oracle treatment of multiplicative hashing; Poisson tail plus union bound over 2^128 buckets gives P(any bucket exceeds 40 slots) <= 2^-78.2 at load 1/2",
+      "limitations": "a model, not a theorem; no production-size build was executed; the build is verified before use so a failed seed is observable",
+      "scope": "success probability only; the cost bound charges the full capacity per lookup and does not depend on it"
+    }
+  ],
+  "limitations": [
+    "Conditional analytic bound; not a proof, qualification or executed production attack.",
+    "Not asserted to beat the promoted frontier or to be a best-known attack; no baseline is qualified for this track.",
+    "Peak memory of 2^139.3 bytes is astronomical and mandatory for this construction.",
+    "The 39% coverage is a success-probability trade: the attack fails on inputs above M.",
+    "Small-group experiments validate only the toy mechanism, not production cost or bucket occupancy."
+  ],
+  "lane": "exploratory"
+}
