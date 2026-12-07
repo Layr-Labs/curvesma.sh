@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: 6-fold GLV+negation batched DP Pollard-rho",
+  "claims": [
+    {
+      "statement": "For the full protected BLS12-381 G1 target and uniform T=[x]P0 (including identity T=infinity with x=0), the concrete bounded 6-fold automorphism (GLV cube-root endomorphism phi plus negation map) batched distinguished-points Pollard-rho algorithm in proof.md recovers x with [x]P0=T with exploratory success probability at least 0.45 (exceeding the 0.39 minimum), using time_log2 at most 126.884525 (exact rational 126884525/1000000, i.e., at most 2^126.884525 target-group-operation equivalents at the fixed BLS12-381 G1 reference price C=2,000 scalar AArch64 instructions per unit), peak total storage at most 2^63 bytes (memory_log2_bytes <= 63, strictly within native 64-bit addressing), preprocessing at most 2^36 target-group-operation equivalents (preprocessing_log2 <= 36, included in total work), and 0 bytes of nonuniform advice (nonuniform_advice_log2_bytes = 0). Total computation is W = H + R/2000 with H = B*S batched incomplete affine G1 additions (B=16384, S=6846993917004878130301490225034132) and R = 800*B*S + 2^100 scalar AArch64 instructions covering all canonicalization, hashing, short-cycle escape, batch-inversion remainder, preprocessing, fresh rejection sampling, trail starts, radix sorting, colliding-trail replay, scalar inversion, verification, and output. Nondegeneracy (probability 1 - 1/r per distinct-trail collision) is proved unconditionally; collision probability relies on the explicitly disclosed m-adding random-walk heuristic on G1/< -1, phi >, supported and limited as explained in proof.md. No prior acceptance, searched advice, amortization across targets, quantum steps, or production-scale execution is assumed.",
+      "score": {
+        "numerator": "126884525",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-6fold-glv-negation-dp-rho-checks",
+      "source": "experiment.py",
+      "purpose": "Verify full-width BLS12-381 curve/endomorphism/Montgomery identities, recompute the exact rational score bound from the protected order r, and test 6-fold and 2-fold DP Pollard-rho with stateless short-cycle escape (including identity target and failures) on small j=0 curves y^2=x^3+4. Small-curve runs do not prove production collision times.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 256
+          }
+        },
+        "required": [
+          "seed",
+          "trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261206,
+          "trials": 128
+        }
+      ]
+    }
+  ]
+}
