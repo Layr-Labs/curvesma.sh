@@ -1,0 +1,93 @@
+{
+  "schema_version": 2,
+  "target_profile": "tracks/bls12-381-g1-ecdlp-plain/target-profile.json",
+  "target_id": "bls12-381-g1-ecdlp-plain",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "5094e8348d457a4f9eaf7f08564a7a9f5aa5b9860cc46cce877296a886629514",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "generic-accounting-control",
+  "algorithm": "coverage-bsgs-keyed-index-v5",
+  "proof": "proof.md",
+  "ledger": "ledger.py",
+  "supersedes": [
+    "submissions/bls12-381-g1-ecdlp-plain/coverage-bsgs-39pct",
+    "submissions/bls12-381-g1-ecdlp-plain/coverage-bsgs-39pct-v2",
+    "submissions/bls12-381-g1-ecdlp-plain/coverage-bsgs-39pct-v3",
+    "submissions/bls12-381-g1-ecdlp-plain/coverage-bsgs-39pct-v4"
+  ],
+  "claim": {
+    "time_log2_exact": "128.579184523471",
+    "time_log2": 128.579185,
+    "time_log2_rational": "25715837/200000",
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes_exact": "139.326429487131",
+    "memory_log2_bytes": 139.32643,
+    "preprocessing_log2_exact": "127.642470570541",
+    "preprocessing_log2": 127.642471,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "coverage": {
+    "fraction": "390001/1000000",
+    "M": "20450043754174389413175098245933034862665153165758279278453249496634746600542",
+    "m": "170141183460469231731687303715884105728",
+    "h": "120194554535502995931794138175292242902",
+    "h_times_m_minus_M": "67355771577060219543576824318878942114"
+  },
+  "execution_model": {
+    "point_instructions": 2346,
+    "point_kernel_instructions": 2298,
+    "point_surround_instructions": 48,
+    "batch_inversion_instructions": 306464,
+    "insert_instructions": 768,
+    "lookup_instructions": 1694,
+    "slot_scan_instructions": 880,
+    "bucket_bytes": 2568,
+    "shards_log2": 96,
+    "buckets_per_shard_log2": 32,
+    "shard_bytes_log2": "43.326",
+    "local_offset_bits": 32,
+    "empty_bucket_scan_still_charged": true,
+    "post_build_scan": 0
+  },
+  "hierarchy": {
+    "baby_additions": "170141183500083312998042844565630640142",
+    "baby_inversions": "39614081266355540835787891740",
+    "giant_additions": "120194554563487971434501195706969339326",
+    "giant_inversions": "27984975502707057500853791813",
+    "note": "level by level: 2^95 then 2^63 then 2^31 batches for the baby starts, and the analogous chain for the giant starts; small tables are rebuilt per level, which over-counts"
+  },
+  "charges": {
+    "total_instructions": "1016766795962281765884997072872547606037188",
+    "counter_clear_instructions": "1361129467683753853853498429727072845824",
+    "baby_instructions": "529819657529125623475728829303668929179596",
+    "giant_instructions": "485586008965472388555414745139151583714016",
+    "fixed_instructions": "20297752",
+    "peak_bytes": "873845118258040576574858909491179897798656"
+  },
+  "heuristics": [
+    {
+      "id": "H1",
+      "name": "PRF/random-function model for the keyed 128-bit bucket index",
+      "support": "SipHash-1-3 is a standard keyed PRF; two independent fresh 128-bit keys mean the index is not a permutation of any unkeyed image. Poisson tail plus union bound over 2^128 buckets gives P(any bucket reaches a 41st insert) <= 2^-78.2 at load 1/2.",
+      "limitations": "a model, not a theorem; no production-size build was executed; the toy experiment checks seed sensitivity, mechanism and boundaries only, not PRF security",
+      "scope": "success probability only; the cost bound charges the full 40-slot scan, and an aborted build returns failure before any giant work"
+    }
+  ],
+  "corrections": [
+    "v1: bounds rounded down; uncharged counter clear; seed-invariant multiplicative fold. v2: wrong score rational; uncharged post-build scan. v3: closed-form inversion count missed the start hierarchy. v4: accesses to a 2^139-byte table priced as scalar loads and no surround bound for generation.",
+    "v5 replaces both with an explicit execution model: hop-by-hop insert and lookup through 2^96 shards of 2^32 buckets with 64-bit local offsets, and a per-point/per-batch generation ledger applied to the level-by-level hierarchy.",
+    "The score therefore moves from v4's 128.448420 to 128.579185, derived from the unit costs rather than from a closed form."
+  ],
+  "limitations": [
+    "Conditional analytic bound; not a proof, qualification or executed production attack.",
+    "H1 is a model; the bucket-capacity premise is not a theorem.",
+    "The distributed store is a specified abstraction with an itemised per-hop cost, not an implemented system.",
+    "Peak memory of 2^139.3 bytes is astronomical and mandatory for this construction.",
+    "The 39% coverage is a success-probability trade: the attack fails on inputs at or above M.",
+    "No comparison against negation-class Pollard rho is made; this is not claimed to be a best-known attack."
+  ],
+  "lane": "exploratory"
+}
