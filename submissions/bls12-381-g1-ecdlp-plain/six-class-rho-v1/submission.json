@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: GLV six-class Pollard rho with twisted tables",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r), input T=[x]P0 for the BLS12-381 G1 generator P0, recover the scalar x. The randomized Pollard rho algorithm with GLV six-class orbits (negation + endomorphism), twisted addend tables ensuring walk well-definedness on orbits, and Van Oorschot-Wiener distinguished-point collision detection, described in proof.md, succeeds with probability at least 0.4019 using at most 2^126.2300 total target-group-operation equivalents, including preprocessing, walk steps, and verification. Peak memory is at most 2^27 bytes; preprocessing is at most 2^14.995 target-group-operation equivalents and is included in total work; nonuniform advice is 0 bytes. The per-step work beyond one batched affine G1 addition is bounded at 100 AArch64 instructions (87 detailed plus 15% buffer; see proof.md Section 3). Heuristic H1 (random mapping model) is disclosed and supported by standard theory and toy experiments. The walk is well-defined on orbit classes via twisted addend tables (proof.md Section 1.3). This is a classical cold attack with no auxiliary powers, restricted distributions, advice oracles, or quantum steps.",
+      "score": {
+        "numerator": "12623",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-rho-negmap",
+      "source": "experiment.py",
+      "purpose": "Validate the Pollard rho collision-finding algorithm on a small cyclic group with negation-map orbits. Checks that collisions are found and scalars recovered correctly via orbit relations. The negation map is the simplest automorphism in the six-class structure; the full GLV endomorphism is not simulated. This validates algorithmic correctness at toy scale only; it does not establish production curve behavior, twisted-table mechanics, AArch64 instruction costs, or success probability bounds at production scale.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 7,
+            "maximum": 100000
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": ["order", "trials"],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "order": 1009,
+          "trials": 200
+        }
+      ]
+    }
+  ]
+}
