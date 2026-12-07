@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "title": "Even/Odd 6D MX=60 + 2x E60 (79/120 RP1+K6LO khemf) + 1D-Dirichlet SQ_0..2 + 1024x/512x Builders (4 MiB ROM) + exact FWD60 per-point rate (26160/960) on secp256k1",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and ideal fresh algorithm coins (every RNDR read succeeds with an independent uniform 64-bit value), under the analytical scalar AArch64 machine model disclosed in proof.md Section 2.1 (flat 64-bit analytical local address space [0, 2^64) per processor, blocking single-outstanding in-order CPU-to-decode bridge with AXI5 remote atomics and local MMIO route latches, 2,048-byte DC ZVA granule on H, and ARMv8 LDAXR+WFE monitor-clear wakeups on 2-KiB ERG-isolated Normal Outer-Shareable flag granules with single-sender ACK serialization and no unrelated spurious wakeups), the grouped stored-leaf search in proof.md has success probability at least 0.39 and an upper bound 122.671390476693959 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), exact rational 122671390476693959/1000000000000000. All preprocessing, failed paths, arithmetic, address/control work, direct-home atomics, scans, transfers, verification and output are included across processors. Peak reserved memory is <= 2^140.394992 B < 2^142 B; there is no free advice or future-target amortization. The concrete scalar AArch64 implementation combines: (0) Even/Odd 6D ring with c&511-invariant GF(32) 0x25 pools (M_G=32, R_POOL=16, N_POOLS=512, MAX_POOL_GEN=2^49, sigma=(s_hi<<9)|(c'&511)), asymmetric 5-bank ZZ2_W2 tables (W_Z=(103,103,50), W_Z2=(102,102,52), FAM 0..299 at 128-TiB stride: Z_0/Z_1 R=39 + Z2_0/Z2_1/ZZ2_W2 R=38), sub-banked 12-FAM joint K=6 tables (7-bank K6_32 FAM 300..306 WK6_7=(102,)*7 R=45 2,048-B; 5-bank K6_8 FAM 307..311 (103x2,102x3) R=47 512-B; 2-MiB sub_fwd_const, FWD_CONST_INIT=2,097,152, XTBLD_PRIV=0), global (86,85,85) 448-bit BETA_TBL (N_T_BETA=2^41, 16x tbld_beta448=15+(73/8)*n <=2^90.1899; 30-insn ld64b BETA_TBL_LOOKUP) + FFAST_STORE_NEG/S7 + SQ_TBL squaring (fe_sqr_r=58, fe_sqr_f=62, SQR_TBL_NC_BODY_H=51, REDC_NC_OUT=26) + looped hoisted fe_inv (INV=15,001) + direct-offset non-canonical WORDS/yfwd/ybwd + outlined mining ybwd_chain_m (fe_mul_f=99, fe_mul_r=95, fe_mul_r_nc=92, 14-insn FADD_CAN, YR_WORDS_NEW=1,278 incl. 23-insn YALLOC_B_BODY + 5x A^6 + st64b EXPAND_K6_INPLACE, YR_FIX=15,011, YR_BLK=56,958, YR_BLK_MINE=17,463), deterministic exact-run-length Dirichlet builders (1024x tbld_p1_dir_pp/pm 5121/512, fix 160, K_Z39=6,144, K_Z38=4,864, K_K6_32=24,448, K_K6_8=38,848; 1024x 8x128 tbld_fe1 B=128 1549/256, fix 72, K_FE1=2,888; 512x 4x128 UDIV tbld_o2_fe1_dir B_ab=32 mul/umulh resync 2609/256, fix 180, K_O2=1,472, K_O2AB=240, E_Z_CARRY=0, DIRICHLET_SEARCH_BOUND<=2^53.1758 in COLD_EXPLICIT_BOUND<=2^113.0066; 1D-Dirichlet vertex-split 256x dynamic-U tbld_sq_dir/tbld_sq2_dir for SQ_0/1/2), direct lock-free G->B archive (B_LATCH/B_META_AP LDADD #1, <=2^44*524,271 < 2^63, bit-63 G_YDROP clamp), single-fe_inv 1,024-sub-slice direct B->YVIEW (38 TiB) yowner_round/yaccept_scalar/yconsume/ychunk (15-pair ld64b/st64b quartic reload/sub, EB=4 TiB, #chunks<=31, CHK=2, SUB_OVERHEAD=254, CHUNK_FIXED=15,350, 4-page 16-KiB ERG-isolated blocks, card54_y=64/ch, Y_TRANSPORT=0), 18-ERG 2-KiB generic.s, 2x E60 (E120) fused bwd+EM_J (st64b x14,[x29], x3/x27 -Y, x20/x21 bE_E+bE_O, RA+st64b SPLIT3_BODY w/ 18 cold shx_fix_* FIX_EXTRA[SHX]=7, 37-insn BWD_R2_PREFIX w/ k6prep_r2_fix, 20x PAIR7C/I w/ K6_PREP_HI_LATCH_60 + R_PAIR_YID + FDX_U, FS_TAIL_EXIT/FT + deferred ldp, 120/120 T3#5 + 79/120 ODD/K6 RP1 M-inlined NETK_* + 10 K6LO m1/m2 khemf + 18 K6 Leaf-6 T3#5/FS/B0 tail-inlines + 3-insn 2-torus argmax (8,10,10; JPATH=2) + 3-zone +-1 MiB .text HH_H/HH_HL w/ 13 inline 9-insn bwd_done epilogues, zero per-leaf EB writes), packed F_fast + 22-insn MUL_F128, 43-insn SQ_TBL (W_SQ=(30,113,113)), k_madd=5 unchecked EO_INC folds, 169-bit direct-s zero-danger Zero-HH_OVF chaining (HB=HB_OVF=43, _SIBS=0, _OVF_GROUPS=1, P_DANGER_P0=P_DANGER_X8=0, OVF_FA_GUARD=0, R2_OVERFLOW=[0xfff8...,2^64) CAP_H=2^46-1 + 32-B sink, 496x 8-chunk compacted 6-insn OVF_REC OVF_SCAN_REC=2985/496, OVF_INL_HIT=9, NX_OVF_BASE-8 OVF_CHAIN_VISIT=6, OVF_VER=0, OVF_LS1=10), power-law stopping (G_GROUPS=91,177, G_EXP=29, q_g in [121,500,003, 391,126,543], <=6 active banks of 32, NBAR_ALLOW=833,602, stopping-weighted BARRIER), 4Q DEFWLT (WLT_PAIR_COEF<=2^-6.0268, DEFWLT<=2^120.1710), and swap-free same-pool j_1<j_2 pairs on MX=60 X/pool at N_CLUST=2^53 (YROUNDS=15,887, L_CHAIN=524,271, K_S=54, SUB_BITS=10, N_SUB=1,024, N_BANK=2^68, H=10 sextics, 30 quartics, 4,096-B Y_VIEW, BANK_SLOT_BITS=26, 312-FAM): for (X_j, Y) with z=1/(B-A) and omega=beta^m, x(omega*X_j +- Y) = [b*E_0 + omega*E_1 + omega^2*b^2*E_2] -+ [(b*y_Y)*O_0 + omega*y_Y*O_1 + omega^2*(b^2*y_Y)*O_2] (mod p). Each 556-base-insn (555 on 40/120 EO_INC_FS) incidence pre-loads its 64-B aperture line before 43-insn SQ_TBL, runs 5-latch Z_0(j) ST64B x8,[x22], folds five 4-limb coordinates (10 WLT sites + SQ_MADD_BAD + SQ_ADC_BAD, 8-regime 384-mode Lemma V, D_M=259,200, D_M_MAX=311,040, D_WLT<=2^-22.4902), multiplies against 10 6-limb F_fast constants (<=1+7/2^19) via 22-insn MUL_F128 (c_L<=7, _MUL_RH128=7+MUL_RL_MAX/2^64, MUL_RL_MAX<8+2^-16; _FE1_DRIFT=487/1024+5/2^26, _FE1_L_ERR=3047/1024+5/2^26, exact floor(ih[0]) in _table18, WH=87, WL=97, NWIN=1,116, D_WJ<=2^-52.8758, 324-pair D_LAB_SYM<=2^-11.9002, 4-strip KB_C131/KB_BUCKET<=0.374809, PAIRM_L2<1.013679*2^-131 w/ max(D_LAB_SINGLE)<=2^-12.1724), and emits 6 leaves via inline NETK_* + CASP (EMIT=5, H_HIT_DELTA=5 / 1D-safe H_HIT_DELTA_CROSS=287/60 + H_HIT_CROSS_BND<=2^109.5041, 748-insn xframe_init); (1) 312-FAM + global SQ_0/1/2 + BETA_0/1/2: 120 x 128-TiB Z_0/Z_1, 180 x 64-TiB Z2_0/Z2_1/ZZ2_W2, 12 x 64-PiB K6_32/K6_8 behind 2,560-B T_LATCH (K6 at 0x0c00...09c0), SQ_0/1/2 (<=2^118.1887), BETA_0/1/2 (T_SQ_BARRIER<=2^77.5084 + T_BUILD_BARRIER<=2^93.1451), N_T<=2^81.2292<2^88, total T memory <=2^127.9484 B (~0.0179% of PEAK_BYTES), T_BUILD_ALL<=2^124.7372 (~0.1633% of E_run), T_LOADS_INC=83/4; (2) K=6 MX=60 schedule and kernels: Q1GD=12.224T, Q2=31,456,260, 32x fwd (FWD60_ONE=1,635, FWD_INC=26160/960, FWD_FIX=26, fwd(0)=19), 2x E60 fused bwd (BWD_BASE_2Y=84,582, BWD_BASE_1Y=42,292, BWD_INC_BASE=14097/20 incl. EMIT_INC=30, BWD_INC<=704.8553, BWD_FIX=31, FB_FIX=57, FIX_SITES_Y=(180,20,30,10), FIX_EXTRA=(7,5,7,8), iterative 3-color DFS 2x4^720 miss + 2,160 cold hit DAG + 40 fs_bor_* + 18 shx_fix_* + k6prep_r2_fix checks giving 41 coupled-2D + 79 coupled-5D factors PJ_BASE=201469/174960 with Bombieri-Weil D_2D_STAR<=2^-90.2777, D_4D_STAR<=2^-54.1403, D_5D_STAR<=2^-36.2497, nominal bwd+6*PJ_BASE=4150979/5832+(4/3)*P_A_SMALL_HI, KEY_INC=0), 496x ovf_scan (KB_169), Z8192 zero16384 (256 TiB/H HH_INLINE), d_p2<=2^-22.9351, REQ_CAP=256*933*2^39 at REQ_BASE=8 EiB (d_rq<=2^-22.3235), Phase-0 A(X)<2^248 mining (K_MINE_FILT=8, NBATCH_MINE=34.9184B, K_NEED_MINE=15,360, MU_POOL_LO>=16,888.079635, E_MINE<=2^117.3330, PSEL_POOL=PSEL_STATIC_CEILING, OVF_P0_REC=7, OVF_P0_CHAIN_VISIT=7, OVF_P0_VER=3, OVF_P0_LS1=7, HH_OVF_CLR_REC=6, POIS_LT_K<=2^-102.5218, P_TKT_TAIL<=2^-256), and CAND_CAP=2^36 with K_CORR=16/K_DEF=2^31 exact PHIN_OVF (_OVF_R_EXTRA<=2^-12.5097). All 69 expanded scalar AArch64 units assemble offline with Homebrew LLVM 23.1.3 (3,845,376 B + 262,144 B analytic = 4,107,520 B <= 4,194,304 B). The finite experiment verifies only its stated exact-rational certificate, 69-unit LLVM audit, fe_sqr_r/f + looped fe_inv + ordinary/mining yround + 33 direct-B Y_VIEW frames, E2E multi-sub-slice yconsume->ychunk->fwd->fe_inv->quartic-reload->bwd (720/720 EC leaves), 2x4^720 miss + 2,160 cold hit DAG + 14 CASP-hit checks, 720-leaf EC simulation, SQ_TBL/MUL_F128/Lemma V/GF(32)/2D-4D-5D Bombieri-Weil/Dirichlet algebra, 312-FAM + SQ_0..2 builder-to-reader (360 leaves) + tbld_beta448, 18-ERG generic.s + 4-page archive LDAXR/WFE, 32x fwd/2x E60 bwd/496x ovf_scan/Z8192/psel_global/adversarial tests, and 53 negative controls, not production execution, RTL synthesis, or a production collision law.",
+      "score": {
+        "numerator": "122671390476693959",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "archive_check.py",
+        "bank_checks.py",
+        "callbacks.md",
+        "certificate.py",
+        "encoding-audit.json",
+        "encoding_checks.py",
+        "fabric.md",
+        "lemmas.md",
+        "math_checks.py",
+        "numeric_check.py",
+        "proof.md",
+        "run.py",
+        "runtime.json",
+        "runtime2.json",
+        "selected-x.md",
+        "success.md",
+        "table_check.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "run.py",
+      "purpose": "Run the exact-rational certificate plus independent schedule/logarithm/gate/memory/cost/fiber/L2/324-pair-orbit/4Q-DEFWLT/Row-24 numerics, finite algebra (GF(32) 0x25 sigma-invariant pool map, selected-X, SQ_TBL W=(30,113,113), MUL_F128, 384-mode Lemma V, 18-slot real-error cancellation, p0=1009/p_s=1039/p1=61/E(F_67) 2D-4D-5D Bombieri-Weil, and 2-limb Dirichlet torus-drift bounds), direct SQ_TBL canonical fe_sqr_r (58) / fe_sqr_f (62) + wrap-free non-canonical fe_sqr1_nc_h/fe_mul_r_nc (92) / looped hoisted register-in/out fe_inv (15,001, adversarial boundary + x26..x27 ABI checks) and hoisted direct-offset ordinary/outlined mining yround with SQ_TBL bases across yfwd_chain/ybwd_chain + global 448-bit ld64b BETA_TBL_LOOKUP + FFAST_STORE_NEG + sub-banked 68-bit direct-B YALLOC_B_BODY (23 inlined) LDADD #1 + EXPAND_K6_INPLACE (YR_WORDS_NEW=1,278 incl. 3-insn wrapper, YR_FIX=15,011, YR_BLK=56,958, YR_BLK_MINE=17,463, 33/33 direct-B 4,096-B Y_VIEW frames within [0, 1+7/2^19] and C+[33]S), 720 exact EC leaves through end-to-end strict write-before-read t_words -> 0xDEADBEEFCAFEBABE-poisoned direct-B Y_VIEW (zero pre-zeroing, unused offsets untouched) / 748-insn xframe_init / 32x fwd (FWD60_ONE=1,635, 12-FAM joint K6_32/K6_8 w/ WK6_7=102x7, 312-FAM ST64B T_LATCH) / 2x E60 (E120) fused bwd (20x PAIR7C, 64-B ld64b K6_PREP_HI_LATCH_60, 37-insn BWD_R2_PREFIX w/ k6prep_r2_fix, RA+st64b SPLIT3_BODY, 43-insn SQ_TBL, 556/555-base-insn 2-torus argmax EO_INC/EO_INC_FS with 5-latch Z_0 ST64B and asymmetric 5-bank Z(103,103,50)+Z2(102,102,52) joint ZZ2_W2 extr #25/bfxil #38,#14, st64b x14,[x29], x3/x27 -Y retention, x20/x21 bE_E+bE_O hoisting, k_madd=5 unchecked folds, packed 48-B F_fast split MUL_F128, 120/120 T3#5 + 79/120 ODD/K6 RP1 M-inlined + 10 K6LO m1/m2 khemf + 18 K6 Leaf-6 T3#5 + y_Y-hoisted FS_TAIL_EXIT/FS_TAIL_EXIT_FT NETK_*_BODY + 3-zone +-1 MiB .text HH_H/HH_HL w/ 13 inline 9-insn bwd_done epilogues, iterative 3-color DFS 2x4^720 miss + 2,160 cold single-leaf hit DAG + 40 fs_bor_* + 18 shx_fix_* + k6prep_r2_fix + 14 single-leaf CASP-hit checks) into 4-strip HH_INLINE via FEAT_LSE CASP + 48-B H_LATCH STP, strict-provenance 312-FAM + SQ_0..2 builder-to-reader round-trip (360 EC leaves built strictly by exact-run-length UDIV 1024x tbld_p1_dir_pp/pm, 1024x 8x128 6-insn 2-limb 2D-Dirichlet B=128 tbld_fe1, exact-run-length UDIV 512x 4x128 B_ab=32 mul/umulh 2-limb 3D-Dirichlet tbld_o2_fe1_dir, and 256x 1D-Dirichlet tbld_sq_dir/tbld_sq2_dir, plus adversarial small-step/mixed/multi-wrap/vertex-split and 16x tbld_beta448 checks), end-to-end multi-sub-slice yconsume->ychunk->fwd->fe_inv->quartic-reload->bwd integration across two populated sub-slices in one fe_inv chunk from poisoned G34_SCRATCH_K6[+2432..+3391] (720/720 exact EC leaves) + 1,024-sub-slice chunk-closing, LIFO bwd, stale-tag trap, and driver-budget checks, interleaved receiver-sleeps-first LDAXR/WFE archive transport + concurrent yalloc_b LDADD #1 / bit-63 G_YDROP clamp / ybank_begin / yowner_round / yaccept_scalar over 4-page 16-KiB per-flag ERG-isolated blocks (card54_y=64/ch, Y_TRANSPORT=0), strict 18-ERG 2-KiB-spaced generic.s concurrent-PE isolation + SWP INBOX_LOCK checks, 32x fwd (n=0..5) and 2x E60 bwd (n=1..4) exact counts, 496x 8-chunk compacted 6-insn direct-s Zero-HH_OVF ovf_scan (OVF_SCAN_REC=2985/496, OVF_INL_HIT=9, OVF_CHAIN_VISIT=6, OVF_VER=0, OVF_LS1=10), Z8192 zero16384, Phase-0 A<2^248 xemit_ovf/ovf_scan_p0/hh_ovf_clr/yhome_reset, 7 adversarial boundary tests, direct H<->G reqh/dlvq/sendh (REQ_BASE=8 EiB, REQ_CAP=256*933*2^39), yworker_once, pfilt/psel_global/ptick, 5,000 bit-extraction vectors, 200 OFFS_K6 vectors, 69-unit LLVM 23.1.3 audit hash/count verification, and 53 negative controls. The wrapper restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored source file without running the suite.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kernels/a64.py",
+              "kernels/generic.s",
+              "kernels/leaf.s",
+              "kernels/pointer_init.s",
+              "kernels/route.s",
+              "kernels/secp_fe.s",
+              "kernels/ystage.s",
+              "kernels/ytransport.s",
+              "experiment.py"
+            ]
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261123
+        }
+      ]
+    }
+  ]
+}
