@@ -1,0 +1,36 @@
+{
+  "schema_version": 2,
+  "target_profile": "production-v2",
+  "target_id": "bls12-381-g1-ecdlp-plain",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "5094e8348d457a4f9eaf7f08564a7a9f5aa5b9860cc46cce877296a886629514",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "randomized-attack",
+  "algorithm": "glv-six-class-pollard-rho-v1",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 126.22,
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes": 27.0,
+    "preprocessing_log2": 13.994,
+    "success_probability": 0.3991,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    {
+      "id": "H1",
+      "statement": "The rho walk on N = ceil(r/6) orbit classes behaves as a random mapping on N elements",
+      "support": "Standard heuristic for Pollard rho with well-distributed additive partition functions on elliptic curve groups; supported by extensive literature and toy-scale experiments",
+      "limitation": "The 32-adding walk may exhibit sub-ideal mixing; short-cycle escape and 1.5% safety margin partially mitigate"
+    }
+  ],
+  "limitations": [
+    "Analytic construction; no full-size execution or independent qualification.",
+    "Success probability depends on heuristic H1 (random mapping model) with a 1.5% safety margin.",
+    "Per-step instruction accounting uses a 4.5% buffer above the detailed 86.1-instruction count.",
+    "The six-class orbit count N = ceil(r/6) neglects the identity and phi-fixed points (fewer than 10 of r ~ 2^255 elements)."
+  ],
+  "lane": "exploratory"
+}
