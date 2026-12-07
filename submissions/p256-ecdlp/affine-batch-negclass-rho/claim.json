@@ -1,0 +1,45 @@
+{
+  "schema_version": 2,
+  "target_profile": "tracks/p256-ecdlp/target-profile.json",
+  "target_id": "p256-ecdlp",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "802d2350d1804b19fcf0e1f6d80d816862e966625710abfa2b4244ca764aa605",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "generic-accounting-control",
+  "algorithm": "affine-batched-negation-class-adding-walk-v1",
+  "proof": "proof.md",
+  "ledger": "ledger.py",
+  "claim": {
+    "time_log2": 128.665393,
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes": 107.000001,
+    "preprocessing_log2": 30.805306,
+    "success_probability": 0.63,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    {
+      "id": "H1",
+      "name": "random-mapping collision model for the class-level adding walk",
+      "support": "standard Pollard-rho birthday analysis for r-adding walks and parallel collision search",
+      "limitations": "heuristic, not a theorem; no production-size P-256 execution supports the extrapolation",
+      "scope": "success probability only"
+    },
+    {
+      "id": "H2",
+      "name": "analytic scalar-instruction pricing of P-256 field and point kernels",
+      "support": "explicit unrolled CIOS and affine-operation instruction derivation in proof.md",
+      "limitations": "source-level count, not a compiled measurement; compiler and carry behaviour may differ",
+      "scope": "work bound only"
+    }
+  ],
+  "limitations": [
+    "Conditional analytic bound; not a proof, qualification or executed production attack.",
+    "Not asserted to beat the promoted frontier or to be a best-known attack.",
+    "Astronomical memory is required for the distinguished-point table.",
+    "Small-group experiments validate only the walk mechanism, not production cost or success."
+  ],
+  "lane": "exploratory"
+}
