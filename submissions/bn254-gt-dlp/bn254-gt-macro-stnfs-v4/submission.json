@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp: Certified u128/i320 Pure-Int Homotopy 12D LLL, Single-Hop Flat-b E3 Sieve, Unmodified Cauchy-Binet Gram LA & Multi-Factor Union-Bound 12-Gate BSGS-ECM Boot + Stage-1-Subset Descent",
+  "claims": [
+    {
+      "statement": "For the full protected Ethereum BN254 (alt_bn128) target and uniform z=g^x in GT, the (6,2) Special Tower Number Field Sieve algorithm in proof.md recovers x with g^x=z with exploratory success probability at least 0.39 using expected total classical computation at most 2^75.568028897 reference units (20,000 scalar AArch64 instruction equivalents per unit, exact rational score 75568028897/1000000000), peak per-node storage at most 2^62.0001 bytes (<2^63 B on every 64-bit node across Stages 1-4, including descent score <= 2^55.05 B and descent emitter <= 2^42.32 B), aggregate peak storage at most 2^98.46 bytes, single-target preprocessing at most 2^76.81 units (charged in full with zero amortization), and 0 bytes of uncharged non-uniform advice. Total work charges all preprocessing, relation collection, score-arena initialization (init_256b_const, zero DC ZVA) and scanning (scan_128b_fast), explicit cross-node memory movement (copy_64b_32x), cursor resets, filtering, unmodified Cavallar M_prod (0 rows dropped) Cauchy-Binet Gram Block Wiedemann linear algebra (mont4_cios_bw=210 Ir), 12-gate 1-LP Free-MR progressive boot with exact trial division <= 2^16 at Gate 1 and unconditional multi-factor union-bound BSGS Montgomery ECM detection (det_union=0.908669), fully specified and costed exact-1b 434-node Stage-4 descent (unified 5-step i320 certified LLL priced at 1.0B Ir for all q>65b; Stage-1-subset [2^13, 2^s] direct 12D sieve with s<=55<64.5 charging full 25M Ir certified LLL on all 2.05*pi(2^s) ideals across both sides; progressive early-abort BSGS ECM with unconditional multi-factor union bound <=0.02/side; Cantor-Zassenhaus child ideal splitting directly from (a,b) with zero factor base >64.5 bits; fixed DP-planned radius R under disclosed exploratory H5 p0=exp(-mu)+0.001 with mu>=500.26 on all 434 nodes), exact multi-limb Bareiss-certified 12D LLL with 1% fallback reserve (p_num=0 unconditionally), attack-side g^x==z verification, and canonical JSON output via an exact rational Bernoulli gate K=7194244577235879602 over a full run of expected work at most 2^76.926479980 units and conditional exploratory success at least 0.999998. All exploratory heuristics (H1-H5) and 1-Ir scalar FEAT_LSE/FEAT_LS64 ISA assumptions are explicitly disclosed in proof.md and machine.md; no production-scale attack execution or unconditional complexity theorem is claimed.",
+      "score": {
+        "numerator": "75568028897",
+        "denominator": "1000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "kernels.c",
+        "algebra_and_checks.py",
+        "model_bn254_macro.py",
+        "verify_all.py",
+        "data_calibrated.json",
+        "pool_quad.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-macro-stnfs-verify",
+      "source": "verify_all.py",
+      "purpose": "Pure-stdlib verification of BN254 GT bridge & canonical JSON I/O, C6 tower algebra, Dedekind maximal-order certificates, outward-rounded 60-digit interval JointVor + Rouche + Fincke-Pohst unit_index1 proof, CRT Schirokauer map mod r^2, NTT3 primes & Garner CRT, live Poisson Retention, first-principles 15-row ledger & <2^63 B per-node storage parity (Stages 1-4), bit-exact kernels.c 12D homotopy LLL over [2^41,2^64.5] (full __uint128_t p + u64 truncation negative control) and 254b Boot + exact integer Bareiss certification, flat-b E3 zero-missed-hit check, genuine 2-side Z[i] NFS unmodified Cauchy-Binet Gram rank & virtual-log recovery, live single-prime BSGS Stage-2 Montgomery ECM (28b target p vs 48b cofactor q), live 150-200b unified 5-step certified BN254 special-q descent lattices, live genuine 12D K_h MONIC_M1 special-q relation collection + complete factoring + Cantor-Zassenhaus child ideal splitting (zero factor base), supplementary H5 empirical Fano check, exact-1b 434-node Stage-4 DP, miniature E2E DLP recovery, sensitivity, and 4-pillar ablation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "maxLength": 11,
+            "enum": [
+              "default",
+              "algebra",
+              "sieve",
+              "lll",
+              "la",
+              "descent",
+              "mini_dlp",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "part"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "part": "default"
+        }
+      ]
+    }
+  ]
+}
