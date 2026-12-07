@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: 39%-coverage BSGS with a batched-affine table",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and the fixed BLS12-381 G1 generator P0, input T=[x]P0 (including the identity case x=0), the 39%-coverage baby-step/giant-step algorithm in proof.md recovers x with probability at least 0.390001 - 2^-78.2 > 0.39. The table covers the first M=ceil(390001*r/1000000) scalars, so success follows by counting over the uniform scalar; the only further premise is a disclosed random-function model for the bucket index, and the cost bound charges the full bucket capacity so it does not depend on that premise. The total classical computation in target-group-operation equivalents is at most 128.203705 in log2 (exact rational 25640741/200000), using the protected normalization C=2000 scalar AArch64 instruction equivalents with every 6M batched affine G1 addition charged its full 2298 pinned instructions. Peak memory is at most 2^139.321928 bytes, preprocessing is at most 2^127.230203 target-group-operation equivalents and is included in total work, and nonuniform advice is 0 bytes. All preprocessing, block-start construction, batch inversions, table inserts, giant steps, lookups, trials, failures, verification and output are charged exactly once. The group, field and input keep full production sizes; no auxiliary powers, quantum steps or uncharged oracles are used. This is a conditional analytic accounting bound under exploratory acceptance, not a proof, qualification, executed production attack, novelty claim or security estimate.",
+      "score": {
+        "numerator": "25640741",
+        "denominator": "200000"
+      },
+      "evidence": [
+        "proof.md",
+        "ledger.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-coverage-bsgs",
+      "source": "experiment.py",
+      "purpose": "Exhaustively check the coverage counting argument, the x-coordinate-only lookup with the +- ambiguity, the identity case and the fixed-capacity bucket index on small cyclic groups. This validates only the toy mechanism; it does not establish production cost, production bucket occupancy, BLS12-381 arithmetic or curve security.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 20000
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "order": 4099
+        }
+      ]
+    }
+  ]
+}
