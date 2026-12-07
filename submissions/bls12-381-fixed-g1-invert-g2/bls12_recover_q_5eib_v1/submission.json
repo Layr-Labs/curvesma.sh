@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "title": "BLS12-381 recover-Q in <= 5.00 EiB Global Total Storage: Zero-Replay 8D Fincke-Pohst Q(zeta_15) CM-STNFS + 4x Scalar Wiedemann + Mode-A K=6 Descent (time_log2 = 115.5750)",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g1-invert-g2 (recover-Q: uniform nonidentity P in G1, uniform z in GT, no auxiliary powers), the single flat 64-bit scalar ARMv8.1-A / +ls64 machine of proof.md (C = 20,000 Ir/dense-Fp12 unit, zero nonuniform advice, zero future-target amortization, STRICT global peak storage 4.6055 EiB = 2^62.2034 B <= 5.0000 EiB = 2^62.3219 B across all stages combined, zero a-replay tables, zero distributed sharding) runs Q(zeta_15) (4,3) CM-STNFS at (B_f, B_g) = (2^64.50, 2^64.86) (log2 U' = 56.652844, exc = 0.88, R_cap = 2^56.4970, unconditional 24 B int12_t[16] (a,b) storage): (1) Zero-Replay 8D Fincke-Pohst Ellipsoid Sieve across 64 orthants of E_b (S_buf = 0.6810 EiB, M_g = 0.0851 EiB, 8D LLL FB p <= 2^57.5 in 0.1604 EiB with live-verified max |entry| = 161 < 32767, 2D-55b NTT3 product tree p <= 2^58.0 in 0.6501 EiB, sl_g = 460, sl_f = 400, ret = (0.9172, 0.9028), ipc_tot = 23.648 Ir/cell, h2_allow = 1.02) -> relation_collection <= 2^115.4583 u (Stage 1 peak 3.6152 EiB); (2) 16-pass streaming Purge on rel_ab + T_48 band-split + Stage-2 ECM -> streaming_purge_16pass_ecm <= 2^92.50 u (peak 2.8026 EiB); (3) 2-pass banded Markowitz merge (Pass 1 p > 2^61 Dickman E[#p] = 3.767 -> 3.9752 EiB; Pass 2 W = 50 -> global peak 4.6055 EiB; U = 2^15..2^18 Z[zeta_12] ladder N_l/U <= 0.015, nnz/U <= 0.75, 2core/U <= 0.50, 0 lost cols) + 4x sequential Scalar Wiedemann (m = 1, n = 1, <= 14 Ir/nnz) + Half-GCD -> linear_algebra <= 2^99.9864 u, half_gcd <= 2^65.0 u; (4) Mode-A E_16 K = 6 disjoint-child backtracking descent (RHO_CORR = 2.0, RHO_WORK = 1.5, PK_FLOOR = 0.030, LB = 61.0, max_R = 146, BOOT = (210, 280, 13, 2), phi_tree = 0.4394 <= 0.50) -> both_individual_logs_exp <= 2^116.2863 u (Stage 4 peak 1.5861 EiB). Under disclosed exploratory-v1 heuristics H1-H5, independent 64-bit run gate K_gate = 7201600000000000000 (p_run >= 0.999, p_cold >= 0.390009 > 0.39) and hard pointwise work meter W <= 2^132 u (Markov abort 2.91e-5), total gated expected classical work is E[W] <= 2^115.573938 < 2^115.5750 (23115/200) dense-Fp12 units (opened-run bound 2^116.9320 u, cold preprocessing <= 2^85.0 u included).",
+      "score": {
+        "numerator": "23115",
+        "denominator": "200"
+      },
+      "evidence": [
+        "proof.md",
+        "STORAGE.md",
+        "KERNELS_SIEVE.md",
+        "KERNELS_NTT.md",
+        "DESCENT.md",
+        "RANK-BRIDGE.md",
+        "cm_data.json",
+        "sieve_5eib.py",
+        "audit_algebra.py",
+        "cm_models.py",
+        "canary1_verifiers.py",
+        "filtsim_z12.py",
+        "hx_z12.py",
+        "q15_ecm16.py",
+        "q15_ecm_ntt3.py",
+        "q15_retain16.py",
+        "q15_descent16.py",
+        "verify_q15_descent.py",
+        "q15_exact_h5_diag.py",
+        "q15_diag_extra.py",
+        "unitdomain.py",
+        "w8_verifiers.py",
+        "q15_stats.b85",
+        "q15_mini_adaptive.b85",
+        "toy_e2e.b85"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "audit_cm",
+      "source": "audit_cm.py",
+      "purpose": "Self-contained pure-stdlib verifier for <= 5.00 EiB BLS12-381 Q(zeta_15) CM-STNFS: live algebra & sigmaB exactness, live 8D LLL int16_t bounds at 57.5 bits + exact 8D orthant Fincke-Pohst hit completeness, live unplanted Scalar Wiedemann + Berlekamp-Massey kernel recovery, exact QuantizedRetention + 2D-55b NTT3 + Stage-2 ECM, live Mode-A K=6 descent recurrence (LB=61.0, BOOT=(210,280,13,2), two_log=116.2809, phi_tree=0.4394), 50-digit Decimal ledger (115.573938 < 115.5750), strict <= 5.00 EiB global storage audit (peak 4.6055 EiB), plus diagnostics (Murphy alpha, toy E2E DLP, live filtsim_z12 W=50, hx_z12, genuine Q(zeta_15) H-X, and K=6 H5 scans).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "core",
+              "diagnostics",
+              "all"
+            ]
+          },
+          "descent_mesh": {
+            "type": "integer",
+            "enum": [
+              384
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "part": "core"
+        }
+      ]
+    }
+  ]
+}
