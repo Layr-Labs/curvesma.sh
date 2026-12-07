@@ -1,0 +1,136 @@
+{
+ "version": 1,
+ "title": "BLS12-381 Fixed-G2 Invert-G1 (recover-P) at 2^104.612700 Units (Signed-Shoup 2D-55b NTT3 + 256x/+ls64 Band-1a/Band-2/Scan/Scatter + 4-Limb mont4_cios LA + Exact Bareiss LLL & Closed-Form 8-Bucket Harmonic Retention Gate)",
+ "claims": [
+  {
+   "statement": "Under the declared exploratory-v1 STNFS heuristics (H1, H2, H3, H3-Ret, H4, H5, H-EA, H-ECM, H-R, H-SM, H-X, H-FFT) and the abstract flat-RAM scalar ARMv8.7-A +ls64 + disclosed FEAT_LSE STADDB/STADD & 64B-aligned FEAT_LS64 LD64B/ST64B cost model (memory-system scope: slab-local score arrays S_b1 and S_b2, the 64B-aligned Band-1a chunk buffer rx_buf and P64-padded L_1a slices, 64B-aligned Band-2 tx_tbl[s] drain buffers, 64B-aligned replay pos[] and kbuf[] arrays, 64B-aligned signed-Shoup NTT3 buffers, and 512B-aligned 16-vec LA dense vector X[] reside in unified ARMv8.7-A LS64-capable coherent / Normal Non-Cacheable memory regions supporting both FEAT_LS64 [ARMv8.7-A DDI 0487] and FEAT_LSE; optional ARMv8.7-A FEAT_LS64 is absent from ARMv8.1-A/Valgrind 3.24.0, so 1 Ir per LD64B/ST64B on those 64B-aligned regions is an explicit exploratory-v1 ISA-extension modelling assumption), BLS12-381 Fixed-G2 Invert-G1 (recover-P; given uniform nonidentity Q in G_2 and independent uniform z in G_T, returning P in G_1 with e(P, Q) = pairing(Q, P) = z for that exact Q, with P = null iff z = 1) is solved with cold-run success probability >= 0.39 (Stage-1 post-ECM count gate l2_rels_gate = 65.215000 Markov shortfall <= 0.00204919, Stage-3 closed-form 8-bucket harmonic retention-gate One-Sided Cantelli bound p_ret_gate <= 0.00450000 under H3-Ret, post-headroom floor p_floor = 0.990, K_gate = 7266899180552247607) in expected cost < 2^104.612700 units (core E[W_run] <= 2^105.95665 units, hard core meter 2^124 units plus <= 2^66 wrapper < 2^(124 + 2^-57) units).",
+   "score": {
+    "numerator": "1046127",
+    "denominator": "10000"
+   },
+   "evidence": [
+    "proof.md",
+    "ADAPTIVE.md",
+    "DESCENT.md",
+    "KERNELS.md",
+    "KERNELS_LA.md",
+    "KERNELS_NTT.md",
+    "STORAGE.md",
+    "RANK-BRIDGE.md",
+    "cm_data.json",
+    "cm_tables.b85",
+    "cm_hist2.b85",
+    "cm_hist3.b85",
+    "toy_e2e.b85",
+    "audit_algebra.py",
+    "cm_models.py",
+    "unitdomain.py",
+    "filtsim_z12.py",
+    "hx_z12.py",
+    "w8_verifiers.py",
+    "canary1_verifiers.py",
+    "q15_retain16.py",
+    "q15_descent16.py",
+    "q15_ecm16.py",
+    "q15_ecm_ntt3.py",
+    "q15_stats.b85",
+    "q15_mini_adaptive.b85",
+    "verify_q15_descent.py",
+    "q15_diag_extra.py",
+    "q15_exact_h5_diag.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "cm_audit",
+   "source": "audit_cm.py",
+   "purpose": "Pure-stdlib split-part audit (part='core' default {} in initial_inputs, plus on-demand part='diagnostics' and part='all') for recover-P (bls12-381-fixed-g2-invert-g1) verifying all 91 raw-opcode scalar ARMv8.7-A +ls64 + STADDB/STADD + 64B-aligned LD64B/ST64B blocks in KERNELS.md + KERNELS_LA.md + KERNELS_NTT.md (covering 256x Band-1a P64-aligned LD64B/ST64B TX+RX at 1.766 Ir/hit, 256x Band-2 64B-aligned LD64B RX drain at 1.258 Ir/hit, 94-op g-scan + 18/512 ST64B S_b2 zeroing at c_scan_zero=0.5300 vs live 0.52917, LD64B 16x replay scatter + ping-pong prefix/memset at replay_a_tables<=102.5119, alternating negated-twiddle signed-Shoup 2D-55b NTT3 at 28.406<=28.41 Ir/el/stage + +ls64 signed-Montgomery pointwise + lazy-clamp Garner CRT + radix-3/5 at c_cof=0.73737, 16-vec LA LD64B SpMV at unit_ir=6.375 / k5_live=7.8708<=9.34 + 4-limb mont4_cios 179<=180 Ir at la<=102.0191 in 8.730 EiB<16 EiB, and exact schoolbook/Knuth + proved swap_back_sr_updates_kge2==0 Bareiss LLL LLL_BOOT=2^44.7 / BOUND_CELL=4000 / SIEVE_HIT=1100), unconditional 256-vertex rounding-cell coverage R_cov=[1050.17,869.68] with 400-draw live pool cross-check at B=(74.40,74.76) exc=0.44 (single-tier [74.4] 2D-55b NTT3, ipc_sieve=3.6830, ipc_tot=4.9504, coll<=105.585532, band_split 82.6267<=83.0 u, ecm_split 99.4953<=99.4965 u), 148-run matched coupled-2D-NP explicit-middle-prime [0.70,0.80] L-LA surplus-6 + topological Cascade-FVS + closed-form 8-bucket harmonic post-LA retention gate G_ret(F) on S_rec(F) (l2_rels_gate=65.215000, p_ret_gate<=0.00450000, live 12-run core simulation: 12/12 count-gate & 1-atom passes, 6/6 unadjusted 8-bucket passes at 2^14, 16/16 empirical means <= 0.50*mu_hi, and [70..74.4) Fano <= 8.0 & variance ratio < 0.75), Mode-A E_16 Gram-ellipsoid + Random Brent-Suyama-12 Kronecker-NTT3 Stage-2 ECM descent (LX=68.25, c_thin=0.18, P0_FLOOR=0.001, mu_min=1100.54, two_log<=101.836355, Phi_tree=0.477747<=0.48), programmatic 9-doc sync, and 80-digit Decimal ledger/gate (E[W_run]<=2^105.95665, p_floor=0.990, p_cold>=0.39, E[W]<2^104.612700).",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "part": {
+      "type": "string",
+      "enum": [
+       "core",
+       "diagnostics",
+       "all"
+      ]
+     },
+     "descent_mesh": {
+      "type": "integer",
+      "enum": [
+       384
+      ]
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {}
+   ]
+  },
+  {
+   "id": "hx_analogue",
+   "source": "hx_z12.py",
+   "purpose": "On-demand unscreened H-R & H-X check on recorded-pivot product-form operator over Z[zeta_12] mod 1,000,033.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "log2U": {
+      "type": "integer",
+      "minimum": 12,
+      "maximum": 14
+     },
+     "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+     },
+     "m": {
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 64
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 6,
+      "maximum": 24
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "initial_inputs": []
+  },
+  {
+   "id": "filtsim_z12",
+   "source": "filtsim_z12.py",
+   "purpose": "On-demand pure-Python Z[zeta_12] product-form filtering simulator at log2U in 10..15.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "log2U": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 15
+     },
+     "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+     },
+     "W_target": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 300
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "initial_inputs": []
+  }
+ ]
+}
