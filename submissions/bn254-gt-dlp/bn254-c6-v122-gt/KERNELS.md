@@ -1,0 +1,22 @@
+# KERNELS.md: Scalar ARMv8.7-A +ls64 Kernels (`kernels_v32.s`, `kernels_pt.s`)
+
+All kernels live in `kernels_v32.s` and `kernels_pt.s` (`.arch armv8.7-a+ls64`, GPRs `x0..x30` excl. `x18`, `simd=0`, `clang -arch arm64 -march=armv8.7-a+ls64 -mgeneral-regs-only -Wall -Wextra -Werror -c`: `0/0`). Every hot loop is parsed and live-emulated (`0` errs, `isa_violations=0`).
+
+## 1. Band-1, All-64-Shell `448 KiB` `EMIT8`/`EMIT9` & `+ls64` Kernels
+
+1. **`EMIT8`/`EMIT9` Band-2 (`kernels_pt.s`, `kernels_v32.s`, `v20_lat_b2.py`, `pt_verify.py`):** `8 B` `a_tab`, `RTOWER 8/9`, `handoff3` (`PRICE_HAND=32`, `10/2/14`, `FR_L3PIN`), `node_L2` (`22`, `PRICE_CAND=23`), `+ls64` FP `body_3` (`17`, PT L3 `59`), `body_4` (`75`, `FP_CL[3]=95`), `body_5..11` (`FP_CL=[24,71,67,95,74,72,70,68,66,64,62,95]`), 2-row `ld64b` dispatch (`PRICE_ROW=5`, `ROWDISP=5/4/6`), `pt_flush_sync` (`14` Ir -> `e9_spill_push`).
+   - **All-64-Shell `448 KiB` `EMIT8` (`p in [2^{41},2^{63.5}]`):** `57,335` slots/shell (`E_0<=2^{63.9505}` B), `p_overflow=0` for `G in {64..16376}`; `e8_owner_drain+e8_sync_apply` (`4.0` Ir empty; `25.25<=26.0` Ir/flush worst-case 7-hit tail). `D(O)=p*J_fix/V_lo+26/G` (`V_lo=2^{88.20}`, `D(O)>1.02` -> `EMIT9`).
+   - **`EMIT9` & `ht_pool.b85` (`(CW=26,PB=28,CW3=24,EB=26)`, `DELTA=1.50%`):** `e9_spill_push` (`17` Ir) + `e9_owner_drain` (`1.27150<=1.272` Ir/hit, `verify_dist_handoff` `hooks_used=0`, `12,777` hits). Max 16-seed `5.9325<=5.933=C_LAT_LEAF` (`C_LAT_EMIT=4.673`, `0/4,096` fallbacks, `PT_FB_EXC=0.050>=0.04981`, `PT_BUILD_IR=2^{27.19}`).
+2. **Band-1 (`[2^{19},2^{41})`, `C_LIST_B1=5.78`):** `N_L=2^{27}`, disjoint VA, `256x b1_apply` (`1.251`), `C_B1_ROW=32.7`, `b1c_row`/`b1c_apply` (`21.13<=21.15`, `p_cut=36`), 16x `b1_row_sec` (`4.125<=4.13`), `list_p1` (`3.2695<=3.28`) + `32x list_b1_p2` (`2.5078`) = `5.7773<=5.78` (`P_B1_SPLIT=31`). `u8_scale=0.325` (`wp_errs=0`).
+3. **`+ls64` Scan/Zero & Broadcast:** `init8_u8`/`scan8_u8` `773/4096=0.188721`; `init4_u8` (`10/256`) + `desc_scan8_u8` (`43/256`) = `53/256<=0.208=C_SCAN_ZERO`; `16x bcast_ls64` (`1.03125<=1.035` Ir/16B).
+
+## 2. Live-Emulated `+ls64` R8 4-Tier NTT, CRT Norms, `cios8`+`reg_bingcd8`, SM & Gram BW
+
+- **`+ls64` R8 4-Tier NTT (`verify_ntt_r8_tiers`, `0` errs):** `1,123/1,087` Ir + `+ls64` 2-stage r4 (`398/366/200/184`): `26.1827<=26.20` (`k<=48`), `26.5148<=26.52` (`k<=53`), `27.8826<=27.90` (`k=54,55`), `44.15625<=44.20` (`k=56`), caps `150/250`, `ntt_pwise_mont` (`6.0`), Garner CRT (`47.5<=48`/`91.0<=91`), `r3/r5_shoup_signed` (`30/67`). `NTT2_52_PRIMES=(1352820,1352670)*2^{40}+1`, `mul4_sb` (`105<=160`), `L_g=8, L_f=51` (`F_0<=2^{63.9278}` B).
+- **CRT norms / `cios8`+`reg_bingcd8` / SM / BW / Verify:** `C_NORM_G=8,130>=8,122`, `C_NORM_F=16,660>=16,654`; `cios8` (`723` Ir) + `reg_bingcd8` -> `26,374<=26,400=C_SRT_G_LEAF`, `F0_67_ON`; CRT SM `DESC.Bv(508)[0]=1,685` -> `sm<=2^{65.512745118}`; `LD64B` Gram BW (`bw=(384,24)`, `_seg_mont4_cios=162<=167`, `C_UNIT_5=5.87>=5.8688`, `c_tail_z6=364>=357.34`); `G_T` verify `<2^{11.000001000}` u (`<=40,297,005` Ir).
+
+## 3. Descent Kernels, `+ls64` 2x8 Hensel Bareiss 12D LLL (`FIX_LLL=31.2B`), ECM & `kernels_pt.s`
+
+- **Descent (`0` errs):** `desc_zero16` (`34/1024`), Citardauq `_desc_bound_q2_line8` (`<=0.21875*L+148.0`, live `max_ov=134.594`), `desc_scan8_u8` (`43/256`), `desc_sieve_hit8` (`5.51<=5.99=SIEVE_HIT`), `seg_mont2/5_cios` (`47/286`).
+- **`+ls64` Bareiss 12D LLL (`verify_bareiss_ls64`, `0` errs):** `submul8/addmul8` `47*(n//8)+11*(n%8)+7`; `add8` `17*(n//8)+8*(n%8)+8`; fused 2-limb **`bareiss_addmul2x8_ls64`** `85*(n//8)+17*(n%8)+9` Ir powering `_mul2x8`, 2-limb Hensel exact division `_exdv8` (`3.14x` faster at `D=58`), and `_sq2x8`. Abel-summation LP (`swap_back_sr_updates==0`): B2 7-stage **`C_LAT_LLL=2^{27.87}>=245,179,145`**; boot uncapped **`FIX_LLL=31.2B>=31,174,551,370`** (`P(Abort)===0`; `H-EB3` `E[lll_ir]<=0.82B`, `N=12,288` envelope `818.14M<=0.82B`, `4` live replays); pair 8-stage **`PAIR_SETUP=8.417M>=8,416,539`**.
+- **1-Rung T2 ECM & `kernels_pt.s`:** `525` targets / `563,461` intervals (`min_iv_ratio=1.005288`), `tdiv20`, `RAM<=601.97 MiB`. `kernels_pt.s`: 59 `//@seg` segments (`REGBYTES=891,648` B), Theorems A–B (`lemma_e min=+1.961>0`, `Q/T<=1.015`), exact-node `+ls64` (`_exact_mac8x1=52`, `_exact_mul16x1=65`, `_exact_sq8=164`, `_exact_div1w=180/332` -> `1,940<=1,960` Ir/node -> `36,994,784<=2^{25.15}=C_LAT_EXC`), `38/38` `t5` + `11/11` `pop` mutants caught.
