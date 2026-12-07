@@ -1,0 +1,69 @@
+{
+ "version": 1,
+ "title": "p256-ecdlp: flat64-cohort-v33 (v32 retune: PROBE_CAP=47, K_HH=993, G_GRP=95,400, K_dir=262,144; 124.4386)",
+ "claims": [
+  {
+   "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, order r) and fresh independent algorithm coins, the classical cold attack flat64-cohort-v33 in proof.md, phase0.md, and machine.md runs on the flat 64-bit 2D axis-switched cluster grid72 (N=2^72 scalar ARMv8.7-A +ls64+lse+rng nodes with ARMv8 architectural 2,048B DC ZVA [DCZID_EL0.BS=9, with exact 256B BS=6 sensitivity disclosed], idealized always-available uniform 64-bit random-word mrs Xd, rndr oracle matching classical-group-work-v2.json, local-port transition-only ARMv8 WFE wakeups with zero external barrier hardware, private flat 64-bit RAM <= 2^63.981969 B < 2^64 B per node including 107,008 B bounded 1-packet hardware FIFOs across 5 physically separate channels PORT_COL/PORT_ROW/PORT_YPIPE/PORT_BAR_COL/PORT_BAR_ROW supporting both FEAT_LS64 and sequential 8-word scalar FIFO subaccess, zero custom memory bridge or remote atomics, with the axis-switched FIFO hardware-delivery premise and scalar-switched fabric sensitivity explicitly disclosed in machine.md), succeeds with provable probability at least 0.39 (p_gate * lo_run >= 0.39 with exact 6-insn constant-time gate p_gate = K_gate/2^128 and lo_run >= 0.999984422047137), and has total expected classical work at most 2^124.438587084681160 target-group-operation equivalents (exact reduced rational 3110964677117029/25000000000000, C=1,000 scalar AArch64 insts/unit, zero heuristics, zero Weil character sums, 62/42/26/7-inst scalar field primitives, zero-frame strictly canonical [0,p) gfp_mul_p256/gfp_sqr_p256 [107/85 insts] and entry-canonicalized gfp_inv_p256 [25,526 WC, mapping 0->0], 448-bit F_fast 576B yprep_p256 [4,049 WC], straight-line batch_y_driver_p256 [0/Y, 42 pro/epi], fused-B_Y 12x-dual-pair 64B-packed tau0 fwd_pair_p256 across fwd_a/b_p256.s [264 hot / 280 WC per dual-pair = 132.0 hot/pair, 13 LS64/dual-pair (11 LD64B + 2 ST64B; +39 insts/dual-pair no-LS64 replacement overhead) via contiguous x20..x27 ld64b Win0 load and st64b (P_A,q_B) store with hoisted x28=0xFFFFFFFF and x29=prod_ptr, zero-reload Pair B MontMul, hoisted m==24 fast path with 2-insn t2_efold guard giving 47/Y fast outer + 63 WC rare L_t2e_slow, 33 pro/epi, per-Y canonical t2_efold[0..5] with exact zero-heuristic sigma_1-pairing bound <= 1/2 + 64*EPS/r] and symmetric 12x-unrolled bwd_pair[_neg]_p256 across bwd_pos/neg_a..d_p256.s [765 hot, 796 WC arith, split-o2 independent-madd 44-inst TP_448 separating carry-linked 128b (o0,o1) ([-21,+9] error) from independent 64b madd o2 ([-10,+9] error) with 38 LS64/pair (+114 insts/pair no-LS64 overhead), aligned-window bfi/bic/csel c1+comb lookup on 2^49-aligned TABLES 0xFB42_0000_0000_0000, bic ~d0 emit on 2^39-aligned HOP1_PTRS + ubfx flush recovery from 2^51-aligned HOP1_STAGE, hoisted n_pairs%12==0 fast path giving 24/Y outer, 54 pro/epi, emit_cfg[4..5]=p-consts, single ld64b (-x2, d*) running Mont1 before Mul3, X2 then X1 emit, shared LS64-spilled L_bp[n]_flush_common (19 insts)], exact Theorems 1, 1B, and zero-Weil 1C 1/4-carry bound [exact pointwise identity S(a,b)>=R <=> (v>=EPS and ab>vR) + elementary Z_p Fourier/Cauchy-Schwarz/Parseval block cover at K=2^40 proving p_thm1_indep < 1/4 + 2^-27 on fwd P_j and bwd MontMul #1 while keeping 1/2 on MontMul #2/#3], 8x-unrolled 64-Y 5-line/Y packed PORT_YPIPE [1,383 / 1,692 WC, wfe_iter_wc=9], 512-record transport [block_tx_512 770, bic ~d1 relay1_block 2,836 hot, home_block 2,841 hot across home_a/b_p256.s on non-wrapping 15.515625 EiB + 3,008 B tail-guard HH_TABLE = 993*2^48 + 47 buckets, +3 Slot-1 swap -> 2,844, inline 3/8/13 2-stage L1 verify with 5-inst cold Stage-2 19-window L2_lo tolerance |dw2|<=19 mod 2^28 and wrap-safe 77x expanded-cell preimage bound, 10-inst wrap-free probing (C_probe_max=477), parsed 48,981,536-inst/cand 8,192-step resolver identical in row_sync_res and W_opened_wc], 256x zero_zva_2048 [514/512 KiB], deterministic Dirichlet-stride [K_dir=262,144] 64x block-guarded branchless table builders, B_Y=65,536 strided-lane Y-chain [seg_init_wc=57,312,673], pairwise-independent Phase-0 chains [D_STAR_BITS=56, P_X=24, P0_RECV_CAP=2^45, complete unconditional 8-(m,k)-topology Lemma 1 in phase0.md], swap-free same-pool Lemma 3, Lemma 6 sign-independent split-word inner-cell flush [L_top in [d0*2^28+10,(d0+1)*2^28-10], L_bot in [d1*2^28+21,(d1+1)*2^28-10], G_GRP=95,400, SEGS_PER_GRP=25,000, L1=19, L23=36, L_LAG=55, non-final barriers 1,838], zero-abort deterministic canonical fallback on all T_rej=16 rejection sites guaranteeing every-path termination with work <= 2^131.778944 units [CAND_CAP=2^43, REQ_CAP_NODE=2^46, PROBE_CAP=47 with complete Lemma 4B conditional case expansion, deterministic {u1,u2}^2 reserves, and pointwise-f 2nd-moment cross-segment bounds delta_cand_fixed <= 7.0360e-9, delta_req_fixed <= 2.1873e-10], and Efron-Stein + Binomial tail probing bound). Peak cluster memory is 86,030,300,978,400,413,030,265,442,545,526,999,351,296 bytes (<= 2^135.981969 B); preprocessing is <= 2^117.927138 units (included in total work); nonuniform advice is 0 bytes (2^0 B). Exact sensitivities: no-LS64 is 124.702806129923573 (+97.85 insts/inc); 256B DC ZVA is 124.449859246511378 (+3.84 insts/inc); scalar-switched radix-2^12 indirect-cube fabric is ~124.4746 (+12.23 insts/inc). This is an analytical classical complexity bound, not a practical break of P-256.",
+   "score": {
+    "numerator": "3110964677117029",
+    "denominator": "25000000000000"
+   },
+   "evidence": [
+    "proof.md",
+    "phase0.md",
+    "machine.md",
+    "ledger.py",
+    "a64_sim.py",
+    "field_fwd_p256.s",
+    "fwd_a_p256.s",
+    "fwd_b_p256.s",
+    "bwd_pos_a_p256.s",
+    "bwd_pos_b_p256.s",
+    "bwd_pos_c_p256.s",
+    "bwd_pos_d_p256.s",
+    "bwd_neg_a_p256.s",
+    "bwd_neg_b_p256.s",
+    "bwd_neg_c_p256.s",
+    "bwd_neg_d_p256.s",
+    "relay1_p256.s",
+    "route_p256.s",
+    "home_a_p256.s",
+    "home_b_p256.s",
+    "encoding_audit.json"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify-flat64-cohort-v33",
+   "source": "experiment.py",
+   "purpose": "Independently verify exact pure-Fraction certificate reproduction (124.438587084681160 (exact 3110964677117029/25000000000000)), assembly encoding audit (33,816 insns across 15 units, clang -Werror), strict [0,p) canonicalization of zero-frame gfp_mul_p256/gfp_sqr_p256 (107/85 insts) / gfp_inv_p256 / yprep_frac256_p256 / yprep_p256 (576B Y_entry, 448-bit F_fast, 4 sigma1'/sigma2 modes), Theorem 1B pointwise mutual exclusion on t-x2, Theorem 1C exact pointwise identity S(a,b)>=R <=> (v>=EPS and ab>vR) on P-256 and exhaustive finite-prime F_509 verification, exact ychain_batch_p256(B) slope and live strided-lane tree expansion, deterministic Dirichlet-stride 64x block-guarded branchless tbld_tau0_p256/tbld_comb_p256 and 32x tbld_c1_p256, 256x-unrolled 512 KiB zero_zva_2048, concurrent multi-node MeshClusterSim over strict 1-packet hardware FIFOs (107,008 B/node, 320-line 64-Y YPIPE, 257-line 512-rec COL/ROW) with zero host-side quiescence shortcuts, no-LS64 scalar FIFO subaccess on all 5 ports, linear Phase-0 scan, 2-pass Sidon filter across all 8 topologies + exact reduced equation counts (1,10,16,8), Lemma 3 Rank-1/Rank-2 on Z_67, segment-local batching invariance, 2-slot linear-probing order-invariance, expanded-cell containment on BOTH lower-128b [-21,+9] and independent upper-64b [-10,+9] E_bad boundaries, zero-synthesis end-to-end 2-hop P-256 wiring across ALL 4 sign combinations (sigma_1, sigma_2) with live 24-pair fused batch_y_driver_p256 / fwd_pair_p256 (264 hot/dual-pair, x20..x27 LS64 packing) / bwd_pair[_neg]_p256 (765 hot, split-o2 madd 44-inst TP_448) and live block resolver, 512-rec block_tx_512 (770) / relay1_block (2,836) / home_block (2,841 hot, exact 2,844/2,847/2,855/3,305/3,312 probing steps + exact Stage-2 |dw2|<=19 accept and |dw2|=20 reject boundary tests), partial drains k=0,1,5,6,512, constant-time 6-step gate_p256, RCB Alg 4/6, small-curve E/F_2003 trials, and 7 negative controls. Finite kernel and mathematical-property verification only; production bounds are established analytically by proof.md, phase0.md, and ledger.py.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+     },
+     "small_trials": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+     }
+    },
+    "required": [
+     "seed",
+     "small_trials"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261202,
+     "small_trials": 4
+    }
+   ]
+  }
+ ]
+}
