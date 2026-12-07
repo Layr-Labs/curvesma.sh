@@ -1,0 +1,73 @@
+{
+  "schema_version": 2,
+  "target_profile": "tracks/bls12-381-g1-ecdlp-plain/target-profile.json",
+  "target_id": "bls12-381-g1-ecdlp-plain",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "5094e8348d457a4f9eaf7f08564a7a9f5aa5b9860cc46cce877296a886629514",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "awaiting-peer-review",
+  "review_status": "pending",
+  "baseline_kind": "generic-accounting-control",
+  "algorithm": "coverage-bsgs-keyed-index-v7",
+  "proof": "proof.md",
+  "ledger": "ledger.py",
+  "claim": {
+    "time_log2_exact": "129.027149415384",
+    "time_log2": 129.02715,
+    "time_log2_rational": "2580543/20000",
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes_exact": "139.326429487143",
+    "memory_log2_bytes": 139.32643,
+    "preprocessing_log2_exact": "128.057276990007",
+    "preprocessing_log2": 128.057277,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "coverage": {
+    "fraction": "390001/1000000",
+    "M": "20450043754174389413175098245933034862665153165758279278453249496634746600542",
+    "m": "170141183460469231731687303715884105728",
+    "h": "120194554535502995931794138175292242902"
+  },
+  "execution_model": {
+    "modular_subtraction_instructions": 18,
+    "point_instructions": 2480,
+    "point_kernel_instructions": 2298,
+    "point_surround_instructions": 182,
+    "batch_inversion_instructions": 306464,
+    "insert_instructions": 1674,
+    "lookup_instructions": 3168,
+    "per_hop_control_instructions": 20,
+    "frame_words": {"insert_request": 12, "insert_ack": 6, "lookup_request": 10, "lookup_reply": 21},
+    "hop_costs": {"insert_request": 116, "insert_ack": 68, "lookup_request": 100, "lookup_reply": 188},
+    "hops_each_way": 6,
+    "shard_local_index_instructions": 6,
+    "post_build_scan": 0
+  },
+  "charges": {
+    "total_instructions": "1386986470463316857951331231106047769113016",
+    "counter_clear_instructions": "1361129467683753853853498429727072845824",
+    "baby_instructions": "706766488333321911366375267642054434748192",
+    "giant_instructions": "678858852662311192731102465034266241221248",
+    "fixed_instructions": "20297752",
+    "peak_bytes": "873845118265646480176228285900160117030912"
+  },
+  "corrections": [
+    "v1 rounded bounds down, left the counter clear uncharged and used a seed-invariant fold; v2 declared a wrong score rational and an uncharged post-build scan; v3 used a closed-form inversion count that missed the start hierarchy; v4 priced 2^139-byte accesses as scalar loads with no generation surround; v5 never transferred the lookup key and had no routing algorithm; v6 omitted the receiver's local-bucket address, priced two subtractions at 24 instead of 36, and charged the payload once across six hops.",
+    "v7 fixes all three v6 defects: the shard extracts the 32-bit local index and forms base+2568*index (6 instructions in both traces), every modular subtraction is 18 (rows 8 and 9 become 36, surround 182), and the frame is carried inline so every word is charged at every hop with the port tables added to memory.",
+    "Score moves from v6's 128.675801 to 129.027150; all three fixes enlarge the bound."
+  ],
+  "rho_analysis": {
+    "path": "submissions/bls12-381-g1-ecdlp-plain/rho-negation-class-analysis/ANALYSIS.md",
+    "verdict": "not competitive: canonical-state rho costs one inversion per step and lands at 2^134.19; the cheap Jacobian variant violates the class-successor lemma"
+  },
+  "limitations": [
+    "Candidate held for peer review; not submitted.",
+    "Conditional analytic bound; not a proof, qualification or executed attack.",
+    "H1 is a model; the bucket-capacity premise is not a theorem.",
+    "The store is a specified abstraction with per-hop prices, not an implemented system.",
+    "Peak memory 2^139.3 bytes.",
+    "39% coverage fails on inputs at or above M."
+  ],
+  "lane": "exploratory"
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 2,
+  "target_profile": "tracks/bls12-381-g1-ecdlp-plain/target-profile.json",
+  "target_id": "bls12-381-g1-ecdlp-plain",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "5094e8348d457a4f9eaf7f08564a7a9f5aa5b9860cc46cce877296a886629514",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "generic-accounting-control",
+  "algorithm": "coverage-bsgs-keyed-index-v3",
+  "proof": "proof.md",
+  "ledger": "ledger.py",
+  "supersedes": [
+    "submissions/bls12-381-g1-ecdlp-plain/coverage-bsgs-39pct",
+    "submissions/bls12-381-g1-ecdlp-plain/coverage-bsgs-39pct-v2"
+  ],
+  "claim": {
+    "time_log2_exact": "128.448419171534",
+    "time_log2": 128.44842,
+    "time_log2_rational": "6422421/50000",
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes_exact": "139.326429487122",
+    "memory_log2_bytes": 139.32643,
+    "preprocessing_log2_exact": "127.510961955661",
+    "preprocessing_log2": 127.510962,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "coverage": {
+    "fraction": "390001/1000000",
+    "M": "20450043754174389413175098245933034862665153165758279278453249496634746600542",
+    "m": "170141183460469231731687303715884105728",
+    "h": "120194554535502995931794138175292242902",
+    "h_times_m_minus_M": "67355771577060219543576824318878942114"
+  },
+  "charges": {
+    "total_instructions": "928660689075107993052940216480109488357500",
+    "counter_clear_instructions": "1361129467683753853853498429727072845824",
+    "baby_instructions": "483541255623441212495641560396327654042848",
+    "giant_instructions": "443758303983983026703445157654054108957572",
+    "fixed_instructions": "652511256",
+    "peak_bytes": "873845118252969974173945991885193085026304",
+    "insert_instructions": 544,
+    "lookup_instructions": 1394,
+    "post_build_scan": 0
+  },
+  "heuristics": [
+    {
+      "id": "H1",
+      "name": "PRF/random-function model for the keyed 128-bit bucket index",
+      "support": "SipHash-1-3 is a standard keyed PRF; with two independent fresh 128-bit keys the index is not a permutation of any unkeyed image, so different keys give different assignments. Poisson tail plus union bound over 2^128 buckets gives P(any bucket reaches a 41st insert) <= 2^-78.2 at load 1/2.",
+      "limitations": "a model, not a theorem; no production-size build was executed; the toy experiment checks seed sensitivity, mechanism and boundaries only, not PRF security",
+      "scope": "success probability only; the cost bound charges the full 40-slot scan per lookup, and an aborted build returns failure before any giant work"
+    }
+  ],
+  "corrections": [
+    "v1: declared logarithms now rounded up; bucket-counter clear and storage charged; multiplicative-fold index replaced (it was seed-invariant by bijectivity).",
+    "v2: the declared score rational was wrong (64102381/500000 = 128.204762). It is now 6422421/50000 = 128.44842, which is this ledger's 128.448419171534 rounded up.",
+    "v2: a post-construction scan of 2^128 counters was described but charged nowhere. The capacity check moved into the insert, before the write; the scan is removed and the insert price includes the compare and branch."
+  ],
+  "limitations": [
+    "Conditional analytic bound; not a proof, qualification or executed production attack.",
+    "Not asserted to beat the promoted frontier or to be a best-known attack; no baseline is qualified for this track.",
+    "Peak memory of 2^139.3 bytes is astronomical and mandatory for this construction.",
+    "The 39% coverage is a success-probability trade: the attack fails on inputs at or above M.",
+    "Small-group experiments validate only the toy mechanism, boundary and seed behaviour, not production cost or bucket occupancy."
+  ],
+  "lane": "exploratory"
+}

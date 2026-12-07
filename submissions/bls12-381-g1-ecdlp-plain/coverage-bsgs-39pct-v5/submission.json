@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: 39%-coverage BSGS with an explicit execution ledger",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and the fixed BLS12-381 G1 generator P0, input T=[x]P0 (including the identity case x=0), the 39%-coverage baby-step/giant-step algorithm in proof.md recovers x with probability at least 0.390001*(1-2^-78.2) > 0.39. The table covers the first M=ceil(390001*r/1000000) scalars, so success follows by counting over the uniform scalar; the only further premise is H1, the disclosed PRF/random-function model for the keyed 128-bit bucket index, and the cost bound charges the full 40-slot scan so it does not depend on H1. The total classical computation in target-group-operation equivalents is at most 128.579185 in log2 (exact rational 25715837/200000, rounded up from 128.579184523471), using the protected normalization C=2000 scalar AArch64 instruction equivalents. The bound is derived from an explicit execution model rather than closed-form estimates: one point costs 2346 instructions (the 6M batched affine kernel at its full 2298 pinned instructions plus 48 itemised instructions of coordinate loads, subtractions, result stores and loop control) and one batch inversion costs 306464 (306400 kernel plus 64 batch surround); the batch-inversion hierarchy is evaluated level by level including the 2^95 block starts and the 2^63 batches that build them. Index accesses are priced hop by hop through a specified distributed store: 2^128 buckets of 2568 bytes split into 2^96 shards of 2^32 buckets, so the 128-bit bucket index splits into a 96-bit shard id and a 32-bit local index and every local byte offset fits one 64-bit register. One complete insert costs 768 instructions and one complete worst-case lookup 1694, itemised in proof.md across request formation, shard selection, local offset arithmetic, dispatch, payload transfer, remote processing and return. Peak memory is at most 2^139.326430 bytes, preprocessing is at most 2^127.642471 target-group-operation equivalents and is included in total work, and nonuniform advice is 0 bytes. The insert checks bucket capacity before every write and aborts on a full bucket, so there is no post-construction counter scan and no write leaves its bucket. All preprocessing, counter clear, generation surround, block-start construction, batch inversions, inserts, giant steps, lookups, transfers, trials, failures, verification and output are charged exactly once. Declared logarithms are rounded up, never down. The group, field and input keep full production sizes; no auxiliary powers, quantum steps or uncharged oracles are used. This is a conditional analytic bound under exploratory acceptance, not a proof, qualification, executed production attack, novelty claim or security estimate.",
+      "score": {
+        "numerator": "25715837",
+        "denominator": "200000"
+      },
+      "evidence": [
+        "proof.md",
+        "ledger.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-coverage-bsgs",
+      "source": "experiment.py",
+      "purpose": "Exhaust every scalar in [0, m*h) and in [0, M), plus both sides of the coverage boundary, the identity, the capacity-checked fixed-capacity index, and the seed behaviour of the multiplicative fold versus the keyed index, on small cyclic groups. This validates only the toy mechanism, boundary and seed behaviour; it does not establish production cost, production bucket occupancy, SipHash PRF security, BLS12-381 arithmetic or curve security.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 20000
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "order": 4099
+        }
+      ]
+    }
+  ]
+}

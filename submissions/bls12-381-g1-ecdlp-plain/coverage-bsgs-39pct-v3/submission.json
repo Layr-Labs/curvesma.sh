@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: 39%-coverage BSGS, keyed index, checked inserts",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and the fixed BLS12-381 G1 generator P0, input T=[x]P0 (including the identity case x=0), the 39%-coverage baby-step/giant-step algorithm in proof.md recovers x with probability at least 0.390001*(1-2^-78.2) > 0.39. The table covers the first M=ceil(390001*r/1000000) scalars, so success follows by counting over the uniform scalar; the only further premise is H1, the disclosed PRF/random-function model for the keyed 128-bit bucket index, and the cost bound charges the full bucket capacity so it does not depend on H1. The total classical computation in target-group-operation equivalents is at most 128.448420 in log2 (exact rational 6422421/50000, rounded up from 128.448419171534), using the protected normalization C=2000 scalar AArch64 instruction equivalents with every 6M batched affine G1 addition charged its full 2298 pinned instructions. Peak memory is at most 2^139.326430 bytes, preprocessing is at most 2^127.510962 target-group-operation equivalents and is included in total work, and nonuniform advice is 0 bytes. The insert checks bucket capacity before every write and aborts on a full bucket, so there is no post-construction counter scan and no write leaves its bucket; the abort costs nothing beyond the charged insert. All preprocessing, bucket-counter clear, block-start construction, batch inversions, table inserts, giant steps, lookups, trials, failures, verification and output are charged exactly once. Declared logarithms are rounded up, never down. The group, field and input keep full production sizes; no auxiliary powers, quantum steps or uncharged oracles are used. This is a conditional analytic accounting bound under exploratory acceptance, not a proof, qualification, executed production attack, novelty claim or security estimate.",
+      "score": {
+        "numerator": "6422421",
+        "denominator": "50000"
+      },
+      "evidence": [
+        "proof.md",
+        "ledger.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-coverage-bsgs",
+      "source": "experiment.py",
+      "purpose": "Exhaust every scalar in [0, m*h) and in [0, M), plus both sides of the coverage boundary, the identity, the fixed-capacity index with the capacity check before each write, and the seed behaviour of the multiplicative fold versus the keyed index, on small cyclic groups. This validates only the toy mechanism, boundary and seed behaviour; it does not establish production cost, production bucket occupancy, SipHash PRF security, BLS12-381 arithmetic or curve security.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 20000
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "order": 4099
+        }
+      ]
+    }
+  ]
+}

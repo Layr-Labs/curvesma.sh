@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: skip-on-full bucketed BSGS with a pairwise index",
+  "claims": [
+    {
+      "statement": "Let r be the BLS12-381 G1 group order, P0 the fixed generator, M = ceil(2*r/5) and m = 2^127. For every fixed covered scalar x < M, the baby record required to recover x is skipped during build with probability below 1/80 over the fresh random odd multiplier. That follows from the multiply-shift collision bound of 2/2^129 for distinct encodings, linearity of expectation giving an expected earlier-record count below 1/2, and Markov's inequality applied to the event that 40 earlier records occupy the bucket. The bound is uniform over covered scalars. Therefore Pr[recover] >= (M/r)*(79/80) >= 0.40*(79/80) = 0.395 > 0.39, where M/r >= 0.40 because M = ceil(2r/5) and r is prime and greater than 5, so the inequality is strict. The family supplies a pairwise collision bound, not pairwise-independent outputs; the collision bound is all the argument uses, and no independence between the factors is claimed. The index is a multiply-shift hash evaluated once at the caller: its 129 output bits are packed into the unchanged four-word header as word0[63:0]=H[128:65], word1[63:32]=H[64:33], word1[31:0]=H[31:0] and word2[32]=H[32] with opcode and length untouched, with forwarding preserving those fields, so the receiving shard reconstructs the 33-bit local index without rehashing and the bounded buckets are the buckets actually used. A single global odd 384-bit multiplier is broadcast once to all shards and that distribution is charged. The total classical computation in target-group-operation equivalents is at most 128.976826 in log2 (exact rational 128976826/1000000, rounded up from 128.976825802818) under the protected normalization C=2000 scalar AArch64 instruction equivalents. Peak memory is at most 2^140.326430 bytes, preprocessing is at most 2^127.979660 target-group-operation equivalents and is included in total work, and nonuniform advice is 0 bytes. Every operation entering the bound is priced in proof.md and summed by ledger.py from stated schedules: point generation, the block-start hierarchy and its exceptional-operand recovery at each invocation, the bucket-counter clear, table inserts, giant steps, index lookups, the caller's index packing and the receiver's index reconstruction, frame transfers over the specified store, verification and output. A full bucket keeps its first 40 records and skips later ones; it never aborts the build. Declared logarithms are rounded up, never down. The group, field and input keep full production sizes; no auxiliary powers, quantum steps or uncharged oracles are used. This is a conditional analytic bound for exploratory acceptance, not a proof, qualification, executed production attack, novelty claim or security estimate.",
+      "score": {
+        "numerator": "128976826",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "ledger.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-skip-on-full",
+      "source": "experiment.py",
+      "purpose": "Check, on small cyclic groups, that the skip-on-full build loses only skipped records, that every covered scalar whose required record survives is recovered, that the mean skip rate over 24 independent seeds stays below the Markov bound, and that the identity is recovered. This validates only the toy mechanism and failure semantics; it does not establish production cost, the production pairwise bound, BLS12-381 arithmetic or curve security.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 20000
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "order": 4099
+        }
+      ]
+    }
+  ]
+}

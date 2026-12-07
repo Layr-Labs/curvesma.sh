@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: 39%-coverage BSGS with one lifetime trace",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and the fixed BLS12-381 G1 generator P0, input T=[x]P0 (including the identity case x=0), the 39%-coverage baby-step/giant-step algorithm in proof.md recovers x with probability at least 0.390001*(1-2^-78.2) > 0.39. The table covers the first M=ceil(390001*r/1000000) scalars, so success follows by counting over the uniform scalar; the only further premise is H1, the disclosed PRF/random-function model for the keyed 128-bit bucket index, and the cost bound charges the full 40-slot scan so it does not depend on H1. The total classical computation in target-group-operation equivalents is at most 129.028961 in log2 (exact rational 129028961/1000000, rounded up from 129.028960261200), using the protected normalization C=2000 scalar AArch64 instruction equivalents. Both the instruction and the peak-memory ledgers come from one lifetime trace of a generation batch, given in proof.md Section 3: each recursion level j has its own step Q_j and therefore its own 2^32-point small table at 96 bytes per affine point, four levels of each chain are live while pipelined together with their prefix-product scratch, the start points are streamed through a 1,152-byte FIFO and never materialized, and the coordinates are read twice because the forward pass needs only x(S_k) while the reverse pass, after the batch inversion, needs x(S_k) and y(S_k) again. One point costs 2486 instructions, the 2298-instruction 6M kernel plus 188 traced instructions covering 18 coordinate limbs of loads, five 18-instruction six-limb modular subtractions with the borrow chain and add-back carry argument of Section 4, prefix-product scratch traffic in both passes, 12 result stores and loop control; one batch costs 306464. Store and access: 2^128 buckets of 2568 bytes in 2^96 shards of 2^32 buckets, routed by six radix-2^16 stages of 2^80 switches with 2^16 ports each, the frame carried inline and every word charged at every hop; the shard extracts the 32-bit local bucket index from the id word and forms base+2568*index; one complete insert costs 1674 instructions and one complete worst-case lookup 3168. Peak memory is at most 2^139.326430 bytes, preprocessing is at most 2^128.059356 target-group-operation equivalents and is included in total work, and nonuniform advice is 0 bytes. The batch-inversion hierarchy is charged level by level including the 2^95 block starts and the 2^63 batches that build them, and the insert checks bucket capacity before every write so no write leaves its bucket and there is no post-construction counter scan. All preprocessing, counter clear, generation, block-start construction, batch inversions, inserts, giant steps, lookups, frame transfers, failures, verification and output are charged exactly once. Declared logarithms are rounded up, never down. The group, field and input keep full production sizes; no auxiliary powers, quantum steps or uncharged oracles are used. This is a conditional analytic bound under exploratory acceptance, not a proof, qualification, executed production attack, novelty claim or security estimate.",
+      "score": {
+        "numerator": "129028961",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "ledger.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-coverage-bsgs",
+      "source": "experiment.py",
+      "purpose": "Exhaust every scalar in [0, m*h) and in [0, M), plus both sides of the coverage boundary, the identity, the capacity-checked fixed-capacity index, and the seed behaviour of the multiplicative fold versus the keyed index, on small cyclic groups. This validates only the toy mechanism, boundary and seed behaviour; it does not establish production cost, production bucket occupancy, SipHash PRF security, BLS12-381 arithmetic or curve security.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 20000
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "order": 4099
+        }
+      ]
+    }
+  ]
+}

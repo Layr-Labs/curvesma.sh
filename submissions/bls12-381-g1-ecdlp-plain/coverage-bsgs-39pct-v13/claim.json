@@ -1,0 +1,81 @@
+{
+  "schema_version": 2,
+  "target_profile": "tracks/bls12-381-g1-ecdlp-plain/target-profile.json",
+  "target_id": "bls12-381-g1-ecdlp-plain",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "5094e8348d457a4f9eaf7f08564a7a9f5aa5b9860cc46cce877296a886629514",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "awaiting-peer-review",
+  "review_status": "pending",
+  "algorithm": "coverage-bsgs-skip-on-full-v13",
+  "proof": "proof.md",
+  "ledger": "ledger.py",
+  "claim": {
+    "time_log2_exact": "128.976825802818",
+    "time_log2": 128.976826,
+    "time_log2_rational": "128976826/1000000",
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes_exact": "140.326429487731",
+    "memory_log2_bytes": 140.32643,
+    "preprocessing_log2_exact": "127.979659578037",
+    "preprocessing_log2": 127.97966,
+    "success_probability": 0.395,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "coverage": {
+    "fraction": "1/5 floor of 2/5 (ceil applied to M)",
+    "M": "20974350070050476191779096203274386335076221000211055129041463479975432473806",
+    "m": "170141183460469231731687303715884105728",
+    "h": "123276150097566925143057723621521219589"
+  },
+  "success_argument": {
+    "statement": "for every fixed covered scalar x<M the required baby record is skipped with probability below 1/80 over the fresh random odd multiplier; hence Pr[recover] >= (M/r)*(79/80) >= 0.40*(79/80) = 0.395",
+    "coverage": "M = ceil(2*r/5), so M/r >= 0.40 and the inequality is strict because r is prime and greater than 5",
+    "record_survival": "insert in increasing j, capacity 40, skip on full; E[C_j] <= j*2^-128 <= (m-1)*2^-128 < 1/2 by linearity; skip iff C_j >= 40 so Markov gives Pr[skip] < 1/80, uniformly in j",
+    "hash_assumption": "pairwise collision bound 2/2^129 for distinct encodings; NOT pairwise-independent outputs (h_a(0)=0 for every a); no independence between factors is claimed",
+    "encoding": "infinity tagged with the 384-bit field modulus p, which no canonical finite x in [0,p) equals; equal x for 0<j,j'<m implies jP=+-j'P and the minus case needs j+j'=r, impossible since 2m<r",
+    "routing": "129-bit id computed ONCE at the caller and transmitted: word0[63:0]=H[128:65], word1[63:32]=H[64:33], word1[31:0]=H[31:0], word2[32]=H[32] with opcode and length untouched; forwarding preserves those fields; receiver forms route=(w0<<32)|(w1>>32) and index=(w1&0xFFFFFFFF)|(((w2>>32)&1)<<32), then base+2568*index, with no second hash. Pack 12 and unpack 12 charged per operation, both from stated instruction sequences. One global 384-bit multiplier broadcast to all shards, charged in DISTRIB. Round-trip over all 129 single-bit ids x 3 opcode/length pairs: 396 cases, 0 failures. ids 0 and 1 differ in word1[0]; ids 0 and 1<<32 differ in word2[32].",
+    "no_tail_bound_used": true,
+    "abort_path": "none: a full bucket skips a record and the build continues"
+  },
+  "execution_model": {
+    "point_instructions": 2486,
+    "batch_inversion_instructions": 306466,
+    "insert_instructions": 1442,
+    "lookup_instructions": 2936,
+    "hash_instructions": 256,
+    "bucket_capacity": 40,
+    "buckets_log2": 129,
+    "post_build_scan": 0,
+    "hash_evaluations_per_operation": 1,
+    "pack_instructions": 12,
+    "unpack_instructions": 12,
+    "multiplier_distribution_instructions": "3802951800684688204490109616128"
+  },
+  "charges": {
+    "total_instructions": "1339440134507435189691646518922113465387612",
+    "counter_clear_instructions": "2722258935367507707706996859454145691648",
+    "baby_instructions": "668314580871572777645144781467839585085860",
+    "giant_instructions": "668403294696691952538110052390329604696224",
+    "fixed_instructions": "20297752",
+    "peak_bytes": "1747690237247515549481406183648843762075136",
+    "multiplier_distribution_instructions": "3802951800684688204490109616128"
+  },
+  "heuristics": [],
+  "corrections": [
+    "v11 was rejected because a 128-bit-output PRF cannot support a 2^-78 occupancy tail at 2^127 queries; the PRF hybrid loses q^2/2^128 = 2^126.",
+    "v13 removes that premise entirely: skip-on-full insertion plus a pairwise-independent index and Markov on one required record. No max-load tail and no k-wise independence are used.",
+    "Coverage is set to 0.40 so that 0.40*79/80 = 0.395 clears the 0.39 threshold.",
+    "v13 wording reviewed: the index supplies a pairwise collision bound, not pairwise-independent outputs; M/r >= 0.40 rather than exactly 0.400000; and no independence between coverage and survival is claimed. The argument is a uniform conditional bound for every covered scalar.",
+    "routing: v13 had charged one hash while the protocol evaluated two (caller for routing, receiver to recover the local bits). The id is now packed and transmitted, so one evaluation is correct; insert/lookup rise from 1,418/2,912 to 1,438/2,932 and the multiplier broadcast is charged. Score 128.969221 -> 128.975562.",
+    "header map: word1[31:0] was unassigned, so ids 0 and 1 were indistinguishable on the wire. word1 now carries H[31:0], the pack charge rises 8->12 to match the stated sequence (ubfx/lsl/orr for word1, lsr/lsl/orr for word0, bfi, three stores), and experiment.py checks the round-trip. Score 128.975562 -> 128.976826."
+  ],
+  "limitations": [
+    "Held for peer review; not submitted.",
+    "Conditional analytic bound; not a proof, qualification or executed attack.",
+    "The distributed store is a specified abstraction with per-hop prices, not an implemented system.",
+    "Peak memory 2^140.3 bytes.",
+    "No best-known-attack claim; no baseline is qualified for this track."
+  ],
+  "lane": "exploratory"
+}
