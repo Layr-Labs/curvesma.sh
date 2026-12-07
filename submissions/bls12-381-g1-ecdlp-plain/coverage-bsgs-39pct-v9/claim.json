@@ -1,0 +1,96 @@
+{
+  "schema_version": 2,
+  "target_profile": "tracks/bls12-381-g1-ecdlp-plain/target-profile.json",
+  "target_id": "bls12-381-g1-ecdlp-plain",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "5094e8348d457a4f9eaf7f08564a7a9f5aa5b9860cc46cce877296a886629514",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "awaiting-peer-review",
+  "review_status": "pending",
+  "algorithm": "coverage-bsgs-keyed-index-v9",
+  "proof": "proof.md",
+  "ledger": "ledger.py",
+  "claim": {
+    "time_log2_exact": "129.028960261200",
+    "time_log2": 129.028961,
+    "time_log2_rational": "129028961/1000000",
+    "memory_log2_bytes_exact": "139.326429488340",
+    "memory_log2_bytes": 139.32643,
+    "preprocessing_log2_exact": "128.059355302515",
+    "preprocessing_log2": 128.059356,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "lifetime_trace": {
+    "small_tables": "4 levels x 2^32 points x 96 B = 1649267441664 B; each level has its own step Q_j (Q_0=P, Q_{j+1}=w*Q_j) and therefore its own table",
+    "point_bytes": 96,
+    "prefix_scratch": "4 levels x 2^32 points x 96 B = 1649267441664 B, pipelined",
+    "output_buffer_bytes": 412316860416,
+    "start_fifo_bytes": 1152,
+    "coordinate_limb_loads_per_point": 18,
+    "forward_pass_reads": "x(S_k) only, 6 limbs",
+    "reverse_pass_reads": "prod_{k-1}, den_k, inv_k, then x(S_k) and y(S_k), 12 limbs",
+    "register_resident_per_batch": "x(G_t), y(G_t), 12 limbs",
+    "starts_materialized": false
+  },
+  "execution_model": {
+    "point_instructions": 2486,
+    "point_kernel_instructions": 2298,
+    "point_surround_instructions": 188,
+    "batch_inversion_instructions": 306464,
+    "insert_instructions": 1674,
+    "lookup_instructions": 3168,
+    "modular_subtraction_instructions": 18,
+    "subtraction_cases": "no underflow: d<p so d+p<2p<2^384 gives no ADCS carry and CSEL keeps d; underflow: d+p=2^384+(p-(b-a)) carries and CSEL keeps the low bits",
+    "fabric": {
+      "stages": 6,
+      "radix": 65536,
+      "switches_per_stage_log2": 80,
+      "ports_per_switch": 65536,
+      "queue_depth_frames": 8,
+      "frame_bytes": 64,
+      "queue_slot_bytes": 192,
+      "max_frame_bytes": 168,
+      "queue_bytes": "2^109.170"
+    },
+    "post_build_scan": 0
+  },
+  "charges": {
+    "total_instructions": "1388728484891698285657926495347683368989824",
+    "counter_clear_instructions": "1361129467683753853853498429727072845824",
+    "baby_instructions": "707787335434322411244363524709448218589044",
+    "giant_instructions": "679580019989692120559709472208508057257204",
+    "fixed_instructions": "20297752",
+    "peak_bytes": "873845118990742623506775503559572885439616"
+  },
+  "corrections": [
+    "v1 rounded bounds down, left the counter clear uncharged, used a seed-invariant fold; v2 declared a wrong score rational and an uncharged post-build scan; v3 used a closed-form inversion count that missed the start hierarchy; v4 priced 2^139-byte accesses as scalar loads; v5 never transferred the lookup key; v6 omitted the receiver address, mispriced two subtractions at 24 and charged the payload once; v7 was held because the point trace loaded coordinates once across two passes, the starts array was claimed live but unaccounted, the flag argument was wrong and the fabric counts were unstated.",
+    "v8 gives one lifetime trace for a generation batch used by both ledgers: 18 coordinate limbs per point (x forward, x+y reverse), streamed starts through a 576-byte FIFO instead of a 2^68.6-byte array, the add-back-carry selection argument, and separate switch and port counts with queue storage.",
+    "Score moves from v7's 129.027150 to 129.028961.",
+    "v9: each level of the block-start recursion has its own step Q_j and therefore its own small table, so four tables and four pipelined scratch sets are live; a point is 96 B (x and y are both read on the reverse pass), the start FIFO is 1,152 B, and queue slots are 192 B to hold the 21-word lookup reply.",
+    "The subtraction flag argument now uses ADDS plus five ADCS so that the candidate is d+p; the 18-instruction price is unchanged."
+  ],
+  "rho_analysis": {
+    "path": "submissions/bls12-381-g1-ecdlp-plain/rho-negation-class-analysis/ANALYSIS.md",
+    "verdict": "canonical-state rho costs one inversion per step and lands at 2^134.19; the cheap Jacobian variant violates the class-successor lemma; batching inversions across independent walks is not analysed"
+  },
+  "limitations": [
+    "Held for peer review; not submitted.",
+    "Conditional analytic bound; not a proof, qualification or executed attack.",
+    "H1 is a model; the bucket-capacity premise is not a theorem.",
+    "The store is a specified abstraction with per-hop prices, not an implemented system.",
+    "Peak memory 2^139.3 bytes.",
+    "39% coverage fails on inputs at or above M."
+  ],
+  "lane": "exploratory",
+  "memory_terms": {
+    "index": "873845118252969974173945991884780767019008",
+    "small_tables": "1649267441664",
+    "pipelined_scratch": "1649267441664",
+    "output_buffer": "412316860416",
+    "start_fifo": "1152",
+    "router_ports": "7605903601369376408980219232256",
+    "router_queues": "730166745731460135262101046296576",
+    "misc": "1146880"
+  }
+}

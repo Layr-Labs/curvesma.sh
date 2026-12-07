@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "target_profile": "tracks/bls12-381-g1-ecdlp-plain/target-profile.json",
+  "target_id": "bls12-381-g1-ecdlp-plain",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "5094e8348d457a4f9eaf7f08564a7a9f5aa5b9860cc46cce877296a886629514",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "awaiting-peer-review",
+  "review_status": "pending",
+  "baseline_kind": "generic-accounting-control",
+  "algorithm": "coverage-bsgs-keyed-index-v6",
+  "proof": "proof.md",
+  "ledger": "ledger.py",
+  "supersedes": [
+    "submissions/bls12-381-g1-ecdlp-plain/coverage-bsgs-39pct",
+    "submissions/bls12-381-g1-ecdlp-plain/coverage-bsgs-39pct-v2",
+    "submissions/bls12-381-g1-ecdlp-plain/coverage-bsgs-39pct-v3",
+    "submissions/bls12-381-g1-ecdlp-plain/coverage-bsgs-39pct-v4",
+    "submissions/bls12-381-g1-ecdlp-plain/coverage-bsgs-39pct-v5"
+  ],
+  "claim": {
+    "time_log2_exact": "128.675800395642",
+    "time_log2": 128.675801,
+    "time_log2_rational": "128675801/1000000",
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes_exact": "139.326429487131",
+    "memory_log2_bytes": 139.32643,
+    "preprocessing_log2_exact": "127.743299558882",
+    "preprocessing_log2": 127.7433,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "coverage": {
+    "fraction": "390001/1000000",
+    "M": "20450043754174389413175098245933034862665153165758279278453249496634746600542",
+    "m": "170141183460469231731687303715884105728",
+    "h": "120194554535502995931794138175292242902",
+    "h_times_m_minus_M": "67355771577060219543576824318878942114"
+  },
+  "execution_model": {
+    "field_representation": "6 little-endian 64-bit limbs, canonical, modular subtraction 6 SUBS/SBCS + 6 ADCS + 6 CSEL = 18",
+    "point_instructions": 2456,
+    "point_kernel_instructions": 2298,
+    "point_surround_instructions": 158,
+    "batch_inversion_instructions": 306464,
+    "insert_instructions": 884,
+    "lookup_instructions": 1850,
+    "lookup_key_payload_words": 6,
+    "slot_scan_instructions": 880,
+    "topology": "radix-2^16 butterfly, six forwarding hops each way, 20 instructions per hop",
+    "word_move_instructions": 8,
+    "bucket_bytes": 2568,
+    "shards_log2": 96,
+    "post_build_scan": 0
+  },
+  "charges": {
+    "total_instructions": "1087190454938227505418812530088921749935828",
+    "counter_clear_instructions": "1361129467683753853853498429727072845824",
+    "baby_instructions": "568271564995549218786389269436930855859664",
+    "giant_instructions": "517557760474994532778569762222263800932588",
+    "fixed_instructions": "20297752",
+    "peak_bytes": "873845118258040576574858909491179897798656"
+  },
+  "heuristics": [
+    {
+      "id": "H1",
+      "name": "PRF/random-function model for the keyed 128-bit bucket index",
+      "support": "SipHash-1-3 is a standard keyed PRF; two independent fresh 128-bit keys mean the index is not a permutation of any unkeyed image. Poisson tail plus union bound over 2^128 buckets gives P(any bucket reaches a 41st insert) <= 2^-78.2 at load 1/2.",
+      "limitations": "a model, not a theorem; no production-size build was executed; the toy experiment checks seed sensitivity, mechanism and boundaries only, not PRF security",
+      "scope": "success probability only; the cost bound charges the full 40-slot scan, and an aborted build returns failure before any giant work"
+    }
+  ],
+  "corrections": [
+    "v1: rounded-down bounds, uncharged counter clear, seed-invariant fold. v2: wrong score rational, uncharged post-build scan. v3: closed-form inversion count missed the start hierarchy. v4: accesses priced as scalar loads, no generation surround. v5: lookup never transferred the search key, dispatch had no routing algorithm, generation surround did not cover modular subtractions or scratch traffic.",
+    "v6 replaces every allowance with a traced schedule: one point through both batch-inversion passes (158 instructions), one batch (64), one forwarding hop (20, radix-2^16 butterfly, six hops each way), one insert (884) and one worst-case lookup (1850, including the 6-word key payload).",
+    "The score therefore moves from v5's 128.579185 to 128.675801, derived from the schedules."
+  ],
+  "limitations": [
+    "Candidate held for peer review; not yet submitted.",
+    "Conditional analytic bound; not a proof, qualification or executed production attack.",
+    "H1 is a model; the bucket-capacity premise is not a theorem.",
+    "The store is a specified abstraction with a per-hop schedule, not an implemented system.",
+    "Peak memory of 2^139.3 bytes is astronomical and mandatory for this construction.",
+    "The 39% coverage is a success-probability trade: the attack fails on inputs at or above M.",
+    "No comparison against negation-class Pollard rho is claimed; that walk needs no distributed store and scores in the same range."
+  ],
+  "lane": "exploratory"
+}

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: 39%-coverage BSGS with traced generation and store",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r) and the fixed BLS12-381 G1 generator P0, input T=[x]P0 (including the identity case x=0), the 39%-coverage baby-step/giant-step algorithm in proof.md recovers x with probability at least 0.390001*(1-2^-78.2) > 0.39. The table covers the first M=ceil(390001*r/1000000) scalars, so success follows by counting over the uniform scalar; the only further premise is H1, the disclosed PRF/random-function model for the keyed 128-bit bucket index, and the cost bound charges the full 40-slot scan so it does not depend on H1. The total classical computation in target-group-operation equivalents is at most 128.675801 in log2 (exact rational 128675801/1000000, rounded up from 128.675800395642), using the protected normalization C=2000 scalar AArch64 instruction equivalents. Every unit cost is traced rather than asserted, and proof.md Section 3 and Section 4 give the complete step lists that ledger.py sums. Point generation: one point inside a batch costs 2456 instructions, itemised as the 2298-instruction 6M batched affine kernel plus 158 instructions covering both input-coordinate loads, both six-limb modular subtractions with their SBC borrow chain and conditional add-back and select, the prefix-product scratch stores and loads for the forward and reverse passes, the four modular subtractions in the affine formulas, the 12 result stores and loop control; one batch costs 306464 including 64 instructions of batch setup and completion. Store and access: 2^128 buckets of 2568 bytes are distributed as 2^96 shards of 2^32 buckets and routed by a radix-2^16 butterfly over the 96-bit shard id, six forwarding hops each way at a traced 20 instructions per hop. One complete insert costs 884 instructions and one complete worst-case lookup 1850, each traced hop by hop across caller framing, six outbound hops, the 6-word coordinate payload the shard actually compares, remote processing, six return hops, reply transfer and completion. Peak memory is at most 2^139.326430 bytes, preprocessing is at most 2^127.7433 target-group-operation equivalents and is included in total work, and nonuniform advice is 0 bytes. The batch-inversion hierarchy is charged level by level including the 2^95 block starts and the 2^63 batches that build them, and the insert checks bucket capacity before every write so no write leaves its bucket and there is no post-construction counter scan. All preprocessing, counter clear, generation, block-start construction, batch inversions, inserts, giant steps, lookups, transfers, failures, verification and output are charged exactly once. Declared logarithms are rounded up, never down. The group, field and input keep full production sizes; no auxiliary powers, quantum steps or uncharged oracles are used. This is a conditional analytic bound under exploratory acceptance, not a proof, qualification, executed production attack, novelty claim or security estimate.",
+      "score": {
+        "numerator": "128675801",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "ledger.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-coverage-bsgs",
+      "source": "experiment.py",
+      "purpose": "Exhaust every scalar in [0, m*h) and in [0, M), plus both sides of the coverage boundary, the identity, the capacity-checked fixed-capacity index, and the seed behaviour of the multiplicative fold versus the keyed index, on small cyclic groups. This validates only the toy mechanism, boundary and seed behaviour; it does not establish production cost, production bucket occupancy, SipHash PRF security, BLS12-381 arithmetic or curve security.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 20000
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "order": 4099
+        }
+      ]
+    }
+  ]
+}
