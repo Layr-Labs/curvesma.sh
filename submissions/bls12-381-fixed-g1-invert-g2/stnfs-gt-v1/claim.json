@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "target_profile": "bls12-381-fixed-g1-invert-g2",
+  "target_id": "bls12-381-fixed-g1-invert-g2",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "af94a59fd63a014f6dd199b84e54e5a8f8ab3e5b220d432610ba785d0abef888",
+  "cost_model_sha256": "e0edc25a3e8b4a4b116442b2c2eb37f81f4aa0068fb6a1906312b040d5e17294",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "baseline_kind": "best-known-attack-estimate",
+  "algorithm": "special-tower-nfs-gt-dlp-v1",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 121.300705,
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes": 67.6,
+    "preprocessing_log2": 121.300704,
+    "success_probability": 0.39,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [
+    "Guillevic-Singh TNFS simulator (Murphy-E / Dickman with alpha) for yield; concrete (A,B), alpha(f)=2.1788, alpha(g)=0.9598, cross-checked against an independent Dickman estimate to 1.4 bits.",
+    "Per-sieved-point instruction cost anchored to the measured 6-D De Micheli-Gaudry-Pierrot implementation (2^10-2^11.5 instr/point) plus a +1-bit penalty for the unimplemented dimension 12; 4.6-bit break-even headroom vs GT rho.",
+    "Individual-logarithm (descent) cost has no published concrete 4572-bit figure; charged conservatively at 2^121 per log and dominated by >13 bits, so its uncertainty moves the claim <0.3 bits."
+  ],
+  "limitations": [
+    "Analytic accounting; no full-size execution (infeasible and not required).",
+    "12-dimensional lattice sieving has never been implemented; the per-point cost is an anchored estimate, not a measurement at dimension 12.",
+    "Peak memory ~2^67.6 bytes is physically enormous; memory is unscored by the cost model but noted for realism.",
+    "A cost estimate for a sanctioned cryptanalysis benchmark, not a demonstrated break or a security recommendation."
+  ],
+  "lane": "exploratory"
+}
