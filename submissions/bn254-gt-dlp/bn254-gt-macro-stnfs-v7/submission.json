@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp: Membership+Det Certified u128/i320 Homotopy 12D LLL, Zero-Wraparound uint8_t Flat-b E3 Sieve (score[a_5][b_0..b_5]), Exact 12-SM Schur-Complement Block Wiedemann LA & 2-Pass Resieve Descent + 12-Gate BSGS-ECM Boot",
+  "claims": [
+    {
+      "statement": "For the full protected Ethereum BN254 (alt_bn128) target and uniform z=g^x in GT, the (6,2) Special Tower Number Field Sieve algorithm in proof.md over the verified MONIC_M1 polynomial pair f_{M1}(X) and g_{M1}(X)=((u+1)w+2)X^2+1 (exact resultant c^4 F(-1/c)=p(3+2w), common root alpha in F_{p^12}, homogenized g-norm N_g(a,b)=|N_{K_h}(c*a^2+b^2)|) recovers x with g^x=z with exploratory success probability at least 0.39 using expected total classical computation at most 2^75.661954461 reference units (20,000 scalar AArch64 instruction equivalents per unit, exact rational score 75661954461/1000000000), peak per-node storage at most 2^62.01 bytes (strictly <2^63 B and programmatically verified <= declared bounds on all 5 node types: Stage-1/2 emitter <= 2^62.01 B, Stage-1/2 score <= 2^61.62 B, Stage-3 LA owner <= 2^59.48 B holding M_sp, S, B, W, Y and BW buffers simultaneously, Stage-4 descent score <= 2^55.97 B holding both f and g arenas simultaneously, Stage-4 descent emitter <= 2^42.27 B), aggregate peak storage at most 2^98.46 bytes, single-target preprocessing at most 2^76.84 units (charged in full with zero amortization), and 0 bytes of uncharged non-uniform advice. Total work charges all preprocessing, relation collection with fully specified zero-wraparound uint8_t STADDB+0x80 byte-score semantics on contiguous b-slabs score[a_5][b_0..b_5] (Delta_g=3.25, slack_g=78.0, deterministic worst-case b-slab norm spread <= 0.000302 b absorbed with conservative +-0.25 b margin, deterministic bounds inf_ng=380.40 b and AM-GM sup_ng=470.43 b -> T_byte in [93,120], init_val in [8,35], score_max<=166<256, first-principles quantized ret_g=0.986592 and fp_mult=2.1739x), score-arena initialization (init_256b_const, zero DC ZVA) and scanning (scan_128b_fast), explicit cross-node memory movement (copy_64b_32x), cursor resets, fully specified Stage-3 Cavallar filtering (zero-gap [2, 2^64.5] exact-integer-coefficient 2^22..2^27 ladder supporting simultaneous caps NC_CAP=7.5e-7, NR_CAP=3.6e-6, W_ROW=20.5, K5_CAP=9.5 with 0 rows dropped) + Exact 12-SM Schur-Complement Block Wiedemann LA on G=[[A,B],[B^T,C]] (purely sparse A=M_sp^T D M_sp with compiled HW-PMU-verified mont4_cios_bw charged 226 Ir, compiled bt_dot12_col_bw for all 12 general mod-r SM columns in B^T*v charged 3120 Ir/col > 3093.8 HW-PMU, compiled modr_mac4_bw charged 285 Ir > 280.7 HW-PMU for all n_bw=24 dense columns of Y in single-vector Horner evaluation and one-time B,C,AW,B^T W precomputation, bw=(384,24)), 12-gate 1-LP Free-MR progressive boot (B_boot=176, B_last=146; exact trial division <= 2^16 at Gate 1 with p_miss=0 unconditionally; Gates 2-12 multi-factor union bound det_union=0.911317 conditional on disclosed exploratory H5-ECM), exact-1b 386-node 2-pass resieve Stage-4 descent (D2a + D2b via compiled resieve_check_32x paying 2.0x full 28.0M Ir certified LLL + exact division of all recovered [2^13, 2^s] primes in D3 + progressive early-abort BSGS ECM under H5-ECM + Cantor-Zassenhaus child ideal splitting directly from (a,b) with zero factor base >64.5 bits; fixed-R disclosed exploratory H5 p0=max(2/(mu+2), 0.001) with mu>=500.30 and p0<=0.003982), overflow-trapped exact original-lattice membership + Bareiss determinant-certified 12D LLL (p_num=0 unconditionally; empirical 2% fallback cost reserve disclosed as H1-LLL), attack-side g^x==z verification, and canonical JSON output via an exact rational Bernoulli gate K=7194244577235879602 over a full run of expected work at most 2^77.020405545 units and conditional exploratory success at least 0.999998. All exploratory heuristics (H1-H5, H1-LLL, H5-ECM) and 1-Ir scalar FEAT_LSE/FEAT_LS64 ISA assumptions are explicitly disclosed in proof.md and machine.md; no production-scale attack execution or unconditional complexity theorem is claimed.",
+      "score": {
+        "numerator": "75661954461",
+        "denominator": "1000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "kernels.c",
+        "algebra_and_checks.py",
+        "model_bn254_macro.py",
+        "verify_all.py",
+        "data_calibrated.json",
+        "pool_quad.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-macro-stnfs-verify",
+      "source": "verify_all.py",
+      "purpose": "Pure-stdlib verification of BN254 GT bridge & canonical JSON I/O, C6 tower algebra, live MONIC_M1 exact common-root specialization (c^4 F(-1/c)=p(3+2w), g(X)=c*X^2+1 irreducible over F_{p^6}, f(alpha)=0 in F_{p^12}, relation norm c*a^2+b^2), Dedekind maximal-order certificates, outward-rounded 60-digit interval JointVor + Rouche + Fincke-Pohst unit_index1 proof, CRT Schirokauer map mod r^2, NTT3 primes & Garner CRT, exact uint8_t STADDB+0x80 byte-score semantics on score[a_5][b_0..b_5] (live 6D b-slab norm invariance on typical a and unit a=1, deterministic zero-wraparound proof, live u8 smooth retention & 1-LP FP checks), first-principles 15-row ledger & explicit per-node storage upper-bound parity across Stages 1-4, pure-Python fixed-width (126b/319b) LLL emulation + exact Bareiss original-lattice membership & determinant certification + 4 negative controls, flat-b E3 zero-missed-hit check, live exact-integer Cavallar filtering + unmodified Cauchy-Binet Gram rank preservation + live 12-SM Schur-Complement Block Wiedemann exact kernel recovery + analytical untruncated 2-core & zero-gap 2^22..2^27 4-cap envelope audit, genuine 2-side Z[i] NFS unmodified Gram virtual-log recovery, live 3-scale single-prime BSGS Montgomery ECM ladder (20b/28b/36b), live real BN254 special-q certified calibration at exact submitted plan (Bc,R,s), live genuine 12D K_h MONIC_M1 special-q relation collection + D2b division + Cantor-Zassenhaus child ideal splitting, supplementary H5 Fano check, exact-1b 386-node 2-pass-resieve Stage-4 DP, miniature E2E DLP recovery, 11-case sensitivity, and 4-pillar ablation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "maxLength": 11,
+            "enum": [
+              "default",
+              "algebra",
+              "sieve",
+              "lll",
+              "la",
+              "descent",
+              "mini_dlp",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "part"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "part": "default"
+        }
+      ]
+    }
+  ]
+}
