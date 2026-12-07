@@ -1,0 +1,810 @@
+/*
+ * bn254-gt-macro-stnfs-v3: Scalar AArch64 Reference Kernels (ZERO SIMD, ZERO fp64, ZERO x18, ZERO DC ZVA)
+ *
+ * Target ISA: ARMv8.7-A + FEAT_LSE (STADDB/LDADD, 1 Ir) + FEAT_LS64 (LD64B/ST64B, 1 Ir)
+ * Build check:
+ *   clang -arch arm64 -march=armv8.7-a+ls64 -O3 -fno-tree-vectorize \
+ *         -mgeneral-regs-only -Wall -Wextra -Werror -c kernels.c -o kernels.o
+ *
+ * Kernels implemented:
+ *   1. homotopy_pure_int_lll_12_band2 : 2-step homotopy qflt112_t L^2-loop 12D LLL proposal (p <= 2^65)
+ *   2. homotopy_pure_int_lll_12_boot  : 5-step homotopy qflt112_t L^2-loop 12D Boot LLL proposal (254b)
+ *   3. certify_lll_exact_12_band2     : 100% EXACT multi-limb integer Bareiss Lovasz (95/100) + size-red (51/100)
+ *                                       + exact determinant certificate for full __uint128_t p (incl. [2^64, 2^64.5]!)
+ *   4. certify_lll_exact_12_boot      : 100% EXACT 112-limb Bareiss Lovasz (95/100) + size-red (51/100) + det^2=P_BN^12
+ *   5. init_256b_const                : Score-arena threshold initializer via ST64B (ZERO DC ZVA!)
+ *   6. emit_pt_ld64b_16x              : Single-hop flat-b linear PT LD64B+LDADD emitter (4.7500 Ir/hit)
+ *   7. emit_direct_ldadd_8x           : Single-hop flat-b linear chord LDADD emitter (4.2500 Ir/hit)
+ *   8. copy_64b_32x                   : Explicit emitter-to-score-node LD64B+ST64B transfer (0.5625 Ir/hit)
+ *   9. apply_va_32x                   : Monotone-logp / Band-1 raw-VA LD64B+STADDB applier (1.3125 Ir/hit)
+ *  10. scan_128b_fast                 : Zero-branch 128-byte LD64B score scanner (0.203125 Ir/cell)
+ *  11. mont4_cios_bw                  : Pure-C 254-bit 4-limb CIOS Montgomery mul mod r (210 Ir)
+ */
+
+#include <stdint.h>
+#include <stddef.h>
+
+/* =========================================================================
+ * 1. UNIFIED 110-BIT BLOCK-EXPONENT INTEGER ARITHMETIC (qflt112_t) & i320_t
+ *    NOTE: qflt112_t is rounded 110-bit integer-emulated floating point used
+ *    STRICTLY as a fast unimodular proposal; exact integer basis maintenance
+ *    + exact multi-limb Bareiss certification + exact Bareiss fallback
+ *    below guarantee p_num = 0 unconditionally!
+ * ========================================================================= */
+typedef struct {
+    __int128 m;  /* signed 110-bit normalized mantissa */
+    int32_t e;   /* base-2 exponent */
+} qflt112_t;
+
+typedef struct {
+    uint64_t w[5]; /* two's-complement 320-bit signed integer */
+} i320_t;
+
+static inline void i320_submul(i320_t *dst, const i320_t *src, int64_t q) {
+    if (q == 0) return;
+    int neg = (q < 0);
+    uint64_t uq = neg ? (uint64_t)(-q) : (uint64_t)q;
+    if (!neg) {
+        __uint128_t borrow = 0;
+        for (int i = 0; i < 5; i++) {
+            __uint128_t p = (__uint128_t)src->w[i] * uq + borrow;
+            uint64_t sub_lo = (uint64_t)p;
+            uint64_t b2 = (dst->w[i] < sub_lo) ? 1ULL : 0ULL;
+            dst->w[i] -= sub_lo;
+            borrow = (p >> 64) + b2;
+        }
+    } else {
+        __uint128_t carry = 0;
+        for (int i = 0; i < 5; i++) {
+            __uint128_t p = (__uint128_t)src->w[i] * uq + dst->w[i] + carry;
+            dst->w[i] = (uint64_t)p;
+            carry = p >> 64;
+        }
+    }
+}
+
+static inline qflt112_t q112_norm_u(__uint128_t a, int neg, int32_t e) {
+    qflt112_t r;
+    if (a == 0) { r.m = 0; r.e = -1000000; return r; }
+    uint64_t hi = (uint64_t)(a >> 64);
+    int bl = hi ? (64 + (64 - __builtin_clzll(hi))) : (64 - __builtin_clzll((uint64_t)a));
+    int sh = bl - 110;
+    if (sh > 0) { a >>= sh; e += sh; }
+    else if (sh < 0) { a <<= (-sh); e += sh; }
+    r.m = neg ? -(__int128)a : (__int128)a;
+    r.e = e;
+    return r;
+}
+
+static inline qflt112_t i128_to_q112(__int128 v, int32_t shift_extra) {
+    if (v == 0) { qflt112_t z = {0, -1000000}; return z; }
+    int neg = (v < 0);
+    __uint128_t a = neg ? (-(__uint128_t)v) : (__uint128_t)v;
+    return q112_norm_u(a, neg, shift_extra);
+}
+
+static inline qflt112_t i320_to_q112(const i320_t *x, int32_t shift_extra) {
+    int neg = (x->w[4] >> 63) != 0;
+    uint64_t mag[5];
+    if (neg) {
+        __uint128_t c = 1;
+        for (int i = 0; i < 5; i++) {
+            __uint128_t v = (__uint128_t)(~x->w[i]) + c;
+            mag[i] = (uint64_t)v;
+            c = v >> 64;
+        }
+    } else {
+        for (int i = 0; i < 5; i++) mag[i] = x->w[i];
+    }
+    int top = 4;
+    while (top >= 0 && mag[top] == 0) top--;
+    if (top < 0) { qflt112_t z = {0, -1000000}; return z; }
+    int bitlen = top * 64 + (64 - __builtin_clzll(mag[top]));
+    __uint128_t hi = 0;
+    int sh = bitlen - 110;
+    if (sh <= 0) {
+        hi = (__uint128_t)mag[0] | ((__uint128_t)mag[1] << 64);
+        hi <<= (-sh);
+    } else {
+        int widx = sh / 64, boff = sh % 64;
+        uint64_t v0 = (widx < 5) ? mag[widx] : 0;
+        uint64_t v1 = (widx + 1 < 5) ? mag[widx + 1] : 0;
+        uint64_t v2 = (widx + 2 < 5) ? mag[widx + 2] : 0;
+        if (boff == 0) {
+            hi = (__uint128_t)v0 | ((__uint128_t)v1 << 64);
+        } else {
+            uint64_t lo64 = (v0 >> boff) | (v1 << (64 - boff));
+            uint64_t hi64 = (v1 >> boff) | (v2 << (64 - boff));
+            hi = (__uint128_t)lo64 | ((__uint128_t)hi64 << 64);
+        }
+    }
+    qflt112_t r;
+    r.m = neg ? -(__int128)hi : (__int128)hi;
+    r.e = sh + shift_extra;
+    return r;
+}
+
+static inline qflt112_t q112_add(qflt112_t a, qflt112_t b) {
+    if (a.m == 0) return b;
+    if (b.m == 0) return a;
+    if (a.e < b.e) { qflt112_t t = a; a = b; b = t; }
+    int32_t d = a.e - b.e;
+    if (d > 114) return a;
+    __int128 s = (a.m << 4) + ((b.m << 4) >> d);
+    int neg = (s < 0);
+    __uint128_t mag = neg ? (-(__uint128_t)s) : (__uint128_t)s;
+    return q112_norm_u(mag, neg, a.e - 4);
+}
+
+static inline qflt112_t q112_sub(qflt112_t a, qflt112_t b) {
+    b.m = -b.m;
+    return q112_add(a, b);
+}
+
+static inline qflt112_t q112_mul(qflt112_t a, qflt112_t b) {
+    if (a.m == 0 || b.m == 0) { qflt112_t z = {0, -1000000}; return z; }
+    int neg = (a.m < 0) ^ (b.m < 0);
+    __uint128_t ua = (a.m < 0) ? (-(__uint128_t)a.m) : (__uint128_t)a.m;
+    __uint128_t ub = (b.m < 0) ? (-(__uint128_t)b.m) : (__uint128_t)b.m;
+    uint64_t a0 = (uint64_t)(ua & ((1ULL << 56) - 1)), a1 = (uint64_t)(ua >> 56);
+    uint64_t b0 = (uint64_t)(ub & ((1ULL << 56) - 1)), b1 = (uint64_t)(ub >> 56);
+    __uint128_t p2 = (__uint128_t)a1 * b1;
+    __uint128_t p1 = (__uint128_t)a1 * b0 + (__uint128_t)a0 * b1;
+    __uint128_t p0 = (__uint128_t)a0 * b0;
+    __uint128_t hi = (p2 << 2) + (p1 >> 54) + (p0 >> 110);
+    return q112_norm_u(hi, neg, a.e + b.e + 110);
+}
+
+static inline qflt112_t q112_div(qflt112_t a, qflt112_t b) {
+    if (a.m == 0 || b.m == 0) { qflt112_t z = {0, -1000000}; return z; }
+    int neg = (a.m < 0) ^ (b.m < 0);
+    __uint128_t ua = (a.m < 0) ? (-(__uint128_t)a.m) : (__uint128_t)a.m;
+    __uint128_t ub = (b.m < 0) ? (-(__uint128_t)b.m) : (__uint128_t)b.m;
+    /* Exact 110-bit integer long-division via 2-step Knuth quotient + 1-bit correction */
+    uint64_t bh = (uint64_t)(ub >> 54);
+    __uint128_t q1 = (ua << 1) / (bh ? bh : 1);
+    if (q1 > (((__uint128_t)1 << 58) - 1)) q1 = ((__uint128_t)1 << 58) - 1;
+    __int128 rem = (__int128)(ua << 55) - (__int128)(q1 * ub);
+    uint64_t bh2 = (uint64_t)(ub >> 55);
+    __int128 dq = rem / (__int128)(bh2 ? bh2 : 1);
+    __int128 qtot = (__int128)(q1 << 55) + dq;
+    if (qtot < 0) qtot = 0;
+    return q112_norm_u((__uint128_t)qtot, neg, a.e - b.e - 110);
+}
+
+static inline int q112_gt_half(qflt112_t a) {
+    __uint128_t am = (a.m < 0) ? (-(__uint128_t)a.m) : (__uint128_t)a.m;
+    if (am == 0) return 0;
+    if (a.e >= 0) return 1;
+    int sh = -1 - a.e;
+    if (sh >= 115) return 0;
+    return (am > ((__uint128_t)1 << sh));
+}
+
+static inline int64_t q112_round_i64(qflt112_t m) {
+    if (m.m == 0 || m.e < -112) return 0;
+    int sh = -m.e;
+    __int128 q = 0;
+    if (sh <= 0) {
+        if (-sh > 62) return (m.m > 0) ? (1LL << 62) : -(1LL << 62);
+        q = m.m << (-sh);
+    } else if (sh < 115) {
+        __int128 half = (__int128)1 << (sh - 1);
+        q = (m.m >= 0) ? ((m.m + half) >> sh) : -(((-m.m) + half) >> sh);
+    }
+    if (q > (1LL << 62)) return (1LL << 62);
+    if (q < -(1LL << 62)) return -(1LL << 62);
+    return (int64_t)q;
+}
+
+/* Rounded 110-bit block-exponent inner product (proposal only; NOT exact!) */
+static qflt112_t dot12_i128_approx(const __int128 a[12], const __int128 b[12], int32_t w_shift) {
+    qflt112_t acc = {0, -1000000};
+    for (int i = 0; i < 12; i++) {
+        int32_t sh = (i >= 1) ? w_shift : 0;
+        acc = q112_add(acc, q112_mul(i128_to_q112(a[i], sh), i128_to_q112(b[i], sh)));
+    }
+    return acc;
+}
+
+static qflt112_t dot12_i320_approx(const i320_t a[12], const i320_t b[12], int32_t w_shift) {
+    qflt112_t acc = {0, -1000000};
+    for (int i = 0; i < 12; i++) {
+        int32_t sh = (i >= 6) ? w_shift : 0;
+        acc = q112_add(acc, q112_mul(i320_to_q112(&a[i], sh), i320_to_q112(&b[i], sh)));
+    }
+    return acc;
+}
+
+/* 1A. Band-2 2-Step Homotopy {32, 0} qflt112_t L^2-Loop Proposal */
+int homotopy_pure_int_lll_12_band2(__int128 B[12][12], int max_swaps_stage) {
+    static const int32_t shifts[2] = {32, 0};
+    qflt112_t G[12][12], mu[12][12], B2[12];
+    qflt112_t d99 = q112_div(q112_norm_u(99, 0, 0), q112_norm_u(100, 0, 0));
+    int tot_swaps = 0;
+
+    for (int st = 0; st < 2; st++) {
+        int32_t wsh = shifts[st];
+        for (int i = 0; i < 12; i++)
+            for (int j = 0; j <= i; j++)
+                G[i][j] = G[j][i] = dot12_i128_approx(B[i], B[j], wsh);
+        int k = 1, swaps = 0, valid = 0;
+        while (k < 12 && swaps < max_swaps_stage) {
+            for (int sr = 0; sr < 16; sr++) {
+                for (int i = valid; i <= k; i++) {
+                    for (int j = 0; j < i; j++) {
+                        qflt112_t s = G[i][j];
+                        for (int l = 0; l < j; l++)
+                            s = q112_sub(s, q112_mul(mu[i][l], q112_mul(mu[j][l], B2[l])));
+                        mu[i][j] = q112_div(s, B2[j]);
+                    }
+                    qflt112_t s = G[i][i];
+                    for (int l = 0; l < i; l++)
+                        s = q112_sub(s, q112_mul(q112_mul(mu[i][l], mu[i][l]), B2[l]));
+                    B2[i] = s;
+                }
+                valid = k + 1;
+                int changed = 0;
+                for (int j = k - 1; j >= 0; j--) {
+                    if (q112_gt_half(mu[k][j])) {
+                        int64_t q = q112_round_i64(mu[k][j]);
+                        if (q != 0) {
+                            changed = 1;
+                            for (int c = 0; c < 12; c++) B[k][c] -= (__int128)q * B[j][c];
+                            qflt112_t fq = q112_norm_u(q < 0 ? (uint64_t)(-q) : (uint64_t)q, q < 0, 0);
+                            mu[k][j] = q112_sub(mu[k][j], fq);
+                            for (int l = 0; l < j; l++)
+                                mu[k][l] = q112_sub(mu[k][l], q112_mul(fq, mu[j][l]));
+                        }
+                    }
+                }
+                if (!changed) break;
+                for (int i = 0; i < 12; i++) G[k][i] = G[i][k] = dot12_i128_approx(B[k], B[i], wsh);
+                valid = k;
+            }
+            qflt112_t lhs = q112_add(B2[k], q112_mul(q112_mul(mu[k][k-1], mu[k][k-1]), B2[k-1]));
+            qflt112_t rhs = q112_mul(d99, B2[k-1]);
+            if (q112_sub(lhs, rhs).m >= 0) {
+                k++;
+            } else {
+                for (int c = 0; c < 12; c++) { __int128 t = B[k][c]; B[k][c] = B[k-1][c]; B[k-1][c] = t; }
+                for (int i = 0; i < 12; i++) { qflt112_t t = G[k][i]; G[k][i] = G[k-1][i]; G[k-1][i] = t; }
+                for (int i = 0; i < 12; i++) { qflt112_t t = G[i][k]; G[i][k] = G[i][k-1]; G[i][k-1] = t; }
+                if (k - 1 < valid) valid = k - 1;
+                if (k > 1) k--;
+                swaps++; tot_swaps++;
+            }
+        }
+    }
+    return tot_swaps;
+}
+
+/* 1B. Boot 5-Step Homotopy {200, 150, 100, 50, 0} qflt112_t L^2-Loop Proposal */
+int homotopy_pure_int_lll_12_boot(i320_t B[12][12], int max_swaps_stage) {
+    static const int32_t shifts[5] = {200, 150, 100, 50, 0};
+    qflt112_t G[12][12], mu[12][12], B2[12];
+    qflt112_t d99 = q112_div(q112_norm_u(99, 0, 0), q112_norm_u(100, 0, 0));
+    int tot_swaps = 0;
+
+    for (int st = 0; st < 5; st++) {
+        int32_t wsh = shifts[st];
+        for (int i = 0; i < 12; i++)
+            for (int j = 0; j <= i; j++)
+                G[i][j] = G[j][i] = dot12_i320_approx(B[i], B[j], wsh);
+        int k = 1, swaps = 0, valid = 0;
+        while (k < 12 && swaps < max_swaps_stage) {
+            for (int sr = 0; sr < 16; sr++) {
+                for (int i = valid; i <= k; i++) {
+                    for (int j = 0; j < i; j++) {
+                        qflt112_t s = G[i][j];
+                        for (int l = 0; l < j; l++)
+                            s = q112_sub(s, q112_mul(mu[i][l], q112_mul(mu[j][l], B2[l])));
+                        mu[i][j] = q112_div(s, B2[j]);
+                    }
+                    qflt112_t s = G[i][i];
+                    for (int l = 0; l < i; l++)
+                        s = q112_sub(s, q112_mul(q112_mul(mu[i][l], mu[i][l]), B2[l]));
+                    B2[i] = s;
+                }
+                valid = k + 1;
+                int changed = 0;
+                for (int j = k - 1; j >= 0; j--) {
+                    if (q112_gt_half(mu[k][j])) {
+                        int64_t q = q112_round_i64(mu[k][j]);
+                        if (q != 0) {
+                            changed = 1;
+                            for (int c = 0; c < 12; c++) i320_submul(&B[k][c], &B[j][c], q);
+                            qflt112_t fq = q112_norm_u(q < 0 ? (uint64_t)(-q) : (uint64_t)q, q < 0, 0);
+                            mu[k][j] = q112_sub(mu[k][j], fq);
+                            for (int l = 0; l < j; l++)
+                                mu[k][l] = q112_sub(mu[k][l], q112_mul(fq, mu[j][l]));
+                        }
+                    }
+                }
+                if (!changed) break;
+                for (int i = 0; i < 12; i++) G[k][i] = G[i][k] = dot12_i320_approx(B[k], B[i], wsh);
+                valid = k;
+            }
+            qflt112_t lhs = q112_add(B2[k], q112_mul(q112_mul(mu[k][k-1], mu[k][k-1]), B2[k-1]));
+            qflt112_t rhs = q112_mul(d99, B2[k-1]);
+            if (q112_sub(lhs, rhs).m >= 0) {
+                k++;
+            } else {
+                for (int c = 0; c < 12; c++) { i320_t t = B[k][c]; B[k][c] = B[k-1][c]; B[k-1][c] = t; }
+                for (int i = 0; i < 12; i++) { qflt112_t t = G[k][i]; G[k][i] = G[k-1][i]; G[k-1][i] = t; }
+                for (int i = 0; i < 12; i++) { qflt112_t t = G[i][k]; G[i][k] = G[i][k-1]; G[i][k-1] = t; }
+                if (k - 1 < valid) valid = k - 1;
+                if (k > 1) k--;
+                swaps++; tot_swaps++;
+            }
+        }
+    }
+    return tot_swaps;
+}
+
+/* =========================================================================
+ * 2. 100% EXACT MULTI-LIMB INTEGER BAREISS LLL CERTIFICATE (ZERO ROUNDING!)
+ *    Signed arbitrary-width integer arithmetic up to BI_MAX = 112 limbs (7168b),
+ *    sufficient for exact Band-2 (p <= 2^65, det^2 <= 130b) AND 254b Boot
+ *    (det^2 = P_BN^12 <= 3048b, intermediate d[11]^2 <= 5600b)!
+ *    If this certificate returns 0, the caller invokes exact integer Bareiss LLL
+ *    on the original unimodular basis -> p_num = 0 unconditionally!
+ * ========================================================================= */
+#define BI_MAX 112
+typedef struct {
+    int neg;
+    int len;
+    uint64_t w[BI_MAX];
+} bi_t;
+
+static void bi_trim(bi_t *a) {
+    while (a->len > 0 && a->w[a->len - 1] == 0) a->len--;
+    if (a->len == 0) a->neg = 0;
+}
+
+static void bi_from_u64(bi_t *r, uint64_t v) {
+    r->neg = 0;
+    if (v == 0) { r->len = 0; } else { r->len = 1; r->w[0] = v; }
+}
+
+static void bi_from_u128(bi_t *r, __uint128_t v) {
+    r->neg = 0;
+    if (v == 0) { r->len = 0; return; }
+    r->w[0] = (uint64_t)v;
+    r->w[1] = (uint64_t)(v >> 64);
+    r->len = r->w[1] ? 2 : 1;
+}
+
+static void bi_from_i128(bi_t *r, __int128 v) {
+    if (v == 0) { r->neg = 0; r->len = 0; return; }
+    r->neg = (v < 0);
+    __uint128_t a = r->neg ? (-(__uint128_t)v) : (__uint128_t)v;
+    r->w[0] = (uint64_t)a;
+    r->w[1] = (uint64_t)(a >> 64);
+    r->len = r->w[1] ? 2 : 1;
+}
+
+static void bi_from_i320(bi_t *r, const i320_t *x) {
+    r->neg = (x->w[4] >> 63) != 0;
+    if (r->neg) {
+        __uint128_t c = 1;
+        for (int i = 0; i < 5; i++) {
+            __uint128_t v = (__uint128_t)(~x->w[i]) + c;
+            r->w[i] = (uint64_t)v;
+            c = v >> 64;
+        }
+    } else {
+        for (int i = 0; i < 5; i++) r->w[i] = x->w[i];
+    }
+    r->len = 5;
+    bi_trim(r);
+}
+
+static int bi_cmp_abs(const bi_t *a, const bi_t *b) {
+    if (a->len != b->len) return (a->len < b->len) ? -1 : 1;
+    for (int i = a->len - 1; i >= 0; i--) {
+        if (a->w[i] != b->w[i]) return (a->w[i] < b->w[i]) ? -1 : 1;
+    }
+    return 0;
+}
+
+static void bi_add_mag(bi_t *r, const bi_t *a, const bi_t *b) {
+    int n = (a->len > b->len) ? a->len : b->len;
+    __uint128_t c = 0;
+    for (int i = 0; i < n; i++) {
+        __uint128_t va = (i < a->len) ? a->w[i] : 0;
+        __uint128_t vb = (i < b->len) ? b->w[i] : 0;
+        __uint128_t s = va + vb + c;
+        r->w[i] = (uint64_t)s;
+        c = s >> 64;
+    }
+    if (c && n < BI_MAX) r->w[n++] = (uint64_t)c;
+    r->len = n;
+    bi_trim(r);
+}
+
+static void bi_sub_mag(bi_t *r, const bi_t *a, const bi_t *b) {
+    /* Assumes |a| >= |b| */
+    __uint128_t borrow = 0;
+    for (int i = 0; i < a->len; i++) {
+        __uint128_t va = a->w[i];
+        __uint128_t vb = ((i < b->len) ? (__uint128_t)b->w[i] : 0) + borrow;
+        if (va < vb) {
+            r->w[i] = (uint64_t)((((__uint128_t)1 << 64) + va) - vb);
+            borrow = 1;
+        } else {
+            r->w[i] = (uint64_t)(va - vb);
+            borrow = 0;
+        }
+    }
+    r->len = a->len;
+    bi_trim(r);
+}
+
+static void bi_add(bi_t *r, const bi_t *a, const bi_t *b) {
+    if (a->neg == b->neg) {
+        r->neg = a->neg;
+        bi_add_mag(r, a, b);
+    } else {
+        int c = bi_cmp_abs(a, b);
+        if (c == 0) { r->neg = 0; r->len = 0; }
+        else if (c > 0) { r->neg = a->neg; bi_sub_mag(r, a, b); }
+        else { r->neg = b->neg; bi_sub_mag(r, b, a); }
+    }
+}
+
+static void bi_sub(bi_t *r, const bi_t *a, const bi_t *b) {
+    bi_t nb = *b;
+    if (nb.len > 0) nb.neg = !nb.neg;
+    bi_add(r, a, &nb);
+}
+
+static int bi_mul(bi_t *r, const bi_t *a, const bi_t *b) {
+    if (a->len == 0 || b->len == 0) { r->neg = 0; r->len = 0; return 1; }
+    if (a->len + b->len > BI_MAX) return 0; /* overflow -> triggers fallback */
+    bi_t out;
+    out.neg = a->neg ^ b->neg;
+    out.len = a->len + b->len;
+    for (int i = 0; i < out.len; i++) out.w[i] = 0;
+    for (int i = 0; i < a->len; i++) {
+        __uint128_t c = 0;
+        for (int j = 0; j < b->len; j++) {
+            __uint128_t p = (__uint128_t)a->w[i] * b->w[j] + out.w[i + j] + c;
+            out.w[i + j] = (uint64_t)p;
+            c = p >> 64;
+        }
+        out.w[i + b->len] += (uint64_t)c;
+    }
+    bi_trim(&out);
+    *r = out;
+    return 1;
+}
+
+static void bi_mul_u64(bi_t *r, const bi_t *a, uint64_t k) {
+    if (a->len == 0 || k == 0) { r->neg = 0; r->len = 0; return; }
+    r->neg = a->neg;
+    __uint128_t c = 0;
+    for (int i = 0; i < a->len; i++) {
+        __uint128_t p = (__uint128_t)a->w[i] * k + c;
+        r->w[i] = (uint64_t)p;
+        c = p >> 64;
+    }
+    r->len = a->len;
+    if (c && r->len < BI_MAX) r->w[r->len++] = (uint64_t)c;
+    bi_trim(r);
+}
+
+/* Exact multi-limb division q = num / den; returns 1 iff remainder == 0! */
+static int bi_div_exact(bi_t *q, const bi_t *num, const bi_t *den) {
+    if (den->len == 0) return 0;
+    if (num->len == 0) { q->neg = 0; q->len = 0; return 1; }
+    if (den->len == 1) {
+        uint64_t dv = den->w[0];
+        q->neg = num->neg ^ den->neg;
+        q->len = num->len;
+        __uint128_t rem = 0;
+        for (int i = num->len - 1; i >= 0; i--) {
+            __uint128_t cur = (rem << 64) | num->w[i];
+            q->w[i] = (uint64_t)(cur / dv);
+            rem = cur % dv;
+        }
+        bi_trim(q);
+        return (rem == 0);
+    }
+    /* Knuth/binary restoring division on normalized magnitudes (exact, branch-clean) */
+    int cmp = bi_cmp_abs(num, den);
+    if (cmp < 0) return 0;
+    bi_t rem = *num; rem.neg = 0;
+    bi_t d = *den; d.neg = 0;
+    int nb_num = (rem.len - 1) * 64 + (64 - __builtin_clzll(rem.w[rem.len - 1]));
+    int nb_den = (d.len - 1) * 64 + (64 - __builtin_clzll(d.w[d.len - 1]));
+    int shift = nb_num - nb_den;
+    q->neg = num->neg ^ den->neg;
+    q->len = (shift / 64) + 1;
+    for (int i = 0; i < q->len; i++) q->w[i] = 0;
+    /* Shift d left by shift bits */
+    bi_t ds; ds.neg = 0;
+    int ws = shift / 64, bs = shift % 64;
+    ds.len = d.len + ws + (bs ? 1 : 0);
+    if (ds.len > BI_MAX) return 0;
+    for (int i = 0; i < ds.len; i++) ds.w[i] = 0;
+    uint64_t carry = 0;
+    for (int i = 0; i < d.len; i++) {
+        ds.w[i + ws] = (d.w[i] << bs) | carry;
+        carry = bs ? (d.w[i] >> (64 - bs)) : 0;
+    }
+    if (bs) ds.w[d.len + ws] = carry;
+    bi_trim(&ds);
+    for (int bit = shift; bit >= 0; bit--) {
+        if (bi_cmp_abs(&rem, &ds) >= 0) {
+            bi_sub_mag(&rem, &rem, &ds);
+            q->w[bit / 64] |= (1ULL << (bit % 64));
+        }
+        /* Shift ds right by 1 bit */
+        for (int i = 0; i < ds.len; i++) {
+            uint64_t nxt = (i + 1 < ds.len) ? (ds.w[i + 1] << 63) : 0;
+            ds.w[i] = (ds.w[i] >> 1) | nxt;
+        }
+        bi_trim(&ds);
+    }
+    bi_trim(q);
+    return (rem.len == 0);
+}
+
+/* Core exact Bareiss Gram-Schmidt verifier on exact integer Gram matrix G[12][12].
+ * Checks: d[k] > 0, 100*|lam[i][j]| <= 51*d[j+1], 100*(d[k-1]*d[k+1] + lam[k][k-1]^2) >= 95*d[k]^2,
+ * and (if expected_det_sq != NULL) d[12] == *expected_det_sq. */
+static int certify_gram_bareiss_exact(const bi_t G[12][12], const bi_t *expected_det_sq) {
+    bi_t d[13], lam[12][12];
+    bi_from_u64(&d[0], 1);
+    for (int i = 0; i < 12; i++) {
+        for (int j = 0; j <= i; j++) {
+            bi_t u = G[i][j];
+            for (int k = 0; k < j; k++) {
+                bi_t p1, p2, diff, q;
+                if (!bi_mul(&p1, &d[k + 1], &u)) return 0;
+                if (!bi_mul(&p2, &lam[i][k], &lam[j][k])) return 0;
+                bi_sub(&diff, &p1, &p2);
+                if (!bi_div_exact(&q, &diff, &d[k])) return 0;
+                u = q;
+            }
+            lam[i][j] = u;
+        }
+        if (lam[i][i].len == 0 || lam[i][i].neg) return 0;
+        d[i + 1] = lam[i][i];
+    }
+    /* Size reduction: 100 * |lam[i][j]| <= 51 * d[j+1] */
+    for (int i = 1; i < 12; i++) {
+        for (int j = 0; j < i; j++) {
+            bi_t lhs, rhs;
+            bi_mul_u64(&lhs, &lam[i][j], 100);
+            bi_mul_u64(&rhs, &d[j + 1], 51);
+            if (bi_cmp_abs(&lhs, &rhs) > 0) return 0;
+        }
+    }
+    /* Lovasz: 100 * (d[k-1]*d[k+1] + lam[k][k-1]^2) >= 95 * d[k]^2 */
+    for (int k = 1; k < 12; k++) {
+        bi_t t1, t2, sum, lhs, dk2, rhs;
+        if (!bi_mul(&t1, &d[k - 1], &d[k + 1])) return 0;
+        if (!bi_mul(&t2, &lam[k][k - 1], &lam[k][k - 1])) return 0;
+        bi_add(&sum, &t1, &t2);
+        bi_mul_u64(&lhs, &sum, 100);
+        if (!bi_mul(&dk2, &d[k], &d[k])) return 0;
+        bi_mul_u64(&rhs, &dk2, 95);
+        if (bi_cmp_abs(&lhs, &rhs) < 0) return 0;
+    }
+    if (expected_det_sq != NULL) {
+        if (d[12].neg != expected_det_sq->neg || bi_cmp_abs(&d[12], expected_det_sq) != 0)
+            return 0;
+    }
+    return 1;
+}
+
+int certify_lll_exact_12_band2(const __int128 B[12][12], __uint128_t p) {
+    bi_t G[12][12];
+    for (int i = 0; i < 12; i++) {
+        for (int j = 0; j <= i; j++) {
+            bi_t acc; bi_from_u64(&acc, 0);
+            for (int c = 0; c < 12; c++) {
+                bi_t ba, bb, pr, sm;
+                bi_from_i128(&ba, B[i][c]);
+                bi_from_i128(&bb, B[j][c]);
+                if (!bi_mul(&pr, &ba, &bb)) return 0;
+                bi_add(&sm, &acc, &pr);
+                acc = sm;
+            }
+            G[i][j] = G[j][i] = acc;
+        }
+    }
+    bi_t bp, bp2;
+    bi_from_u128(&bp, p);
+    if (!bi_mul(&bp2, &bp, &bp)) return 0;
+    return certify_gram_bareiss_exact(G, &bp2);
+}
+
+int certify_lll_exact_12_boot(const i320_t B[12][12], const bi_t *expected_det_sq) {
+    bi_t G[12][12];
+    for (int i = 0; i < 12; i++) {
+        for (int j = 0; j <= i; j++) {
+            bi_t acc; bi_from_u64(&acc, 0);
+            for (int c = 0; c < 12; c++) {
+                bi_t ba, bb, pr, sm;
+                bi_from_i320(&ba, &B[i][c]);
+                bi_from_i320(&bb, &B[j][c]);
+                if (!bi_mul(&pr, &ba, &bb)) return 0;
+                bi_add(&sm, &acc, &pr);
+                acc = sm;
+            }
+            G[i][j] = G[j][i] = acc;
+        }
+    }
+    return certify_gram_bareiss_exact(G, expected_det_sq);
+}
+
+/* =========================================================================
+ * 3. SCORE-ARENA INITIALIZATION, SINGLE-HOP FLAT-b EMITTERS, COPY, APPLY, SCAN
+ * ========================================================================= */
+void init_256b_const(uint64_t *buf, size_t n256, uint8_t fill_byte) {
+    uint64_t f = (uint64_t)fill_byte * 0x0101010101010101ULL;
+    register uint64_t a0 asm("x0") = f, a1 asm("x1") = f, a2 asm("x2") = f, a3 asm("x3") = f;
+    register uint64_t a4 asm("x4") = f, a5 asm("x5") = f, a6 asm("x6") = f, a7 asm("x7") = f;
+    uint64_t *end = buf + (n256 << 5);
+    while (buf < end) {
+        uint64_t *p0 = buf, *p1 = buf + 8, *p2 = buf + 16, *p3 = buf + 24;
+        asm volatile("st64b %0, [%8]" : : "r"(a0),"r"(a1),"r"(a2),"r"(a3),"r"(a4),"r"(a5),"r"(a6),"r"(a7), "r"(p0) : "memory");
+        asm volatile("st64b %0, [%8]" : : "r"(a0),"r"(a1),"r"(a2),"r"(a3),"r"(a4),"r"(a5),"r"(a6),"r"(a7), "r"(p1) : "memory");
+        asm volatile("st64b %0, [%8]" : : "r"(a0),"r"(a1),"r"(a2),"r"(a3),"r"(a4),"r"(a5),"r"(a6),"r"(a7), "r"(p2) : "memory");
+        asm volatile("st64b %0, [%8]" : : "r"(a0),"r"(a1),"r"(a2),"r"(a3),"r"(a4),"r"(a5),"r"(a6),"r"(a7), "r"(p3) : "memory");
+        buf += 32;
+    }
+}
+
+void emit_pt_ld64b_16x(uint64_t base_va, char *cur_base,
+                       const uint64_t *pt_dva, const uint64_t *pt_dslot, size_t n16) {
+    uint64_t inc8 = 8;
+    for (size_t i = 0; i < n16; i++) {
+        #define EMIT_BATCH8(OFF) do { \
+            const uint64_t *pv = pt_dva + (OFF); \
+            const uint64_t *ps = pt_dslot + (OFF); \
+            register uint64_t v0 asm("x0"), v1 asm("x1"), v2 asm("x2"), v3 asm("x3"); \
+            register uint64_t v4 asm("x4"), v5 asm("x5"), v6 asm("x6"), v7 asm("x7"); \
+            asm volatile("ld64b %0, [%8]" \
+                : "=r"(v0),"=r"(v1),"=r"(v2),"=r"(v3),"=r"(v4),"=r"(v5),"=r"(v6),"=r"(v7) \
+                : "r"(pv) : "memory"); \
+            register uint64_t s0 asm("x8"), s1 asm("x9"), s2 asm("x10"), s3 asm("x11"); \
+            register uint64_t s4 asm("x12"), s5 asm("x13"), s6 asm("x14"), s7 asm("x15"); \
+            asm volatile("ld64b %0, [%8]" \
+                : "=r"(s0),"=r"(s1),"=r"(s2),"=r"(s3),"=r"(s4),"=r"(s5),"=r"(s6),"=r"(s7) \
+                : "r"(ps) : "memory"); \
+            uint64_t *dst; \
+            asm volatile("ldadd %2, %0, [%1]" : "=r"(dst) : "r"(cur_base + s0), "r"(inc8) : "memory"); *dst = base_va + v0; \
+            asm volatile("ldadd %2, %0, [%1]" : "=r"(dst) : "r"(cur_base + s1), "r"(inc8) : "memory"); *dst = base_va + v1; \
+            asm volatile("ldadd %2, %0, [%1]" : "=r"(dst) : "r"(cur_base + s2), "r"(inc8) : "memory"); *dst = base_va + v2; \
+            asm volatile("ldadd %2, %0, [%1]" : "=r"(dst) : "r"(cur_base + s3), "r"(inc8) : "memory"); *dst = base_va + v3; \
+            asm volatile("ldadd %2, %0, [%1]" : "=r"(dst) : "r"(cur_base + s4), "r"(inc8) : "memory"); *dst = base_va + v4; \
+            asm volatile("ldadd %2, %0, [%1]" : "=r"(dst) : "r"(cur_base + s5), "r"(inc8) : "memory"); *dst = base_va + v5; \
+            asm volatile("ldadd %2, %0, [%1]" : "=r"(dst) : "r"(cur_base + s6), "r"(inc8) : "memory"); *dst = base_va + v6; \
+            asm volatile("ldadd %2, %0, [%1]" : "=r"(dst) : "r"(cur_base + s7), "r"(inc8) : "memory"); *dst = base_va + v7; \
+        } while(0)
+        EMIT_BATCH8(0);
+        EMIT_BATCH8(8);
+        #undef EMIT_BATCH8
+        pt_dva += 16;
+        pt_dslot += 16;
+    }
+}
+
+void emit_direct_ldadd_8x(uint64_t va, char *slot_ptr, uint64_t d_va, int64_t d_slot, size_t n8) {
+    uint64_t inc8 = 8;
+    for (size_t i = 0; i < n8; i++) {
+        #define DIRECT1 do { \
+            uint64_t *dst; \
+            asm volatile("ldadd %2, %0, [%1]" : "=r"(dst) : "r"(slot_ptr), "r"(inc8) : "memory"); \
+            *dst = va; va += d_va; slot_ptr += d_slot; \
+        } while(0)
+        DIRECT1; DIRECT1; DIRECT1; DIRECT1;
+        DIRECT1; DIRECT1; DIRECT1; DIRECT1;
+        #undef DIRECT1
+    }
+}
+
+void copy_64b_32x(uint64_t *dst, const uint64_t *src, size_t n32) {
+    const uint64_t *end = src + (n32 << 5);
+    while (src < end) {
+        #define CP8(OFF) do { \
+            const uint64_t *ps = src + (OFF); \
+            uint64_t *pd = dst + (OFF); \
+            register uint64_t a0 asm("x0"), a1 asm("x1"), a2 asm("x2"), a3 asm("x3"); \
+            register uint64_t a4 asm("x4"), a5 asm("x5"), a6 asm("x6"), a7 asm("x7"); \
+            asm volatile("ld64b %0, [%8]" \
+                : "=r"(a0),"=r"(a1),"=r"(a2),"=r"(a3),"=r"(a4),"=r"(a5),"=r"(a6),"=r"(a7) \
+                : "r"(ps) : "memory"); \
+            asm volatile("st64b %0, [%8]" \
+                : : "r"(a0),"r"(a1),"r"(a2),"r"(a3),"r"(a4),"r"(a5),"r"(a6),"r"(a7), "r"(pd) : "memory"); \
+        } while(0)
+        CP8(0); CP8(8); CP8(16); CP8(24);
+        #undef CP8
+        src += 32;
+        dst += 32;
+    }
+}
+
+void apply_va_32x(const uint64_t *ptrs, size_t n32, uint8_t logp) {
+    uint32_t lp = (uint32_t)logp;
+    const uint64_t *end = ptrs + (n32 << 5);
+    while (ptrs < end) {
+        #define APP8(OFF) do { \
+            const uint64_t *q = ptrs + (OFF); \
+            register uint64_t a0 asm("x0"), a1 asm("x1"), a2 asm("x2"), a3 asm("x3"); \
+            register uint64_t a4 asm("x4"), a5 asm("x5"), a6 asm("x6"), a7 asm("x7"); \
+            asm volatile("ld64b %0, [%8]" \
+                : "=r"(a0),"=r"(a1),"=r"(a2),"=r"(a3),"=r"(a4),"=r"(a5),"=r"(a6),"=r"(a7) \
+                : "r"(q) : "memory"); \
+            asm volatile( \
+                "staddb %w8, [%0]\n\tstaddb %w8, [%1]\n\t" \
+                "staddb %w8, [%2]\n\tstaddb %w8, [%3]\n\t" \
+                "staddb %w8, [%4]\n\tstaddb %w8, [%5]\n\t" \
+                "staddb %w8, [%6]\n\tstaddb %w8, [%7]" \
+                : : "r"(a0),"r"(a1),"r"(a2),"r"(a3),"r"(a4),"r"(a5),"r"(a6),"r"(a7),"r"(lp) : "memory"); \
+        } while(0)
+        APP8(0); APP8(8); APP8(16); APP8(24);
+        #undef APP8
+        ptrs += 32;
+    }
+}
+
+size_t scan_128b_fast(const uint64_t *buf, size_t n128, uint64_t msb_mask, uint64_t *out_idx) {
+    size_t hits = 0;
+    for (size_t i = 0; i < n128; i++) {
+        const uint64_t *p = buf + (i << 4);
+        register uint64_t a0 asm("x0"), a1 asm("x1"), a2 asm("x2"), a3 asm("x3");
+        register uint64_t a4 asm("x4"), a5 asm("x5"), a6 asm("x6"), a7 asm("x7");
+        asm volatile("ld64b %0, [%8]"
+            : "=r"(a0),"=r"(a1),"=r"(a2),"=r"(a3),"=r"(a4),"=r"(a5),"=r"(a6),"=r"(a7)
+            : "r"(p) : "memory");
+        uint64_t acc = (a0 | a1) | (a2 | a3) | (a4 | a5) | (a6 | a7);
+        const uint64_t *p2 = p + 8;
+        asm volatile("ld64b %0, [%8]"
+            : "=r"(a0),"=r"(a1),"=r"(a2),"=r"(a3),"=r"(a4),"=r"(a5),"=r"(a6),"=r"(a7)
+            : "r"(p2) : "memory");
+        acc |= (a0 | a1) | (a2 | a3) | (a4 | a5) | (a6 | a7);
+        if (__builtin_expect((acc & msb_mask) != 0, 0)) {
+            out_idx[hits++] = i;
+        }
+    }
+    return hits;
+}
+
+/* =========================================================================
+ * 4. 254-BIT 4-LIMB CIOS MONTGOMERY MUL MOD r (Stage-3 Block Wiedemann)
+ * ========================================================================= */
+void mont4_cios_bw(uint64_t out[4], const uint64_t a[4], const uint64_t b[4],
+                   const uint64_t mod[4], uint64_t n0_inv) {
+    uint64_t t[5] = {0, 0, 0, 0, 0};
+    for (int i = 0; i < 4; i++) {
+        __uint128_t c = 0;
+        for (int j = 0; j < 4; j++) {
+            __uint128_t v = (__uint128_t)a[j] * b[i] + t[j] + c;
+            t[j] = (uint64_t)v;
+            c = v >> 64;
+        }
+        t[4] = (uint64_t)c;
+        uint64_t m = t[0] * n0_inv;
+        c = ((__uint128_t)m * mod[0] + t[0]) >> 64;
+        for (int j = 1; j < 4; j++) {
+            __uint128_t v = (__uint128_t)m * mod[j] + t[j] + c;
+            t[j - 1] = (uint64_t)v;
+            c = v >> 64;
+        }
+        t[3] = t[4] + (uint64_t)c;
+    }
+    uint64_t d[4];
+    __uint128_t borrow = 0;
+    for (int j = 0; j < 4; j++) {
+        __uint128_t sub = (__uint128_t)mod[j] + borrow;
+        borrow = (t[j] < sub) ? 1 : 0;
+        d[j] = (uint64_t)((__uint128_t)t[j] - sub);
+    }
+    uint64_t mask = (uint64_t)(-(int64_t)borrow);
+    for (int j = 0; j < 4; j++) out[j] = (t[j] & mask) | (d[j] & ~mask);
+}

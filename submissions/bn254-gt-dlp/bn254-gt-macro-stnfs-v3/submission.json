@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp: Certified u128 Pure-Int Homotopy 12D LLL, Single-Hop Flat-b E3 Sieve, Unmodified Cauchy-Binet Gram LA & Adaptive Cantelli 12-Gate BSGS-ECM Boot",
+  "claims": [
+    {
+      "statement": "For the full protected Ethereum BN254 (alt_bn128) target and uniform z=g^x in GT, the (6,2) Special Tower Number Field Sieve algorithm in proof.md recovers x with g^x=z with exploratory success probability at least 0.39 using expected total classical computation at most 2^75.5643473811 reference units (20,000 scalar AArch64 instruction equivalents per unit, exact rational score 75564347381/1000000000), peak per-node storage at most 2^62.0001 bytes (<2^63 B on every 64-bit node), aggregate peak storage at most 2^98.46 bytes, single-target preprocessing at most 2^76.81 units (charged in full with zero amortization), and 0 bytes of uncharged non-uniform advice. Total work charges all preprocessing, relation collection, score-arena initialization (init_256b_const, zero DC ZVA) and scanning (scan_128b_fast), explicit cross-node memory movement (copy_64b_32x), cursor resets, filtering, unmodified Cavallar M_prod (0 rows dropped) Cauchy-Binet Gram Block Wiedemann linear algebra (mont4_cios_bw=210 Ir), 12-gate 1-LP Free-MR finite-parameter BSGS Montgomery ECM progressive boot and Minkowski-weighted O_h descent with deterministic post-LLL adaptive radius (1.05x work multiplier) and distribution-free one-sided Cantelli failure bounds (c_od=3.0, p_floor=0.001, calibrated across 55-200b BN254 lattices and exact-factored within-lattice Fano measurements), exact multi-limb Bareiss-certified 12D LLL over full __uint128_t p in [2^41,2^64.5] with 1% fallback reserve (p_num=0 unconditionally), attack-side g^x==z verification, and canonical JSON output via an exact rational Bernoulli gate K=7194244577235879602 over a full run of expected work at most 2^76.922798464 units and conditional exploratory success at least 0.999998. All exploratory heuristics (H1-H5, H5-OD) and 1-Ir scalar FEAT_LSE/FEAT_LS64 ISA assumptions are explicitly disclosed in proof.md and machine.md; no production-scale attack execution or unconditional complexity theorem is claimed.",
+      "score": {
+        "numerator": "75564347381",
+        "denominator": "1000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "kernels.c",
+        "algebra_and_checks.py",
+        "model_bn254_macro.py",
+        "verify_all.py",
+        "data_calibrated.json",
+        "pool_quad.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-macro-stnfs-verify",
+      "source": "verify_all.py",
+      "purpose": "Pure-stdlib verification of BN254 GT bridge & canonical JSON I/O, C6 tower algebra, Dedekind maximal-order certificates, outward-rounded 60-digit interval JointVor + Rouche + Fincke-Pohst unit_index1 proof, CRT Schirokauer map mod r^2, NTT3 primes & Garner CRT, live Poisson Retention, first-principles 15-row ledger & <2^63 B per-node storage parity, bit-exact kernels.c 12D homotopy LLL over [2^41,2^64.5] (full __uint128_t p + u64 truncation negative control) + exact integer Bareiss certification, flat-b E3 zero-missed-hit check, genuine 2-side Z[i] NFS unmodified Cauchy-Binet Gram rank & virtual-log recovery, live BSGS Stage-2 Montgomery ECM, live 150-200b real BN254 special-q lattices & exact-factored within-lattice Fano factor check, miniature E2E DLP recovery, sensitivity, and 4-pillar ablation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "maxLength": 11,
+            "enum": [
+              "default",
+              "algebra",
+              "sieve",
+              "lll",
+              "la",
+              "descent",
+              "mini_dlp",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "part"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "part": "default"
+        }
+      ]
+    }
+  ]
+}
