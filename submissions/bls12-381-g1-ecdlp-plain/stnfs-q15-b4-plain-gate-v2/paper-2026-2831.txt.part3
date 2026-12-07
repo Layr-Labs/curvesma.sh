@@ -1,0 +1,685 @@
+This file is part 3 of 4 of the verbatim text of:
+  Gautam Botrel, "Twisted Towers: Fully Costed Special Tower NFS Attacks on
+  BLS12-381 and BN254", IACR Cryptology ePrint Archive, report 2026/2831,
+  major revision 2026-12-02, 47 pages. Licence: CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Reproduced here with
+  attribution as the public evidence for the complete-run ledger quoted in
+  proof.md and checked by audit.py. Extracted with pdftotext -layout.
+----------------------------------------------------------------------------
+
+                                                                                                    live Krylov rows Nl /U 0 (cap 4.60 × 10−5 )
+
+
+
+                                                              10−4
+
+
+
+
+                                                              10−5
+                                                                     16   17     18     19    20     21      22      23      24      25     26
+                                                                      log2 U 0 (number of potential τ -orbit columns in the simulation)
+
+
+
+Figure 8: BLS12-381 Z[ζ12 ] explicit middle-prime [0.70, 0.80] surplus-6 zero-column-loss filtering ladder
+(B = (274.40 , 274.76 ), exc = 0.44, W = 200, 148 runs across 11 scales / 10 doublings, 0/148 lost-column
+runs, zero subset-sum tables). Dashed lines show our conservative H3 caps (4.15× and 4.34× above the
+226 means). Production sits at U 0 = 266.3428 .
+
+
+   • BLS12-381 (Z[ζ12 ], B = (274.40 , 274.76 ), exc = 0.44, 148 runs across 11 scales 216 . . . 226 ).
+     With middle-prime columns in [0.70, 0.80] (Mmid = 2,689 at 226 ) instantiated explicitly at
+     surplus s = 6 and target weight W = 200, both shrinkage ratios Nsw /U 0 and Nl /U 0 (and the
+     expanded unit-entry share) improve monotonically at every doubling across all 10 doublings,
+     with 148/148 runs completing with 0 stalls and 0 lost observed columns (Figure 8): at
+     U 0 = 226 , Nl /U 0 = 0.0000106±0.0000009, Nsw /U 0 = 0.0000253±0.0000025, and unit-entry
+     fraction 96.35% (expanded unit share 90.95%). Our production H3 caps (0.0000460 and
+     0.0001050) retain 4.34× and 4.15× headroom over the 226 means (> 2.0× over mean+2 SE),
+     yielding outward-rounded upper bounds Nl ≤ 251.9349 (51.9348 exact) and Nsw ≤ 253.1256
+     (53.1255 exact). A 3-rung same-matrix full-vs-proxy test (U 0 = 1,024, 4,096, 8,192) verifies
+     0.892× → 0.724× entry weight with zero lost columns.
+   • BN254 (Z[ω], B = (264.00 , 264.00 ), exc = 0.283, W = 19, 36 runs across 9 scales 220 . . . 228 ).
+     Raising the factor-base bound to 264 lowers the modelled 2-core surplus cutoff to exccrit =
+     0.2374 < 0.283 (surplus 0.000704 > 10 trel , 1.47× margin). Table 6 reports our 9-scale
+     ladder (4 independent seeds per scale, 36/36 completed runs with 0 stalls and 0 lost
+     columns, uniform relative threshold trel = 4.8 × 10−5 ): both pre-trimming scale-mean
+     shrinkage ratios Nsw /U 0 and Nl /U 0 descend strictly monotonically across all 8 doublings
+     (0.000109 → 0.000054 and 0.000104 → 0.000054, with min Ncols = 889 at 227 and 1,558 at
+     228 ). Applying surplus-6 trimming (validated across 31 matched W = 19 trim pairs with
+     mean non-unit entry-cost inflation ≤ 1.0709 ≤ 1.15 and mean row weight ≤ 20.45 ≤ 22.5)
+     reduces the live core to 6.931 × 10−6 U 0 at 227 and 5.991 × 10−6 U 0 at 228 ; our production H3
+     cap Nlsim ≤ 7.0 × 10−6 U 0 + 6 (with 5 Schirokauer columns giving D = Nl + 5 = Nlsim − 1)
+     bounds the live Krylov dimension by Nl ≤ 239.8533 (39.8532 exact; pre-trimming envelope
+     Nsw ≤ 8.0 × 10−5 U 0 ≤ 243.368 ).
+
+
+6.3    Formalized signed block-triangular SGE rank conservation
+Liu, Zhang, and Ren [37, Remark 3.4] recently used Neumann-series bounds for nonnegative
+strictly diagonally dominant M -matrices over prime fields Fr to certify kernel bounds in structured
+index-calculus matrices. Real STNFS matrices, however, contain signed integer entries (and in
+
+                                                                                               24
+
+Table 6: BN254 9-scale (8-doubling) zero-column-loss Z[ω] filtering ladder at Bf = Bg = 264.00 ,
+exc = 0.283, W = 19, uniform trel = 4.8 × 10−5 (4 seeds/scale, 0/36 lost-column runs). Scale-mean
+shrinkage ratios Nsw /U 0 and Nl /U 0 descend strictly monotonically; surplus-6 trimming further cuts live
+width to 6.931 × 10−6 at 227 and 5.991 × 10−6 at 228 (charged cap 7.0 × 10−6 ).
+
+    Scale U 0       Runs                        Nsw /U 0         Nl /U 0 cost/entry          min Ncols Lost runs
+     20
+    2               n=4                        0.000109      0.000104         8.038                  54         0/4
+    221             n=4                        0.000075      0.000074         8.277                  41         0/4
+    222             n=4                        0.000070      0.000068         8.059                  66         0/4
+    223             n=4                        0.000062      0.000062         7.855                 106         0/4
+    224             n=4                        0.000059      0.000059         7.891                 169         0/4
+    225             n=4                        0.000057      0.000057         7.767                 270         0/4
+    226             n=4                        0.000056      0.000056         7.690                 493         0/4
+    227             n=4                        0.000055      0.000055         7.639                 889         0/4
+    228             n=4                        0.000054      0.000054         7.566               1,558         0/4
+    Prod. caps pre-trim / post-trim            0.000080 0.0000070†            7.750 ≥ 889 (227 –228 )          0/36
+  † Production extrapolation caps (satisfied from 225 onward; smaller scales exceed the asymptotic caps): pre-trimming
+
+       envelope Nsw /U 0 ≤ 0.000080, Nl /U 0 ≤ 0.000079; post-trimming live Krylov cap Nlsim ≤ 7.0 × 10−6 U 0 + 6.
+
+
+
+composite-modulus DLP, non-prime moduli r ≥ 2). We generalise [37, Remark 3.4] to arbitrary
+signed strictly column-diagonally dominant (SCDD) integer cores and arbitrary moduli r ≥ 2
+via a constructive elementary proof without Neumann series, machine-checked in Lean 4.36 with
+zero sorry (stnfs_sge_rank_theorem.lean):
+Theorem 12 (Signed block-triangular SGE kernel bound over arbitrary moduli (Lean 4.36
+verified)). Let r ≥ 2 be any integer modulus (prime or composite), and let
+                                            
+                                        L 0
+                                M =             ∈ Z(k+m)×(k+m) ,
+                                       E C
+
+where L ∈ Zk×k is lower-triangular
+                                 P with pivots coprime to r (gcd(Lii , r) = 1 for all i < k)
+and C ∈ Zm×m . Write Wj (C) = i<m |Cij | for the column `1 -norm and let 1{j mixed} ∈ {0, 1}
+indicate whether column j of C contains both strictly positive and strictly negative entries. Then:
+ (a) Exact peeled-layer bijection (arbitrary C). Back-substitution through LT induces a module
+     isomorphism kerZ/rZ (M T ) −−→ kerZ/rZ (C T ); in particular, all k peeled SGE layers leave
+                                     ∼
+
+     | kerZ/rZ (M T )| = | kerZ/rZ (C T )| invariant.
+ (b) Signed SCDD box P   injection (no Neumann series). If C is signed strictly column-diagonally
+     dominant (|Cjj | > i6=j |Cij | for every j < m), there is an explicit injection of kerZ/rZ (C T )
+     into a finite integer box yielding
+
+             kerZ/rZ (M T ) = kerZ/rZ (C T ) ≤         Wj (C) − 1{j mixed} ≤
+                                                  Y                               Y
+                                                                                      Wj (C).
+                                                                j<m                                j<m
+
+
+ (c) Prime-modulus full-rank corollary. When r is prime, C is signed SCDD, and
+                                                                                                     Q
+                                                                                                          j<m (Wj (C)−
+     1{j mixed} ) < r, kerFr (M T ) = {0} unconditionally.
+
+Proof. For (a), any (u, v) ∈ kerZ/rZ (M T ) satisfies C T v ≡ 0 (mod r) and LT u ≡ −E T v (mod r);
+because LT is upper-triangular with diagonal entries invertible mod r, v uniquely determines
+u mod r, giving an exact bijection onto kerZ/rZ (C T ). For (b), lift x ∈ kerZ/rZ (C T ) to {0, . . . , r −
+1}m and set qj = (C T x)j /r ∈ Z. Signed SCDD implies C is nonsingular over Q (proved
+constructively in Lean 4.36 by taking a maximum-magnitude coordinate of any nonzero integer
+kernel vector), so q = (q0 , . . . , qm−1 ) determines x uniquely, while 0 ≤ xi < r confines each qj
+to at most Wj (C) − 1{j mixed} integer values. Part (c) follows immediately since | kerFr (M T )| =
+rdim ker < r forces dim ker = 0.
+
+                                                           25
+
+    Note the scope of Theorem 12: it rigorously certifies that arbitrarily many unit-pivot SGE
+peeling layers never inflate the mod-r kernel and provides a sharp deterministic rank certificate
+for small SCDD components, but it does not bound the production shrinkage ratios Nl /U 0 or
+prove that large production cores are SCDD; those remain empirical premises under H3 and
+H-R.
+
+6.4    Multi-vector 64-byte Block Wiedemann and shifted σ-basis extraction
+Both curves eliminate subset-sum tables completely and execute plain-sparse multi-vector SpMVs
+on 64-bit column indices:
+   • BLS12-381 (Z[ζ12 ], 16-vector 512B-aligned Krylov, (m, n) = (32,768, 128)). Grouping
+     n = 128 Krylov vectors into 8 bundles of 16 vectors (512 B/slot, eight 64B-aligned 2-
+     vector slices) runs via 64-byte scalar loads at 6.38 ≤ 6.40 Ir/vec-entry (22 GPRs, 0 spills,
+     Appendix B). With mean non-unit entry cost 7.89 ≤ 9.40 Ir, amortised matrix streaming
+     15.80 Ir/vec-row across 16 read-only shard owners (0.91 EiB each), and one dense owner
+     holding 2 · Nsw · 512 B = 8.73 EiB < 16 EiB, matrix-product work drops to 2102.03 units
+     (1.81 bits below the atomic-scalar reference’s 2103.83 and 7.92 bits below our first-generation
+     order-4 design).
+   • BN254 (Z[ω], guarded 2-vector 64-byte Krylov, W = 19, (m, n) = (768, 32)). Streaming
+     paired vectors over the six Eisenstein units (5.51 Ir/unit-entry, ≤ 480-op row tail) at
+     post-trimming width Nl ≈ 239.85 cuts matrix-product work to ≤ 275.14 units (5.09 bits
+     below the atomic-scalar reference’s 280.22 ) and generator work to 272.46 units, with every
+     LA owner in ≤ 261.22 B < 264 B.
+   Let A = [Mprod | Sprod ] ∈ FD×D
+                                r    (D = Nl + ssm , ssm = 4 on BLS12-381 and 5 on BN254)
+and B = [Mprod | 0] ∈ Fr
+                       D×D   . Block Wiedemann [20] uses block-diagonal X ∈ Fm×D r    (placing
+the ssm pad coordinates in distinct blocks) and Y = [Sprod , BZ] ∈ Fr    (Z ∈ Fr            ) to
+                                                                     D×n         D×(n−ssm )
+
+compute the matrix sequence Sk = XB k Y ∈ Fm×n r    (k ≥ 0)  without multiplying  by the dense
+Schirokauer block. We state two explicit premises:
+H-R (saturation). rank(Mprod ) = Nl and rank(A) = D − 1, so ker(A) is spanned by a unique
+  vector (wtrue , ctrue )T with ctrue ∈ Fsrsm \ {0}.
+H-X (finite Krylov lengths). At d = dD/ne + 1 + dD/(128n)e and e = dD/me + 1 +
+  dD/(128m)e, the control matrix Cd = [BZ, BY, . . . , B d Y ] has rank Nl (so Im(Cd ) = Im(B) =
+  Im(Mprod )) and the observation matrix Oe = [X; XB; . . . ; XB e−1 ] ∈ Fem×D   r      (vertically
+  stacking the m × D blocks XB k ) is injective on Im(A).
+Conditional on H-R and H-X, Schwartz–Zippel bounds randomized projection failure by < 2−66
+(BLS12-381) and ≤ 2.154 × 10−7 (BN254). Generator extraction uses recursive PM-Basis [11, 49]
+with zero dense fallback (295.7603 units on BLS12-381; 272.4556 units on BN254):
+Proposition 13 (Deterministic shifted σ-basis selectionPand 1-pass Horner lift). Assume H-R and
+H-X, set L = d+e, form the generating series S(z) = L−1                  k
+                                                                 k=0 Sk z ∈ Fr [z]
+                                                                                   m×n and F (z) = [S(z) |
+
+−Im ] ∈ Fr [z]  m×(n+m)   , and assign column shift ~s = (0 , 1 ). Let V (z) = [v (1) (z), . . . , v (n+m) (z)]
+                                                               n  m
+
+be an order-L ~s-minimal approximant (σ-basis) of F (z) [11, Theorem 4.1], with top-n polynomial
+block q (`) (z) ∈ Fr [z]n and ~s-degree δ` = deg~s (v (`) ). Then:
+ (a) At least one column v (`) with δ` ≤ d has nonzero leading Schirokauer block [z δ` ]q1..ssm 6= 0.
+                                                                                                    (`)
+
+
+  (b) For any column v (`) with δ` ≤ d and crec := [z δ` ]q1..ssm 6= 0, setting fj := qδ` −j (0 ≤ j ≤ δ` )
+                                                                   (`)                     (`)
+
+      and splitting f0 = (crec , z0 )T , the single-pass Horner lift
+                                                             δ
+                                                             X̀                 
+                                      wrec :=        Zz0 +         B j−1 Y fj
+                                                                                1..Nl
+                                                             j=1
+
+
+                                                       26
+
+       satisfies A(wrec , crec )T = 0 unconditionally, spanning the unique 1D kernel line ker(A) in
+       exactly one Horner evaluation pass.
+
+Proof. Define the em × (d + 1)n block-Hankel matrix
+
+                            H = (Si+j )0≤i<e, 0≤j≤d = Oe [Y, BY, . . . , B d Y ].
+
+ For (a), under H-R we have Sprod ctrue = −Mprod wtrue ∈ Im(Mprod ) = Im(B). Under H-X,
+ Im(Cd ) = Im(B), so there exist z0 ∈ Fn−s     sm and f , . . . , f ∈ Fn such that BZz +
+                                                                                               Pd      j
+                                            r           1          d     r                 0      j=1 B Y fj =
+ −Sprod ctrue . Putting f0 := (ctrue , z0 )T yields dj=0 B j Y fj = 0, hence Hf = 0 with (f0 )1..ssm =
+                                                     P
+
+ ctrue 6= 0. Form the reversed polynomial q ∗ (z) :=                 j=0 fd−j z ∈ Fr [z] (so [z ]q = f0 ,
+                                                                  Pd           j          n         d ∗
+
+ hence [z d ]q1..s
+               ∗
+                   sm
+                       = ctrue 6= 0). For every 0 ≤ k < e, the coefficient of z d+k in S(z)q ∗ (z)
+ is    j=0 Sk+j fj = (Hf )k = 0, so setting r (z) := S(z)q (z) mod z (deg r ≤ d − 1) gives
+    Pd                                               ∗                ∗          d          ∗
+
+ F (z)(q ∗ (z), r∗ (z))T ≡ 0 (mod z L ) with ~s-degree ≤ d. ByPthe predictable-degree property of an
+~s-minimal σ-basis [11, Theorem 4.1], (q ∗ (z), r∗ (z))T = δ` ≤d c` (z)v (`) (z) with deg c` ≤ d − δ` .
+ Extracting [z d ] on the first ssm rows gives ctrue = δ` ≤d ([z d−δ` ]c` )([z δ` ]q1..ssm ) 6= 0, proving (a).
+                                                          P                         (`)
+
+     For (b), take any column v (`) = (q (`) , r(`) )T with δ` ≤ d and crec 6= 0. Since deg q (`) ≤ δ` and
+ deg r(`) ≤ δ` − 1, for every 0 ≤ k < e we have δ` + k < L, so
+                                                                  δ
+                                                                 X̀                      δ
+                                                                                        X̀
+                    0 = [z δ` +k ] S(z)q (`) (z)                       Sk+j fj = XB k         B j Y fj ,
+                                                         
+                                                             =
+                                                                 j=0                    j=0
+
+
+where fj = qδ` −j . Thus the vector v := δj=0 B j Y fj satisfies Oe v = 0. Splitting f0 = (crec , z0 )T
+            (`)                         P`
+and using Y = [Sprod , BZ] and B = [Mprod | 0] gives
+
+                                   δ                                                                      
+                                                                                         wrec
+                                                                                                               ∈ Im(A).
+                                  X̀
+                                            j−1
+    v = Sprod crec + B Zz0 +            B         Y fj       = Mprod wrec + Sprod crec = A
+                                                                                           crec
+                                  j=1
+
+
+Because Oe is injective on Im(A) under H-X, Oe v = 0 forces A(wrec , crec )T = 0, and crec 6= 0
+ensures this vector is nonzero (spanning ker(A) under H-R).
+
+    Both pipelines are tested end-to-end on unplanted small-scale prototypes (without trapdoor
+knowledge): Q(ζ15 ) F∗712 (34/34 exact virtual logs checked by baby-step giant-step), 4-SM F∗467 ,
+5-SM F∗1187 (68/68 relations, zero dense reduced row echelon form), and τ6 -orbit Hensel filtering
+on F∗1312 (nullity 1, zero lost columns). Schirokauer columns cost ≤ 284.0 units (BLS12-381, 4
+columns) and ≤ 275.56 units (BN254, 5 columns, g = r − 1).
+
+
+7     Individual logarithms: pure k = 1 Boole–Wald descent,
+      Suyama-12 ECM, and anisotropic lattice booting
+Once linear algebra finishes, the solver knows the virtual logarithms of all observed small prime
+ideals up to (Bf , Bg ) (unobserved factor-base ideals are resolved on demand via the same descent
+tree), but the challenge target z ∈ GT is an arbitrary large field element. Individual-logarithm
+descent bridges that gap in two steps (Figure 9): an initial boot step rewrites a randomised
+multiple z 0 = zγ0e as a product of medium-sized prime ideals, and a recursive special-q tree
+repeatedly replaces each medium prime ideal with strictly smaller ones until every leaf lands
+in the solved factor base. Every pairing-inversion or GT -DLP query runs two target logarithms
+whose ratio cancels the unknown global scaling factor of the linear-algebra kernel vector.
+
+
+
+
+                                                                 27
+
+                          target z 0 = z · γ0e (fresh uniform e ∈ [0, r − 1])
+
+
+                    2-gate progressive boot (Bareiss LLL + Suyama-12 ECM)
+
+
+
+        prime ideal, 180 bits           prime ideal, 140 bits           ideals below B: known
+                                                                                         pure k = 1: every node takes
+                                                                                         its first usable relation; if
+                                                                                         empty (M = 0), abort tree
+      110 bits     95 bits              100 bits            below B
+                                                                                         attempt immediately and
+                                                                                         restart from boot with fresh
+                                                                                         e (zero PGF / zero sibling-
+      below B     below B               below B                                          independence premises)
+
+
+          Figure 9: Pure single-try (k = 1) Boole–Wald descent with 2-gate progressive boot.
+
+
+7.1    General framework and pseudocode
+7.2    Why pure k = 1 zero-retry Boole–Wald replaces internal-retry PGFs
+Classical NFS descent analyses allow a failing node to backtrack and try a second or third
+relation from its parent, bounding the branching process by a negative-binomial probability
+generating function (PGF) majorant. Such PGF retry bounds can fail silently under heavy
+lower tails: the mixture M ∈ {1, 100} with P (M = 1) = 0.10 and P (M = 100) = 0.90 has PGF
+GM (t) = 0.10 t + 0.90 t100 ≤ (1 + 30(1 − t))−1 =: H(t) on all of [0, 0.80], yet GM (0.10) ≈ 0.01
+while the majorant evaluates to H(0.10) = 0.0357 < 0.10 = P (M = 1) (e.g. at k = 1, the failure
+probability is ψ = 0.10 > H(0.10) = 0.0357), breaking naive ψ k retry propagation.
+    Algorithm 4 eliminates internal node retries and PGFs completely. Conditional on a fixed
+preprocessing state F and a usable boot relation, each reached DAG slot in size bin b is
+assumed under premise H5 to fail (either M = 0 usable relations in its ball, or discarded by
+sub-floor/primitivity filters) with probability
+
+           P (M = 0 or discarded | slot, F) ≤ p0 (b) = max 0.001, (1 + 0.5 µ(b))−1 .
+                                                                                     
+
+
+By Boole’s union bound (requiring zero independence between sibling subtrees), summing p0 (b)
+over all deterministic tree slots cdet bounds the conditional tree-attempt failure probability by
+Φtree ≤ 0.477747 on BLS12-381 and Φtree ≤ 0.558283 on BN254. Because each outer loop draws a
+fresh uniform blinding exponent e independent of prior attempts (given fixed F and fresh attempt
+randomness), successive outer attempts are conditionally i.i.d.: by Wald’s identity [51], the
+expected number of tree attempts per logarithm is at most 1/(1 − Φtree ) (≤ 1.9148 on BLS12-381;
+≤ 2.2639 on BN254), and each tree attempt carries its own expected boot-renewal cost E[Wboot ],
+folding all descent randomness inside the unified hard work meter Trun . This eliminates internal-
+retry PGF and sibling-independence premises (addressing the PGF structure flagged in [22]),
+while the per-slot bound p0 (b) itself remains the explicit heuristic premise H5.
+
+7.3    Random Brent–Suyama-12 ECM and 2-gate progressive booting
+Two general cofactorisation upgrades shrink descent and relation-splitting costs across both
+curves:
+  1. Random Brent–Suyama-12 ECM with CRT cross-prime independence. Sampling Mont-
+     gomery curves via uniform σ ∼ Unif([6, N − 1]) guarantees 12 | #Eσ (Fp ) across quadratic
+     twists [16, 41] (verified live on 246/246 primes 13 ≤ p < 1600), while the Chinese Remain-
+     der Theorem certifies that (σ mod p1 , . . . , σ mod pk ) is unconditionally independent across
+     distinct prime factors pi | N up to total variation distance TV ≤ 6/N + i=1 6/pi (at
+                                                                                       Pk
+     most 6ω(N )/226 < 2−18 after stripping primes ≤ 226 from norms of < 780 bits, where
+
+
+                                                              28
+
+Algorithm 4: Pure Single-Try (k = 1) Zero-Retry Boole–Wald Descent with 2-Gate Progressive
+Boot
+  1: Input: Target z ∈ GT , nonidentity base element γ0 ∈ GT with known vlog(γ0 ) (formed from
+       a Phase-1 relation), fixed preprocessing
+                                           P state F (observed factor-base logs up to (Bf , Bg )),
+       DP descent plan P (balls R(b) with slots p0 (b) = Φtree ≤ 0.60), remaining hard work budget
+       Trem ≤ Trun (every “charge” deducts instructions continuously and returns ABORT immediately
+       upon reaching Trem = 0).
+  2: Output: vlog(z) mod r, or ABORT if Trem is exhausted (the outer two-log wrapper executes this
+                                                                    vlog(z)/vlog(g0 )
+       routine on both the query base g0 and target z, verifies g0                      = z in GT within Trem ,
+       and returns ABORT if vlog(g0 ) = 0 or verification fails).
+  3: loop (independent outer tree attempts conditional on fixed F)
+
+  4:      Set Q ← ∅. Boot loop: Repeatedly draw fresh uniform e ∈ [0, r − 1], compute z 0 ← z · γ0e
+       (charging to Trem ). If z 0 = 1, compute and charge −e vlog(γ0 ) mod r (aborting if Trem = 0) and
+       return it. Otherwise apply Fp6 -subfield elimination [1], run exact-integer Bareiss LLL, sample
+       one half-cell, strip small primes via depth-first post-order prime product P , and run Gate-1
+       medium Suyama-12 ECM (entering Gate-2 large ECM only if cofactor C2 ≤ τ2 ), charging every
+       instruction to Trem . Exit boot loop upon finding a usable boot relation (all prime-ideal factors
+       below boot cap Lmax ).
+  5:     Push all prime-ideal factors q above the factor base (or unobserved in F) onto stack Q,
+       recording signs and multiplicities.
+  6:     while Q 6= ∅ do
+  7:       Pop q (size bin b), reduce its 16D/12D special-q lattice via Bareiss LLL, sieve ball R(b) once
+       (k = 1), strip small primes by remainder tree, and cofactorise survivors with 2-stage Suyama-12
+       ECM, charging all work to Trem .
+  8:      if no usable relation (all children strictly smaller than q, coprime to bad ideals) is found
+       (M = 0) then abort tree attempt and continue outer loop (line 3).
+  9:        Take the first usable relation; record signs/multiplicities and push its unresolved prime-ideal
+       children onto Q.
+ 10:     end while
+ 11:     Reconstruct vlog(z 0 ) by summing recorded factor-base logs and Schirokauer columns along the
+       completed DAG and compute vlog(z) ← vlog(z 0 ) − e vlog(γ0 ) mod r (charging all arithmetic to
+       Trem ); return vlog(z).
+ 12: end loop
+
+
+
+
+                                                     29
+
+      ω(N ) ≤ 30; and < 2−22 for 2-factor splitting). Pairing scalar Stage-1 ladders with Kro-
+      necker three-prime NTT middle-product Stage-2 ECM [42, 54] and continuous 0.05-bit
+      real-interval dominance checks (196k–235k subintervals, minimum ratio ≥ 1.0000 on BLS12
+      and ≥ 1.0054 on BN254) avoids fixed-curve correlation assumptions.
+   2. Two-gate progressive boot ECM. On BN254, rather than invoking large-prime ECM on
+      every boot survivor, Gate 1 runs cheap medium Suyama-12 ECM up to bmid = 132.5 bits
+      to strip intermediate factors, entering Gate-2 large ECM only when the residual cofactor
+      satisfies C2 ≤ 2800 (Gate-2 survival rate 6.87 × 10−8 , checked on exact-degree u0 ∈ {−3, 5}
+      fresh-seed integer campaigns), planned via an exact relaxed-row 2-gate knapsack dynamic
+      program.
+
+7.4   Instantiations on BLS12-381 and BN254
+BLS12-381 (2102.27 units for two logarithms; −2.50 bits vs. our atomic-scalar reference).
+At (Bf , Bg ) = (274.40 , 274.76 ), special-q nodes sieve exact 16D QCM -Gram ellipsoids (76 single-
+special-q nodes covering 68.25 to 260 bits, max ball radius R ≤ 75, tiled in ≤ 236 -cell Fincke–Pohst
+slabs) planned by bottom-up Lagrangian dynamic programming with Random Brent–Suyama-12
+Stage-2 ECM. Every node carries expected yield µ(b) ≥ 1,100.5 (p0,max = 0.00181); summing
+over cdet = 463 deterministic tree slots gives Φtree = 0.478 ≤ 0.48 (E[attempts/log | F] ≤ 1.92)
+and expected two-log work 2102.27 units (boot 2100.96 , subtree 2101.52 ). As a finite-scale diagnostic
+on an exact-degree deg -(72, 24) narrow-q 100-orbit cohort (u0 = −5, p = 7,207, r = 601), 0/100
+balls were empty with raw Fano ratio (Var/mean) in [0.90, 1.72] < 2.0 (note that 0/100 empty
+balls has a one-sided 95% upper confidence limit of 2.95%, serving as a sanity diagnostic rather
+than a proof of the 10−3 reached-slot bound).
+
+BN254 (277.58 units for two logarithms; −3.60 bits vs. our atomic-scalar reference).
+At (Bf , Bg ) = (264.00 , 264.00 ), combining dense exact lattice-ball counts across radii 2 . . . 117 with
+a 62-row DP descent plan and two pure k = 1 zero-gap bottom nodes covering [55.0, 59.0) at
+R = 68 (bridging precomputed logs below 55 bits and standard descent bins above 59 bits with
+zero new independence premises) gives 64 nodes with µmin = 538.1 (p0,max = 3.70 × 10−3 ) and
+Φtree = 0.558 ≤ 0.60 (E[attempts/log       | F ] ≤ 2.27 ≤ 2.50). Paired with the depth-first post-order
+all-primes boot product P = p≤262.94 p (|P | ≤ 260.47 B, peak ≤ 262.56 B < 16 EiB) and 2-gate
+                                     Q
+knapsack Suyama-12 boot ECM (166-target monotonicity check), expected two-log work falls to
+277.58 units (boot 274.93 , DAG 277.33 ).
+
+7.5   Standalone Phase-4 boot experiments: anisotropic cubic-tangent reduction
+Separately from our full ledgers above, we evaluated modern lattice reduction for full-size
+initial splitting (Appendix C). Replacing isotropic Euclidean LLL with a determinant-preserving
+anisotropic cubic-tangent complex-phase metric, cubic iteratively reweighted least squares (IRLS),
+multi-basis variable-neighbourhood descent (VND) in fpylll, and Ng -blind exact relative-unit
+log-lattice closest-vector (CVP) centering (rank-8 2,407-unit Hermite normal form on BLS12-381;
+rank-4 1,607-unit Hermite normal form on BN254) reaches smoothness-equivalent boot metrics
+of 257.793 bits on 381-bit BLS12-381 (raw algebraic norm Nf = 2,305.09 bits) and 220.865 bits
+on 254-bit BN254 (Nf = 1,549.49 bits), with 40/40 unseen random GT targets independently
+verified in PARI/GP to map to the exact cofactor-exponentiated (“easy-part”) target. Because
+descent is already < 9% of total work, we report these as standalone Phase-4 results without
+folding them into Table 1.
+
+
+
+
+                                                   30
+
+Table 7: Complete additive opened-run failure budgets across all four phases (conditional on Table 11).
+Every bound is outward-rounded upward from exact unrounded ledger totals.
+
+Random failure event                                                              BLS12-381             BN254 (B = 264 )
+Phase-1 ECM relation shortfall (Markov bound vs. target)                   ≤ 5.5684 × 10−4         0 (absorbed in meter)
+Block Wiedemann Schwartz–Zippel projection failure                                  ≤ 2−66                ≤ 2.154 × 10−7
+Unified hard run meter (Trun = 2124 BLS12 / 2112 BN254)                  ≤ 4.2736 × 10−6∗               ≤ 5.130 × 10−10†
+Relation-splitting work meter                                                       < 2−80               ≤ 2.075 × 10−12
+Miller–Rabin primality errors                                                       < 2−96               ≤ 1.735 × 10−18
+Schirokauer projection / group / boot / wrapper                         < 2−48 (≤ 6/r SM)                ≤ 1.498 × 10−62
+Descent tree failure (unbounded Wald renewal inside Trun )                               0                             0
+Certified opened-run success P (success | open)                         ≥ 0.999438 ≥ 0.9990 ≥ 0.99999978 ≥ 0.999998
+∗ Evaluated at +10% meter sensitivity (≤ 4.4410 × 10−6 ), total success remains ≥ 0.99943847 ≥ 0.9990. † Evaluated at exact
+
+           unrounded 281.139652−112 = 5.12991 × 10−10 ≤ 5.130 × 10−10 (for the B = 262 two-sided reference,
+                                           282.694520−112 ≤ 1.508 × 10−9 ).
+
+
+
+7.6    Complete end-to-end opened-run failure budgets
+Both consolidated pipelines enclose the entire opened run inside one unified hard aborting
+work meter and sum all conditional random failure events via an additive union bound in
+high-precision decimal arithmetic (requiring zero independence between preprocessing and meter
+events; Table 7).
+
+
+8     Two complete instantiations: BLS12-381 and BN254
+Sections 3–7 presented our algebraic, geometric, sieving, filtering, and descent methods. This
+section brings all exact parameters and complete itemised ledgers together for BLS12-381 and
+Ethereum’s BN254, separates phase-level from total-work gains, and summarises our bounded
+search closures.
+
+8.1    Parameters
+Table 8 compares five configurations across both curves: on BLS12-381, our earlier atomic-
+scalar reference and our final design; on BN254, our baseline scalar reference (without atomic
+memory additions), our atomic-scalar reference, and our final B = 264 design (with the B = 262
+zero-shared-memory two-sided reference in Table 9; exact instruction-set tier definitions appear
+in Appendix A). Because parameters, bounds, filtering, and kernels changed together across
+milestones, these columns represent end-to-end architectural snapshots rather than single-variable
+ablations.
+    Moving (Bf , Bg ) upward into the near-percolation regime (exc = 0.44 on BLS12-381; 0.283
+on BN254) compounds gains across every stage: on BLS12-381, cell volume drops 4.1× (2119.61 →
+2117.56 ), per-cell cost drops 1.65× (8.83 → 5.36 Ir/cell), live matrix width drops 2.0× (252.92 →
+251.94 ), and two-log descent drops 5.7× (2104.77 → 2102.27 ). On BN254, raising B from 261 to
+264 at exc = 0.283 and W = 19 cuts cell volume 5.1× (295.09 → 292.72 ), per-cell cost 1.67×, live
+width 3.7× (241.76 → 239.85 ), and two-log descent 12.1× (281.18 → 277.58 ).
+
+8.2    Complete ledgers
+Table 9 and Figure 10 give the complete itemised bills under one uniform four-category partition:
+relation collection, linear algebra (matrix products + generator), two-log descent, and lists/other.
+
+
+
+
+                                                           31
+
+Table 8: Parameters of our final designs alongside stricter scalar-instruction reference points (architecture
+tiers defined in Appendix A). All columns use de Bruijn’s local density ρdB , drop subset-sum tables,
+enforce zero-column-loss filtering, use pure k = 1 Boole–Wald descent, and keep every node strictly below
+264 bytes (16 EiB).
+
+                                              BLS12                BLS12             BN254            BN254          BN254
+                                            (atomic)               (final)           (base)         (atomic)         (final)
+Field bits dlog2 p12 e (log2 p12 )    4569 (4568.4)                  4569 3044 (3043.2)                3044            3044
+Tower shape; sieve dim.                   (4, 3); 16D       (4, 3); 16D        (6, 2); 12D     (6, 2); 12D     (6, 2); 12D
+Automorphism; entry ring             ord. 12; Z[ζ12 ]    ord. 12; Z[ζ12 ]     ord. 6; Z[ω] ord. 6; Z[ω] ord. 6; Z[ω]
+Smoothness bounds (Bf , Bg )          (271.20 , 271.56 )  (274.40 , 274.76 )           261.0           261.0           264.00
+Potential orbit columns U 0                      263.21              266.34           254.05          254.05           256.98
+Sieve region                          L2 (a) × L1 (b)     K = 2, L3/4 (b)     E12 ∩ JVor E12,tr ∩ JVor E12,tr ∩ JVor
+Cells V                                         2119.61             2117.56           295.51          295.09           292.72
+Instructions per cell (Ir/cell)                   8.83                5.36            20.51            9.05             5.43
+Collection target (exc U 0 )                   1.02 U 0            0.44 U 0         0.76 U 0        0.76 U 0        0.283 U 0
+Live / eval. rows Nl ; Nsw              252.92 ; 253.80    251.94 ; 253.13   242.46 ; 242.71 241.76 ; 241.84 239.85 ; 243.37†
+Row weight W ; (m, n)              200; (32768, 128) 200; (32768, 128) 160; (1024, 40) 160; (768, 40) 19; (768, 32)
+Schirokauer columns                                   4                   4                5 5 (g = r−1) 5 (g = r−1)
+Opened success pfloor                       ≥ 0.9990            ≥ 0.9990      ≥ 0.999998      ≥ 0.999999       ≥ 0.999998
+Max 1-owner node RAM                       15.38 EiB         13.13 EiB∗         12.14 EiB       13.19 EiB        15.22 EiB
+Aggregate storage (not chg.)                < 2120 B           < 2120 B           298.05 B     ≤ 297.91 B       ≤ 297.07 B
+ ∗ BLS12 Dec main slab arrays take 9.125 EiB (9.184 EiB with modeled max-bin survivor storage, or ≤ 13.126 EiB with a
+
+  fixed 4.000 EiB survivor buffer + 20.5 MiB scratch); LA dense owner takes 8.730 EiB. † BN254 Dec post-trimming live
+     Krylov width is Nl ≤ 239.8533 (D = Nl + 5 = Nlsim − 1 with additive +6 surplus); pre-trimming 4-cap envelope is
+                                              Nsw ≤ 243.368 (8.0 × 10−5 U 0 ).
+
+
+
+
+Table 9: Complete-run ledgers in log2 units (one unit = 20,000 Ir, conditional on Table 11). Individual
+rows show nearest two-decimal display figures for readability; exact outward-rounded upper bounds for
+every total appear in Table 15.
+
+      Row (log2 units)                                   BLS12     BLS12 BN254 BN254         BN254 BN254
+                                                       (atomic)    (final) (base) (atomic) (2-sided) (B = 264 )
+      Relation collection                                108.47 105.70 85.58              83.98      82.39      80.88
+      Replay lists / table build                         105.42 102.54 81.35              77.97      77.06      75.64
+      Linear algebra (matrix products)                   103.83 102.03 82.21              80.22      77.77      75.13
+      Block Wiedemann generator                           96.78   95.76 76.28             74.26      73.07      72.46
+      Two individual logarithms                          104.77 102.27 81.52              81.18      79.69      77.58
+      Splitting kept relations (ECM)                     100.49   99.63 79.58             71.34      71.86      73.19
+      Canonical a list & sort                             86.00   86.00 76.70             75.80      75.35      74.61
+      Schirokauer maps                                    84.00   84.00 74.07             74.06      74.54      75.56
+      Other (band split, filter, FB, trees, verify)      ≤ 80.5 ≤ 83.96∗ ≤ 70.0          ≤ 71.7    ≤ 73.07     ≤ 73.64
+      Complete-run total (units)                         108.79     106.08 85.88          84.29       82.69       81.14
+       in scalar AArch64 instructions                    2123.07     2120.36 2100.17      298.58      296.98      295.43
+       0.39-gated benchmark score                        107.43     104.72 84.52          82.93       81.34      79.78
+∗ Exact log-sum of BLS12 charged residual bounds (83.5, 82.0, 77.5, 76.0, 50.0, 11.0) is 83.9591 ≤ 83.96 (live subtotal 83.00).
+
+                                    BN254 B = 264 residual log-sum is 73.6394 ≤ 73.64.
+
+
+
+
+                                                             32
+
+                                               collection        LA + gen.   descent   lists & other
+
+
+           BLS12-381 (final)
+
+   BN254 B = 262 (2-sided)
+
+      BN254 B = 264 (final)
+
+                               0       10      20     30     40     50     60    70    80              90    100
+                                                 share of complete-run expected work (%)
+
+Figure 10: Phase shares of complete-run expected work (exact percentages rounded to one decimal: BLS12
+77.0/6.1/7.1/9.8%; BN254 B = 264 83.4/1.8/8.5/6.3%; BN254 B = 262 two-sided 80.9/3.4/12.5/3.2%).
+
+Table 10: Documented milestone deltas (in bits; negative is cheaper) with explicit scope and baseline.
+
+Change / milestone                 Parent → child scope (re-optimisation)                         Scope Delta (bits)
+BLS12 order-12 (4, 3) Q(ζ15 ) First-gen order-4 (plain ρ) → atomic-scalar order-12 (ρdB ;          total      −4.44
++ L1 (b) + zero-loss LA (§3, 4) re-opt)
+BLS12 2D-56b NTT3 +                Atomic-scalar baseline → bivariate 56b-limb NTT (fixed B)       total     −0.058
+Chebotarev density (§5.2)
+BLS12 near-percolation             L3/4 intermediate (106.76 units) → final (106.08 units;         total     −0.680
+(274.4 , 274.8 ) + 64B transfers + re-opt)
+Suyama-12 + slabs (§5–7)
+BN254 order-6 C6 + monic           First-gen order-4 (plain ρ) → atomic-scalar monic C6 (ρdB ;     total      −4.66
+shift + atomic adds (§3.4, 4.3) re-opt)
+BN254 B = 262 exc = 0.54 + Atomic-scalar (84.29 units) → B = 262 sync (82.43 units;                total     −1.858
+64-shell B2 + [55, 59) descent re-opt)
+(§5.4–7)
+BN254 explicit 2-sided 64B         B = 262 sync (82.43 units) → B = 262 2-sided (82.69 units;      total     +0.261
+message passing (§5.4)             same params)
+BN254 B = 264 exc = 0.283          B = 262 sync (82.43 units) → B = 264 final (81.14 units;        total     −1.294
+W = 19 + Sturm LLL +               re-opt)
+hybrid NTT + knapsack
+descent (§5–7)
+
+
+
+8.3    Step-by-step technique attribution
+Because re-optimising (Bf , Bg ) couples every phase, Table 10 reports exact documented milestone
+deltas (naming the parent and child baselines, scope, and whether parameters were re-optimised)
+rather than informal additive estimates.
+
+8.4    Summary of bounded search closures
+Within the finite algebraic and geometric spaces audited in Propositions 3–6 and Section 4.4:
+   • BLS12-381: polynomial rotations (+500b+ via 61.7b LLL gap), alternative unit/non-unit
+     twists (+0.06b to > +1.0b), invertible GL2 (Z[ω]) transforms within |A|2 , . . . , |D|2 ≤ 3
+     (> +0.5b), C4 /D4 degree-8 fields up to |DH | ≤ 2.5 × 106 and bounded-coefficient S4
+     quartics, inert (6, 2) and non-special constructions (+1.26b to +88.6b), ramified 5-adic
+     cosets (v5 ≡ 0), coupled 16D Voronoi (ηunion ≤ 48%), K ≥ 4 shells (+0.11b to +0.81b),
+     and 16D special-q (+0.56b to +5.45b) all lose against our Q(ζ15 ) configuration.
+   • BN254: tested CM-split and dA = 2 shapes (+2.5b to +80b+), enumerated order-12 (6, 2)
+     fields (3 - D2 obstruction, +1.01b to +4.77b), higher-discriminant C3 -sextics to |DH | ≤ 107
+     (+0.79b to +1.45b), tested rational shifts/MNFS, 12D special-q and slice direct-apply,
+
+
+                                                            33
+
+ Table 11: Hypotheses of our consolidated configurations and supporting formal or empirical checks.
+
+             Statement                                                        Supporting formal / empirical
+                                                                              checks
+H1, H10     Norms follow ρdB (u), Murphy’s α, exact 2/3-adic splits, and Exact 3-class 2-adic (v5 ≡ 0) BLS12
+            conditional (f, g) independence; 2D Newton-polygon / 1-byte and 167-class 2 × 3-adic BN254
+            gates retain smooth cells as modelled.                          (99.92% mass); 106 –2 × 106 2D
+                                                                            histograms; 60,000-pair BN254
+                                                                            audit (§9.2).
+H2          Uniform pools give unbiased yield; L3/4 (b) covering radii, 12D Convex per-place 256-vertex L3/4 (b)
+            lattice leaf costs (≤ 5.624 on BN254 B = 264 , ≤ 6.312 in the covering proof (Prop. 8); exact
+            B = 262 two-sided reference), and asymptotic Chebotarev         S3 o C2 density 2131/34992;
+            density caps (with 3-term truncated Li(B) orbit counts U 0 )    4,096-orbit live Bareiss-LLL
+            hold at scale.                                                  calibration at Ra = 502.5 ≥ 501.96.
+H3          Guarded zero-column-loss near-percolation filtering             148-run BLS12 216 . . . 226
+            (Algorithm 3) completes without stalling and stays below        middle-prime ladder (Fig. 8, 0/148
+            charged caps (4.15×–4.34× above 226 on BLS12; post-trim         stalls or lost cols); 36-run BN254
+            7.0 × 10−6 U 0 + 6 on BN254 B = 264 ); class numbers coprime 220 . . . 228 ladder + 31 trim pairs
+            to r.                                                           (Table 6, 0/36 stalls or lost cols).
+H-SM,       Schirokauer injectivity (4 cols BLS12, 5 cols BN254);           Unplanted shifted σ-basis DLP
+H-R, H-X rank(Mprod ) = Nl , rank(A) = D − 1; full-rank Krylov              recoveries on F∗712 (34/34), F∗467 ,
+            controllability/observability.                                  F∗1187 (68/68), F∗1312 ; Prop. 13 (plus
+                                                                            Lean 4 SGE kernel invariance
+                                                                            Thm. 12 for peeled layers).
+H4,         Scalar ARM opcode prices hold; disclosed atomic adds and        clang-assembled zero-omission
+H-FFT,      64B-aligned scalar load/store transfers priced at 1 Ir          opcode tallies (79 blocks BLS12; full
+64B         (Appendix A); large bivariate NTT scaling holds; zero shared segments BN254); bit-exact 64-bit
+transfers   memory on BLS12 and BN254 B = 262 (128 KiB dual-mapped emulators (incl. 920-poison-word
+            handoff page on BN254 B = 264 ); < 264 B/node.                  test); stricter scalar reference
+                                                                            configs in Table 14.
+H-ECM,      Random Brent–Suyama-12 group-order/miss-tail heuristics;        246/246 twist-aware     12 | #Eσ , CRT
+H-EA,       two-gate boot survival (C2 ≤ 2800 ); outward-rounded            TV ≤ 6/N + 6/pi , 196k–235k
+                                                                                           P
+2-gate boot Buchstab–Dickman bounds.                                        real-interval dominance (≥ 1.0000 /
+                                                                            ≥ 1.0054); u0 ∈ {−3, 5} fresh-seed
+                                                                            two-gate boot campaigns.
+H5, H5-W Pure k = 1 reached-slot bound                                      Exact-degree 100-orbit diagnostics
+            p0 (b) = max(0.001, (1 + 0.5µ)−1 ), unconditional Boole +       on both curves (0/100 empty on
+            conditionally i.i.d. Wald boot; zero internal retries.          BLS12 narrow-q cohort and BN254
+                                                                            u0 = 5; 95% upper limit 2.95%).
+
+
+
+      CRT-adaptive sublattice walks
+                              √     (+0.04b to +0.63b), and decoupled L1 (b) (+0.38b) all lose
+      against our monic C6 /Q( −2) configuration.
+
+
+9     Hypotheses, empirical calibration, and the memory wall
+A cost ledger is only as reliable as its underlying premises and empirical calibration. This
+section lists every hypothesis connecting finite-scale evidence to full cryptographic size, reports an
+empirical smoothness calibration audit on 60,000 exact BN254 production norm pairs (including
+its unresolved residual), analyses the aggregate memory wall, and states remaining limitations
+directly.
+
+9.1    Explicit hypotheses and verification inventory
+Table 11 gathers every assumption of our consolidated December 2026 configurations, separating
+formal certificates from empirical diagnostics.
+   Two standalone, zero-dependency Lean 4.36 proof files (verified with zero unproven lemmas)
+formally check our core algebraic, run-gating, and SGE kernel identities: universal j = 0
+
+
+                                                        34
+
+Table 12: Small-prime-conditioned ρdB smoothness calibration on 60,000 exact BN254 monic-pair
+production norm pairs (evaluated at the B = 262 operating point log2 V = 94.8898; ratio of sums
+actual/model, control-corrected with 2,000× bootstrap SEs).
+
+      Cutoff S0   Joint raw (SE)    Control-corr. (SE)   f -only   g-only   f /g corr. (emp/mod)
+       8
+      2           0.9504 (0.0026)                0.957    0.972    0.979                  0.9987
+      212         0.9601 (0.0047)      0.9605 (0.0071)    0.957    1.004                  0.9992
+      216         0.9689 (0.0087)      0.9585 (0.0121)    0.963    1.007                  0.9996
+      220         0.9620 (0.0113)      0.9443 (0.0173)    0.966    1.007                  0.9890

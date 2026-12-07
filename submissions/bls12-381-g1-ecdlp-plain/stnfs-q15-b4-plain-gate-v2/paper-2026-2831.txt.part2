@@ -1,0 +1,722 @@
+This file is part 2 of 4 of the verbatim text of:
+  Gautam Botrel, "Twisted Towers: Fully Costed Special Tower NFS Attacks on
+  BLS12-381 and BN254", IACR Cryptology ePrint Archive, report 2026/2831,
+  major revision 2026-12-02, 47 pages. Licence: CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Reproduced here with
+  attribution as the public evidence for the complete-run ledger quoted in
+  proof.md and checked by audit.py. Extracted with pdftotext -layout.
+----------------------------------------------------------------------------
+
+      cell count V , covol(OH ) = |DH |1/2 scales radii as R6 ∝ |DH |1/2 , adding +4 ∆ log2 |DH | to
+      log2 Nf and +1 ∆ log2 |DH | to log2 Ng (empirically +0.377 bit on V per doubling of |DH | at
+      BN254’s operating point). Enumerating all p-inert quadratic fields |D2 | ≤ 120 and ray-class
+      C3 -sextics to |DH | ≤ 107 in√PARI/GP shows that the smallest
+                                                                  √        inert C3 -sextics over the
+      two higher-content fields Q( 3) (DH = 4,148,928) and Q( −15) (DH = −1,218,375) lose
+      by +1.45 and +0.79 bits respectively.
+
+
+                                                  12
+
+Table 4: Selected special towers:
+                                √ order-12 CM-split (4, 3) over Q(ζ15 ) for BLS12-381, and order-6 monic
+shifted CM-sextic (6, 2) over Q( −2) for BN254. (FBLS (u0 ) = 3p, FBN (u0 ) = p.)
+
+                   BLS12-381 (order-12 (4, 3))                     BN254 (monic order-6 (6, 2))
+seed u0            −0xd201 0000 0001 0000 (64 bits)                4965661367192848881 (63 bits; 3 | u0 ,
+                                                                   u0 ≡ 1 mod 4)
+F (z)              z 6 − 2z 5 + 2z 3 + z + 1 = F1 F̄1              36z 4 + 36z 3 + 24z 2 + 6z + 1
+base field H       Q(ζ15 ),                                        Q[y]/(y
+                                                                      √
+                                                                           6
+                                                                             − 2y 5 + y 4 + 2y 3 − 4y + 3) over
+                   Φ15 (y) = y 8 − y 7 + y 5 − y 4 + y 3 − y + 1   Q( −2)
+DH ; sig.; rk      34 · 56 = 1,265,625; (0, 4) (rk 3); hH = 1      −29 · 192 = −184,832; (0, 3) (rk 2);
+                                                                   hH = 1
+splitting of p     (p) = PP̄, OH /P ∼= Fp4                         inert: OH /(p) ∼= Fp6
+f (x)              x9 + (ω + 1)x6 + x3 − ω (ω = y 5 , deg 9)       x8 + (8 + 5w)x6 + (30 + 6w)x4 − (4 +
+                                                                   7w)x2 − (5 + 2w) (monic, deg 8)
+g(x)               x3 − u0 ω 2 (deg 3)                             ((u0 + 1)w + 2)x2 + 1
+                                                                   (w = −y 5 + y 4 − y 2 − 2y, deg 2)
+τ ; order; ring    (y 7 , ωx); order 12; Frobj (Z[ζ12 ])           (σy, −x); order 6; Frob10 (Z[ω])
+Schirokauer cols   4 (3 + 1 compressed from 6 + 2)                 5 (4 + 1; g = r − 1)
+local structure    3-class 2-adic (v2 (Ng ) ∈ {0, 12, ≥ 24}),      167-class 2-adic × 3-adic split (99.92%
+                   v5 ≡ 0                                          mass)
+
+
+ (c) Bounded shift and multi-polynomial tests. Pulling 3 | u0 out of g (+0.32b), tested rational
+     shifts t = au0 + b (+0.48–0.87b), multiple-NFS second polynomials (+202b+ norm blowup),
+     and congruence sublattices (> 6× on g) all lose in our cost model.
+
+Proof. Part
+        √ (a) follows directly from Hilbert symbols at primes dividing D2 : for real quadratic
+K2 = Q( d), (−1, d)q = −1 for any odd prime q | d with q ≡ 3 (mod 4), so −1 ∈   / NK2 /Q (K2× ).
+The bounded discriminant, shift, and C12 evaluations are certified in PARI/GP.
+
+    For BN254, σ(y) = 13 (−2y 5 + 3y 4 + y 3 − 5y 2 − 4y + 9) fixes w = −y 5 + y 4 − y 2 − 2y identically
+with w2 + 4w + 6 = 0. Every exact algebraic identity for our instantiated parameters in Table 4
+is checked live in our audit packages; the broader bounded searches of Propositions 3 and 6 are
+verified in our standalone PARI/GP scripts.
+
+
+4 Fundamental domains, complex-place Ls shaping, and geomet-
+  ric walls
+In simple terms, relation collection tests candidate tuples (a, b) inside a high-dimensional search
+region until enough smooth relations accumulate. In number fields with infinitely many invertible
+elements (units), however, a naive search box visits the same algebraic relation many times over;
+carving out a non-redundant fundamental domain eliminates those duplicates and turns the
+shape of the search region itself into a major performance lever—subject to sharp geometric walls
+in 12 and 16 dimensions.
+
+4.1    Unit duplicates and the 109 -point literature census
+In any base field H of unit rank rU ≥ 1, multiplying (a, b) ∈ OH
+                                                               2 by a unit ε ∈ O ∗ slides points
+                                                                                H
+along constant-norm hyperbolas (Figure 5), creating redundant copies of the same ideal inside
+any box or ball.
+
+Lemma 7 (Unit duplicates). Let (a, b) ∈ OH   2 \ {(0, 0)} and ε ∈ O ∗ , and assume the torsion
+                                                                    H
+order of OH
+          ∗ is coprime to the prime subgroup order r. Then (a, b) and (εa, εb) generate identical
+
+principal ideals (a − bθ) in Kf and Kg , have identical factor-base factorisations, and their
+
+
+                                                      13
+
+                                    | second embedding |
+
+
+
+                                             ε−1 v 0
+
+
+                                                                           in
+                                          ε−1 v                       oma
+                                                                   ld
+                                                                nta
+                                                             me
+                                                          da
+                                                       funv 0
+
+
+                                              v
+                                                                      εv
+                                    sieve region
+                                                            | first embedding |
+
+
+Figure 5: Unit multiples in a field with one fundamental unit ε. Points εk v sit on a constant-norm
+hyperbola and yield one relation. Our base fields have unit rank 3 (BLS12-381) and rank 2 (BN254).
+
+Table 5: Model-weighted unit-duplicate census in the published sextic cube A = 686 (b5 ≥ 0, coprime
+pairs; 109 stratified points, uncapped, bootstrap SEs). log2 δ is the ρρ-weighted distinct fraction at
+B = 265.316 .
+
+         Pair (h; signature of Kh )                                        log2 E[1/m]            log2 δ
+         printed in [28]: y − y + 1; (0, 3) (splits g over Fp6 )
+                          6     2
+                                                                                  −1.31   −3.003 ± 0.007
+         valid variant: y 6 + y 3 + y 2 − y − 1; (2, 2)                           −0.67   −2.808 ± 0.006
+         our Nov 17 BLS12-381 field in a Z[y] cube; (2, 2)                        −0.10   −0.877 ± 0.005
+
+
+two-sided signed Schirokauer rows over Fr differ only by the fixed vector λ(ε) = (λf (ε), −λg (ε)).
+Over any sieve region R, the Fr -rank of relations produced by R is therefore at most the number
+of OH
+    ∗ -orbits meeting R that yield a relation, plus the free unit rank r .
+                                                                        U
+
+Proof. Since ε ∈ OH ∗ is a unit in both maximal orders, ε(a − bθ) and a − bθ generate the same
+
+principal ideals on both sides. Because Schirokauer maps are group homomorphisms into Fsr and
+torsion has order coprime to r, λ(OH ∗ ) is an F -subspace of dimension at most r .
+                                                r                                U
+
+    Let m(v) count unit multiples of v in a region (up to torsion); yield estimators over non-
+reduced regions must weight each point by 1/m(v), giving the model-weighted distinct fraction
+δ = Eρρ [1/m]. Balanced points (smallest norms, highest smoothness) have the most multiples
+inside a box, so δ  E[1/m]. Across 109 stratified points in the published BLS12-381 sextic
+cube [28] (A = 686, Table 5), only 2−2.808 ≈ 1/7 of counted relations on the valid sextic
+y 6 + y 3 + y 2 − y − 1 are distinct (258.58 distinct vs. 260.85 needed), while the printed sextic
+y 6 − y 2 + 1 splits g = x2 − u0 y over Fp6 because h(0) = 1 makes u0 y a square in Fp6 [22].
+Sampling a fundamental domain of canonical base-primitive orbits removes both the overcount
+and redundant sieve work.
+
+4.2   Generalized complex-place Ls -quasi-ball shaping (L2 → L1 → L3/4 )
+Consider any totally imaginary CM base field H with r2 complex conjugate pairs of embeddings
+σ1 , . . . , σr2 (r2 = 4 for Q(ζ15 )) in which OH∗ is quotiented on a alone via its logarithmic Voronoi
+
+cell FVor (a), leaving   Qr2b quotiented   only by the finite tower automorphism group Aut. When
+Ng (a, b) ≈ |u0 |    2r2
+                          k=1 |σk (b)|
+                                      2κ dominates Nf , placing b in a Euclidean L2 -ballQconcentrates
+mass near balanced vectors |σ1 (b)| ≈ · · · ≈ |σr2 (b)|—which by AM–GM maximise k |σk (b)| and
+thus maximise Ng .
+     The Neyman–Pearson lemma predicts that fixed-volume domains for b should favour spiky
+complex-place vectors whose geometric mean is small while controlling extreme spikes that
+
+                                                       14
+
+                                  |σ2 (b)|
+
+
+
+                                                          dashed: constant Ng
+                                                          (|σ1 ||σ2 | = const)
+                                                           ge
+                                                         ri d
+                                                     –G
+                                             L3/4 (R3/4 = 3.21)
+                                                       M
+                                                   AM
+                                                    L2 (R2 = 2.00)
+
+                                                    L1 (R1 = 2.63)
+
+
+
+                                                                           |σ1 (b)|
+
+
+Figure 6: Exact equal-4D-volume complex-place balls L2 , L1 , and L3/4 in C2 (radial slice (|σ1 |, |σ2 |)
+under volume measure
+                Q r1 r2 dr1 dr2 , all having VolC2 = 8π ). Shrinking s shifts volume off the AM–GM
+                                                       2
+
+ridge where Ng ∝ |σk | peaks while preserving Aut-invariance.
+
+
+inflate Nf . We parameterise this trade-off by the continuous complex-place Ls -quasi-norm ball
+(s ∈ (0, 2]) in H ⊗Q R ∼ = Cr2 :
+                                                                     !1/s     
+                                                       Xr2                    
+                  Bs (Rs ) = z ∈ H ⊗Q R : kzkC,s :=         |σk (z)|s      ≤ Rs ,
+                                                                              
+                                                                     k=1
+
+whose lattice sieve set is Ks (Rs ) := Bs (Rs ) ∩ OH . Figure 6 plots exact equal-volume balls in
+                                    2
+C2 (VolC2 (Bs (Rs )) = π 2 Γ(1+2/s)
+                           Γ(1+4/s) Rs ): shrinking s from 2 → 1 → 3/4 pulls equal-volume mass
+                                      4
+
+off the AM–GM ridge |σ1 | = |σ2 | toward lower-Ng hyperbola bands while preserving exact
+Aut-invariance.
+    For s = 1 (L1 -ball, used in our earlier atomic-scalar reference), convexity guarantees single-
+interval 1D sieve chords and captures 84.3% of the b-only Neyman–Pearson gain. Pushing      to the
+non-convex quasi-ball s = 3/4 gains additional volume; because the aggregate sum k |σk (δ)|3/4
+                                                                                     P
+is not convex on the rounding hypercube, an unconditional covering radius must instead bound
+each convex embedding |σk (δ)| separately:
+Proposition 8 (Complex-place L3/4 (b) quasi-ball with convex per-place rounding-cell coverage).
+On H = Q(ζ15 ) (r2 = 4, embeddings y 7→ ζ15         k for k ∈ {1, 7, 4, 2}), fix the integral Z[ω] ⊗ Z[ζ ]
+                                                                                                        5
+basis
+            B1,ω = {y 0 , y 5 , y 3 , y 8 , y 6 , y 11 , y 9 , y 14 } = {1, ω} ⊗ {1, y 3 , y 6 , y 9 }
+of OH = Z[ζ15 ] (in which lattice coordinates are rounded). Partition Sa = FVor (a) ∩ {QCM (a) ≤
+sc R2 (a)} into K = 2 equal-volume radial shells (Va,k = 0.4691 · 256 , Na,k = 256.908 ) paired with
+quasi-balls K3/4 (R3/4,k ) (R3/4,0 = 985.8938, R3/4,1 = 808.4328; volume shares 83.03%/16.97%;
+max chord lengths 391.25 and 320.83; harmonic-mean       chord lengths 113.38 and 92.97). Define
+the convex per-place vertex bound over δ = j=0 δj ej (ej ∈ B1,ω , δj ∈ {± 12 }):
+                                             P7
+
+              Mk :=        max      |σk (δ)| ≈ 2.74716065 ≤ 2.747161                  (k = 1, . . . , 4),
+                       δ∈{±1/2}8
+                       4
+                              3/4
+                       X
+             E3/4 :=         Mk      ≈ 8.53538341 < 8.535384,
+                       k=1
+
+and set Rcov,k := R3/4,k +E3/4       . Then for every lattice point b ∈ K3/4 (R3/4,k ) = B3/4 (R3/4,k )∩
+                     3/4            4/3
+
+OH and every δ ∈ [− 2 , 2 ] in B1,ω -coordinates, the continuous rounding cell b + [− 12 , 12 ]8 lies
+                       1 1 8
+
+unconditionally inside B3/4 (Rcov,k ), with Rcov,0 ≈ 1050.1744 ≤ 1050.18 and Rcov,1 ≈ 869.6790 ≤
+869.68, yielding Vkept = 2117.5585 cells.
+
+                                                         15
+
+Proof. For each fixed k ∈ {1, . . . , 4}, the map δ 7→ |σk (δ)| is a seminorm on R8 and hence
+convex on the hypercube [− 12 , 12 ]8 , attaining its global maximum Mk at one of the 28 = 256
+vertices. Exhaustive enumeration over all 256 vertices at each of the four complex places
+gives Mk ≈ 2.74716065 ≤ 2.747161 (Mk ≈ 2.13384585) for k = 1, . . . , 4 and hence E3/4 ≈
+                                            3/4
+
+8.53538341 < 8.535384. By the triangle inequality and subadditivity (u + v)3/4 ≤ u3/4 + v 3/4 on
+R≥0 ,
+                  4                              4                     4
+        3/4                                                                   3/4       3/4              3/4
+                  X                              X                     X
+kb + δkC,3/4 =          |σk (b) + σk (δ)|3/4 ≤         |σk (b)|3/4 +         Mk     ≤ R3/4,k + E3/4 = Rcov,k ,
+                  k=1                            k=1                   k=1
+
+holding identically for all δ ∈ [− 12 , 12 ]8 . Substituting R3/4,0 = 985.8938 and R3/4,1 = 808.4328
+gives Rcov,0 ≈ 1050.1744 ≤ 1050.18 and Rcov,1 ≈ 869.6790 ≤ 869.68 (verified directly across all
+256 vertices and cross-checked on 400 discrete OH draws with conditioned odd-norm means
+537.49 and 662.41 bits).
+
+4.3   BN254: coupled 12D ellipsoid and certified hexagonal Voronoi domain
+Our BN254 CM-sextic H has signature (0, 3), so OH   ∗ /{±1} has rank 2, and the order-3 automor-
+
+phism σ permutes the three complex places cyclically, forcing the logarithmic unit lattice to be a
+regular hexagonal lattice whose Voronoi cell is bounded by six minimal units u0 , . . . , u5 ∈ OH∗ . Let
+
+Gsym be the σ-symmetrised integer Gram matrix (scaled by the integer factor Gscale = 196,608)
+of the trace form Q(v) = v T Gsym v. BN254 sieves the truncated coupled 12D ellipsoid
+                           2
+                             : Wa Q(a) + Wb Q(b) ≤ T12 , Wa Q(a) ≤ 17                         17
+                
+   E12,trunc = (a, b) ∈ OH                                           20 T12 , Wb Q(b) ≤ 20 T12
+
+with (Wa , Wb ) = (1764, 1000), intersected with the six-facet joint Voronoi cone
+
+            JointVor = (a, b) ∈ OH   2
+                                        : Wa QDi (a) + Wb QDi (b) ≥ 0 for i = 0, . . . , 5 ,
+                          
+
+
+where Di = UiT Gsym Ui − Gsym is the integer difference matrix for multiplication matrix Ui of
+facet unit ui (QDi (v) = v T Di v). Coupling (a, b) raises the fundamental-domain fill fraction from
+0.3919 to fJV = 0.6669 (V = 292.7249 cells at Ra = 501.96, Rb,GA = 666.68).
+
+Theorem 9 (Certified hexagonal OH     ∗ -fundamental domain). For the BN254 maximal order
+
+OH of Table 4, exact rational LDLT enumeration (5,670 points, 382/382 orbits) and outward-
+rounded 55-digit interval arithmetic certify unit index 1, relative integer Gram rounding error
+εG ≤ 2.588 × 10−5 < 3 × 10−5 , and on the inflated perturbed hexagon
+                                                                              
+                                3                                             
+                                    (|ui,j |2 − 1)wj ≥ −ε∞ for i = 0, . . . , 5
+                                X
+  Pε∞ := w ∈ ∆2 : Lui (w) :=                                                     (ε∞ := 10−4 ),
+                                                                              
+                                     j=1
+
+
+every non-facet unit u ∈ OH
+                          ∗ \ {±1, ±u , . . . , ±u } satisfies the uniform separation
+                                     0            5
+
+                                        3
+                                                                                           2εG
+                min Lu (w) =        min
+                                        X
+                                          (|uj |2 − 1)wj ≥ ε∞ = 10−4 >                           ,
+              w∈Pε∞                w∈Pε∞                                                  1 − εG
+                                           j=1
+
+with the three inner non-facet units inside the covering shell achieving minw∈Pε∞ Lu (w) ≥
+0.449889 > 0.40. Consequently, the six rounded integer inequalities of JointVor exclude every
+non-facet competing unit on the entire perturbed feasible set, and pairing them with a deterministic
+boundary and sign ({±1}) lexicographic tie-break yields an exact OH   ∗ -fundamental domain for all
+
+(a, b) 6= (0, 0) and all T12 , evaluated in pure integer arithmetic.
+
+
+
+                                                        16
+
+Proof. Normalising place energies wj = (Wa |σj (a)|2 +Wb |σj (b)|2 )/ k               2             2
+                                                                     P
+                                                                       P(W a |σk (a)| +Wb |σk (b)| ) ∈
+∆2 maps every unit inequality onto the linear functional Lu (w) = j=1 (|uj | − 1)wj . Because
+                                                                         3         2
+
+the rounded integer Gram matrix satisfies (1 − εG )Qexact ≤ Qint /Gscale ≤ (1 + εG )Qexact with
+εG < 3 × 10−5 , any nonzero (a, b) passing all six rounded integer tests Qint (ui · (a, b)) ≥ Qint (a, b)
+satisfies (1 + εG )(1 + Lui (w)) ≥ 1 − εG , i.e. Lui (w) ≥ −2εG /(1 + εG ) > −ε∞ = −10−4 , and
+hence w ∈ Pε∞ . Solving the six pairwise facet intersections in 55-digit outward-rounded interval
+arithmetic certifies that Pε∞ is a compact convex hexagonPwhose six vertices all have minimum
+coordinate Vmin := minv,k vk > 0.09. Any unit u with 3j=1 |uj |2 ≥ Bmax := (1 + ε∞ )/Vmin
+automatically satisfies Lu (w) ≥ Vmin j |uj |2 − 1 ≥ ε∞ = 10−4 on all of Pε∞ ; this confines
+                                        P
+
+remaining competing units to an explicit finite exponent box [−M, M ]2 in the rank-2 unit
+lattice, within which exact enumeration finds only 3 inner non-facet units, all satisfying
+minv∈vert(Pε∞ ) Lu (v) ≥ 0.449889 > 0.40 > 10−4 . By linearity on the convex polytope Pε∞ , every
+non-facet unit satisfies Lu (w) ≥ 10−4 > 2εG /(1 − εG ) on the perturbed feasible set, hence
+(1 − εG )(1 + Lu (w)) > 1 + εG , so no non-facet unit can beat 1 under the rounded integer form.
+The deterministic boundary and sign tie-break resolves facet equalities and {±1} uniquely.
+
+Corollary 10 (AM–GM norm upper bounds for monic BN254). Scaling the truncated ellipsoid
+radii by (1 + 3 × 10−5 ) > 1 + εG proves unconditionally that every (a, b) ∈ E12,trunc at Ra ≤ 575.49
+(Rb = 1.328157 Ra ≤ 764.35, hence a fortiori at our Ra = 501.96 operating point) satisfies
+sup log2 |NfM 1 | ≤ 422.73 < 448 (7 64-bit limbs; ≤ 413.27 at Ra = 501.96) and sup log2 |NgM 1 | ≤
+477.38 < 512 (8 64-bit limbs; ≤ 475.02 at Ra = 501.96).
+Proof. Set uj = |σj (a)|2 , vj = |σj (b)|2 (j = 1, 2, 3), AT = G00 /3 = 1.277886,                 P Da = (1 + 3 ×
+10−5 )Ra2 /AT , and Db = (1+3×10−5 )Rb2 /AT . Every (a, b) ∈ E12,trunc satisfies 3j=1 uj ≤ θDa and
+  j=1 vj ≤ (1−θ)Db for some θ ∈ [ 20 , 20 ]. On fM 1 (a, b) =
+                                                                                       2c 8−2c , the coefficient moduli
+P3                                            3 17                        P4
+                                                                              c=0 ck a b
+satisfy (|c0 |, . . . , |c4 |) ≤ (3, 14.072, 19.9, 7.349, 1) =: (d0 , . . . , d4 ). Setting f (t) := 4c=0 dc tc , every
+                                                                                                      P
+coefficient of the curvature polynomial 4f (t)f 00 (t) − 3f 0 (t)2 ≈ −116.464 − 591.003t − 819.549t2 −
+247.252t3 −2.823t4 is strictly  P4 negative      (verified in exact rational arithmetic), so the 1-homogeneous
+majorant F (u, v) := ( c=0 dc u v )1/4 is concave on R2≥0 . Applying AM–GM and Jensen’s
+                                          c  4−c
+
+inequality across the three complex places yields
+                                  3                         3
+                      1/24
+                                 Y                1/3   1X                 1
+           |NfM 1 |          ≤         F (uj , vj )     ≤     F (uj , vj ) ≤ F (θDa , (1 − θ)Db ),
+                                                          3                  3
+                                 j=1                        j=1
+
+whence log2 |NfM 1 | ≤ 6 log2 maxθ∈[0,1] c=0 dc (θDa )c ((1 − θ)Db )4−c − 24 log2 3 ≤ 422.73 at
+                                                  P4                      
+
+Ra = 575.49 (≤ 413.27 at Ra = 501.96, where the smooth unimodal quartic on [0,√1] is bounded
+via certified derivative enclosures). On√gM 1 (a, b) = ((u0 + 1)w
+                                                                 + 2)a + b (|w| = 6), AM–GM
+                                                                        2    2
+
+gives log2 |NgM 1 | ≤ 6 log2 3 [((u0 + 1) 6 + 2) 20 Da + 20 Db ] ≤ 477.38 at Ra = 575.49 (≤ 475.02
+                             1                   17       3
+
+at Ra = 501.96). Intermediate accumulator and 9-prime CRT headroom are checked separately
+in our companion verification suite (Appendix C).
+
+4.4    Geometric walls and impossibility closures
+Systematic audits against our canonical ledgers close five natural geometric extensions:
+   1. Coupled 16D JointVor on BLS12-381 (static-replay union-efficiency wall). Although
+      16D JointVor ∩ E16 saves −0.40 bit of raw volume (fJV = 0.574 vs. 0.268), our audit
+      (Appendix C) shows that static a-replay drops union efficiency to ηunion ≤ 48% (below
+      the ≥ 87% break-even, costing +0.72 to +1.12 bits), while switching to per-slab 8D
+      Fincke–Pohst lattice enumeration costs 27–47 Ir/cell (+1.55 to +2.66 bits).
+   2. Multi-shell radial discretisations (K ≥ 4) on BLS12-381. Once K× per-shell headers
+      and replay-table build costs are billed on our live architecture, both tested multi-shell
+      refinements lose: K = 4 shells by +0.108 bit and 4 × 4 shells by +0.807 bit.
+
+                                                          17
+
+  3. Phase-1 high-dimensional special-q and slice direct-apply. Exact PARI/GP LLL and
+     Fincke–Pohst audits (Appendix C) close 16D BLS12 special-q (+0.56 to +5.45 bits; 52.3×
+     30th-root-of-unity multiplicity and 67.4 Ir/cell enumeration walk), composite-Q (+4 to +8
+     bits), 12D BN254 special-q, and BN254 8D/12D slice direct-apply (+0.12 to +2.78 bits
+     under the < 16 EiB node cap).
+  4. Affine covariance pre-whitening. Let Y = (a, b) ∈ Cr2 × Cr2 be drawn from a zero-mean
+     yield-weighted measure. Finite Aut-invariance alone (τ 4 (a, b) = (a, ωb) on BLS12-381
+     and τ 3 (a, b) = (a, −b) on BN254) kills the (a, b) cross-covariance block identically: since
+     Σab = Σab RζT with ζ ∈ {ω, −1} and I − Rζ invertible, Σab = 0, while transitive σ-
+     permutation equalises the diagonal place variances along each orbit. Under the stronger
+     continuous-model symmetry of independent per-place U(1)r2 phase-rotation invariance,
+     every off-diagonal inter-place covariance also vanishes, forcing ΣY = diag(σa2 I, σb2 I) (finite-
+     scale empirical measurements confirm |corr| ≤ 0.0025), indicating that linear covariance
+     pre-whitening offers no practical gain beyond 1D aspect-ratio skewing rab .
+  5. BN254 CRT-adaptive sublattice radii. Although the 167 2 × 3-adic classes exhibit a 7.19×
+     (2.85-bit) yield spread (−0.179 bit theoretical KKT ceiling at constant per-cell cost), billing
+     multi-lattice outer walks and lattice-sieve overshoot turns every tested split net-positive
+     (167-class +0.629b, 2-tier +0.141b, mod-6 a-only +0.038b, p = 19 +0.464b).
+
+
+5 Relation collection: reuse sieves, bivariate NTT, and zero-
+  MMU message passing
+Relation collection is the dominant bottleneck of both attacks, accounting for 77.0% of complete-
+run expected work on BLS12-381 and 83.4% on BN254. Conceptually, a sieve works like the
+ancient sieve of Eratosthenes scaled to 12–16 dimensions: instead of dividing every candidate
+number by every prime, we walk through the primes in our factor base and add each prime’s
+approximate log2 p into an array of byte counters, then factor only the rare candidates whose
+accumulated score crosses a threshold. Sections 3 and 4 shrank search volumes to V = 2117.6
+cells (BLS12-381) and V = 292.7 cells (BN254); this section explains how coset-reuse sieves, 2D
+bivariate 56-bit-limb three-prime NTT cofactorisation, Sturm-certified 12D lattice reduction, and
+64-byte-aligned streaming hold per-cell work to 5.36 Ir/cell on BLS12-381 and 5.43 Ir/cell on
+BN254 (down from 8.8–20.5 in our stricter scalar baselines, Appendix A).
+
+5.1   General sieve architecture and pseudocode
+Three curve-agnostic principles govern high-dimensional STNFS sieves. In our distributed layout,
+the search region is partitioned into outer a-slices (or fixed-width slabs) owned by score nodes
+C[a]; list nodes L[k] replay precomputed hit tables for medium primes (Band 1), a lattice emitter
+E0 (or superbucket router) streams hits for huge primes (Band 2), and rare high-score survivors
+flow to cofactor nodes F0 for batch smoothness testing:
+  1. Skip tiny primes during sieving; strip them on survivors via batch remainder trees. Primes
+     below the sieve cutoff Pmin (233 on BLS12-381; 219 on BN254) generate most hits while
+     contributing little log-weight per hit. Stripping them exclusively on rare survivors (2 × 10−4
+     to 10−6 rate) via Bernstein’s scaled remainder tree (SRT) [12] saves an order of magnitude
+     in inner-loop work.
+  2. Reuse residue-class hit patterns for medium primes (Band 1) and switch to direct orbit
+     enumeration for huge primes (Band 2). Because b(s) ≡ a(s)t−1 (mod q) factors cleanly
+     between a and b, medium primes hit the same residue coset across millions of slices
+     (Figure 7), whereas large primes hit so rarely that direct lattice enumeration per τ -orbit
+     (BN254) or flat superbucket streaming (BLS12-381) dominates.
+
+                                                 18
+
+ Algorithm 2: Generalized Two-Tier Reuse / Lattice Sieve with Bivariate NTT Cofactorisation
+
+      1: Input: Fundamental domain D ⊂ OH
+                                        2
+                                          , smoothness bounds (Bf , Bg ), sieve cutoffs Pmin < Plat ≤
+           Ptop , prime products Ps of degree-1 split primes up to Bs (plus small-prime products up to Pmin ),
+           mode ∈ {one-sided, two-pass}.
+      2: Output: Base-primitive doubly smooth relations R with exact prime-ideal factorisations (all
+           ideal norms ≤ Bs ).
+      3: Precompute residue-grouped Band-1 replay tables L1 [q, κ] for p ∈ [Pmin , Plat ) (using τ -orbit
+           compression where available).
+      4: for each outer slice / slab S covering D do
+      5:     Init non-wrapping uint8_t score array(s) over S (for two-pass mode, reuse slab RAM from
+           Pass 1 (g) in Pass 2 (f ) via a 1-bit g-survivor mask Mg ).
+      6:     Band 1 (Replay / Direct-Apply): Stream 64B-aligned hit lists from L1 [q, κ] into S (via
+           synchronous page handoff or explicit two-sided copies, per communication mode) and accumulate
+           STADDB scores.
+      7:     Band 2 (Superbuckets or Lattice Enumeration): either stream rotated 64B-aligned
+           superbuckets into chord slabs, or run 2-stage fraction-free Bareiss LLL + native-64b Fincke–Pohst
+           once per generic τ -orbit and emit hits to score nodes.
+      8:     Scan: Inspect 8 packed uint8_t scores per 64-bit word (or 64 scores per 64B LD64B group)
+           against the 1D threshold (one-sided) or 2D Neyman–Pearson threshold (two-pass) to extract
+           survivor candidates Csurv .
+      9:     Verify & Cofactorise Csurv : Discard non-base-primitive (a, b); compute exact norms (Nf , Ng )
+           via split-CRT / Comba squaring; on both sieved and unsieved sides, strip [2, Pmin ) and batch-
+           test smoothness against Ps using 2D bivariate 56-bit-limb three-prime NTT remainder trees
+           (Section 5.2) and binary GCD, discarding any candidate whose unfactored cofactor exceeds the
+           cofactorisation cap or leaves a prime factor above Bs .
+   10:       Split & Map to Ideals: Factor residual smooth composite cofactors (which may exceed Bs ,
+           up to products of primes ≤ Bs ) on both sides via Random Brent–Suyama-12 ECM (Section 7.3)
+           and primality tests; map all rational prime factors (including bad/ramified/projective ideals
+           and higher valuations) to exact prime ideals of OKf , OKg , rejecting any candidate containing a
+           higher-degree ideal of norm > Bs ; append verified doubly smooth relations to R.
+   11: return R.
+
+
+
+  3. Keep every node strictly below 264 bytes with 64-byte-aligned streaming. Streaming hits
+     through explicit 64B-aligned buffers avoids privileged page-table remapping and enables
+     64-byte scalar load/store transfers (Appendix A), using strictly private buffers on BLS12-381
+     and our two-sided BN254 reference, or a 128 KiB dual-mapped handoff page per score node
+     in synchronous BN254.
+
+
+5.2        Breaking the 252 NTT Karatsuba wall: 2D bivariate 56-bit-limb three-
+           prime NTT
+When Bernstein’s scaled remainder       tree [12] scales to B ≥ 270 , three 61-bit NTT primes
+pi ∈ {456, 447, 432} · 252 + 1 ( pi = 2182.392 ) encounter two simultaneous limits under 64-bit
+                                Q
+limbs: (i) 1D transform length 3 · 252 = 253.585 , and (ii) CRT dynamic range m(264 − 1)2 < pi ,
+                                                                                           Q
+requiring m < 254.392 . On BLS12-381, exceeding 254.4 limbs forced 12 levels of 3k Karatsuba
+overhead (49.06M Ir per f -batch leaf).
+    Our general solution eliminates the Karatsuba wall with zero extra NTT primes and zero
+new assembly kernels:
+  1. 56-bit limb repacking (216 × dynamic-range boost). Repacking 64-bit words into 56-bit
+     limbs increases limb count by only 64/56 = 1.143× (versus 1.333× for a 4th prime),
+
+
+                                                        19
+
+                replay table of one ideal (q, s, t): entries grouped by residue class
+
+        κ=0
+        κ=1                                                                   each slice reads a prefix
+                                                                              via LD64B/ST64B bursts
+        κ=2
+          ···                                                                 built once per ideal,
+      κ=q−1                                                                   reused across all slices
+
+                                                                            sorted by radius / index (64B-aligned chunks)
+                                    active cutoff of current slice
+
+Figure 7: A 64-byte-aligned coset replay list. Grouping hits by residue class modulo q turns high-
+dimensional lattice walks into sequential burst reads.
+
+
+       while shrinking squared-limb magnitude by 216 and lifting the CRT dynamic range to
+       N56 < 270.392 . Because the f -side batch product Pf (Bf ) contains strictly degree-1 split
+       primes, under premise H2 with the conservative degree-1 density cap δ(Kf ) ≤ 0.062
+       (Proposition 2), its 56-bit limb count is estimated at N56 ≈ 261.9 at Bf = 271.2 (> 100×
+       headroom) and N56 ≈ 265.11 at Bf = 274.4 (≈ 39× headroom below 270.392 even after
+       zero-padding for bivariate convolution).
+   2. 2D bivariate folding. Packing an N56 -limb integer into a 2D polynomial A(X, Y ) with
+      row/column lengths N1 , N2 ≈ 233  3 · 252 runs row and column 1D transforms using the
+      exact existing radix-4 Shoup butterfly (4.125 Ir/elem-stage, Appendix B) plus an explicitly
+      billed 1024 Mtot distributed transpose budget.
+This cuts BLS12-381 f -batch remainder-tree cost by 9.94× (49.06M → 4.94M Ir), collapses four
+f -batch tiers into a single 274.4 tier, and keeps product-tree owner RAM at 5.491 EiB < 16 EiB.
+
+5.3    BLS12-381: 64-column guarded slabs and 64-byte scalar transfer suites
+       (5.36 Ir/cell)
+In our (4, 3) Q(ζ15 ) design at (Bf , Bg ) = (274.40 , 274.76 ) (U 0 = 266.34 , Vkept = 2117.56 cells across
+K = 2 shells in L3/4 (b), Proposition 8), three upgrades reduce per-cell work from 8.83 (atomic-
+scalar reference, Appendix A) to 5.36 Ir/cell (3.73 sieve + 0.54 scan/zero + 1.08 cofactorisation;
+with the +0.5% H2 geometry margin factor 1.005, collection totals ≈ 2105.70 units):
+   1. Guard-bit partitioning and M = 7 collision-free 64-column slabs. Because Lmax,0 = 391.25
+      under L3/4 (b), M = 7 slab owners of width 64 columns (448 > Lmax + 7) hold all chord
+      columns without ring collisions. Using 55-bit canonical a-orbit indices leaves bit 57 as
+      a guard bit separating byte-disjoint slab regions: Band-2 score array (8.00 EiB), shared
+      Band-1 accumulator (0.125 EiB), and 1-bit g-mask (1.00 EiB), totalling 9.125 EiB of main
+      arrays (13.13 EiB with a fixed 4 EiB survivor buffer, leaving 2.87 EiB headroom below
+      16 EiB).
+   2. Four 64B-aligned scalar transfer suites (Appendix A). (i) Band-1a ([233 , 251.5 )): 64B-padded
+      flat tables stream via 64-byte scalar transfers (LD64B/ST64B) with an 8-op tagged-pointer
+      header at 1.82 Ir/hit; (ii) Band-2 receive drain ([251.5 , 261.3 )): pre-rotated 4-table slabs
+      drain 64B-aligned buffers (−0.25 Ir/hit across Band 2); (iii) Replay table build: 64B-aligned
+      prefix copies and fills lower bucket cost to 1.88 Ir/entry (total build 2102.54 units, peak
+      1-owner RAM 9.93 EiB, peak global tables 2116.5 bytes); and (iv) 16-vector LA SpMV
+      (Section 6.4).
+   3. Cold-path 2D Neyman–Pearson gate and single-tier bivariate NTT. Slab-local fused uint8_t
+      scanning applies a 2D NP gate (4-bit quantised scores) at 0.54 Ir/cell, feeding single-tier
+      274.4 2D-56b three-prime NTT cofactorisation (1.08 Ir/cell).
+
+
+
+                                                               20
+
+5.4   BN254: 64-shell lattice batching, Sturm-certified 2-stage LLL, and hybrid
+      NTT (5.43 Ir/cell)
+On BN254 (our monic order-6 tower over E12,trunc ∩ JointVor at Bf = Bg = 264.00 , V = 292.72
+cells, Ra = 501.96, Nsc = 246.45 score nodes C[a] ≤ 250.45 B), only the harder gM 1 -side is sieved
+across cutoffs Pmin = 219 , Pcut = 237.5 , Plat = 244.0 , and Ptop = 264.00 . Building on outer-score-
+node direct-apply Band 1 and 64-shell lattice batching, four upgrades achieve 5.43 Ir/cell at
+B = 264 (cutting collection to ≤ 280.88 units while shrinking aggregate RAM to ≤ 297.07 bytes):
+   1. Outer-score-node Band 1 with contiguous chord streaming ([219 , 244.0 )). Processing score
+      nodes C[a] in the outer loop and primes in the inner loop eliminates intermediate sub-
+      shards. All Band-1 ideals pack unconditionally into 218,074,034 ≤ 230 = NL multi-ideal
+      list-node shards (each node ≤ 263.92 B), with contiguous b0 -chord streaming on Band-1c
+      ([237.5 , 244.0 )), yielding list-build cost 275.64 units and Band-1 apply 1.18 Ir/cell.
+   2. All-64-shell 128 KiB lattice batching and Sturm-certified 2-stage Bareiss 12D LLL
+      ([244.0 , 264.0 ]). Shrinking Ra to 501.96 lets a single-threaded emitter E0 (≤ 263.760 B =
+      13.55 EiB) hold all 64/64 shells at 128 KiB with zero overflow on [244.0 , 261.5 ] and a
+      1.0 EiB dummy arena for branchless bounds. For each generic 6-ideal τ -orbit, a 2-stage
+      (3/4 → 24/25) fraction-free Bareiss 12D LLL reduction paired with Sturm-sequence
+      eigenvalue lower bounds on G6 certifies an unconditional worst-case reduction bound
+      of ≤ 1.901 × 109 ≤ 230.83 Ir/orbit for all p < 264 (0.133 Ir/cell), feeding native-64-bit
+      Fincke–Pohst short-vector enumeration (Theorem 11) at 5.624 Ir/leaf (3.237 Ir/cell,
+      calibrated across 4,096 live orbits at Ra = 502.5 ≥ 501.96).
+   3. Hybrid Barrett–Shoup / Lazy-Harvey NTT and 627-op Comba squaring. Pairing a hybrid
+      signed Barrett–Shoup and Lazy-Harvey modular-butterfly NTT with a 627-op column-wise
+      Comba squaring kernel and register-resident 8-limb binary GCD (Appendix B) cuts the
+      Pmin = 219 g-SRT leaf to 34,223 ≤ 34,250 Ir (0.659 Ir/cell cofactorisation, 0.221 Ir/cell
+      non-wrapping uint8_t scan with max ≤ 173 ≤ 255).
+   4. Explicit two-sided message-passing sensitivity. To quantify the cost of removing BN254’s
+      128 KiB dual-mapped synchronous handoff page, our B = 262 zero-shared-memory reference
+      (Appendix C) bills every cross-node hit record with an explicit two-sided 16×-unrolled
+      LD64B/ST64B copy (+1.04 Ir/word plus packet headers into C[a]’s private 128 KiB inbox),
+      adding +0.261 bits to total cost at matched parameters (296.7211 → 296.9822 Ir).
+Theorem 11 (Unconditional Gram–Schmidt lower bound for 12D Fincke–Pohst on BN254).
+For the BN254 Gram matrix Gsym of Section 4.3, exact 6D rational LDLT enumeration over
+Z6 \ {0} certifies min06=v∈Z6 v T Gsym v = 753,729. Hence every nonzero (a, b) ∈ Z12 satisfies
+Q12 (a, b) = 1764 Q(a) + 1000 Q(b) ≥ 753,729,000 = 229.49 . Consequently, for every prime lattice
+Lp ⊂ Z12 reduced by size-reduced Lovász-LLL (|µi,j | ≤ 1/2) with parameter δ ∈ ( 14 , 1), setting
+κ := δ − 14 gives unconditionally
+
+                                                                      for δ = 10
+                                           (
+                                                                                9
+                                            6,595,719.05 > 32 Gscale              (κ = 13
+                                                                                        20 ),
+      min kb∗k k2 ≥ κ11 · 753,729,000 >
+    0≤k<12                                  17,420,357.41 > 88 Gscale for δ = 25 (κ = 100
+                                                                               24       71
+                                                                                            ).
+
+Proof. Because Lp ⊂ Z12 is a sublattice of Z12 , its shortest nonzero vector satisfies kb∗0 k2 =
+kb0 k2 ≥ λ1 (Z12 , Q12 )2 = 753,729,000. By the Lovász condition kb∗k+1 k2 ≥ (δ − µ2k+1,k )kb∗k k2 and
+size reduction |µk+1,k | ≤ 1/2, we have kb∗k+1 k2 ≥ κkb∗k k2 for all k ≥ 0; induction over k ≤ 11
+yields both bounds directly.
+
+     Combined with fixed-point Q38/Q32 scaling (38- and 32-bit fractional precision), this uniform
+Gram–Schmidt floor keeps the enumeration bounds strictly within native 64-bit integer ranges;
+all intermediate shifts, multiplications, and boundary roundings of the inner-tree recurrence are
+
+                                                 21
+
+verified separately in bit-exact 64-bit emulators, while LLL preprocessing runs in exact Bareiss
+arithmetic.
+
+
+6 Near-percolation zero-loss filtering and automorphism Block
+  Wiedemann
+After relation collection finishes, the solver holds a massive sparse system of linear equations
+whose unknowns are the virtual logarithms of prime-ideal orbits modulo r. Rather than feeding
+all U 0 potential columns directly to a matrix solver, filtering peels away variables appearing in
+only one equation and merges light equations until a tiny dense core remains. Pushing collection
+downward into the near-percolation regime (exc = 0.44 on BLS12-381; exc = 0.283 on BN254,
+down from 1.02 and 0.76 in November 24) shrinks the sieving volume sharply: prime ideals
+that never appear in any collected relation are handled on demand during individual-logarithm
+descent via missing-column reconstruction (billed explicitly in Stage 4), while every observed
+ideal is preserved with zero column loss during filtering so back-substitution recovers its virtual
+logarithm cleanly.
+
+6.1   General filtering framework and pseudocode
+Three mechanisms keep linear algebra (matrix products plus generator) at 6.1% of complete-run
+expected work on BLS12-381 and just 1.8% on BN254, with zero subset-sum tables on either
+curve:
+  1. Explicit middle-prime homit conservation. In near-percolation filtering, dense small primes
+     (below relative log-size tdense ) are omitted from sparse merges while middle primes (in
+     [tmid , tdense ]) sit at the dense/sparse boundary. Instantiating middle-prime columns ex-
+     plicitly inside singleton peeling, Markowitz merging [38], and partial triangulation while
+     tracking the homit dense columns preserves the exact row-to-column conservation count
+     nalive − (ncols + homit ) and yields exact effective dimensions Nleff = Nlsparse + homit and
+       eff = N sparse + h
+     Nsw         sw          omit .
+
+  2. Product-form Schur complements with constant-surplus trimming. Stopping Markowitz
+     merges at light average row weight (W = 200 on BLS12-381; W = 19 on BN254) and
+     recording further eliminations in a lower-triangular factor Lrec [13] decouples Krylov
+     dimension Nl from evaluated row count Nsw , while trimming excess rows down to constant
+     surplus s = 6 (lean linear algebra, L-LA) shrinks the live core by 3×–9×.
+  3. Plain-sparse multi-vector cyclotomic SpMV. Over 90% of merged entries remain cyclotomic
+     units in Z[ζ12 ] or Z[ω]. Streaming multiple Krylov vectors in lockstep via 64B-aligned LD64B
+     loads (16-vector bundles on BLS12-381; paired 2-vector streams on BN254) executes sparse
+     matrix–vector multiplication (SpMV) at 5.51–6.40 scalar instructions per vector-entry
+     without subset-sum tables.
+    Note that degree preservation guarantees every observed column remains algebraically recon-
+structible from the core, while full rank of the trimmed core Mprod modulo r remains an explicit
+linear-algebra premise (H-R, Section 6.4) because deleting a row whose incident columns all
+have degree ≥ 2 can in principle reduce rank.
+
+6.2   Near-percolation zero-column-loss filtering ladders
+Because production systems (U 0 = 266.3428 on BLS12-381; U 0 = 256.9774 on BN254) exceed
+available RAM, we evaluate Algorithm 3 across 11 scales (10 doublings) on BLS12-381 and
+9 scales (8 doublings) on BN254 using synthetic relation generators matched to each tower’s
+prime-splitting profile and Phase-1 survivor-filtering law:
+
+
+                                                22
+
+Algorithm 3: Explicit Middle-Prime homit -Conserved Zero-Loss Filtering and Surplus-s Trimming
+
+  1: Input: τ -orbit relation matrix M0 over Z[ζ2d ] (U 0 potential columns, Uobs ≤ U 0 observed
+    columns, R = exc · U 0 rows), dense cutoff tdense , middle-prime band [tmid , tdense ], target mean
+    weight W , max row weight Wmax , coefficient cap Cmax , post-trimming surplus target s (s = 6).
+  2: Output: Product-form pair (Lrec , Mprod ) of effective dimensions (Nleff , Nsw
+                                                                                 eff
+                                                                                     ) and LIFO recon-
+    struction stack Speel with 0 lost observed columns.
+  3: Partition observed columns into homit dense small-prime columns (held aside from sparse merges
+    but tracked in conservation), explicit middle-prime columns in [tmid , tdense ], and sparse columns
+    above tdense .
+  4: Sequential Safe-Peel: Maintain a queue of active degree-1 columns. Pop a candidate column c:
+    if deg(c) 6= 1, discard it; otherwise let rc be its unique incident row. Before mutating any state,
+    verify that the pivot coefficient in (rc , c) is invertible mod r and that every other active column
+    c0 6= c in rc currently has deg(c0 ) ≥ 2 (if not, mark rc non-peelable). If the guard passes, push
+    (c, rc ) onto Speel , remove rc , and decrement deg(c0 ) for all other columns c0 ∈ rc (enqueuing any
+    newly created degree-1 column). Halt when no peelable degree-1 column remains; if any active
+    column still has degree 1 (a stalled multi-singleton or non-invertible pivot), return FAIL.
+  5: Sequential Degree-Preserving Excess Trim: Order candidate rows by descending weight;
+    while nalive − (ncols + homit ) > s, inspect the heaviest remaining row one row at a time: delete
+    it only if every incident active column currently has degree ≥ 2 (updating column degrees
+    immediately so no column can drop to degree 0), then run Sequential Safe-Peel.
+  6: Guarded Markowitz Merge: Up to target mean weight W , merge minimum-degree pivots
+    whose coefficients are invertible mod r, rejecting any merge that cancels a co-column to degree 0,
+    exceeds Wmax , or exceeds |c| ≤ Cmax (255 on BLS12-381).
+  7: Topological Partial Triangulation: Extract unit-pivot lower-triangular layers into Lrec while
+    leaving the dense core Mprod , yielding Nleff = Nlsparse + homit and Nsw
+                                                                          eff    sparse
+                                                                              = Nsw     + homit .
+  8: return (Lrec , Mprod , Speel ) with assertion nlost
+                                                    cols = 0 among observed columns (unobserved columns
+    in U 0 \ Uobs are handled by Stage-4 reconstruction).
+
+
+
+
+                                                  23
+
+           rows after filtering / orbit columns (log scale)
+                                                              10−3                                  evaluated rows Nsw /U 0 (cap 1.05 × 10−4 )

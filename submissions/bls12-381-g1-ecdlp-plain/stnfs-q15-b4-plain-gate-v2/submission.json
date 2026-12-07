@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: order-12 (4,3) Q(zeta_15) special tower, LS64 tier, 0.391 cold-run gate, self-derived ledger: 2^108.263 G1 units",
+  "claims": [
+    {
+      "statement": "For the uniform full-production challenge T=[x]P0 in BLS12-381 G1 (identity target means x=0), the algorithm of proof.md returns the exact scalar x in 0..r-1 with [x]P0=T and success probability at least 0.39 over the uniform challenge and fresh algorithm coins, at expected total classical work at most 1+(K/2^64)*10*(2^106.293617+2^66) < 2^108.262229 < 2^108.263 G1 units (C_G1=2,000 scalar AArch64 instructions; 10x the C=20,000-instruction rows). The attack is the plain-track instantiation of the order-12 (4,3) special tower NFS over H=Q(zeta_15) published in IACR ePrint 2026/2831 [TW]: two pairings g=e(P0,Q0), z=e(T,Q0), the GT-DLP core returning x=log_g z as the ratio of two individual logarithms (cancelling the global virtual-logarithm scaling constant), and the verification [x]P0=T; wrapper below 2^66 units. The complete-run bound is the log-sum of nine outward-rounded rows in units: relation collection 105.70 (recomputed in audit.py from V=2^117.56 cells and 5.3593*1.005 Ir/cell = 105.701528), replay/table build 102.54, linear algebra 102.03, Block Wiedemann generator 95.76, two individual logarithms 103.975859 (conservative: c_det=463 slots times the uniform H5 per-slot bound 1/(1+0.5*1100.5)=0.001814059 give Phi_tree<=0.839909, attempts<=6.246459, scaling [TW]'s expected two-log 2^102.27 units by 6.246459/1.914781), ECM splitting 99.63, canonical list 86.00, Schirokauer 84.00, other 83.9591; total 106.293617 units = 2^120.581329 instructions, which is 0.0005 bits above [TW]'s separately asserted unrounded total 106.0771 and is not tightened. Tower: p=((u0-1)^2*r)/3+u0 with u0=-0xd201000000010000, r=u0^4-u0^2+1, ord_r(p)=12, p mod 15=7; H=Q(zeta_15), g(x)=x^3-u0*omega^2 irreducible over F_p^4, f(x)=x^9+(omega+1)x^6+x^3-omega vanishing on (P,g); x^p=(u0*omega^2)^((p-1)/3)*x=omega^2*x, so the order-12 automorphism is tau=phi^11 and its eigenvalue on mu_r is chi=p^11 mod r, gcd(11,12)=1, a primitive 12th root of unity (order 12 verified), giving 12-element ideal orbits. Step 0 is the exact 64-bit gate K=7219896829650084767, the least integer with K*0.999>=0.391*2^64; p_floor=0.999, so P[success]>=(K/2^64)*0.999=0.390999>0.39. One hard aborting run meter caps every run at 10*(2^124+2^66)<2^127.322 G1 units. Aggregate storage below 2^120 bytes, every node below 2^64 bytes; preprocessing, sieving, cofactorisation, filtering, linear algebra, both descents, ECM, transfers, failures and verification are charged; nothing is amortised and no advice is used. Disclosed hypotheses H1/H10, H2, H3, H-SM, H-R, H-X, H4, H-FFT, 64B transfers, H-ECM, H-EA, 2-gate boot, H5, H5-W (paper Table 11 and Appendix A). The score depends on the disclosed exploratory ARMv8.7-A FEAT_LS64 tier (1 Ir per 64-byte-aligned LD64B/ST64B/STADDB); the strict ARMv8.1-A tier is 1.5-4.7 bits more expensive and is not claimed. Analytic exploratory claim; no production-size execution.",
+      "score": {
+        "numerator": "108263",
+        "denominator": "1000"
+      },
+      "evidence": [
+        "proof.md",
+        "audit.py",
+        "PROVENANCE.md",
+        "paper-2026-2831.txt.part1",
+        "paper-2026-2831.txt.part2",
+        "paper-2026-2831.txt.part3",
+        "paper-2026-2831.txt.part4"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "stnfs-q15-ledger-gate-descent-audit",
+      "source": "audit.py",
+      "purpose": "Standard-library audit; prints one JSON object with checks_ok, the per-check results, the ledger rows and the claim numbers. Checks: the exact 64-bit gate (K*0.999>=0.391*2^64, minimality), p_cold=0.390999>0.39, the expected-work bound <2^108.263 G1 units and the 2^127.322 every-run cap; the relation-collection row recomputed from V=2^117.56 and 5.3593*1.005 Ir/cell (105.701528 vs 105.70); the residual row as the log-sum of (83.5,82,77.5,76,50,11)=83.9591; the nine-row log-sum 106.293617, its conservativeness over the paper's 106.0771, and the 2^120.581329 instruction conversion; the conservative descent accounting (p0_max, Phi_tree<=0.839909, attempts<=6.246459, descent 2^103.975859); Dickman's rho from its delay equation and de Bruijn's local density at u_f=7.2245 and u_g=8.8604; the BLS12-381 (4,3) tower algebra on the real parameters (p,r prime, r|p^12-1, order 12, p mod 15=7, the special relation as a degree-4 gcd, omega=Y^5 a primitive cube root, x^3-u0*omega^2 irreducible, the exact value of x^p=(u0*omega^2)^((p-1)/3)x=omega^2 x, tau=phi^11 and chi=p^11 mod r a primitive 12th root); the real-curve G1 generator, order and planted-scalar verification; a toy index-calculus run end to end; a toy k=2 Tate pairing bilinearity check; the storage caps, the +log2 10 unit conversion and the manifest score. No files written, no network or credentials.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "all",
+              "gate",
+              "ledger",
+              "smoothness",
+              "tower",
+              "curve",
+              "toys",
+              "storage"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}

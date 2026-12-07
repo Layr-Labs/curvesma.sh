@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: order-12 (4,3) special tower over Q(zeta_15), LS64 tier, 0.391 cold-run gate: 2^108.049 G1 units",
+  "claims": [
+    {
+      "statement": "For the uniform full-production challenge T=[x]P0 in BLS12-381 G1 (identity target means x=0), the algorithm of proof.md returns the exact scalar x in 0..r-1 with [x]P0=T and with success probability at least 0.39 over the uniform challenge and fresh algorithm coins, at expected total classical work at most 1+(K/2^64)*10*(2^106.0771+2^66) < 2^108.045712 < 2^108.049 G1 units (C_G1=2,000 scalar AArch64 instructions; 10x the C=20,000-instruction core rows). The attack is the plain-track instantiation of the published complete-run order-12 (4,3) special tower NFS ledger over H=Q(zeta_15) (IACR ePrint 2026/2831, Table 9 final column: relation collection 105.70, replay/table build 102.54, linear algebra 102.03, Block Wiedemann generator 95.76, two individual logarithms 102.27, ECM splitting 99.63, canonical list 86.00, Schirokauer 84.00, other <= 83.9591 units; complete-run expected bound 2^106.0771 units = 2^120.365 instructions) with hypotheses H1/H10, H2, H3, H-SM, H-R, H-X, H4, H-FFT, 64B transfers, H-ECM, H-EA, 2-gate boot, H5, H5-W exactly as disclosed in the paper's Table 11 and Appendix A. The reduction uses the two pinned pairings g=e(P0,Q0), z=e(T,Q0), computes x=log_g z in mu_r by two individual logarithms that cancel the global virtual-logarithm scaling constant, and verifies [x]P0=T; wrapper below 2^66 units. Step 0 is the exact 64-bit run gate K=7219896829650084767 (least integer with K*0.999>=0.391*2^64; p_cold=0.390999...>0.39) and p_floor=0.999, so P[success]>=0.390999>0.39. One hard aborting run meter caps every run at 10*(2^124+2^66)<2^127.322 G1 units. Aggregate storage below 2^120 bytes and every node below 2^64 bytes of private RAM; preprocessing, sieving, cofactorisation, filtering, linear algebra, both descents, ECM, transfers, failed trials and verification are all charged; nothing is amortised and no advice is used. The bound depends on the disclosed exploratory ARMv8.7-A FEAT_LS64 instruction tier (1 Ir per 64-byte-aligned LD64B/ST64B/STADDB); the strict pure ARMv8.1-A tier is 1.5-4.7 bits higher (score 110.75) and is not claimed here. Analytic exploratory claim conditional on the declared hypotheses; no production-size run.",
+      "score": {
+        "numerator": "108049",
+        "denominator": "1000"
+      },
+      "evidence": [
+        "proof.md",
+        "audit.py",
+        "PROVENANCE.md",
+        "paper-2026-2831.txt.part1",
+        "paper-2026-2831.txt.part2",
+        "paper-2026-2831.txt.part3",
+        "paper-2026-2831.txt.part4"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "stnfs-q15-ledger-gate-audit",
+      "source": "audit.py",
+      "purpose": "Standard-library audit of the plain-track instantiation: exact 64-bit gate constants and minimality (K*0.999>=0.391*2^64, K minimal); the expected-work bound 1+(K/2^64)*10*(2^106.0771+2^66)<2^108.049 G1 units and the 2^127.322 every-run cap; the nine-row ledger log-sum (<=106.08 units) and the exact outward-rounded exp_run 2^106.0771=2^120.365 instructions; the relation-collection row recomputed from the published parameters V=2^117.56 cells and 5.3593*1.005 Ir/cell; Dickman's rho solved from its delay equation and de Bruijn's local density at u_f=537.5/74.40 and u_g=662.4/74.76 (3-6% per side) with the implied cell yield; the full BLS12-381 tower algebra on the real parameters (p,r prime, r|p^12-1, embedding degree 12, p mod 15=7, the special relation as a degree-4 gcd with Phi_15, primitivity of omega=Y^5 in F_p^4, irreducibility of x^3-u0*omega^2 over F_p^4, Frobenius consistency); the real-curve G1 generator, group order, planted-scalar T=[x]P0 and the verification step; a toy index-calculus run end to end (relations, linear algebra mod p-1, descent; the paper's 787 mod 1019 example); a toy k=2 Tate pairing on y^2=x^3+x over F_103 verifying e([a]P,psi(P))=e(P,psi(P))^a for all a in 1..12 (the G1->GT reduction mechanism); the storage caps and the +log2 10 unit conversion. 42 checks; no files written, no network or credentials.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "all",
+              "gate",
+              "ledger",
+              "smoothness",
+              "tower",
+              "curve",
+              "toys"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}

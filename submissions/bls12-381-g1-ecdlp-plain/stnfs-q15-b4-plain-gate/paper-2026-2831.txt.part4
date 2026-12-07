@@ -1,0 +1,713 @@
+This file is part 4 of 4 of the verbatim text of:
+  Gautam Botrel, "Twisted Towers: Fully Costed Special Tower NFS Attacks on
+  BLS12-381 and BN254", IACR Cryptology ePrint Archive, report 2026/2831,
+  major revision 2026-12-02, 47 pages. Licence: CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Reproduced here with
+  attribution as the public evidence for the complete-run ledger quoted in
+  proof.md and checked by audit.py. Extracted with pdftotext -layout.
+----------------------------------------------------------------------------
+
+      224         0.9688 (0.0283)                  n/a    0.967    1.001                  1.0010
+
+
+Eisenstein splitting, Theorem 14, and Theorem 12. Complete verification scripts, file names, and
+reproducibility hashes are catalogued in Appendix C.
+
+9.2   de Bruijn’s local density and empirical BN254 small-prime calibration
+Dickman’s ρ(u) measures B-smooth integers up to x; sieved norms lie near x, where de Bruijn’s
+local density [21] ρdB (x, B) ≈ ρ(u) − γρ(u − 1)/ ln x (γ = 0.5772 . . .) lowers smoothness by 4–5%
+per side (+0.16–0.17 bit total). All our order-12 BLS12 and order-6 BN254 configurations
+incorporate ρdB directly.
+
+Empirical small-prime calibration on 60,000 exact BN254 norm pairs. To test H1/H2
+on full-size production norms, we audited an earlier B = 262 BN254 operating point (log2 V =
+94.889840, using the same monic polynomial pair and hexagonal joint-Voronoi domain as our
+consolidated B = 264 design at log2 V = 92.724885; Appendix C). We sampled 60,000 primitive
+pairs (a, b) (120,000 exact integer norms via Bareiss determinants in Z[y]/(h)), extracted their
+exact 224 -smooth parts in PARI/GP, and compared the sum of small-prime-conditioned residual
+smoothness estimates t(N ) = ρdB (log2 N − log2 s + c)/Nrm(log2 N ) (with Nrm normalised via
+exact random-integer fast Fourier transform, FFT) against the scalar-α model sum, reporting
+paired bootstrap standard errors (SEs). Notice that this observable tests small-prime-conditioned
+ρdB smoothness rather than observing 60,000 full-size joint smoothness outcomes directly. A
+falsifier control of 30,000 uniform random integers of matched sizes passed cleanly at 0.9976 ±
+0.0037 (f -sized) and 1.0021 ± 0.0039 (g-sized) at S0 = 212 .
+    Table 12 establishes three concrete findings and one open residual:
+  1. Components consistent with the model. The 167-class 2 × 3-adic table (5.767 ± 0.015
+     vs. 5.761 bits on f ; 4.291 ± 0.014 vs. 4.274 bits on g, with 0.08% of mass in the high-
+     valuation tail outside the 167 classes), the g-side ratio (1.004), and medium-prime (216 , 224 ]
+     co-occurrence (1.004, 99% confidence interval [0.982, 1.025]) agree with the model within
+     sampling uncertainty.
+  2. A real ≈ 4% f -side overestimate under scalar αf . At S0 = 212 , control-corrected joint yield
+     is 0.9605 ± 0.0071, entirely on the f -side (0.957). On primes 5 ≤ p ≤ 212 , actual fM 1 norms
+     carry 3.07 ± 0.07 fewer small-prime bits than uniform random integers (and +1.25–1.33
+     fewer on g), so scalar αf = −0.995 has the wrong sign in mean terms; higher-degree
+     prime-valuation lumpiness recovers most of this via convexity of ρdB , leaving a net −3.5%
+     to −4.0% f -side shortfall. On that audited B = 262 operating point, charging a conservative
+     99% lower confidence bound (LCB) allowance of δ = 6.07% (combining the 99%-LCB
+     deficit at S0 = 212 with finite-to-production ρdB O(1/`2 ) extrapolation allowances of 0.07%
+     on f and 0.41% on g) raises the effective cost by +0.1301 bit (+0.084 bit at the point
+     estimate).
+  3. Unresolved residual against deterministic S0 = 216 PMF convolution. Evaluating an exact
+     deterministic small-prime valuation probability mass function (PMF) over p ≤ 216 convolved
+
+                                                 35
+
+      with ρdB via PARI/GP FFT captures the reduced small-prime variance (−17.9 bit2 relative
+      to a generic-variance model across the monic pair’s [20, 282] root desert p ≡ 1, 19 (mod 24)),
+      yielding a theoretical ratio of 0.9844 (+0.0326-bit model sensitivity). However, at S0 = 216
+      the empirical control-corrected ratio (0.9585 ± 0.0121) remains 0.0259 (2.14 empirical SEs)
+      below 0.9844. We therefore flag this ≈ 2.6% residual as an open calibration gap rather
+      than a solved correction, and note explicitly that our consolidated December 2026 BN254
+      ledgers (Appendix C) retain the standard scalar-α model without this haircut.
+
+9.3   The memory wall and storage footprint
+The principal structural caveat separating instruction-metered STNFS from physical crypt-
+analysis [22] is uncharged aggregate storage. While every individual processor node in both
+December 2026 configurations obeys flat 64-bit addressing (< 264 bytes = 16 EiB), aggregate
+storage across all nodes is enormous:
+   • BLS12-381: peak per-owner RAM is 9.125 EiB main slab arrays (13.126 EiB with fixed
+     4 EiB survivor buffer), 9.931 EiB during table builds, and 8.730 EiB for the dense LA vector
+     owner; aggregate sequential-shell replay tables reach 2116.466 bytes (< 2120 bytes total).
+   • BN254: peak per-owner RAM is 15.22 EiB (263.9278 B) on the f -cofactor node F0 (13.55 EiB
+     on emitter E0 , 15.13 EiB on list nodes L[k], 1.37 PiB [1 PiB = 250 B] per score node C[a],
+     and ≤ 261.22 B in LA); aggregate machine storage across Nsc = 246.446 score nodes and
+     NL = 230 list nodes reaches ≤ 297.070 bytes (< 298 bytes; ≤ 299.07 B in the earlier B = 262
+     two-sided reference).
+    Under any realistic area–time (AT ) or memory-bounded cost model, multi-exabyte replay
+tables and 297 –2120 -byte distributed score arenas cannot be realised and would force switching to
+low-memory sieving (such as special-q or on-the-fly lattice walks), substantially raising instruction
+cost. By contrast, memoryless elliptic-curve collision search (Pollard’s rho / van Oorschot–
+Wiener [50] with GLV endomorphisms [26] and, in auxiliary-power settings, Cheon’s algorithm [19]
+using short Z[ω] subgroup multipliers such as −721 + 687λ on BLS12-381 and −1354 + 75λ on
+BN254, Appendix C) operates with negligible RAM. Constructing a rigorous, common-input
+memory-costed (AT ) STNFS model to pinpoint the exact RAM crossover against memoryless
+curve attacks is a major open problem for future work.
+
+9.4   Remaining limitations, implications, and companion work
+   • No unified full-stage toy run. Although unplanted prototypes validate algebra, filtering,
+     linear algebra, and exact-degree descent separately, a single unified toy computation running
+     all four stages together on Q(ζ15 ) and monic C6 remains the highest-priority experimental
+     follow-up.
+   • Exploratory 64-byte scalar transfers and opcode tallies. Pricing 64-byte-aligned scalar
+     load/store transfers at 1 Ir is an explicit architectural modelling assumption (Appendix A);
+     Table 8 and Table 14 retain our stricter scalar baselines alongside our final designs.
+   • Filtering extrapolation and practical infeasibility. Near-percolation filtering is simulated
+     up to U 0 = 226 (BLS12-381, extrapolated across 40.34 doublings to 266.34 ) and U 0 = 228
+     (BN254, extrapolated across 28.98 doublings to 256.98 ); bridging 29–40 doublings remains an
+     unproved heuristic (H3). Above all, 295.4 –2120.4 scalar instructions with 297 –2120 bytes of
+     storage are astronomically beyond physical capability; neither curve is under practical
+     threat today.
+   • Implications for other pairing-friendly curves and companion work. Complex-place Ls
+     shaping, bivariate 56-bit-limb NTT, middle-prime homit -conserved filtering, Theorem 12,
+     and pure k = 1 Boole–Wald descent transfer directly across pairing-friendly families, while
+
+                                                 36
+
+       Algorithm 1 generalises to k = 12 CM families (and, with suitable base-field and degree
+       choices, to higher embedding degrees such as BLS24). Parallel pure-math and pairing-
+       implementation spin-offs from this programme (quotient-switching subgroup tests, dyadic
+       sparse Miller/Imaginary Toom–Cook arithmetic, and direct pairing-inversion obstructions)
+       are developed in separate companion manuscripts.
+
+
+10     Conclusion
+We developed generalised algebraic, geometric, and algorithmic methods for the special tower
+number field sieve on k = 12 pairing-friendly curves, proved formal algebraic, rank-conservation,
+and run-gating bounds (including standalone Lean 4.36 proofs with zero unproven lemmas),
+and instantiated complete scalar 64-bit ARM instruction ledgers on BLS12-381 and Ethereum’s
+BN254 with de Bruijn’s local smoothness density built in. Conditional on Table 11:
+  • BLS12-381: our order-12 (4, 3) Q(ζ15 ) design achieves an opened-run expected cost of
+    ≈ 2120.4 scalar instructions (≤ 2120.37 Ir, ≤ 2106.08 units)—16.8 bits below Pollard’s rho
+    on G1 , 9.8 bits below the bug-fixed accounting baseline of [22], and 7.2 bits below our
+    first-generation order-4 design.
+                                                          √
+  • BN254 (Ethereum): our monic order-6 C6 /Q( −2) design achieves an opened-run
+    expected cost of ≈ 295.4 scalar instructions (≤ 295.43 Ir, ≤ 281.14 units; below 80 bits under
+    0.39-threshold normalisation) with synchronous handoff, and ≤ 296.99 instructions in a
+    strictly zero-shared-memory two-sided reference—sitting 4.6 bits below 2100 instructions and
+    39.0 bits below Pollard’s rho in GT . Stricter instruction-set baselines appear in Section 8
+    and Appendix A.
+     Four methodological conclusions stand out:
+  1. Prime-polynomial degree dictates opposite tower shapes. Within our enumerated
+     characteristic-0 search spaces, BLS12-381 (deg F = 6) achieves its best design via
+     Eisenstein CM splitting into an order-12 (4, 3) tower over Q(ζ15 ) (Proposition 3), whereas
+     BN254 (deg F = √   4) achieves its best design in shape (6, 2) via a monic OK2 -shifted
+     CM-sextic over Q( −2) (Propositions 5 and 6).
+  2. Algorithmic advances now outweigh accounting corrections. Extending the matched-scale
+     reconciliation of [22] through our consolidated configurations shows that complex-place L3/4
+     shaping, bivariate 56-bit-limb NTT, near-percolation middle-prime filtering, multi-vector
+     cyclotomic Block Wiedemann, and pure k = 1 Boole–Wald descent with Suyama-12 ECM
+     reduce complete-run instruction counts 7.5–9.8 bits below pre-2026 literature translations.
+  3. Empirical production-norm auditing exposes hidden heuristic drift. Auditing 60,000 exact
+     BN254 norm pairs uncovered a ≈ 4% scalar-α overestimate (+0.084–0.130 bit flat sensitivity
+     on an earlier B = 262 operating point), with a 2.14-SE residual remaining even against
+     a deterministic S0 = 216 PMF model. Replacing scalar α with calibrated small-prime
+     valuation PMFs is an essential next step for STNFS estimators.
+  4. Uncharged aggregate memory remains the primary gap to physical realism. Neither curve
+     is under practical threat; executing a unified full-stage toy computation and developing
+     a memory-/communication-costed (AT ) STNFS model are the two most informative
+     directions for future research.
+
+Acknowledgements. This work was developed inside the CurveSmash benchmark [34, 35]
+and benefited from open community contributions and the independent analysis of Bezerra and
+El Housni [22]. Alongside the structured attribution in Table 2, we specifically acknowledge:
+kaankolcu (early BLS12-381 baseline, two-level thresholds, 12D b-ellipsoid rescaling, independent
+
+
+                                               37
+
+BN254 sieved-side choice, light merges, expectation-metered descent); mpjunior92 (wide Block
+Wiedemann blocks, expectation-metered descent); bernardo-lima12 (early BLS12-381 baseline
+contributions); dadon (record-walk/NTT kernels, BN254 descent plans, expectation-metered
+descent); kshitij-hash (large-scale filtering runs and lighter merges); soispoke (truncated-
+quotient χ-multiplication, outer-score-node direct-apply Band 1, 64-shell lattice batching, 2-gate
+progressive boot ECM, and concurrent BN254 refinements); pepedesigner (STADDH under
+CurveSmash’s scalar model); yukonautominer (merged carry chain); and trgarrett, aburan28,
+and asanso for competitive validation. Much of the engineering, assembly, Lean 4 formalisation,
+and verification code was developed with AI coding agents (Claude, Codex, and Gemini models)
+under the author’s direction.
+
+
+References
+ [1] Haetham Al Aswad and Cécile Pierrot. Individual discrete logarithm with sublattice
+     reduction. Designs, Codes and Cryptography, 91(12):4059–4091, 2023. arXiv:2309.13048.
+
+ [2] Haetham Al Aswad, Cécile Pierrot, and Emmanuel Thomé. High-order Galois automorphisms
+     for TNFS linear algebra. In Advances in Cryptology – CRYPTO 2026, 2026. Cryptology
+     ePrint Archive, Paper 2026/560, version of 2026-06-19.
+
+ [3] Diego F. Aranha, Georgios Fotiadis, and Aurore Guillevic. A short-list of pairing-friendly
+     curves resistant to the special TNFS algorithm at the 192-bit security level. IACR Commu-
+     nications in Cryptology, 1(3), 2024. Cryptology ePrint Archive, Report 2024/1223.
+
+ [4] Arm Limited. Arm architecture reference manual for A-profile architecture (ARMv8.7-A,
+     FEAT_LSE and FEAT_LS64). Document DDI 0487, 2024.
+
+ [5] Razvan Barbulescu. How to get rid of units. Slides, CATREL workshop, 2015.
+
+ [6] Razvan Barbulescu and Sylvain Duquesne. Updating key size estimations for pairings.
+     Journal of Cryptology, 32(4):1298–1336, 2019. doi: 10.1007/s00145-018-9280-5. Cryptology
+     ePrint Archive, Report 2017/334.
+
+ [7] Razvan Barbulescu, Pierrick Gaudry, Aurore Guillevic, and François Morain. Improving
+     NFS for the discrete logarithm problem in non-prime finite fields. In Advances in Cryptology
+    – EUROCRYPT 2015, Part I, volume 9056 of LNCS, pages 129–155. Springer, 2015. doi:
+     10.1007/978-3-662-46800-5_6.
+
+ [8] Razvan Barbulescu, Pierrick Gaudry, and Thorsten Kleinjung. The tower number field sieve.
+     In Advances in Cryptology – ASIACRYPT 2015, Part II, volume 9453 of LNCS, pages 31–55.
+     Springer, 2015. doi: 10.1007/978-3-662-48800-3_2.
+
+ [9] Paulo S. L. M. Barreto and Michael Naehrig. Pairing-friendly elliptic curves of prime order.
+     In Selected Areas in Cryptography – SAC 2005, volume 3897 of LNCS, pages 319–331.
+     Springer, 2006. doi: 10.1007/11693383_22.
+
+[10] Paulo S. L. M. Barreto, Ben Lynn, and Michael Scott. Constructing elliptic curves with
+     prescribed embedding degrees. In Security in Communication Networks – SCN 2002, volume
+     2576 of LNCS, pages 257–267. Springer, 2003. doi: 10.1007/3-540-36413-7_19.
+
+[11] Bernhard Beckermann and George Labahn. A uniform approach for the fast computation of
+     matrix-type Padé approximants. SIAM Journal on Matrix Analysis and Applications, 15(3):
+     804–823, 1994. doi: 10.1137/S0895479892230031.
+
+[12] Daniel J. Bernstein. How to find smooth parts of integers. Preprint, 2004.
+
+
+                                               38
+
+[13] Fabrice Boudot. On improving integer factorization and discrete logarithm computation
+     using partial triangulation. Cryptology ePrint Archive, Paper 2017/758, 2017. URL
+     https://eprint.iacr.org/2017/758.
+[14] Charles Bouillaguet, Ambroise Fleury, Pierre-Alain Fouque, and Paul Kirchner. We are on
+     the same side. alternative sieving strategies for the number field sieve. Cryptology ePrint
+     Archive, Paper 2023/801, 2023. URL https://eprint.iacr.org/2023/801.
+[15] Sean Bowe. BLS12-381: New zk-SNARK elliptic curve construction. Electric Coin Company
+     blog, 2017.
+[16] Richard P. Brent. Factorization of the tenth Fermat number. Mathematics of Computation,
+     68(225):429–451, 1999. doi: 10.1090/S0025-5718-99-00992-8.
+[17] Vitalik Buterin and Christian Reitwiessner. EIP-197: Precompiled contracts for optimal
+     ate pairing check on the elliptic curve alt_bn128. Ethereum Improvement Proposals,
+     https://eips.ethereum.org/EIPS/eip-197, 2017.
+[18] Stefania Cavallar. Strategies in filtering in the number field sieve. In Algorithmic Number
+     Theory – ANTS-IV, volume 1838 of LNCS, pages 209–231. Springer, 2000.
+[19] Jung Hee Cheon. Security analysis of the strong Diffie–Hellman problem. In Advances in
+     Cryptology – EUROCRYPT 2006, volume 4004 of LNCS, pages 1–11. Springer, 2006. doi:
+     10.1007/11761679_1.
+[20] Don Coppersmith. Solving homogeneous linear equations over GF(2) via block Wiedemann
+     algorithm. Mathematics of Computation, 62(205):333–350, 1994.
+[21] Nicolaas Govert de Bruijn. On the number of positive integers ≤ x and free of prime factors
+     > y. Indagationes Mathematicae, 13:50–60, 1951.
+[22] Julio de Mello Bezerra and Youssef El Housni. Smashing the tower number field
+     sieve – BLS12-381. Yukon Judge Analysis, https://www.yukon.org/judge-analysis/
+     smashing-tnfs-part-1.html, November 2026.
+[23] Gabrielle De Micheli, Pierrick Gaudry, and Cécile Pierrot. Lattice enumeration and auto-
+     morphisms for tower NFS: A 521-bit discrete logarithm computation. Journal of Cryptology,
+     37(1):6, 2024. doi: 10.1007/s00145-023-09487-x.
+[24] Karl Dickman. On the frequency of numbers containing prime factors of a certain relative
+     magnitude. Arkiv för Matematik, Astronomi och Fysik, 22A(10):1–14, 1930.
+[25] Steven D. Galbraith, Florian Hess, and Frederik Vercauteren. Aspects of pairing inversion.
+     IEEE Transactions on Information Theory, 54(12):5719–5728, 2008. doi: 10.1109/TIT.2008.
+     2006417.
+[26] Robert P. Gallant, Robert J. Lambert, and Scott A. Vanstone. Faster point multiplication
+     on elliptic curves with efficient endomorphisms. In Advances in Cryptology – CRYPTO 2001,
+     volume 2139 of LNCS, pages 190–200. Springer, 2001. doi: 10.1007/3-540-44647-8_11.
+[27] Aurore Guillevic. A short-list of pairing-friendly curves resistant to special TNFS at the
+     128-bit security level. In Public-Key Cryptography – PKC 2020, Part II, volume 12111 of
+     LNCS, pages 535–564. Springer, 2020. doi: 10.1007/978-3-030-45388-6_19. Cryptology
+     ePrint Archive, Report 2019/1371.
+[28] Aurore Guillevic and Shashank Singh. On the alpha value of polynomials in the tower
+     number field sieve algorithm. Mathematical Cryptology, 1(1):1–39, 2021. Cryptology ePrint
+     Archive, Report 2019/885.
+
+                                              39
+
+[29] Aurore Guillevic and Shashank Singh. alpha: Experimental Magma and SageMath im-
+     plementation of the alpha function and TNFS simulation. https://gitlab.inria.fr/
+     tnfs-alpha/alpha, commit 57702fa39de6bf3413460f150f184ee5d009a2f3, 2026.
+
+[30] Aurore Guillevic, Simon Masson, and Emmanuel Thomé. Cocks–pinch curves of embedding
+     degrees five to eight and optimal ate pairing computation. Designs, Codes and Cryptography,
+     88:1047–1081, 2020. doi: 10.1007/s10623-020-00727-w.
+
+[31] Seung Gyu Hyun, Vincent Neiger, Hamid Rahkooy, and Eric Schost. Block-Krylov techniques
+     in the context of sparse-FGLM algorithms. arXiv preprint, 2019. URL https://cs.
+     uwaterloo.ca/~eschost/publications/HNRS.pdf.
+
+[32] Taechan Kim and Razvan Barbulescu. Extended tower number field sieve: A new complexity
+     for the medium prime case. In Advances in Cryptology – CRYPTO 2016, Part I, volume
+     9814 of LNCS, pages 543–571. Springer, 2016. doi: 10.1007/978-3-662-53018-4_20.
+
+[33] Taechan Kim and Jinhyuck Jeong. Extended tower number field sieve with application
+     to finite fields of arbitrary composite extension degree. In Public-Key Cryptography –
+     PKC 2017, Part I, volume 10174 of LNCS, pages 388–408. Springer, 2017. doi: 10.1007/
+     978-3-662-54365-8_16.
+
+[34] Layr Labs.      CurveSmash:     Exploratory cryptanalysis challenges for elliptic-
+     curve and pairing groups.    https://github.com/Layr-Labs/curvesma.sh, commit
+     6423c2728dc03d5f2d647c7f22adf1dac0643a66, 2026.
+
+[35] Layr Labs.       llm-verifier:   Shared execution, review and scoring             for ex-
+     ploratory claims.           https://github.com/Layr-Labs/llm-verifier,            commit
+     8c1f098875fae0750c29ecfd641f7c9fc53a0f41, 2026.
+
+[36] Hendrik W. Lenstra Jr. Factoring integers with elliptic curves. Annals of Mathematics, 126
+     (3):649–673, 1987.
+
+[37] Shuchang Liu, Bingsheng Zhang, and Kui Ren. A deterministic subexponential-time
+     algorithm for the discrete logarithm problem. Cryptology ePrint Archive, Paper 2026/3020,
+     November 2026. URL https://eprint.iacr.org/2026/3020.
+
+[38] Harry M. Markowitz. The elimination form of the inverse and its application to linear
+     programming. Management Science, 3(3):255–269, 1957.
+
+[39] Alfred Menezes, Tatsuaki Okamoto, and Scott A. Vanstone. Reducing elliptic curve log-
+     arithms to logarithms in a finite field. IEEE Transactions on Information Theory, 39(5):
+     1639–1646, 1993.
+
+[40] Alfred Menezes, Palash Sarkar, and Shashank Singh. Challenges with assessing the impact
+     of NFS advances on the security of pairing-based cryptography. In Paradigms in Cryptology
+    – Mycrypt 2016, volume 10311 of LNCS, pages 83–108. Springer, 2017. doi: 10.1007/
+     978-3-319-61273-7_5.
+
+[41] Peter L. Montgomery. Speeding the Pollard and elliptic curve methods of factorization.
+     Mathematics of Computation, 48(177):243–264, 1987.
+
+[42] Peter L. Montgomery. An FFT Extension of the Elliptic Curve Method of Factorization.
+     PhD thesis, University of California, Los Angeles, 1992.
+
+[43] Brian A. Murphy. Polynomial Selection for the Number Field Sieve Integer Factorisation
+     Algorithm. PhD thesis, Australian National University, 1999.
+
+
+                                              40
+
+[44] John M. Pollard. Monte Carlo methods for index computation (mod p). Mathematics of
+     Computation, 32(143):918–924, 1978.
+
+[45] Yumi Sakemi, Tetsutaro Kobayashi, Tsunekazu Saito, and Riad S. Wahby. Pairing-friendly
+     curves. Internet-Draft draft-irtf-cfrg-pairing-friendly-curves, IRTF CFRG, 2026. Security-
+     level discussion: GitHub issue cfrg/draft-irtf-cfrg-pairing-friendly-curves#109.
+
+[46] Oliver Schirokauer. Discrete logarithms and local units. Philosophical Transactions of the
+     Royal Society of London A, 345:409–423, 1993.
+[47] Supranational. blst: Multilingual BLS12-381 signature library. https://github.com/
+     supranational/blst, commit f7a88067ed98385ebc6cf41ccecf21ead706a5b7, 2026.
+[48] The CADO-NFS Development Team. CADO-NFS, an implementation of the number field
+     sieve algorithm. https://cado-nfs.gitlabpages.inria.fr/, 2017.
+
+[49] Emmanuel Thomé. Subquadratic computation of vector generating polynomials and im-
+     provement of the block Wiedemann algorithm. Journal of Symbolic Computation, 33(5):
+     757–775, 2002.
+[50] Paul C. van Oorschot and Michael J. Wiener. Parallel collision search with cryptanalytic
+     applications. Journal of Cryptology, 12(1):1–28, 1999.
+[51] Abraham Wald. On cumulative sums of random variables. The Annals of Mathematical
+     Statistics, 15(3):283–296, 1944. doi: 10.1214/aoms/1177731235.
+
+[52] Yuqing Zhu and Jincheng Liu. Constructing CM fields for NFS to accelerate DL computation
+     in non-prime finite fields. IEEE Transactions on Information Theory, 2023.
+[53] Yuqing Zhu, Chang Lv, and Jiqiang Liu. On the complexity formulae of the number field
+     sieve and its variants. Designs, Codes and Cryptography, 94:631–674, 2025.
+
+[54] Paul Zimmermann and Bruce Dodson. 20 years of ECM. In Algorithmic Number Theory –
+     ANTS-VII, volume 4076 of LNCS, pages 525–542. Springer, 2006. doi: 10.1007/11792086_37.
+
+
+
+A Instruction cost model, architecture tiers, and benchmark
+  reconciliation
+This appendix specifies our exact instruction-counting metric, architectural and inter-node commu-
+nication tiers, expected-work run-gating bounds (Theorem 14), and matched-scale reconciliation
+with published abstract operation counts.
+
+A.1   The scalar instruction metric, ISA tiers, and zero-MMU communication
+We adopt the classical instruction metric of CurveSmash [34], with explicit architectural and
+communication disclosures:
+  • What is counted. Every retired scalar 64-bit ARM (AArch64) integer instruction (Ir)
+    executed across all processors: arithmetic, loads, stores, addressing, branches, preprocessing,
+    table builds, sieving, cofactorisation, inter-node data copies, filtering, linear algebra, descent,
+    failed trials, verification, and output. Vector (SIMD) instructions (NEON/SVE), floating-
+    point instructions, and cache-zeroing hints (DC ZVA) are excluded.
+  • Explicit ISA tiers. Because instruction-count ledgers depend on ISA extensions priced at
+    1 Ir each, we distinguish three nested scalar tiers across our historical reference points
+    (Table 1):
+
+                                                 41
+
+       (i) Baseline ARMv8.0-A (no LSE atomics): pure general-purpose loads, stores, and ALU
+           instructions (represented by our November 20 BN254 configuration at 2100.17 Ir).
+       (ii) ARMv8.1-A (Large System Extensions, FEAT_LSE): adds single-instruction scalar
+            atomic memory adds (STADDH, STADDB, LDADD) strictly obeying base-register-only
+            [Xn] addressing (represented by our pure ARMv8.1-A references: 2123.075 Ir on
+            BLS12-381 and 298.58 Ir on BN254).
+      (iii) Exploratory ARMv8.7-A (FEAT_LS64) [4]: adds 64-byte single-copy atomic trans-
+            fers (LD64B/ST64B, moving eight consecutive 64-bit general-purpose registers, GPRs,
+            to/from a 64-byte-aligned address in coherent or Normal Non-Cacheable LS64-capable
+            memory). Because FEAT_LS64 is an optional extension absent from baseline ARMv8.1-
+            A, pricing one LD64B/ST64B at 1 Ir on designated 64B-aligned regions is disclosed
+            explicitly as an exploratory ISA-modelling assumption.
+
+   • Node-private RAM and inter-node transport. Every processor node owns private flat
+     64-bit byte-addressed RAM strictly below 264 bytes (16 EiB), with no privileged memory
+     management unit (MMU) page-table remapping. On BLS12-381, all four FEAT_LS64 suites
+     stream across explicit 64B-aligned producer/consumer buffers. On BN254, our consolidated
+     B = 264 design uses synchronous page handoff (≤ 295.428 Ir, allocating a 128 KiB dual-
+     mapped handoff page per score node so abstract channel transport delivers filled pages
+     without an extra CPU copy loop), whereas our B = 262 two-sided reference (≤ 296.983 Ir,
+     +0.261 bits over matched-parameter synchronous handoff) enforces strictly zero shared
+     memory by charging both sender and receiver explicit 64-byte copy loops into a private
+     128 KiB inbox.
+   • Unit and evidence. One unit is C = 20,000 scalar instructions = 214.287712 Ir (the rounded
+     cost of one dense Fp12 multiplication in blst [47], 22,996 Ir measured). Bare log-numbers
+     such as 106.08 or 81.14 denote 2106.08 or 281.14 units; headline figures always state both
+     units and raw scalar instructions. Kernel prices come from zero-omission clang-assembled
+     AArch64 opcode tallies verified by bit-exact 64-bit simulators inside pinned, network-free
+     containers.
+   • What is not counted. Aggregate RAM capacity across all nodes (< 2120 bytes on BLS12-381;
+     ≤ 297.07 bytes on BN254), memory latency, physical interconnect topology, and energy
+     (Section 9.3).
+
+A.2    Opened-run cost, cold-run gating, and formalized variance/MRL bounds
+STNFS runtime W is a random variable. Throughout the main body of this paper, we report
+complete-run (opened-run) expected cost E[min(Wrun , Trun )] enclosed inside a single hard aborting
+work meter Trun (2124 units on BLS12-381; 2112 units on BN254), paired with a conditional
+success probability pfloor (0.999 on BLS12-381; 0.999998 on BN254).
+     When comparing against a fixed success-probability threshold p0 ∈ (0, 1) (for example,
+p0 = 0.39 in the CurveSmash benchmark [34]), any Las Vegas solver with opened-run success
+pfloor ≥ p0 can trivially wrap its algorithm in an independent Step 0 coin flip opening the run
+with probability popen ≈ p0 /pfloor , scaling expected cost by a constant factor ≈ p0 /pfloor (a shift
+of −1.353 bits on BLS12-381 and −1.358 bits on BN254, mapping our complete-run ledgers to
+104.7238 units on BLS12-381 and 79.7812 units—under 80 bits—on BN254; exact 64-bit integer
+gate constants are recorded in Appendix C).
+     A natural theoretical question is whether any algorithm can beat this trivial independent
+coin-gate factor p0 by aborting slow runs early or cherry-picking fast instances. The following
+theorem, machine-checked in Lean 4.36 with zero sorry (cm_split_and_gate_theorems.lean),
+establishes exact variance and mean-residual-life (MRL) conditions:
+
+
+
+                                                 42
+
+Theorem 14 (Run-gate variance floor and MRL truncation equivalence (Lean 4.36 verified)).
+Let T ≥ 0 be any finite-ensemble runtime random variable with mean µ = E[T ] > 0 and variance
+σ 2 = Var(T ), and let A be any measurable selection event with p = P (A) ∈ (0, 1).
+ (a) Law-of-total-variance floor. In exact cleared-denominator integer arithmetic,
+                                                  p
+                                  Var(T ) ≥
+                                                                     2
+                                                     E[T ] − E[T | A] .
+                                                 1−p
+
+      Consequently, if p ≥ 0.39 and selecting A achieves E[T | A] ≤ (a/b)E[T ] (0 ≤ a ≤ b, b > 0),
+      then the coefficient of variation CV(T ) = σ/µ must satisfy CV(T )2 ≥ 39   61 (1 − a/b) . In
+                                                                                             2
+
+      particular, saving one extra bit beyond the pure coin gate (a/b = 1/2) requires CV(T ) ≥
+        39/244 ≈ 0.3998; and if Var(T ) = 0 (constant-work ensemble), then E[T | A] = E[T ] for
+      p
+
+      every p ∈ (0, 1).
+  (b) Non-clairvoyant early-truncation equivalence (always-succeeding completion model). Sup-
+      pose a run succeeds upon completing at random time T , and a cutoff t > 0 parti-
+      tions positive probability mass into A = {T ≤ t} (p = P (A) > 0) and B = {T > t}
+      (q = P (B) = 1 − p > 0). Truncating at t and scaling by p achieves strictly lower expected
+      work per unit success than the independent coin gate if and only if the mean residual life
+      beyond t strictly exceeds the unconditional mean:
+
+                          E[min(T, t)]
+                                       < E[T ]     ⇐⇒    E[T − t | T > t] > E[T ].
+                              p
+
+      In particular, no increasing-hazard-rate distribution (such as Rayleigh Pollard’s rho or
+      uniform baby-step giant-step / Cheon) can beat the independent gate via non-clairvoyant
+      early truncation.
+
+Proof. Part (a) applies discrete weighted Cauchy–Schwarz separately on A and Ac to derive
+the cleared-denominator integer inequality pq(M Q − S 2 ) ≥ (pS − M SA )2 (verified over Z in
+Lean 4.36); setting M Q = S 2 yields the zero-variance corollary directly. Part (b) is the exact
+algebraic equivalence (p + q)(SA + qt) < p(SA + SB ) ⇐⇒ q(SA + SB ) < (p + q)(SB − qt).
+
+    In our STNFS ledgers, 91%–93% of expected work falls in preprocessing (collection and
+linear algebra, leaving only 7.1% for descent on BLS12-381 and 8.5% on BN254), where runtime
+concentrates tightly around its expectation; consequently, early truncation cannot recover
+substantial savings, and the −1.353/−1.358-bit benchmark shift is strictly the Step 0 independent
+coin-gate normalisation.
+
+A.3    Reconciling abstract operation models with instruction ledgers
+Classical estimates count abstract operations: Barbulescu–Duquesne [6] charge 1 operation per
+cell and 1 per modular addition in LA; Guillevic–Singh [28, 29] charge RC = (V /aut) ln ln B
+and LA = dlog2 r/64e · 200 · (2 Li(B)/flt)2 over a coefficient cube |ai |, |bi | ≤ A, obtaining 2125.27
+operations (rounded to 126 bits) on BLS12-381 (A = 686, B = 265.3 ), and 102–103 on BN254.
+(Published BN estimates [6, 28] target u0 = −(262 + 255 + 1); Ethereum’s BN254 [17] uses
+u0 = 4965661367192848881, for which [29] lists 103.)
+
+Extending the Bezerra–El Housni two-perspective reconciliation. In their independent
+analysis of first-wave BLS12-381 progress [22], Bezerra and El Housni noted that translating
+Guillevic–Singh’s 2125.27 abstract operations at ≈ 6.15 Ir/op gives 2127.89 Ir, only 1.73 bits above
+the November 17 gated frontier (2126.16 Ir). They resolved this into: (1) a bottom-up accounting
+decomposition shifting G-S upward by +2.22 bits (+3.32b duplicate/polynomial fix, +0.55b
+omitted phases, −1.65b LA re-weighting) to 2130.11 Ir (GS+FD), placing November 17’s gated
+
+
+                                                   43
+
+             Table 13: Comparison of cost-model coverage across [6], [28], and this paper.
+
+                                    BD [6]                   GS [28]                  this paper
+Unit                              operation                  operation          scalar instruction (Ir)
+Work per sieved cell                  1                       ln ln B             5.36 (BLS12); 5.43
+                                                                                       (BN254)
+Smoothness law                      plain ρ                   plain ρ           de Bruijn ρdB (+ §9.2
+                                                                                         audit)
+Cofactorisation                       no                        no               yes (2D-56b NTT3 /
+                                                                                     Comba SRT)
+Filtering ratio                     log2 B                fixed (9 or 20)      zero-loss simulated (226 ,
+                                                                                          228 )
+Matrix product                    1 per entry          200 per row, per word     opcode-tallied, zero
+                                                                                      subset-sum
+Individual logarithm                  no                        no                  yes (pure k = 1
+                                                                                     Boole–Wald)
+Failure probability                   no                        no              yes (unified hard work
+                                                                                         meter)
+Unit duplicates                    counted                   counted             removed (exact FD)
+Memory                               no                        no                < 264 B/node; total
+                                                                                       reported
+
+
+2126.16 Ir at −3.95 bits below GS+FD (and complete-run 2127.52 Ir at −2.59 bits below GS+FD); and
+(2) a macro-calibration perspective noting that G-S intentionally anchored to cado-nfs records
+without hardware pricing.
+    Comparing matched scales across our December 2026 BLS12-381 configuration (2120.365
+complete-run Ir; 2119.012 gated Ir) removes another 7.15 bits relative to November 17 (both
+complete-to-complete and gated-to-gated)—bringing even complete-run expected instructions
+7.53 bits below G-S’s unadjusted 2127.89 translation and 9.75 bits below GS+FD (2130.11 ), even
+with de Bruijn’s local density included. Table 14 and Figure 11 display all reference points with
+complete-run and gated columns separated explicitly.
+
+
+B     Kernel, FEAT_LS64, and message-passing details
+Our December 2026 configurations price every hot loop by zero-omission scalar AArch64 integer
+opcode counts (-march=armv8.7-a+ls64 -mgeneral-regs-only, simd=0, zero NEON/SVE,
+zero DC ZVA, zero floating-point, zero subset-sum tables), assembled with clang and cross-
+checked by live bit-exact 64-bit Python simulators inside each package’s container-audited
+verifier.
+
+BLS12-381 December configuration (9508c143, 79 verified blocks, zero-MMU
+FEAT_LS64 + FEAT_LSE).
+    • Four zero-MMU 64B-aligned LD64B/ST64B suites: (1) Band-1a P64-padded tables
+      ([233 , 251.5 )) stream via rev_b1_stream_u64 (34/64 = 0.53125 ≤ 0.535) with an 8-op
+      low-6-bit tagged-pointer header into M = 7 full-chord slabs (wsb = 64, guard bit 57,
+      9.125 EiB main arrays, 1.815 Ir/hit, checked by a 266-bucket / 920-poison-word emulator);
+      (2) Band-2 receive drain ([251.5 , 261.3 )) drains 64B-aligned buffers via LD64B (−0.250 Ir/hit
+      across Band 2); (3) replay table builds use 64B-aligned LD64B/ST64B prefix copies and
+      rev_b2_memset_ff_u16 (1.88 Ir/entry, peak build 9.931 EiB); (4) 16-vector 512B-aligned
+      LA SpMV runs unit_run_4vec4_z12 via LD64B (102/16 = 6.375 ≤ 6.40 Ir/vec-entry, 22
+      GPRs, 0 spills, 8.730 EiB dense owner, 15.80 Ir/vec-row matrix streaming).
+
+
+
+                                                  44
+
+Table 14: Reference points on a single instruction scale, separating complete-run expected work from
+0.39-gated benchmark work. Entries marked ∗ are abstract operation counts in the cited paper.
+
+                                                                                        Complete-run log2      Gated log2
+Curve and reference point                                                                   units     instr.        instr.
+BLS12-381
+Published [28] (rounded table entry; unrounded 2125.27 ops)                                  126∗ (127.89† )            –
+Bug-fixed GS+FD accounting baseline [22]                                                        –   130.11†             –
+Pollard rho in G1 (negation and GLV classes)                                                122.9     137.2         135.8
+Baseline: published (6, 2) design, standard components                                      123.0     137.3         135.9
+First-gen order-4 twisted (6, 2) (plain ρ, ARMv8.1-A)                                      113.23    127.52        126.16
+Order-12 (4, 3) Q(ζ15 ) (ρdB , pure ARMv8.1-A)                                             108.79    123.07        121.72
+Order-12 (4, 3) Q(ζ15 ) (ρdB , LS64)                                                       106.08    120.36        119.01
+BN254 (Ethereum parameters)
+Published estimates for another BN prime [6, 28]                                      99.7∗ , 102∗        –             –
+Pollard rho in GT (best known instruction count)                                             120.1    134.4         133.0
+First-gen order-4 twisted (6, 2) (plain ρ, ARMv8.1-A)                                        88.95   103.24        101.88
+Order-6 C6 (baseline ARMv8.0-A, no LSE atomics)                                              85.88   100.17         98.81
+Monic order-6 C6 (ρdB , pure ARMv8.1-A)                                                      84.29    98.58         97.22
+Monic C6 (LS64, B = 262 , 2-sided zero-shared-mem.)                                          82.69    96.98         95.62
+Monic C6 (LS64, B = 264 , sync. handoff)                                                     81.14    95.43         94.07
+† Direct instruction translation of 2125.27 ops (×6.15 Ir/op) and GS+FD reconstruction from [22].
+
+
+
+
+    • Scan and 2D-56b NTT3 cofactorisation: Slab-local fused uint8_t scan (rev_scan_g_u8_
+      fused_256) runs at 0.5447 Ir/cell (live 0.5441); single-tier [74.4] 2D-56b three-prime NTT
+      (ntt61_r4_u2) runs at 1.08477 Ir/cell (total 5.3593 Ir/cell, ×1.005 H2 margin).
+
+BN254 December configurations (75484c49/73b6b531 B = 264 sync. handoff; 6dd349b0
+B = 262 explicit 2-sided bcast_ls64).
+    • All-64-shell 128 KiB EMIT8 and Sturm Cauchy-interlacing (3/4 → 24/25) Bareiss 12D
+      LLL (75484c49/73b6b531): Direct-apply Band 1 packs into 218,074,034 ≤ 230 shards
+      (NL = 230 , contiguous b0 -chord Band-1c 2.398 ≤ 2.50 Ir/pt, L[k] ≤ 15.13 EiB). All 64/64
+      shells fit in 128 KiB on emitter E0 (13.55 EiB), with Sturm eigenvalue bounds + 2-stage
+      (3/4 → 24/25) Bareiss LLL (κ = 71/100, ≤ 1.901 × 109 ≤ 230.83 Ir/orbit for all p < 264 )
+      feeding native-64b Fincke–Pohst at 5.624 Ir/leaf (4,096 live orbits at Ra = 502.5 ≥ 501.96,
+      0/4,096 fallbacks at 0.50%).
+    • Hybrid Barrett–Shoup / Lazy-Harvey NTT, 627-op sos8_sqr_v2, and 2-vec Z[ω] LA:
+      627-op scalar Comba sos8_sqr_v2 + register-resident reg_bingcd8 lowers the Pmin = 219
+      g-SRT leaf to 34,223 ≤ 34,250 Ir (0.659 Ir/cell, F0 ≤ 15.22 EiB); guarded 2-vector LS64
+      Z[ω] BW (W = 19, (768, 32)) uses 5.51 Ir/unit-entry (≤ 261.22 B).
+    • Explicit 2-sided bcast_ls64 reference (6dd349b0, B = 262 , exc = 0.54): Every cross-node
+      hit record (L[k] → C[a] and E0 → C[a]) pays 0.52 Ir/word producer send +0.52 Ir/word
+      consumer receive (+1.04 Ir/word) plus 16/128-Ir packet framing into C[a]’s private 128 KiB
+      inbox, with zero shared memory and zero TTBR0_EL1, isolating the +0.261-bit explicit
+      transport cost vs. its matched B = 262 synchronous sibling (3bc09685).
+
+
+C      Mapping to public CurveSmash packages and reproducibility
+Table 15 maps every configuration in this paper to its public CurveSmash [34] submission
+identifier (frozen snapshot as of December 2, 2026; verified in a pinned, credential-free, network-
+free single-CPU container). To compare against CurveSmash’s 0.39 cold-run success threshold,
+
+
+
+                                                            45
+
+          BLS12: Pollard rho                                                                              137.2
+
+            BLS12: baseline                                                                               137.3
+
+           BLS12: GS+FD [22]                                                                 130.11
+
+        BLS12 ord. 4 (v8.1-A)                                                             127.52
+
+       BLS12 ord. 12 (v8.1-A)                                                    123.07
+
+      BLS12 ord. 12 (LS64)                                                   120.36
+
+
+
+          BN254: Pollard rho                                                                          134.4
+
+        BN254 ord. 4 (v8.1-A)                         103.24
+
+          BN254 C6 (v8.0-A)                       100.17
+
+     BN254 monic C6 (v8.1-A)                  98.58
+
+      BN254 B = 262 (2-sided)               96.98
+
+       BN254 B = 264 (LS64)               95.43
+
+                                90   95      100      105      110   115   120   125      130      135        140   145
+                          log2 scalar AArch64 instructions (estimated complete-run expected work)
+
+Figure 11: Complete-run reference progression from Table 14 in total scalar AArch64 instructions.
+Dashed red line: 2100 Ir; dotted blue line: 2120 Ir; orange bar: GS+FD accounting baseline of [22].
+
+
+a Step 0 wrapper opens the main run iff a uniform 64-bit integer satisfies Ugate < Kgate , with
+E[Wcold ] ≤ 1 + (Kgate /264 )(E[Wrun ] + Wwrap ):
+   • BLS12-381 (December packages): pfloor = 0.999, pcold = 0.391 (shift −1.3533 bits; historical
+     November 24 425d440d used −1.3569 bits), with Kgate = 7,219,896,829,650,084,767. In
+     9508c143, 106.0771 + log2 (Kgate /264 ) = 104.723784 ≤ 104.723800 (its prose summary
+     proof.md carries a stale printed intermediate 104.81058393 from ancestor ebc35fd4; the
+     executable verifier recomputes 104.72378393 ≤ 104.723800 directly).
+   • BN254: pfloor = 0.999998, pcold = 0.39, Kgate = 7,194,244,577,235,879,602 (shift −1.35845
+     bits), mapping 81.139651823 → 79.781200738 (75484c49/73b6b531) and 82.694520 →
+     81.336069212 (6dd349b0).
+The two BLS12-381 G1 ECDLP tracks report scores in G1 units of CG1 = 2,000 Ir (+ log2 10 =
++3.3219 bits vs. C = 20,000 Ir).
+
+Standalone formal and experimental artifacts. The companion repository archives our
+zero-dependency Lean 4.36 proofs (cm_split_and_gate_theorems.lean, stnfs_sge_rank_
+theorem.lean), PARI/GP tower and special-q scans (expC_tower_polysel_loopholes.gp,
+expA_spq_exact_audit.gp, fm1_bls12_2adic_verify.gp), the 16D geometry audit (bls12_
+jointvor_archC_audit.py), the 109 -point duplicate census, the 60,000-pair BN254 v54c cal-
+ibration suite (lane_M_yield/), the standalone Stage-4 anisotropic cubic-tangent boot ver-
+ifier (verify_anisocube_world_record.py), and the short Z[ω] subgroup-multiplier verifier
+(verify_m3_ch2_cubic_and_glv_vow.py).
+
+
+
+
+                                                               46
+
+Table 15: Public CurveSmash packages corresponding to this paper (leaderboard snapshot December 2,
+2026; author ranks #1 on all six pairing tracks). Opened-run bounds (exp_run) and instruction bounds
+(Instr.) are outward-rounded upper bounds in 20,000-Ir units and log2 Ir; Score is the displayed 0.39-
+gated challenge score in each track’s native unit (exact BN254 claims: 79.781200738 ≤ 79.7813 and
+81.336069212 ≤ 81.3361). IDs are 8-hex prefixes of public Yukon submission UUIDs.
+
+Track                         ID prefix Configuration / ISA tier                          exp_run      Instr.      Score
+BLS12-381 pairing-inversion tracks (rank #1, Dec 2, 2026)
+bls12-381-fixed-g1-    9508c143 B4, Bit57, 4×LS64                                         106.0771 120.365      104.7238
+invert-g2
+bls12-381-fixed-g2-    77c7f92c B2x, 4×LS64, Suyama-12                                    106.4540 120.742      105.1007
+invert-g1
+BLS12-381 G1 ECDLP tracks (rank #1, Dec 2, 2026; native C = 2,000 Ir)
+bls12-381-g1-ecdlp  5baf23e2 B4, 4×LS64, Suyama-12                    106.1639 120.452 108.1326†
+(PoT)
+bls12-381-g1-ecdlp- 8431fdc5 l3b LD64B                                106.7574 121.046 108.7260†
+plain
+BN254 tracks (rank #1 on both tracks, Dec 2, 2026)
+bn254-pairing-        75484c49 v60 (B = 264 , exc = 0.283, LS64)                           81.1397    95.428     79.7812
+inversion
+bn254-gt-dlp          73b6b531 v60 (B = 264 , exc = 0.283, LS64)                           81.1397    95.428     79.7812
+Reference and historical configurations
+BN254 Dec 1 (2-sided     6dd349b0 v56c (B = 262 , 2-sided bcast_ls64)                      82.6946    96.983     81.3361
+msg.)
+BN254 Dec 1 (sync. ref.) 3bc09685 v56 (B = 262 , sync. handoff)                            82.4334 96.722        81.0749
+BLS12 Nov 24             425d440d L1 (b), WSB = 28, v8.1-A                                108.7867 123.075      107.4298
+(ARMv8.1-A)
+BLS12 Nov 17 (order-4)   c36‡     order-4 (6, 2), plain ρ, v8.1-A                           113.23    127.52      111.87
+BN254 Nov 24             88749bf6 monic C6 (v37), v8.1-A                                   84.2910    98.579     82.9326
+(ARMv8.1-A)
+BN254 Nov 20             v21b‡    order-6 C6 , no LSE atomics                              85.8801 100.168       84.5217
+(ARMv8.0-A)
+BN254 Nov 17 (order-4)   bn15r‡   order-4 (6, 2), plain ρ, v8.1-A                            88.95    103.24       87.59
+ † Reported in G units (C
+                         G1 = 2,000 Ir, + log2 10 = +3.3219 bits vs. C = 20,000 Ir). Historical version tags archived in
+                                                                                    ‡
+                1
+                             review-20261117/ (predating Yukon UUID prefix convention).
+
+
+
+
+                                                           47
+
+
