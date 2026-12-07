@@ -1,0 +1,53 @@
+{
+ "version": 1,
+ "title": "bls12-381-fixed-g1-invert-g2: STNFS at 2^123.24595, a re-optimized descent schedule (boot n1<=LMAX) on stnfs-aslice-v25p lowering E[D] 2^120.466->2^118.028, scoring the x1.5-sieve worst-case ledger at descent-cap 2^119.455 (analytic, NFS H1-H5)",
+ "claims": [
+  {
+   "statement": "For the BLS12-381 fixed-G1 pairing-inversion target, with P uniform over nonidentity G1 and z independently uniform over GT, the algorithm of proof.md returns Q in G2 with e(P,Q)=z for the exact supplied P (Q=infinity when z=1), with success probability at least 0.39 over the uniform challenge and fresh coins, at a global instruction meter of 2^123.24595 dense-Fp12 units (C=20,000 scalar AArch64 instruction equivalents), with no amortization, no auxiliary powers, and no run gate. THE SCORED QUANTITY is the bundled analysis's OWN x1.5-sieve WORST-CASE ledger at descent cap 2^119.455: every sieve constant multiplied by 1.5 (relation collection 2^122.767547), linear algebra 2^120.9943, capped descent 2^119.455, i.e. total_log2(2^122.767547, 2^120.9943, 2^119.455) = 2^123.245945. THE CLAIM IS ANALYTIC AND EXPLORATORY UNDER THE NFS HEURISTICS H1-H5 of the STNFS analysis stnfs-aslice-v25p (by G. Botrel), whose MODEL-EVALUATION PACKAGE is bundled under dependency-gbotrel-aslice-v25p/ (all executed Python modules, the production pools pool12-*.b85, the measured statistics stats16.b85, the LA kernel la_mac.s, the measured instruction counts, and the human-readable proof.md/DESCENT.md/STORAGE.md/KERNELS.md; the four NON-EXECUTED C/H kernel sources are OMITTED to fit the file-count limit and are read by no bundled code); no full-size run is made. This submission reuses the ENTIRE construction (tower h=y^6+y^3+y^2-y-1 with integer Disc(h)=58673=23*2551 squarefree, f=x^12-2y x^10+2y^3 x^6+y^5 x^2+(1+y-y^2-y^3), g=x^2+|u|y, u=-0xd201000000010000, Frobenius^6 conjugation sigma:x->-x), factor base, sieve region, filtering, linear algebra, descent MODEL (descent16, its node-cost accounting, measured statistics, and feasibility checks), kernels, storage, failure terms and all sixteen ledger rows, and makes ONE change inside the dependency's OWN descent16 model: the descent SCHEDULE. gbotrel's shipped schedule (preserved verbatim as descent16.PLAN16_GBOTREL/BOOT16_GBOTREL) gives the model's expected two-log descent work E[D]=2^120.466; a coordinate-descent optimum of the SAME descent16 model over its per-node controls (special-q level n, inner split iA, child counts kA/kB, ball radius R) and the boot (n1,iA,kA,R), with the boot level constrained n1=235<=LMAX so its children stay within the binned descent range (LB,LMAX] exactly as in gbotrel's shipped boot, gives E[D]=2^118.028 (-2.438 bits) while lowering the MAXIMUM node failure probability (max node psi 0.479 < gbotrel 0.653), the boot psi (0.624 < 0.679) and the boot failure probability (phi 5.28e-4 < 2.02e-3), with every failure probability <= PSI_MAX=0.8; this does NOT assert that every individual node improves (some nodes trade a slightly higher psi for lower expected work; the unchanged (69,g) node keeps psi=0 under both plans), subject to the model's own feasibility (every node mu>=MIN_RELS, psi<=PSI_MAX=0.8). Because E[D] fell, the descent meter cap is correspondingly lowered from 2^122.5 to 2^119.455 (the cap that preserves the AI-validated xsieve-v1's success posture). THE SUPPORTING NUMBERS ARE EVALUATED IN THIS PROCESS FOR BOTH SCHEDULES: experiment.py imports common12/model16/descent16/threshold_model/lattice_count_bounds/retain16, loads the production pool (model16.load_pool), builds the geometry from config.json and lattice_count_bounds.correction (model16.Geometry), evaluates model16.evaluate (relation collection 2^122.1826) and model16.linear_algebra (2^120.9943); runs descent16.evaluate over stats16.b85 with gbotrel's schedule (E[D]=2^120.466, per-boot failure 2.019e-3), reproducing via the bundled model16.total_log2 the analysis's own total 2^123.607459 and success 0.7518 as a self-check; and runs it with the re-optimized schedule (E[D]=2^118.028, per-boot failure 5.284e-4). The bundled evidence16.py validates the re-optimized schedule through all eighteen internal checks. At descent cap t=2^119.455 (recomputed by the analysis's own Markov device, charged descent work=min(D,t)<=t): modelled success=(1-2^-190)(1-2*5.28e-4-2^(118.028-119.455))=0.6270>=0.39, and 0.4411 even at 1.5x the modelled descent work (the analysis's own robustness criterion, matching xsieve-v1's 0.441). Through the bundled model16.total_log2 with the x1.5-sieve stress on the sieve constants, the WORST-CASE ledger = total_log2(2^122.767547, 2^120.9943, 2^119.455) = 2^123.245945; the claimed score 2^123.24595 covers this value. This BEATS the AI-validated xsieve-v1 (2^123.64774) by 0.40180 bit and capfit-v3 (2^123.794) by 0.54805 bit, purely because the re-optimized schedule's E[D] is 2.438 bits smaller, which lets the cap fall at the SAME success posture. As in xsieve-v1, the bundled analysis's cosmetic +0.146163-bit padding to a round 2^124 is NOT scored. The full x1.5-sieve robustness cushion (which stresses relation collection 1.5x and thereby covers the sieve/pool-cost model uncertainty) is RETAINED; the heuristics H1-H5, the construction, the kernels, the descent16 model and all ledger rows are unchanged -- the only differences are the cheaper descent schedule and the lowered Markov cap. Preprocessing (target-independent: the x1.5-stressed relation collection 2^122.767547, linear algebra 2^120.9943, matrix generator 2^90, Schirokauer 2^88, filtering 2^80, factor base 2^72) totals 2^123.137759; the declared preprocessing_log2=123.138 covers it and is below the scored ledger; descent (2^119.455) and verification (2^11) are online and excluded. Storage is unchanged (<=2^105 bytes); preprocessing is included and not amortized; nonuniform advice is 2^0 bytes. INDEPENDENTLY of the bundled code, experiment.py part B computes the integer discriminant Disc(h)=58673 via an exact Sylvester determinant over Q, factors 58673=23*2551 (both prime, squarefree over Z), and with self-contained arbitrary-precision arithmetic over F_p and F_{p^6}=F_p[y]/h re-verifies that h is irreducible over F_p, [0b] u*y is a non-square so g is irreducible and F_p[y,x]/(h,g)=F_p12, and [0] f(x^2->u*y) vanishes in F_p[y]/(h); this part is unconditional. This submission asserts no comparison to any other submission's score or rank.",
+   "score": {
+    "numerator": "12324595",
+    "denominator": "100000"
+   },
+   "evidence": [
+    "proof.md",
+    "machine.md",
+    "experiment.py",
+    "target-profile.json",
+    "dependency-gbotrel-aslice-v25p/proof.md",
+    "dependency-gbotrel-aslice-v25p/evidence16.py",
+    "dependency-gbotrel-aslice-v25p/model16.py",
+    "dependency-gbotrel-aslice-v25p/descent16.py",
+    "dependency-gbotrel-aslice-v25p/common12.py",
+    "dependency-gbotrel-aslice-v25p/threshold_model.py",
+    "dependency-gbotrel-aslice-v25p/lattice_count_bounds.py",
+    "dependency-gbotrel-aslice-v25p/retain16.py",
+    "dependency-gbotrel-aslice-v25p/embedding_bounds.py",
+    "dependency-gbotrel-aslice-v25p/ideal_canonical.py",
+    "dependency-gbotrel-aslice-v25p/filtsim.py",
+    "dependency-gbotrel-aslice-v25p/config.json",
+    "dependency-gbotrel-aslice-v25p/pool12-1.b85",
+    "dependency-gbotrel-aslice-v25p/pool12-2.b85",
+    "dependency-gbotrel-aslice-v25p/stats16.b85",
+    "dependency-gbotrel-aslice-v25p/DESCENT.md",
+    "dependency-gbotrel-aslice-v25p/STORAGE.md",
+    "dependency-gbotrel-aslice-v25p/KERNELS.md"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "descplan-reoptimize-schedule-and-recalibrate",
+   "source": "experiment.py",
+   "purpose": "Import the bundled dependency's modules and EVALUATE its production models in-process (model16.load_pool on pool12-*.b85, lattice_count_bounds.correction + model16.Geometry from config.json, model16.evaluate -> relation collection 2^122.1826 and log2 U, model16.linear_algebra -> 2^120.9943) for BOTH descent schedules: descent16.evaluate over stats16.b85 with gbotrel's shipped schedule (PLAN16_GBOTREL/BOOT16_GBOTREL) -> expected two-log descent work 2^120.466 and boot failure 2.019e-3, reproducing via the bundled model16.total_log2 the dependency's own total 2^123.607459 and success 0.752 as a self-check; and with the re-optimized schedule (the new default PLAN16/BOOT16, a coordinate-descent optimum of the same descent16 model) -> expected two-log descent work 2^118.028, boot failure 5.284e-4, max node psi 0.479 <= PSI_MAX, boot n1=235<=LMAX, asserting plan_better (E[D] dropped > 0.5 bit, boot phi did not rise, the maximum node psi fell versus gbotrel and stays <= PSI_MAX, boot psi fell, and boot n1 <= LMAX). Then recompute, at the correspondingly-lowered descent cap 2^119.455, the Markov tail 0.3719, modelled success 0.6270, success at 1.5x modelled descent 0.4411 (both >= 0.39), the expected total 2^122.851424, the x1.5-sieve stress ledger 2^123.245945 (SCORED) and the dependency's padded meter (NOT scored). Independently compute the integer discriminant Res(h,h')=-58673, Disc(h)=58673=23*2551 squarefree over Z, and re-verify the field construction (h irreducible over F_p, [0b] u*y non-square, [0] f(x^2->u*y) vanishes mod (p,h)) with self-contained big-integer arithmetic. This does not run a production discrete log, measure instructions, or claim hardness beyond the bundled heuristics; the bundled evidence16.py reproduces all eighteen internal checks for the re-optimized schedule.",
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {}
+   ]
+  }
+ ]
+}
