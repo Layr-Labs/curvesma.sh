@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp: Certified Pure-Int Homotopy 12D LLL, Single-Hop Flat-b E3 Sieve, Unmodified Cauchy-Binet Gram LA & 12-Gate BSGS-ECM Progressive Boot",
+  "claims": [
+    {
+      "statement": "For the full protected Ethereum BN254 (alt_bn128) target and uniform z=g^x in GT, the (6,2) Special Tower Number Field Sieve algorithm in proof.md recovers x with g^x=z with exploratory success probability at least 0.39 using expected total classical computation at most 2^75.539991193 reference units (20,000 scalar AArch64 instruction equivalents per unit, exact rational score 75539991193/1000000000), peak per-node storage at most 2^62.0001 bytes (<2^63 B on every 64-bit node), aggregate peak storage at most 2^98.46 bytes, single-target preprocessing at most 2^76.81 units (charged in full with zero amortization), and 0 bytes of uncharged non-uniform advice. Total work charges all preprocessing, relation collection, score-arena initialization (init_256b_const, zero DC ZVA) and scanning (scan_128b_fast), explicit cross-node memory movement (copy_64b_32x), cursor resets, filtering, unmodified Cavallar M_prod (0 rows dropped) Cauchy-Binet Gram Block Wiedemann linear algebra (mont4_cios_bw=210 Ir), 12-gate 1-LP Free-MR finite-parameter BSGS Montgomery ECM progressive boot and Minkowski-weighted O_h descent with calibrated Cantelli/log-normal failure bounds, exact multi-limb Bareiss-certified 12D LLL with 1% fallback reserve (p_num=0 unconditionally), attack-side g^x==z verification, and canonical JSON output via an exact rational Bernoulli gate K=7194244577235879602 over a full run of expected work at most 2^76.898442277 units and conditional exploratory success at least 0.999998. All exploratory heuristics (H1-H5) and 1-Ir scalar FEAT_LSE/FEAT_LS64 ISA assumptions are explicitly disclosed in proof.md and machine.md; no production-scale attack execution or unconditional complexity theorem is claimed.",
+      "score": {
+        "numerator": "75539991193",
+        "denominator": "1000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "kernels.c",
+        "algebra_and_checks.py",
+        "model_bn254_macro.py",
+        "verify_all.py",
+        "data_calibrated.json",
+        "pool_quad.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-macro-stnfs-verify",
+      "source": "verify_all.py",
+      "purpose": "Pure-stdlib verification of BN254 GT bridge & canonical JSON I/O, C6 tower algebra, Dedekind maximal-order certificates, outward-rounded 60-digit interval JointVor + Rouche + Fincke-Pohst unit_index1 proof, CRT Schirokauer map mod r^2, NTT3 primes & Garner CRT, live Poisson Retention, first-principles 15-row ledger & <2^63 B per-node storage parity, bit-exact kernels.c 12D homotopy LLL + exact integer Bareiss certification, flat-b E3 zero-missed-hit check, genuine 2-side Z[i] NFS unmodified Cauchy-Binet Gram rank & virtual-log recovery, live BSGS Stage-2 Montgomery ECM verification, miniature E2E DLP recovery, sensitivity, and 4-pillar ablation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "maxLength": 11,
+            "enum": [
+              "default",
+              "algebra",
+              "sieve",
+              "lll",
+              "la",
+              "descent",
+              "mini_dlp",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "part"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "part": "default"
+        }
+      ]
+    }
+  ]
+}
