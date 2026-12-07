@@ -1,0 +1,81 @@
+==============================================================================
+BN254 GT DLP -- STNFS cost model (candidate: crypto-relic)
+==============================================================================
+p  = 21888242871839275222246405745257275088696311157297823662689037894645226208583
+r  = 21888242871839275222246405745257275088548364400416034343698204186575808495617   (log2 r = 253.597)
+log2(p^12) = 3043.2
+C  = 20000 instructions per Yukon unit (borrowed BLS Fp12 norm)
+
+Derived BN254 arithmetic prices (instructions, bottom-up):
+  fp_add                     16
+  fp_mul                    240
+  fp2_mul                   800
+  fp6_mul                 5,280
+  fp12_mul               16,320
+  fp12_cyclo_sqr          7,497
+  gt_exp_254          3,976,878
+  g1_scalarmul_254    1,063,752
+
+Yield model:
+  B = 2^58.0;  mean norms 2^417 / 2^470
+  u_f = 7.190, u_g = 8.103;  rho(u_f) = 4.734e-07, rho(u_g) = 2.202e-08
+  calibration residual (Murphy alpha etc.) = 0.614
+  near-x correction per side = 0.955
+  yield per cell = 5.840e-15;  cells = 2^99.05
+
+Phase ledger (instructions):
+  log2 R =    64.71   preprocessing: pair verification + factor-base construction
+  log2 R =   103.17   relation collection: one-sided sieve + replay application
+  log2 R =    97.69   preprocessing: coset replay lists (built once)
+  log2 R =    92.74   cofactorisation / factoring of kept relations
+  log2 R =    63.41   filtering: purge, clique removal, Markowitz merge
+  log2 R =    86.69   Schirokauer maps (7 dense columns)
+  log2 R =    99.63   linear algebra: product-form block Wiedemann products
+  log2 R =    94.58   linear algebra: block Wiedemann generator (m=1024, n=40)
+  log2 R =    98.56   descent: two individual logarithms (target + generator)
+  log2 R =    90.79   canonical list of a (fundamental-domain representatives)
+  log2 R =    25.02   verification of the recovered logarithm + output
+  ------------------------------------------------------------
+  CORE total instructions = 2^103.37
+  preprocessing (once)    = 2^97.69  (included in core total, stated separately)
+  core W (Yukon units)    = 2^89.08
+  core log2(W)            = 89.08
+  core success probability p_core = 0.9985
+  core submitted value    = W * 2^-128 / p = 2^-38.91
+  max RSS (reported)      = 2^70.0 GB (storage bound < 2^100 bytes)
+
+Core p-tradeoff envelope (unchanged core analysis):
+  removable assurance fraction of W <= 0.0731 (0.110 bits at most); the core design point stays at p_core = 0.9985
+
+Step-0 run gate (the claimed procedure; judges' BLS analysis S.7):
+  gate acceptance q       = 0.502754 (= claimed p / p_core = 0.502 / 0.9985)
+  gate cost (charged)     = 4096 instructions, once per procedure execution
+  attempts                = 1 gated run; failure probability = 0.4980 (gate abort 0.4972 at gate cost only, plus core failure modes at q x their probabilities)
+  expected instructions   = q * R_core + C_gate = 2^102.38
+  expected preprocessing  = 2^96.70 instructions (expected contribution; standalone preprocessing cost stated above, incurred only on gate pass)
+  CLAIMED log2(W)         = 88.09  (saving 0.992 bits vs the ungated core)
+  CLAIMED p               = 0.5020  (floor: 0.5)
+  CLAIMED submitted value = W * 2^-128 / p = 2^-38.91
+
+Pairing inversion (conversion inside the gated procedure):
+  conversion work = 31,063,752 instructions (1553.2 units, spent on gate pass)
+  log2(W_inversion) = 88.09;  p = 0.5020;  submitted value = 2^-38.91
+
+{
+  "track_gt_dlp": {
+    "log2_W": 88.09,
+    "log2_expected_instructions": 102.38,
+    "log2_core_instructions": 103.37,
+    "gate_acceptance_q": 0.502754,
+    "p": 0.502,
+    "p_core": 0.9985,
+    "submitted_value_log2": -38.91,
+    "max_rss_gb_log2": 70.0
+  },
+  "track_pairing_inversion": {
+    "log2_W": 88.09,
+    "p": 0.502,
+    "submitted_value_log2": -38.91,
+    "max_rss_gb_log2": 70.0
+  }
+}
