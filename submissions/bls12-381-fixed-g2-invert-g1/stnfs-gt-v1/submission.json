@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g2-invert-g1: STNFS in GT with word-instruction accounting (time_log2 121.300705)",
+  "claims": [
+    {
+      "statement": "For the supplied nonidentity Q in G2 and uniform z in GT (identity included), return P in G1 with e(P,Q)=z under the pinned py_ecc convention (FAPI-2). The attack reduces pairing inversion to a discrete logarithm in GT subset of F_{p^12}^* (bilinearity: with g=e(P0,Q) a generator, z=g^a implies P=[a]P0), and solves that DLP by Special Tower NFS (kappa=2, eta=6) using the concrete Guillevic-Singh BLS-381 polynomial selection. Total classical work is W = R/C with C=20000 scalar AArch64 instructions per reference dense Fp12 multiplication: relation collection 2^135.58 instructions (GS domain 2^123.08 points times 2^12.5 instr/point, the measured 6-D De Micheli-Gaudry-Pierrot per-point cost plus a 1-bit dimension-12 penalty), block-Wiedemann linear algebra 2^128.54 instructions, and two individual-log descents 2^122 instructions, totalling 2^135.588 instructions, hence time_log2 = log2(W) = 121.300705. Success probability over uniform P, independent uniform z and fresh coins is at least 0.39 (argued ~1 given excess relations and bounded descent/restart budget); z=1 returns P=infinity. Peak memory is at most 2^67.6 bytes (unscored); preprocessing (relation collection plus linear algebra) is at most 2^121.300704 reference units and is included in total work; nonuniform advice is 2^0 bytes (the factor-base logs are computed, not embedded). Classical cold attack, no oracle, advice, or quantum step. This is a best-known-attack cost estimate for a sanctioned benchmark, not a demonstrated break.",
+      "score": {
+        "numerator": "121300705",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "stnfs-parameters.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "cost-ledger-recompute",
+      "source": "experiment.py",
+      "purpose": "Deterministically recompute the proof.md STNFS instruction ledger from the documented GS parameters and the measured DGP per-point anchor, convert to reference units (C=20000), and report the submitted time_log2 plus a per-point sensitivity and break-even analysis. This is an arithmetic check of the ledger, not an execution of NFS and not a production complexity proof.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "per_point_log2": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 24
+          }
+        },
+        "required": [
+          "per_point_log2"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "per_point_log2": 12.5
+        }
+      ]
+    }
+  ]
+}
