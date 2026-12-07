@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: affine batched negation-class adding walk",
+  "claims": [
+    {
+      "statement": "For a uniform scalar x in [0,r) and the fixed SEC 2 P-256 generator P, input Q=[x]P (including the identity case x=0), the bounded parallel adding walk on negation classes specified in proof.md recovers x with probability at least 0.63 under the disclosed random-mapping and instruction-pricing heuristics, which exceeds the required 0.39. The total classical computation in target-group-operation equivalents is at most 128665393/1000000 = 128.665393 in log2, using the protected normalization C=1000 scalar AArch64 instruction equivalents; actual P-256 arithmetic is charged through an explicit instruction ledger and is not treated as one reference operation. Peak memory is at most 2^107 bytes, preprocessing is at most 1876380614656 instructions (included in total work), and nonuniform advice is 0 bytes. All trials, failures, randomness, sorting/lookup, transfers, verification, output and restarts are charged. This is a conditional analytic upper bound under exploratory acceptance, not a proof, qualification, executed production attack, novelty claim or security estimate.",
+      "score": {
+        "numerator": "128665393",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "ledger.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-negclass-walk",
+      "source": "experiment.py",
+      "purpose": "Exercise the class walk, deterministic adder table, distinguished-point collision and scalar-recovery identity on small cyclic groups. This validates only the toy mechanism; it does not establish the production cost bound, the random-mapping heuristic or P-256 security.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 2000
+          }
+        },
+        "required": ["order"],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {"order": 997}
+      ]
+    }
+  ]
+}
