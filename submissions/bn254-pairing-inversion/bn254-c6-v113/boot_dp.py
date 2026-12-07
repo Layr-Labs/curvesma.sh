@@ -1,0 +1,424 @@
+j=min
+AB=b'\x00\x00'
+d='seed0'
+c='s16'
+b='little'
+a='boot_s16.b85'
+A0=bytearray
+U='n'
+V=False
+n=set
+X=dict
+N=zip
+T=enumerate
+H='rec'
+O=None
+L=int
+K=list
+I=abs
+G=.0
+F=1.
+E=max
+D=round
+C=len
+B=sum
+A=range
+import base64 as e,json,lzma,math as J,random
+from math import log2
+from pathlib import Path
+import model_bn254_v6 as M,descent_bn254_v6 as DESC
+f=20261123
+W=[[1,0,1,-1,-3,-3],[0,1,-1,0,-1,-1],[0,0,-1,1,1,3],[0,0,-1,-1,0,2],[0,0,1,0,1,-1],[0,0,0,1,1,2]]
+P=[[0x13482b02e61085c8075c496b702953db8adb7d3406418007134e068338224da0,0x6f4f657a5d7d146a56a61a06011ee7443242e98d5dbde5a98c00952f77534c8,0x1a5a1b16367b977b2b01214f4018db8cedf9ebbf96c0bf4830bce5241e9af460,0x1f404dd1e5b65a1532934f7fcb09469589466a249aad1e9fc1e272dc09a5120e,0x2ef6ac4e331c03e9864bc9e7cebc0f061761dfef57875e074a8ad1c7ff506ac5,0x10ffb558754f7da7cd6107c7883f9ecf13ced8c611ff6d6e69d96d2ce4f8cd59],[0xa197ee65f48459da3dfdc12fae53f5965880ad4087e407ce118bac14f75fe38,0x16efb7210e98f80f88c5eae967b5491aa15931bbfee9e7cd8c6c03a57b51d218,0xb7ce411b9d0f2a9a9e636a7afe08d25625e807cc6de2ef147e9d1c8b0db2139,0x10761b9d6a5cfadd2f4e6f1db3afcaab25e9b2f5376ef8a44c81afd86b773bfe,0x17eb64652a8b4fd40a590d99908f4bcc97d050c934b447a1c9ce90f3730d46a0,0x18368a88b76285239e2274abe3f65a8410557f8de9928d5e846d1703c377fc69]]
+R={}
+def ctx(u=O,full=V):
+	C=full;u=M.U_BN254 if u is O else u
+	if u in R and not C:return R[u]
+	A=36*u**4+36*u**3+24*u**2+6*u+1;E=36*u**4+36*u**3+18*u**2+6*u+1;B,H=M._pmul_h,M._pinv_h;U=M.W_COEFFS;J=H([-((u+1)*C+(2 if B==0 else 0))%A for(B,C)in T(U)],A)
+	def F(x,y):return[(B+C)%A for(B,C)in N(B(x[0],y[0],A),B(B(x[1],y[1],A),J,A))],[(B+C)%A for(B,C)in N(B(x[0],y[1],A),B(x[1],y[0],A))]
+	def V(x):C=H([(B-C)%A for(B,C)in N(B(x[0],x[0],A),B(B(x[1],x[1],A),J,A))],A);return B(x[0],C,A),B([-B%A for B in x[1]],C,A)
+	def G(x,e):
+		A=[1,0,0,0,0,0],[0]*6
+		for B in bin(e)[2:]:
+			A=F(A,A)
+			if B=='1':A=F(A,x)
+		return A
+	L=[1,0,0,0,0,0],[0]*6;W=lambda:G(F(([3,1,0,0,0,0],[A-1,A-2,0,0,0,0]),V(([3,1,0,0,0,0],[1,2,0,0,0,0]))),(A**6+1)//E);D=(K(P[0]),K(P[1]))if u==M.U_BN254 and not C else W();assert D!=L and G(D,E)==L
+	if C and u==M.U_BN254:assert D==(K(P[0]),K(P[1]))
+	Y=M.build_exact_int_geom(M.load_data()['t4_geom'])[0];from fractions import Fraction as Z;Q=Z(0xa8ccdee3ccdbd36d*I(u),M.U_BN254);S=X(u=u,p=A,r=E,pw=G,gg=D,G6=Y,i3=pow(3,-1,A),ref=6*log2(A)+6*log2(I(u)),wa=Q.numerator,wb=Q.denominator)
+	if not C:R[u]=S
+	return S
+def k(c,j):return lattice_e(c,random.Random(f+j).randrange(1,c['r']))
+def lattice_e(c,e):
+	C=c['p'];G,K=M._pmul_h,M._pinv_h;L=M.ZK_NUM;H=c['pw'](c['gg'],e);I=G(H[1],K(H[0],C),C);E=[[C if A==6+B else 0 for A in A(12)]for B in A(6)]
+	for J in A(6):
+		N=G(I,[A*c['i3']%C for A in L[J]],C);D=[1 if A==J else 0 for A in A(6)]
+		for O in A(6):F=B(W[O][A]*N[A]for A in A(6))%C;D.append(F-C if F>C//2 else F)
+		E.append(D)
+	DESC.bareiss_lll_12d(E,c['G6'],c['wa'],c['wb'],V,11,40,(9,10))
+	for D in E:assert M._pmul_h(I,Y(D[:6],C,c['i3']),C)==Y(D[6:],C,c['i3'])
+	return E
+def Y(v,p,i3=O):i3=pow(3,-1,p)if i3 is O else i3;return[B(v[A]*M.ZK_NUM[A][C]for A in A(6))*i3%p for C in A(6)]
+def cands(B):return[B[A]for A in A(12)]+[[A+E*B for(A,B)in N(B[C],B[D])]for C in A(12)for D in A(C+1,12)for E in(1,-1)]
+def ng(c,v):D,J,C=M.ZK_NUM,M.W_COEFFS,M._mh_int;E=[B(v[A]*D[A][C]for A in A(6))for C in A(6)];F=[B(v[6+A]*D[A][C]for A in A(6))for C in A(6)];G=C(E,E);K=C(J,G);L=C(F,F);H=I(M._norm_Kh_exact([(c['u']+1)*K[A]+2*G[A]+L[A]for A in A(6)]));assert H%9**6==0;return H//9**6
+Q=[O]
+def s16(N):
+	if Q[0]is O:
+		B=K(M._primes_upto(1<<16))
+		while C(B)>1:B=[B[A]*B[A+1]if A+1<C(B)else B[A]for A in A(0,C(B),2)]
+		Q[0]=B[0]
+	E=N;D=J.gcd(Q[0],E);F=1
+	while D>1:
+		while E%D==0:E//=D;F*=D
+		D=J.gcd(D,E)
+	return log2(F)
+C_LLL_EB=1370000000
+C_LLL_CAP=C_LLL_EB
+C_LLL_WC=40000000000
+K_TRY_CAP=1
+def dv_wc(u,d):
+	if d==2 and u<=3:return 48
+	if d==1 and u<=2:return 20
+	q=E(1,u-d+1);return j(12*u*d,q*(16*d+56))if d>=2 else 19*q+8*u+68
+def bareiss_lll_12d_counted(B_,G6,sn,sd):
+	K_=[1]+[0]*12;R_=[[0]*12 for _ in A(12)];AG=[[J.sumprod(b_,a_[:6])for b_ in G6]for a_ in B_];AH=[[J.sumprod(b_,a_[6:])for b_ in G6]for a_ in B_];gs=288000;bl=lambda z:E(1,(I(z).bit_length()+63)//64)
+	for d_ in A(12):
+		AI,AJ,Ur=AG[d_],AH[d_],R_[d_]
+		for v in A(d_+1):
+			q,w=B_[v],R_[v];r_=J.sumprod(AI,q[:6])*sn+J.sumprod(AJ,q[6:])*sd
+			for a_ in A(v):nm=K_[a_+1]*r_-Ur[a_]*w[a_];dl=bl(K_[a_]);gs+=12*dl*dl+dv_wc(bl(nm),dl);r_=nm//K_[a_]
+			if v<d_:Ur[v]=r_
+			else:K_[d_+1]=r_
+	d12=bl(K_[12]);ir=E(gs,6188*d12*d12)
+	for(s0,s1)in((11,40),(9,10)):
+		a_=1
+		while a_<12:
+			ir+=20;Fr=R_[a_];Mr=B_[a_]
+			for d_ in A(a_-1,-1,-1):
+				Nv=Fr[d_]
+				if not Nv:continue
+				Lv=K_[d_+1];dl=bl(Lv);nb=I(Nv).bit_length();lb=Lv.bit_length();ir+=9 if dl==1 and nb<=127 else 12 if dl<=2 and nb<=191 else 8*dl+28
+				if Nv>0:
+					if(Nv<<1)>Lv:P_=((Nv<<1)+Lv)//(Lv<<1)
+					else:continue
+				elif(-Nv<<1)>Lv:P_=-(((-Nv<<1)+Lv)//(Lv<<1))
+				else:continue
+				ul=E(1,(nb+64)//64);d2=E(1,(lb+64)//64);pb=I(P_).bit_length();pl=E(1,(pb+63)//64);er=B_[d_];i_=R_[d_];bb=E(I(x_)for x_ in er).bit_length();b1=E(1,(bb+63)//64);vc=86 if pb<=127 and bb<=127 else 60*pl*b1+240;lc=0
+				for v in A(d_):vl=bl(i_[v]);lc+=j(5*pl*vl+12,34 if pl<=2 and vl<=4 else 67 if pl<=2 and vl<=8 else 999999)
+				lc+=j(5*pl*dl+12,34 if pl<=2 and dl<=4 else 67 if pl<=2 and dl<=8 else 999999);ir+=dv_wc(ul,d2)+vc+lc
+				if P_==1:
+					Mr[:]=K(map(L.__sub__,Mr,er))
+					if d_:Fr[:d_]=K(map(L.__sub__,Fr[:d_],i_[:d_]))
+				elif P_==-1:
+					Mr[:]=K(map(L.__add__,Mr,er))
+					if d_:Fr[:d_]=K(map(L.__add__,Fr[:d_],i_[:d_]))
+				else:
+					Mr[:]=[Mr[t_]-P_*er[t_]for t_ in A(12)]
+					if d_:Fr[:d_]=[Fr[t_]-P_*i_[t_]for t_ in A(d_)]
+				Fr[d_]=Nv-P_*Lv
+			X_,f_,g_,b_=K_[a_],K_[a_-1],K_[a_+1],Fr[a_-1];xb,fb,gb,bb=X_.bit_length(),f_.bit_length(),g_.bit_length(),I(b_).bit_length();hx,hf,hg,hb=bl(X_),bl(f_),bl(g_),bl(b_);ir+=850 if E(hx,hf,hg,hb)<=8 else 15*hx*hx+5*(hf*hg+hb*hb)+20*(hx+hf+hg+hb)+40
+			if s1*(f_*g_+b_*b_)<s0*X_*X_:
+				B_[a_-1],B_[a_]=Mr,B_[a_-1];jr=R_[a_-1]
+				if a_>1:jr[:a_-1],Fr[:a_-1]=Fr[:a_-1],jr[:a_-1]
+				ab=E(fb,xb,gb)
+				for d_ in A(a_+1,12):
+					Ur=R_[d_];lv,mv=Ur[a_-1],Ur[a_];an=lv*b_+mv*f_;ao=lv*g_-mv*b_;lb,mb=I(lv).bit_length(),I(mv).bit_length();hl,hm=bl(lv),bl(mv);ub=E(lb,mb);ir+=80 if ab<=64 and ub<=127 else 116 if ab<=64 and ub<=191 else 126 if E(fb,xb)<=64 and gb<=128 and ub<=191 else 154 if fb<=64 and E(xb,gb)<=128 and ub<=191 and ub+E(xb,gb)<=254 else 177 if ab<=128 and ub<=191 else 228 if ab<=128 and ub<=255 else j(44*E(hl,hm)*hx,5*(hl*hb+hm*hf+hl*hg+hm*hb)+dv_wc(bl(an),hx)+dv_wc(bl(ao),hx)+40);Ur[a_-1]=an//X_;Ur[a_]=ao//X_
+				s_=f_*g_+b_*b_;ir+=dv_wc(bl(s_),hx)+22*hx+35;K_[a_]=s_//X_;a_=a_-1 if a_>1 else 1
+			else:a_+=1
+	return B_,ir
+bareiss_lll_12d_capped=bareiss_lll_12d_counted
+def lattice_e_counted(c,e):
+	C_=c['p'];G_,K_=M._pmul_h,M._pinv_h;L_=M.ZK_NUM;H_=c['pw'](c['gg'],e);I_=G_(H_[1],K_(H_[0],C_),C_);E_=[[C_ if a_==6+b_ else 0 for a_ in A(12)]for b_ in A(6)]
+	for J_ in A(6):
+		N_=G_(I_,[a_*c['i3']%C_ for a_ in L_[J_]],C_);D_=[1 if a_==J_ else 0 for a_ in A(6)]
+		for O_ in A(6):F_=B(W[O_][a_]*N_[a_]for a_ in A(6))%C_;D_.append(F_-C_ if F_>C_//2 else F_)
+		E_.append(D_)
+	Br,ir=bareiss_lll_12d_counted(E_,c['G6'],c['wa'],c['wb'])
+	for D_ in Br:assert M._pmul_h(I_,Y(D_[:6],C_),C_)==Y(D_[6:],C_)
+	return Br,ir
+lattice_e_capped=lattice_e_counted
+_LIVE_B0={}
+def sample_with_ir(j,u=O):
+	K_=ctx(u);e_=random.Random(f+j).randrange(1,K_['r']);Br,ir=lattice_e_counted(K_,e_);G_=Br[0]
+	if u is O:_LIVE_B0[j]=G_
+	if E(I(a_)for a_ in G_[:6]).bit_length()<128 and E(I(a_)for a_ in G_[6:]).bit_length()<160:
+		F_=ng(K_,G_)
+		if F_ and M.is_ideal_primitive_oh(G_[:6],G_[6:]):return[1,1,[0],[D(100*(log2(F_)-K_['ref']))],[0,0],[D(100*s16(F_))]],ir
+	return[0,0,[],[],[0,0],[]],ir
+def sample(j,u=O):return sample_with_ir(j,u)[0]
+def lll_eb_replay_audit(js):
+	S_=load();ia=S_['lll_ir'];N_=C(ia);mu=B(ia)/N_;vr=B((x_-mu)**2 for x_ in ia)/(N_-1);sd=J.sqrt(vr);dl=1e-9;ln=J.log(2./dl);eu=mu+J.sqrt(2.*vr*ln/N_)+7.*C_LLL_WC*ln/(3.*(N_-1));mi=[];im=[]
+	for j_ in js:
+		rc,ir=sample_with_ir(j_)
+		if rc!=S_[H][j_]:mi.append(j_)
+		if ir!=ia[j_]:im.append(j_)
+	return X(mode='zero_abort_uncapped_bareiss_B0_only',sampling='deterministic_MT19937_seeded_empirical_surrogate_under_H_EB3',abort_prob=.0,replayed=K(js),rec_mismatches=mi,ir_mismatches=im,n_iid=N_,wc_bound=C_LLL_WC,univ_wc_ir=39973153212,mean_ir=D(mu,1),std_ir=D(sd,1),max_ir=E(ia),min_ir=j(ia),delta=dl,iid_surrogate_eb_envelope_1e9=D(eu,1),c_lll_eb_charged=C_LLL_EB,eb_scope='exploratory_iid_surrogate_diagnostic_envelope_under_H_EB3_not_unconditional_PRNG_certificate',all_below_wc=all(x_<=C_LLL_WC for x_ in ia),ok=not mi and not im and C_LLL_WC>=39973153212 and eu<=C_LLL_EB and all(x_<=C_LLL_WC for x_ in ia))
+lll_cap_replay_audit=lll_eb_replay_audit
+_P20=[O]
+def _p20_sb(v,cs):
+	E_=v;F_=1
+	for P_ in cs:
+		D_=J.gcd(P_,E_)
+		while D_>1:
+			while E_%D_==0:E_//=D_;F_*=D_
+			D_=J.gcd(D_,E_)
+	return log2(F_)
+def s20_split(N_):
+	if _P20[0]is O:
+		pr=K(M._primes_upto(1<<20))
+		def pt(ar):
+			z_=K(ar)
+			while C(z_)>1:z_=[z_[i_]*z_[i_+1]if i_+1<C(z_)else z_[i_]for i_ in A(0,C(z_),2)]
+			return z_[0]
+		_P20[0]=([pt(ar)for ar in([p_ for p_ in pr if p_<=(1<<16)],)],[pt(pr[i_:i_+16384])for i_ in A(6542,C(pr),16384)])
+	return _p20_sb(N_,_P20[0][0]),_p20_sb(N_,_P20[0][1])
+def prod_s20_audit(js):
+	S_=load();rw=S_['s20_rows'];K_=ctx();mi=[]
+	for j_ in js:
+		G_=_LIVE_B0.get(j_)or lattice_e(K_,random.Random(f+j_).randrange(1,K_['r']))[0]
+		gt=[1,ng(K_,G_).bit_length(),*(D(100*x)for x in s20_split(ng(K_,G_)))]if E(I(a_)for a_ in G_[:6]).bit_length()<128 and E(I(a_)for a_ in G_[6:]).bit_length()<160 and M.is_ideal_primitive_oh(G_[:6],G_[6:])else[0,0,0,0]
+		if gt!=rw[j_]:mi.append(j_)
+	rg=random.Random(20261206);p16=[];p20=[];Rs=[]
+	for pr_,bl_,b16_,b20_ in rw:
+		if pr_:p16.append(b16_/1e2);p20.append(b20_/1e2);Rs.append(rg.randrange(1<<(bl_-1),1<<bl_))
+	if _P20[0]is O:s20_split(1)
+	def bs(vs,cs):
+		o=[]
+		for i_ in A(0,C(vs),64):
+			ch=vs[i_:i_+64];pd=1
+			for v_ in ch:pd*=v_
+			gs=[g_ for P_ in cs for g_ in(J.gcd(P_,pd),)if g_>1]
+			o.extend(_p20_sb(v_,gs)for v_ in ch)
+		return o
+	r16,r20=bs(Rs,_P20[0][0]),bs(Rs,_P20[0][1]);st=lambda ar:(D(B(ar)/C(ar),4),D(J.sqrt(B((x_-B(ar)/C(ar))**2 for x_ in ar)/(C(ar)-1)/C(ar)),4));tp=[a_+b_ for a_,b_ in N(p16,p20)];tr=[a_+b_ for a_,b_ in N(r16,r20)];tl={str(t_):X(prod=B(1 for x_ in tp if x_>=t_),rand=B(1 for x_ in tr if x_>=t_),ratio=D(B(1 for x_ in tp if x_>=t_)/E(1,B(1 for x_ in tr if x_>=t_)),3))for t_ in(15,25,35,45,55)};mp2,sp2=st(p20);mr2,sr2=st(r20);mp1,sp1=st(p16);mr1,sr1=st(r16);return X(replayed=K(js),mismatches=mi,n_lattices=C(rw),n_primitive_B0=C(p16),s16_prod=[mp1,sp1],s16_rand=[mr1,sr1],s16_20_prod=[mp2,sp2],s16_20_rand=[mr2,sr2],s16_20_ratio=D(mp2/E(1e-9,mr2),4),tail_s20_survival=tl,ok=not mi and mp2>=.75*mr2 and all(v_['ratio']>=.95 for v_ in tl.values()))
+def g(g):
+	s16(1);A=J.gcd(Q[0],g)
+	while A>1:
+		while g%A==0:g//=A
+		A=J.gcd(A,g)
+	return g
+def gate_norm_bits():
+	from fractions import Fraction as D;F=[[D(A,3)for A in A]for A in M.ZK_NUM]
+	def H(a,b):
+		B=[D(0)]*11
+		for F in A(6):
+			for C in A(6):B[F+C]+=a[F]*b[C]
+		for E in A(10,5,-1):
+			G=B[E]
+			if G:
+				for C in A(6):B[E-6+C]-=G*M.H_COEFFS[C]
+				B[E]=D(0)
+		return B[:6]
+	G=lambda q:[L(B(W[C][A]*(3*q[A])for A in A(6)))//3 for C in A(6)];C=[[G(H(F[B],F[A]))for A in A(6)]for B in A(6)];K=E(B(I(C[B][E][D])for B in A(6)for E in A(6))for D in A(6));N=J.sqrt(E(B(B(I(C[A][D][E])for A in A(6))**2 for E in A(6))for D in A(6)));O=G([D(A)for A in M.W_COEFFS]);P=E(B(I(B(O[A]*C[A][E][D]for A in A(6)))for E in A(6))for D in A(6));return 6.*(log2(N)+log2(((M.U_BN254+1)*P+2.)*2.**256+2.**320)+log2(K))
+def h(name,raw):
+	R,X,F=lzma.decompress(__import__('model_bn254_v6').b94d(raw)).partition(b'\n');E=json.loads(R);C=E[U];K=F[:C];I=B(K)
+	if name==a:
+		M=F[C:C+2*I];D=0;N=[]
+		for G in K:N.append([L.from_bytes(M[2*(D+A):2*(D+A)+2],b)+E['v0']for A in A(G)]);D+=G
+		o={c:N};off=C+2*I
+		if'ir0'in E:
+			ir=F[off:off+4*C];off+=4*C
+			o['lll_ir']=[E['ir0']+ir[A_]+(ir[C+A_]<<8)+(ir[2*C+A_]<<16)+(ir[3*C+A_]<<24)for A_ in A(C)]if E.get('irp')else[L.from_bytes(ir[4*A_:4*A_+4],b)+E['ir0']for A_ in A(C)]
+		if's20n'in E:
+			n2=E['s20n'];bs_=F[off:off+n2];b1_=F[off+n2:off+3*n2];b2_=F[off+3*n2:off+5*n2];off+=5*n2
+			o['s20_rows']=[[1 if bs_[A_]else 0,bs_[A_]+1650 if bs_[A_]else 0,L.from_bytes(b1_[2*A_:2*A_+2],b),L.from_bytes(b2_[2*A_:2*A_+2],b)]for A_ in A(n2)]
+		elif's20_rows'in E:o['s20_rows']=E['s20_rows']
+		if's59pn'in E:
+			sp={};sr=[]
+			for _ in A(E['s59pn']):
+				j_=L.from_bytes(F[off:off+2],b);bl_=F[off+2]+1650;np_=F[off+3];off+=4;ps_=[]
+				for _ in A(np_):nb=F[off];off+=1;ps_.append(L.from_bytes(F[off:off+nb],b));off+=nb
+				sp[j_]=(bl_,ps_)
+			for _ in A(E['s59rn']):
+				np_=F[off];off+=1;sr.append([L.from_bytes(F[off+2*A_:off+2*A_+2],b)/1e2 for A_ in A(np_)]);off+=2*np_
+			o['s59p']=sp;o['s59r']=sr
+		if'mcp'in E:
+			mc_=[];pv_=0
+			for _ in A(E['mcp']):nb=F[off];off+=1;pv_+=L.from_bytes(F[off:off+nb],b);off+=nb;mc_.append(pv_)
+			o['mcp']=mc_
+		return o
+	S=F[C:2*C];T=F[2*C:3*C];V=F[3*C:3*C+I];M=F[3*C+I:3*C+3*I];D=0;O=[]
+	for J in A(C):
+		G=K[J];P=0;Q=[]
+		for W in V[D:D+G]:P+=W;Q.append(P)
+		O.append([S[J]+E['a0'],T[J]+E['a1'],Q,[L.from_bytes(M[2*(D+A):2*(D+A)+2],b)+E['v0']for A in A(G)],E['xy'][J]]);D+=G
+	return{d:E[d],U:C,H:O}
+def Z(name):return h(name,(Path(__file__).resolve().parent/name).read_bytes())
+S=[O]
+def load():
+	if S[0]is O:
+		A=Z('boot_dp.b85');D_=Z(a);D=D_[c];assert C(D)==C(A[H])==A[U]
+		for(B,E)in N(A[H],D):assert C(E)==C(B[2])==C(B[3]);B.append(E)
+		if'lll_ir'in D_:A['lll_ir']=D_['lll_ir']
+		if's20_rows'in D_:A['s20_rows']=D_['s20_rows']
+		if's59p'in D_:A['s59p']=D_['s59p'];A['s59r']=D_['s59r']
+		if'mcp'in D_:A['mcp']=D_['mcp']
+		S[0]=A
+	return S[0]
+def replay(js,full=V):
+	if full:ctx(full=True)
+	B=load();A=[A for A in js if sample(A)!=B[H][A]];return X(replayed=K(js),mismatches=A,generator_recomputed=full,ok=not A)
+def alpha16(S=O):
+	S=S or load();L_=[B(a_[5])/1e2 for a_ in S[H]];F_=[C(a_[5])for a_ in S[H]];A_=C(L_);I_=B(L_)/B(F_);R_=B(F_)/A_;T_=J.sqrt(B((a_-I_*b_)**2 for(a_,b_)in N(L_,F_))/(A_-1)/A_)/R_;O_=B(log2(a_)/(a_-1)for a_ in M._primes_upto(1<<16));W_=.08;G_=[[2.**(W_*a_/1e2)for a_ in a_[5]]for a_ in S[H]];K_=B(F_);P_=B(map(B,G_))/K_;U_=[(B(a_)**2-B(x_*x_ for x_ in a_))/P_**2 for a_ in G_];Q_=[C(a_)*(C(a_)-1)for a_ in G_];sq=B(Q_);V_=B(U_)/sq if sq else G;Y_=J.sqrt(B((a_-V_*b_)**2 for(a_,b_)in N(U_,Q_))/(A_-1)/A_)/(sq/A_)if sq else G;Z_=((K_*P_)**2-B(B(a_)**2 for a_ in G_))/P_**2/(K_*K_-B(C(a_)**2 for a_ in G_));a_=B(x_[4][0]for x_ in S[H]);b_=B(C(x_[5])*(C(x_[5])-1)//2 for x_ in S[H]);return X(kept_pairs=b_,kept_pairs_sharing_a_prime_above_2_16=a_,max_shared_rough_bits=E(x_[4][1]for x_ in S[H]),kept=B(F_),lattices=A_,mean_kept=D(R_,3),mean_s16=D(I_,4),se_lattice=D(T_,4),e_uniform=D(O_,4),alpha_emp=D(O_-I_,4),alpha_emp_plus_3se=D(O_-I_+3*T_,4),pair_moment_k008_within_lattice=D(V_,4),pair_moment_k008_within_se=D(Y_,4),pair_moment_k008_between_lattices=D(Z_,4))
+def _brent(n,lim=15000):
+	if n%2==0:return 2
+	for c_ in(1,3,5,7):
+		y=2;g=r=q=1;it=0
+		while g==1 and it<lim:
+			x=y
+			for _ in A(r):y=(y*y+c_)%n
+			k_=0
+			while k_<r and g==1 and it<lim:
+				ys=y;st=j(128,r-k_)
+				for _ in A(st):y=(y*y+c_)%n;q=q*I(x-y)%n
+				g=J.gcd(q,n);k_+=st;it+=st
+			r<<=1
+		if g==n:
+			while 1:
+				ys=(ys*ys+c_)%n;g=J.gcd(I(x-ys),n)
+				if g>1:break
+		if 1<g<n:return g
+	return 0
+def prod_s59_audit(js):
+	S=load();sp,sr,rw=S['s59p'],S['s59r'],S['s20_rows'];K_=ctx();dv=pr=0
+	for k in js:
+		if k not in sp:continue
+		g=_LIVE_B0.get(k)or lattice_e(K_,random.Random(f+k).randrange(1,K_['r']))[0];n_=ng(K_,g);bl,ps=sp[k];dv+=n_.bit_length()!=bl
+		for p in ps:dv+=p<=(1<<20)or not M._isp(p)or n_%p!=0
+	for _,ps in sp.values():
+		for p in ps:pr+=p<=(1<<20)or not M._isp(p)
+	ks=sorted(sp);pb=[[log2(p)for p in sp[k][1]]for k in ks];m=C(pb);ms=C(sr);bs=lambda a,lo,hi:[B(x for x in r if lo<x<=hi)for r in a];res={}
+	for lo,hi in((20,28),(28,36),(36,48),(48,59),(59,75)):pc=B(1 for r in pb for x in r if lo<x<=hi);rc=B(1 for r in sr for x in r if lo<x<=hi);res[f"{lo}_{hi}"]=X(prod_cnt=pc,rand_cnt=rc,cnt_ratio=D(pc/E(1,rc),3),prod_bits=D(B(bs(pb,lo,hi))/m,2),rand_bits=D(B(bs(sr,lo,hi))/ms,2))
+	pc59=B(1 for r in pb for x in r if 20<x<=59);rc59=B(1 for r in sr for x in r if 20<x<=59);p59=bs(pb,20,59);r59=bs(sr,20,59);tl={str(t):X(prod=B(x>=t for x in p59),rand=B(x>=t for x in r59),ratio=D(B(x>=t for x in p59)/E(1,B(x>=t for x in r59)),3))for t in(30,50,75)};mgf={}
+	for th in(.01,.02,.03):mp=B(J.exp(th*x)for x in p59)/m;mr=B(J.exp(th*x)for x in r59)/ms;mgf[str(th)]=X(prod=D(mp,4),rand=D(mr,4),ratio=D(mp/mr,4))
+	def cr(x,y):mx,my=B(x)/C(x),B(y)/C(y);vx=B((u-mx)**2 for u in x);vy=B((u-my)**2 for u in y);return D(B((u-mx)*(v-my)for u,v in N(x,y))/J.sqrt(vx*vy),4)if vx>0 and vy>0 else G
+	p20=[(rw[k][2]+rw[k][3])/1e2 for k in ks];bc=X(s1_20_vs_20_59_prod=cr(p20,p59),s20_40_vs_40_59_prod=cr(bs(pb,20,40),bs(pb,40,59)),s20_40_vs_40_59_rand=cr(bs(sr,20,40),bs(sr,40,59)),s20_59_vs_59_75_prod=cr(p59,bs(pb,59,75)),s20_59_vs_59_75_rand=cr(r59,bs(sr,59,75)));sp16=[r[5][0]/1e2 for r in S[H]if r[0]==1 and r[5]];rg=random.Random(20261207);s16(1);r16=[];nr=1000;rns=[rg.randrange(1<<1710,1<<1711)for _ in A(nr)]
+	for i in A(0,nr,64):
+		ch=rns[i:i+64];pd=1
+		for v in ch:pd*=v
+		g=J.gcd(Q[0],pd);r16.extend(_p20_sb(v,(g,))for v in ch)
+	sc=C(sp16)/nr;t16={str(t):X(prod=B(x>=t for x in sp16),rand_scaled=D(B(x>=t for x in r16)*sc,1),ratio=D(B(x>=t for x in sp16)/E(1.,B(x>=t for x in r16)*sc),3))for t in(30,40,60)};m16={str(th):D((B(J.exp(th*x)for x in sp16)/C(sp16))/(B(J.exp(th*x)for x in r16)/nr),4)for th in(.03,.05,.08)};return X(n_prod_1711b=m,n_rand_1711b=ms,replayed_js=K(js),div_errs=dv,primality_errs=pr,total_20_59_cnt=[pc59,rc59,D(pc59/E(1,rc59),4)],mean_s20_59_bits=[D(B(p59)/m,3),D(B(r59)/ms,3),D(B(p59)/E(1e-9,B(r59)),4)],bands=res,tail_s20_59=tl,saddle_mgf_s20_59=mgf,band_correlations=bc,prod_4028_s16_tail=t16,prod_4028_s16_mgf_ratio=m16,ok=dv==0 and pr==0 and pc59>=.85*rc59 and B(p59)>=.85*B(r59)and mgf['0.03']['ratio']>=.75 and m16['0.05']>=1.)
+_MC=[O]
+def _fac_exact(n):
+	if _MC[0]is O:
+		mc=load().get('mcp',[]);pr=1
+		for p_ in mc:assert M._isp(p_);pr*=p_
+		_MC[0]=(pr,mc)
+	pc,ml=_MC[0];orig=n;fs=[];un=0;g_=J.gcd(n,pc)
+	if g_>1:
+		for p_ in ml:
+			if g_%p_==0:
+				while n%p_==0:n//=p_;fs.append(p_)
+	st=[n]if n>1 else[]
+	while st:
+		v=st.pop()
+		if v<=1:continue
+		if M._isp(v):fs.append(v);continue
+		d_=_brent(v,5000)
+		if d_<=1 or d_==v:un+=1;fs.append(v);continue
+		st.append(d_);st.append(v//d_)
+	pd=1
+	for p_ in fs:pd*=p_
+	pe=B(1 for p_ in fs if not M._isp(p_))
+	return fs,un,L(pd!=orig),pe
+_SC={}
+def matched_3g_accept_audit(u_val=-3,n_lat=250,rare_only=V):
+	import functools as p,fd_bounds as FB;from math import floor as d,ceil
+	N,e,U=(13.,38.6,59.5)if u_val==-3 else(16.,47.5,80.)if u_val==5 else(17.5,51.9,118.)if u_val==-15 else(16.,47.5,134.)if u_val==-31 else(16.,47.5,185.)
+	r,V_,Z_,s=96,L(U//N),96,0;Q=(e-N)/Z_;gk=((DESC.BOOT_KM1,D(DESC.BOOT_TAU15/1320.*U,2)),(DESC.BOOT_KM,D(DESC.BOOT_TAU2/1320.*U,2)));gs=tuple((N+a*Q,b)for a,b in gk);W3,E3=FB.df_sg(N,e,r,V_,Z_,s,U,gk);W1,E1=FB.df_sg(N,e,r,V_,Z_,s,U,());ks=[0]+[a for a,_ in gk]+[96];ts=[U]+[b for _,b in gk];ju=[O]+[FB.joint_u2(N,Q,96,0,ks[ix],U,N,DESC._conv)for ix in A(1,3)]
+	@p.lru_cache(O)
+	def sv_raw(ix,m):
+		if ix==0:return j(F,DESC.BI(m,N,U,512))
+		return j(sv_raw(ix-1,m),B(b*DESC.BI(m-j(U,a),N,j(U-a,ts[ix]),512)for a,b in ju[ix]))
+	@p.lru_cache(O)
+	def Aa(m,fg=1):
+		W_,E_=(W3,E3)if fg else(W1,E1);t=G
+		for k,ar in W_.items():
+			for ix in A(E(0,j(C(ar)-1,d((m-k*E_-k*N)/E_))+1)):
+				v=ar[ix]
+				if v:rm=m-k*N-ix*E_+DESC.BOOT_ALPHA_G;t+=v*(M.rho(rm/N)if rm>0 else F)
+		return t
+	lim=L(2.**N)
+	if lim not in _SC:
+		sv=A0(b'\x01')*(lim+1);sv[:2]=AB
+		for S_ in A(2,L(lim**.5)+1):
+			if sv[S_]:sv[S_*S_::S_]=b'\x00'*((lim-S_*S_)//S_+1)
+		ps=[a for a in A(2,lim+1)if sv[a]];ch_=[]
+		for i in A(0,C(ps),512):
+			ch=ps[i:i+512];pr=1
+			for S_ in ch:pr*=S_
+			ch_.append((pr,ch))
+		pr_all=1
+		for pr,_ in ch_:pr_all*=pr
+		_SC[lim]=(pr_all,ch_)
+	PR_,SC_=_SC[lim];AN=ctx(u_val);Ag,Aj,Ak=2.**N,2.**e,2.**U;gb=[(2.**a,2.**b)for a,b in gs];rg=random.Random(20261206+u_val);o3=[];m3=[];o1=[];m1=[];c3=[];c1=[];kp=0;go=[0,0,0];goh=[0,0,0];gc=[0,0,0];gm=[G,G,G];ms=G;un_c=pd_e=pr_e=0
+	for _ in A(n_lat):
+		b_=lattice_e(AN,rg.randrange(1,AN['r']))[0];ns=[]
+		if E(I(a)for a in b_[:6]).bit_length()<128 and E(I(a)for a in b_[6:]).bit_length()<160:
+			o_=ng(AN,b_)
+			if o_ and M.is_ideal_primitive_oh(b_[:6],b_[6:]):ns.append(o_)
+		kp+=C(ns)
+		def ev(nm,ic=0):
+			nonlocal ms,un_c,pd_e,pr_e
+			k3=k1=0;s3=s1=G
+			for b_ in nm:
+				D_=log2(b_)
+				if not ic:
+					ms+=D_;s3+=Aa(ceil(D_),1);s1+=Aa(ceil(D_),0)
+					for ix in A(3):gm[ix]+=sv_raw(ix,d(D_))
+				P_=rm=b_;fs=[];g0=J.gcd(rm,PR_)
+				if g0>1:
+					for pr,ch in SC_:
+						g_=J.gcd(g0,pr)
+						if g_>1:
+							for a in ch:
+								if g_%a==0:
+									while rm%a==0:
+										rm//=a;fs.append(a)
+										if a<=Ag:P_//=a
+				if P_>Ak:continue
+				(gc if ic else go)[0]+=1
+				if not ic:goh[0]+=1
+				un_=0
+				if rm>1:
+					fb,un_,pe1,pe2=_fac_exact(rm);un_c+=un_;pd_e+=pe1;pr_e+=pe2;fs.extend(fb)
+				bg=[a for a in fs if a>Aj];qs=[b_]*C(gs)
+				for a in fs:
+					for ix in A(C(gs)):
+						if a<=gb[ix][0]:qs[ix]//=a
+				if not bg and un_==0:k1+=1
+				if qs[0]<=gb[0][1]:
+					(gc if ic else go)[1]+=1
+					if not ic:goh[1]+=1
+					if qs[1]<=gb[1][1]:
+						(gc if ic else go)[2]+=1
+						if not ic:goh[2]+=1
+						if not bg and un_==0:k3+=1
+					elif not ic and un_>0:goh[2]+=1
+				elif not ic and un_>0:goh[1]+=1;goh[2]+=1
+			return k3,s3,k1,s1
+		k3,s3,k1,s1=ev(ns,0);kc3,_,kc1,_=ev([rg.randrange(E(2,L(a*.99)),L(a*1.01)+2)for a in ns],1);o3.append(k3);m3.append(s3);o1.append(k1);m1.append(s1);c3.append(kc3);c1.append(kc1)
+	s3o,s3m,s1o,s1m,s3c,s1c=B(o3),B(m3),B(o1),B(m1),B(c3),B(c1);r3=s3o/E(1e-30,s3m)
+	if rare_only:lo=hi=loc=hic=G
+	else:br=random.Random(42);ixs=[[br.randrange(n_lat)for _ in A(n_lat)]for _ in A(500)];bt=sorted(B(o3[i]for i in s_)/E(1e-30,B(m3[i]for i in s_))for s_ in ixs);btc=sorted(B(o3[i]for i in s_)/E(1,B(c3[i]for i in s_))for s_ in ixs);lo,hi,loc,hic=bt[12],bt[487],btc[12],btc[487]
+	ib=F/DESC.BA;hr=[D(go[ix]/E(1e-30,gm[ix]),3)for ix in A(3)];ok_c=(un_c==0 and pd_e==0 and pr_e==0 and go==goh and E(hr)<=1.5 and E(hr)<DESC.D2);ok_e=True if rare_only else(s3o>=6 and r3>=ib and lo>=ib);return X(u=u_val,sampling='zero_abort_zero_count_cap_B0_only_iid_uniform_e',lattices=n_lat,kept=kp,m_avg=D(ms/E(1,kp),2),LB=N,L_top=e,t1=U,m_over_LB=D(ms/E(1,kp)/N,2),ratio_Ltop_LB=D(e/N,3),cap_A_taut=V_,n_gates=1+C(gs),unresolved_composites=un_c,cert_prod_errs=pd_e,cert_prime_errs=pr_e,use_3g_obs=s3o,use_3g_ctrl=s3c,use_3g_mod=D(s3m,2),use_3g_obs_vs_mod=D(r3,4),use_3g_obs_vs_ctrl=D(s3o/E(1,s3c),4),use_3g_paired_boot_ci95=[D(lo,4),D(hi,4)],use_3g_paired_ctrl_ci95=[D(loc,4),D(hic,4)],min_ratio_req=D(ib,4),h_eb0_gate_obs=go,h_eb0_gate_obs_hi=goh,h_eb0_gate_ctrl=gc,h_eb0_gate_psurv512_raw=[D(x,2)for x in gm],h_eb0_obs_over_psurv512=hr,h_eb0_D2_charged=DESC.D2,gate_surv_obs_vs_ctrl=[D(go[ix]/E(1,gc[ix]),3)for ix in A(3)],scope='exact_prime_certified_miniature_m_over_LB_and_H_EB0_scaling_corroboration_prod_transfer_via_H1_H_EB0_H_EB1',ok=bool(ok_c and ok_e))
+def prod_df_sg_bridge_audit(n_mc=4000):
+	import fd_bounds as FB;from math import floor as d,log,factorial,sqrt
+	b,n,kA,rm,t1=59.,175.,22,96,1320.;g3=((DESC.BOOT_KM1,DESC.BOOT_TAU15),(DESC.BOOT_KM,DESC.BOOT_TAU2));mr={}
+	for ms in(96,192):sc=ms//96;W_,E_=FB.df_sg(b,n,rm*sc,kA,ms,0,t1,tuple((k*sc,t)for k,t in g3));mr[ms]={m:B(v*(M.rho((m-k*b-ix*E_+DESC.BOOT_ALPHA_G)/b)if m-k*b-ix*E_+DESC.BOOT_ALPHA_G>0 else F)for k,ar in W_.items()for ix,v in T(ar[:E(0,j(C(ar)-1,d((m-k*E_-k*b)/E_))+1)])if v)for m in(1800,1850,1900)}
+	out=X(params=X(LB=b,L_top=n,cap_A_taut=kA,r_mid=rm,kx=0,tau1=t1,n_gates=3,boot_alpha_g=DESC.BOOT_ALPHA_G),df96_over_df192={str(m):D(mr[96][m]/mr[192][m],5)for m in(1800,1850,1900)});ok=all(mr[96][m]<mr[192][m]for m in(1800,1850,1900))
+	if n_mc>0:
+		Lm=log(n/b);gc=[(b+k*(n-b)/96.,t)for k,t in g3];wt=[Lm**k/factorial(k)for k in A(kA+1)];rn=n/b;rg=random.Random(20261206);s3={m:G for m in(1800,1850,1900)};sq={m:G for m in(1800,1850,1900)};s1={m:G for m in(1800,1850,1900)}
+		for _ in A(n_mc):
+			xs=[b*(rn**rg.random())for _ in A(kA)]
+			for K_ in A(kA+1):
+				sb=xs[:K_];sx=B(sb)
+				if sx>t1:continue
+				o3=all(B(x for x in sb if x>c_)<=t_ for c_,t_ in gc);wk=wt[K_]
+				for m in(1800,1850,1900):
+					r_=m-sx+DESC.BOOT_ALPHA_G;v=wk*(M.rho(r_/b)if r_>0 else F);s1[m]+=v
+					if o3:s3[m]+=v;sq[m]+=v*v
+		mc={}
+		for m in(1800,1850,1900):mu=s3[m]/n_mc;se=sqrt(E(G,sq[m]/n_mc-mu*mu)/n_mc);rt=mu/mr[96][m];mc[str(m)]=X(cont_over_df96=D(rt,3),se_rel=D(se/mu,4),cont_3g_over_1g=D(mu/(s1[m]/n_mc),4));ok&=rt>=1.6
+		out['cont_mc']=mc;out['n_mc']=n_mc
+	out['scope']='dp_numerical_quadrature_verification_only_not_production_transfer_proof';out['ok']=bool(ok);return out
