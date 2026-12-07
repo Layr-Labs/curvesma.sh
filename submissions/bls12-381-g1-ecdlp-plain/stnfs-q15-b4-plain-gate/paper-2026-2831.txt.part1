@@ -1,0 +1,694 @@
+This file is part 1 of 4 of the verbatim text of:
+  Gautam Botrel, "Twisted Towers: Fully Costed Special Tower NFS Attacks on
+  BLS12-381 and BN254", IACR Cryptology ePrint Archive, report 2026/2831,
+  major revision 2026-12-02, 47 pages. Licence: CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Reproduced here with
+  attribution as the public evidence for the complete-run ledger quoted in
+  proof.md and checked by audit.py. Extracted with pdftotext -layout.
+----------------------------------------------------------------------------
+
+      Twisted Towers: Fully Costed Special Tower NFS Attacks
+                     on BLS12-381 and BN254
+                                            Gautam Botrel
+                                       gautam.botrel@zclair.io
+
+                                            December 2026
+
+
+                                                Abstract
+           Standard security estimates for the pairing-friendly curves BLS12-381 (≈ 126 bits) and
+      Ethereum’s BN254 (≈ 100 bits) rely on abstract operation counts of the special tower number
+      field sieve (STNFS) in F∗p12 that omit remainder factoring, duplicate elimination, individual-
+      logarithm descent, and failure probabilities. We build complete end-to-end scalar 64-bit ARM
+      instruction ledgers (with no vector/NEON instructions) that bill every stage of the attack,
+      incorporate de Bruijn’s local smoothness density, and formally verify core algebraic, filtering,
+      and run-gating bounds in Lean 4.
+           Conditional on explicit number-theoretic, scaling, and architectural hypotheses (Ap-
+      pendix A), our complete-run expected cost is about 2120.4 scalar instructions for BLS12-381
+      and 295.4 scalar instructions for BN254—roughly 16.8 and 39.0 bits below generic Pollard’s
+      rho, and below 80 bits on BN254 under 0.39-threshold benchmark normalisation. Under
+      stricter communication or older scalar instruction-set baselines, these bounds sit 1.5–4.7 bits
+      higher.                                                                     √
+          The reductions combine higher-order special towers over Q(ζ15 ) and Q( −2), exact unit
+      fundamental domains, bivariate fast-transform cofactorisation, near-percolation filtering, and
+      single-try descent. We also audit 60,000 exact BN254 norm pairs, exposing a ≈ 4% scalar-α
+      smoothness overestimate left open for future work. Because no full-size run was executed,
+      filtering is extrapolated across 29–40 doublings, and uncharged aggregate RAM reaches
+      297.1 bytes on BN254 and < 2120 bytes on BLS12-381, neither curve faces a practical break
+      today; rather, their conservative security margins are tighter than commonly assumed.
+
+
+1     Introduction
+1.1   The question, in plain language
+Pairing-friendly elliptic curves such as BLS12-381 [10, 15] and Ethereum’s BN254 [9, 17] underpin
+modern digital signatures, verifiable computation, and zero-knowledge proof systems. Breaking
+them means solving the discrete logarithm problem: given a generator g and a target h = g x in a
+cryptographic group of prime order r, recover the secret integer x. Because a bilinear pairing maps
+curve points into the multiplicative group of a large finite field F∗p12 , attackers need not search
+the curve directly via generic collision algorithms (Pollard’s rho, costing ≈ 2137 instructions
+on BLS12-381 and ≈ 2134 on BN254); instead, they can apply factoring-style number-field
+algorithms—specifically the special tower number field sieve (STNFS)—inside F∗p12 .
+    For a decade, security assessments of BLS12-381 (“about 126 bits”) and BN254 (“about 100
+bits”) [6, 28, 45] have relied on back-of-the-envelope operation counts that omit major parts of a
+real attack: factoring candidate remainders, eliminating duplicate relations caused by algebraic
+units, computing the final individual logarithm, and accounting for failure probabilities. This
+paper asks two complementary questions:
+
+
+
+                                                     1
+
+Table 1: Headline complete-run expected costs on BLS12-381 and Ethereum’s BN254 in scalar 64-bit
+ARM instructions (and in 20,000-instruction units), rounded to one decimal. Exact upper bounds and
+stricter architecture/communication baselines appear in Section 8 and Appendices A and C.
+
+                                                       Est. complete-run log2 Aggregate       Opened
+Curve and algorithm                                    instr.           units log2 bytes      success
+BLS12-381: order-12 (4, 3) tower (this work)           120.4           106.1       < 120      ≥ 0.999
+ earlier bug-fixed accounting baseline [22]            130.1               –           –            –
+ generic: Pollard’s rho on G1 (negation + GLV)         137.2           122.9           –            –
+BN254: monic order-6 C6 tower (this work)               95.4            81.1      ≤ 97.1 ≥ 0.999998
+ zero-shared-memory two-sided reference                 97.0            82.7      ≤ 99.1 ≥ 0.999998
+ generic: Pollard’s rho in GT                          134.4           120.1           –          –
+
+
+      First, what general algebraic, geometric, and algorithmic methods minimise the
+      complete scalar machine-instruction cost of an STNFS attack on k = 12 pairing-
+      friendly curves—from public parameters to a verified secret exponent, with every phase
+      and failure event billed? Second, what formal bounds, empirical calibration gaps, and
+      physical memory constraints govern how much weight those estimates deserve?
+
+    To keep the results clear for both cryptographers and general computer-science readers,
+we separate three epistemic tiers throughout: (1) what is proved algebraically or formally
+(including standalone Lean 4.36 theorems with zero unproven lemmas and exact computer-
+algebra certificates), (2) what is measured at finite scale (duplicate censuses, filtering simulations
+up to 228 variables, exact-degree descent tests, and a 60,000-pair production-norm smoothness
+audit), and (3) what our full-size instruction model predicts conditional on explicit heuristic and
+architectural hypotheses (Table 11). In practical terms, even our lowest complete-run estimate
+(295.43 scalar instructions and 297.07 bytes of aggregate RAM on BN254; 2120.36 instructions and
+< 2120 bytes on BLS12-381) remains astronomically beyond current hardware; the gap between
+2100 and 295.4 matters for conservative cryptographic safety margins, not imminent breaks.
+
+1.2   Headline results
+Table 1 summarises our complete-run cost upper bounds alongside generic Pollard’s rho and prior
+abstract estimates. All ledgers count retired scalar 64-bit ARM integer instructions (with no
+vector/NEON or floating-point instructions), include de Bruijn’s local smoothness density ρdB ,
+and keep every processor node strictly below 264 bytes (16 EiB) of private RAM. Full per-stage
+ledgers appear in Section 8; stricter architecture and communication baselines (sitting 1.5–4.7 bits
+higher), benchmark normalisations (putting BN254 below 80 bits at the 0.39 success threshold),
+and matched-scale literature comparisons are collected in Appendix A.
+    Three methodological caveats govern Table 1:
+   1. Zero unverified surrogates. Every ledger comes from a self-contained, verified artifact with
+      explicit declarations; proxy estimates from detached toy models are excluded.
+   2. Uncharged aggregate storage. Our metric bills every scalar instruction, including inter-node
+      data transfers, but does not price aggregate RAM capacity (< 2120 bytes on BLS12-381;
+      ≤ 297.1 bytes on BN254) or memory latency (Section 9.3).
+   3. Scalar-α empirical calibration discrepancy. Section 9.2 reports an audit of 60,000 exact
+      integer BN254 norm pairs showing that scalar αf overstates small-prime-conditioned ρdB
+      yield by ≈ 4%, leaving an unresolved ≈ 2.6% empirical residual even against a deterministic
+      small-prime probability model. The BN254 ledgers in Table 1 retain the standard scalar-α
+      model without this haircut.
+
+
+                                                  2
+
+1.3   Novel contributions and attribution provenance
+Because these designs were refined inside an open benchmark [34] where participants publicly
+built on one another’s work, Table 2 separates classical foundations, CurveSmash community
+building blocks, and the original contributions of this paper.
+
+1.4   Related work
+Security estimates for pairing-friendly curves. Following tower and extended special
+tower NFS [8, 32, 33], concrete parameters were evaluated by Menezes, Sarkar, and Singh [40],
+Barbulescu and Duquesne [6], Guillevic and Singh [27, 28, 30], Aranha, Fotiadis, and Guillevic [3],
+and Zhu, Lv, and Liu [53]; the public simulator [29] underlies current standardisation drafts [45].
+Independently, Bezerra and El Housni [22] analysed early BLS12-381 instruction-ledger progress,
+separating accounting corrections to [28] from algorithmic gains while isolating three structural
+caveats: uncharged aggregate RAM, small-scale linear-algebra extrapolation, and worst-case
+descent tails. Appendix A.3 extends that matched-scale comparison through our consolidated
+designs, while Sections 6, 7, and 9 address each caveat directly.
+
+Automorphisms, sieving, linear algebra, and descent. NFS automorphisms via con-
+jugation were studied by Barbulescu et al. [7], fixed-subfield unit vanishing by Barbulescu [5],
+order-2 lattice enumeration by De Micheli, Gaudry, and Pierrot [23], CM base fields by Zhu and
+Liu [52], and non-special automorphisms up to order 12 by Al Aswad, Pierrot, and Thomé [2].
+One-sided sieving and batch smoothness follow Bouillaguet et al. [14] and Bernstein [12]; filtering
+builds on Markowitz [38], CADO-NFS [18, 48], and Boudot [13]; Block Wiedemann and shifted
+σ-basis extraction follow Coppersmith [20], Thomé [49], Beckermann–Labahn [11], and Hyun
+et al. [31]; SGE rank bounds build on Liu, Zhang, and Ren [37, Remark 3.4]; initial splitting
+follows Al Aswad–Pierrot [1]; and ECM parameterisations follow Lenstra [36], Montgomery [41],
+and Brent [16]. Direct pairing inversion [25] scales as p2 /2 ≈ 2506 on Ethereum’s BN254.
+
+1.5   Roadmap and notation
+Each technical section introduces the general principle, presents formal statements or pseudocode
+(Algorithms 1–4), and instantiates BLS12-381 and BN254. Section 2 provides a self-contained
+NFS primer and states our scalar instruction-counting convention; Sections 3–4 cover higher-
+order towers and exact fundamental domains; Sections 5–7 cover sieving, filtering/linear algebra
+(Theorem 12), and descent; Sections 8–9 give complete cost ledgers, empirical calibration, and
+limitations; and Appendices A–C collect the detailed instruction-set cost model (Theorem 14),
+literature-ruler reconciliation, kernel details, and public package identifiers.
+
+
+2     Background: the number field sieve in four ideas
+This section is a self-contained primer for readers outside cryptanalysis; readers familiar with
+tower NFS may proceed directly to Section 3.
+
+2.1   Why the target group matters
+A cryptographic pairing is a bilinear map e : G1 × G2 → GT satisfying e([a]P, [b]Q) = e(P, Q)ab ,
+where G1 and G2 are prime-order-r elliptic-curve subgroups and GT ⊂ F∗pk has embedding
+degree k = 12 for both BLS12-381 and BN254. Bilinearity transfers discrete logarithms from
+the curve into F∗p12 [39]: if P = [a]P0 , then e(P, Q) = e(P0 , Q)a . Security is therefore bounded
+by the weaker of generic curve attacks (Pollard’s rho [44], ≈ πr/4 ≈ 2127 curve steps for
+                                                                     p
+
+
+
+
+                                                3
+
+Table 2: Attribution and novelty provenance across all phases of our STNFS pipeline, distinguishing
+prior literature, open-benchmark community building blocks [34] (individual contributor handles credited
+in the Acknowledgements), and original contributions of this paper.
+
+Area          Prior literature      Open-benchmark           Original contributions of this work
+                                    community
+Towers (§3)   STNFS [28, 32], CM Independent BN              Order-12 (4, 3) Q(ζ15 ) CM-split tower + bounded
+              bases [52], Cm     sieved-side choice;         optimality scan (|D| ≤ 2.5 × 106 ); Lean 4
+              LA [2].            intermediate order-6        universal j = 0 Eisenstein identities; BN
+                                 BN refinements.             ramified-2/split-3 monic shift + 3 - D2
+                                                             obstruction; exact S3 o C2 Chebotarev density
+                                                             2131/34992.
+Domains       Unit ideals, Dirichlet 12D b-ellipsoid         109 -point [28] duplicate census (7× overcount);
+(§4)          unit lattice,          rescaling.              complex-place L1 → L3/4 shaping + convex
+              Neyman–Pearson                                 per-place 256-vertex covering bound; certified
+              lemma.                                         inflated-hexagon Voronoi FD (Thm. 9); closures
+                                                             of 16D coupled Voronoi, tested multi-shell
+                                                             refinements, Phase-1 special-q, and BN CRT
+                                                             walks.
+Sieving &     Batch smoothness       Atomic byte/halfword 2D bivariate 56-bit-limb three-prime NTT (9.94×
+NTT (§5)      trees [12],            adds; record-walk/NTT on split primes); BLS12 two-pass 64-column slabs
+              Fincke–Pohst, LLL. kernels;                    + 64-byte scalar transfer suites; BN254
+                                     outer-score-node Band 1 unconditional 64-bit Gram–Schmidt floor
+                                     & 64-shell batching.    (Thm. 11), Sturm-certified 2-stage LLL, Comba
+                                                             squaring, hybrid NTT, and explicit 2-sided
+                                                             message passing.
+Filtering &   Markowitz [38],        Product-form pivots,    Near-percolation zero-loss ladders (216 . . . 226
+LA (§6)       CADO-NFS [48],         lighter merges, wide    BLS12, 220 . . . 228 BN254 down to
+              partial                BW blocks,              exc = 0.283, W = 19) with explicit middle-prime
+              triangulation [13],    truncated-quotient      conservation; Lean 4.36 signed
+              BW [20],               χ-mul.                  block-triangular SGE rank theorem
+              PM-Basis [11, 49],                             (Thm. 12, generalising [37, Rem. 3.4]);
+              SGE rank [37].                                 multi-vector 64-byte SpMV; 1-pass shifted σ-basis
+                                                             selection.
+Descent &     Sublattice boot [1],   Expectation-metered     Counterexample to internal-retry PGFs + unified
+gating (§7,   Wald [51],             descent; 2-gate         pure k = 1 Boole–Wald descent (incl. zero-gap
+App. A)       ECM [16, 36, 41].      progressive boot ECM. [55, 59) bottom nodes & knapsack 2-gate DP);
+                                                             CRT-independent Random Brent–Suyama-12
+                                                             ECM; Lean 4.36 variance/MRL run-gate
+                                                             bounds (Thm. 14); standalone anisotropic
+                                                             cubic-tangent boot experiments.
+Calibration   de Bruijn [21],        Containerised audit     60,000-pair exact BN254 production-norm
+(§9)          Murphy α [43],         framework [34, 35].     smoothness audit exposing scalar-α root-desert
+              independent                                    bias + S0 = 216 PMF sensitivity analysis;
+              analysis [22].                                 matched-scale reconciliation with [22].
+
+
+
+
+                                                     4
+
+                             Table 3: Core notation used throughout the paper.
+
+Symbol                    Meaning
+p, r, u0 (or u)           field prime, subgroup prime order, curve family seed; ordr (p) = 12
+GT                        target subgroup of order r inside F∗p12
+H, OH , DH                base number field (Q(ζ15 ) deg 8 BLS12; CM-sextic deg 6 BN254), maximal order,
+                          discriminant
+f, g; Kf , Kg             tower polynomials in x over OH , and number fields Ks = H[x]/(s)
+(a, b); cell              candidate pair in OH  2
+                                                  (16 integers for BLS12, 12 integers for BN254)
+Nf , N g ; B f , B g      integer norms of a − bx; smoothness bounds; Dickman ratios us = log2 Ns / log2 Bs
+ρ, ρdB ; α                Dickman’s function, de Bruijn’s local density [21], Murphy’s α [43]
+τ, χ                      tower automorphism of order 12 (BLS12, Z[ζ12 ]) or 6 (BN254, Z[ω]); eigenvalue
+                          χ mod r
+U 0 , exc                 potential τ -orbit factor-base columns; collection target Rtgt = exc · U 0
+Nl , Nsw , homit          pre-Schirokauer core width (D = Nl + ssm ), evaluated rows, conserved dense
+                          columns
+(m, n)                    Block Wiedemann block dimensions
+Ir; unit (Cunit )         retired scalar AArch64 integer instruction; 1 unit = Cunit = 20,000 Ir = 214.287712
+                          Ir
+
+
+255-bit r) and sub-exponential index calculus in F∗p12 via the special tower number field sieve
+(STNFS) [8, 32, 33].
+
+2.2     Idea 1: logarithms of small primes first (index calculus)
+Work modulo p = 1019 with generator g = 2 and target 787. Using factor base {2, 3, 5, 7}:
+    1. Collect relations. Find powers factoring over the factor base:
+
+                       215 ≡ 160 = 25 · 5,     272 ≡ 686 = 2 · 73 ,      2183 ≡ 189 = 33 · 7,
+
+        giving linear equations modulo 1018 (with log 2 = 1): 15 = 5 + log 5, 72 = 1 + 3 log 7,
+        183 = 3 log 3 + log 7.
+    2. Linear algebra. Solve to obtain log 5 = 10, log 7 = 363, log 3 = 958.
+    3. Individual logarithm (descent). Blind the target until smooth: 787 · 216 ≡ 147 = 3 · 72 ,
+       yielding log 787 ≡ 958 + 2 · 363 − 16 ≡ 650 (mod 1018) (2650 ≡ 787 (mod 1019)).
+
+2.3     Idea 2: smoothness is rare, and its probability is known
+An integer is B-smooth if all of its prime factors are at most B. Near size N , write u =
+log N / log B. The fraction of B-smooth integers is governed asymptotically by Dickman’s
+function ρ(u) [24], decaying roughly as u−u (Figure 1). Shaving even 1% off norm bit-length
+around u ≈ 9 boosts smoothness by roughly 1.3×–1.4×, while raising B trades cheaper relation
+collection against larger linear algebra (Figure 3).
+
+2.4     Idea 3: two number rings make the numbers small (NFS)
+In the toy example modulo 1019, tested numbers had size ≈ p. NFS shrinks norms by choosing
+two polynomials f, g over a base ring OH that share an irreducible factor modulo a prime ideal
+P | p defining Fp12 . Localising the equation orders OH [x]/(f ) and OH [x]/(g) away from primes
+dividing their discriminants yields ring homomorphisms into Fp12 that agree on linear elements
+a − bx (Figure 2).
+    When both integer norms Nf (a, b) and Ng (a, b) factor completely into rational primes below
+B—and every dividing prime ideal has norm below the factor-base bound (automatic for degree-1
+
+                                                      5
+
+                              0
+
+
+
+                                              BLS12 v1 (6, 2): 498b
+
+                log2 ρ(u)
+                                           BN254 C6 , f : 386b             BLS12 (4, 3), f : 537b
+                            −20
+                                                     BN254 C6 , g: 465b
+                                                           BLS12 (4, 3), g: 662b
+
+
+                            −40                                       BLS12 v1 (6, 2): 738b
+
+                                    2                4           6           8            10             12
+                                                            u = log N / log B
+
+Figure 1: Dickman’s function log2 ρ(u).            Filled marks locate the mean-norm ratios us =
+E[log2 Ns ]/ log2 Bs of our consolidated designs: BLS12-381 (4, 3) over Q(ζ15 ) (Bf = 274.40 , Bg = 274.76 ,
+conditioned odd-part means) and BN254 monic C6 (B = 264.00 , odd-part means 386.07 and 465.47 bits
+after exact 2- and 3-adic stripping; ordinates evaluated at the unrounded ratios 6.032 and 7.273). Open
+circles recall our earlier BLS12-381 (6, 2) design (738 vs. 498 bits). Because Dickman’s ρ(u) counts
+smooth integers ≤ x, our ledgers use de Bruijn’s local smoothness density ρdB (x, B) [21] (counting smooth
+integers near x, roughly 4%–5% lower here) corrected by Murphy’s α [43] (which measures how much
+a polynomial’s root structure modulo small primes boosts or penalises smoothness relative to random
+integers), averaged across cells under conditional independence.
+
+                             base order OH with OH /P ∼
+                                                      = F pη          ((η, κ) = (4, 3) or (6, 2))
+
+
+            norm Nf (a, b)                               a − bx ∈ OH [x]                            norm Ng (a, b)
+              smooth?                                                                                 smooth?
+
+
+                            OKf ⊂ Kf = H[x]/(f )                           OKg ⊂ Kg = H[x]/(g)
+
+                                        mod (P, g)                           mod (P, g)
+
+                                                Fp12 = Fpη [x]/(g mod P)
+
+Figure 2: The tower number field sieve. Ring homomorphisms from p-localisations of OKf and OKg
+map a − bx (16 integer coordinates on BLS12-381; 12 on BN254) onto the same element of Fp12 .
+
+
+ideals, and tracked separately for higher-degree ideals of norm pd ≤ B)—equating the two ideal
+factorisations modulo r yields a linear relation among virtual logarithms of factor-base ideals
+(defined modulo r up to a single global scaling constant that cancels when taking the ratio of
+two target logarithms). Two algebraic features play central roles:
+   • Units. Multiplying a − bx by a unit ε ∈ OH   ∗ preserves ideal factorisations, requiring
+
+     Schirokauer maps [46] (additive r-adic logarithm maps appended as a handful of dense
+     matrix columns to absorb unit ambiguity) and a fundamental-domain restriction (Section 4)
+     to avoid duplicate relations.
+   • Symmetries. A compatible tower automorphism τ of order k partitions generic ideals and
+     relations into orbits whose sizes divide k (exact size k for degree-1 ideals away from O(1)
+     ramified or fixed ideals; any ideal whose hτ i-stabiliser carries a nontrivial eigenvalue χd 6≡ 1
+     (mod r) has vlog(q) = 0), shrinking relation collection and matrix width by k× (Section 3).
+
+
+
+
+                                                               6
+
+         1. Relation
+                                    2. Filtering             3. Linear algebra           4. Descent
+          collection
+                                   remove duplicates             sparse N × N           connect target to
+      sieve cells (a, b), keep
+                                 and singletons, merge          system modulo r        solved small ideals
+       doubly smooth ones
+          cost = cells ×          cheap, but sets N :
+                                                             cost ≈ N 2 × row weight   per target; small if
+           price per cell          N = ν × (num-
+                                                              grows when B grows          well planned
+       falls when B grows           ber of ideals)
+
+
+Figure 3: The four phases of an STNFS attack. Raising B reduces relation collection while increasing
+linear algebra; the optimal bound balances them.
+
+
+2.5   Idea 4: a tower, and the special form of p (STNFS)
+To reach Fp12 , the tower NFS factors 12 = ηκ: a base field H with residue field Fpη , a polynomial
+g ∈ OH [x] of degree κ irreducible modulo P, and a special polynomial f ∈ OH [x] of degree
+κ · deg Ffac sharing a common root with g modulo P:
+   • Shape (6, 2): a sextic base (η = 6, inert p), quadratic g (κ = 2), degree-8 f , and a
+     12-dimensional sieve (optimal on BN254).
+   • Shape (4, 3) with a split base: a degree-8 base H = Q(ζ15 ) where (p) = PP̄ splits (η = 4),
+     cubic g (κ = 3), degree-9 f , and a 16-dimensional sieve (optimal on BLS12-381).
+Because pairing-friendly primes satisfy p = c−1 F (u0 ) for a low-degree polynomial F and a
+63–64-bit seed u0 , g carries u0 while f inherits the tiny coefficients of F (or its cubic Eisenstein
+factor F1 ), shrinking norms dramatically relative to generic 4569-bit (log2 p12 = 4568.41) or
+3044-bit (log2 p12 = 3043.16) fields [6, 28, 32, 40].
+
+2.6   The four phases and their costs
+   1. Relation collection visits candidate cells (a, b) by sieving prime ideals and batch-testing
+      survivors, costing (cells) × (instructions per cell).
+   2. Filtering removes singletons and merges sparse rows (Markowitz [38]), setting the matrix
+      shrinkage ratio ν = Nl /U 0 .
+   3. Linear algebra finds a kernel vector modulo r via Block Wiedemann [20, 49], scaling as
+      Nl · Nsw · W .
+   4. Descent expresses each target logarithm in terms of factor-base ideals via initial splitting
+      and a tree of special-q lattices (sublattices of pairs (a, b) divisible by a chosen medium
+      prime ideal q).
+
+How we count cost. Every phase is priced in retired scalar 64-bit ARM integer instructions (Ir),
+with no vector/NEON or floating-point instructions, billing preprocessing, sieving, cofactorisation,
+inter-node data movement, linear algebra, descent, and failure tails alike. For readability, running
+prose rounds cost exponents cleanly; exact instruction-set tier definitions (baseline scalar vs.
+atomic and 64-byte load/store extensions), zero-shared-memory variants, the 0.39-threshold
+normalisation used by the CurveSmash benchmark, our Lean 4 run-gating theorem (Theorem 14),
+and full literature-ruler reconciliations are collected in Appendix A.
+    In the remainder of this paper, Section 3 constructs the algebraic tower rings (Kf , Kg ) and
+Section 4 carves out a duplicate-free search domain D before Phase 1 begins; Sections 5–7 then
+execute Phases 1–4. Every improvement pulls one of four levers—(A) fewer cells, (B) cheaper
+cells, (C) a smaller matrix, (D) cheaper matrix products—paired with a fifth discipline: correcting
+upward-shifting biases (unit duplicates, de Bruijn’s local density, and small-prime valuation
+calibration).
+
+
+                                                         7
+
+    Algorithm 1: Special Higher-Order Tower Selection for j = 0 (y 2 = x3 + b), k = 12 Pairing Families
+
+      1: Input:     Prime polynomial p = c−1 F (u0 ) from a j = 0, k = 12 complex-multiplication (CM)
+           family, integer seed u0 , subgroup order r | Φ12 (p) with ordr (p) = 12, bounded base-field search
+           set H, bounded rational-substitution family Φcand .
+      2: Output: Base field H (OH ), prime ideal P | p, special pair (f, g) ∈ OH [x]2 , order-2d automor-
+           phism τ , compressed Schirokauer count ssm , or FAIL.
+      3: Factor 4F (z) = A(z)2 + 3B(z)2 in Z[z] to obtain the Eisenstein factorisation F (z) = F1 (z)F̄1 (z)
+           over Z[ω] (ω 2 + ω + 1 = 0).
+      4: if deg F = 6 (e.g. BLS12 family) then
+
+      5:   Search H ∈ H of degree 8 over Q containing Q(ω) such that (p) = PP̄ splits into two degree-4
+         primes with F1 (u0 ) ≡ 0 (mod P) and Gal(H/Q(ω)) ∼       = C4 = hσi. If none exists, return FAIL.
+      6:   Select unit w ∈ {1, ω, ω } such that g(x) = x − u0 w0 is irreducible over OH /P ∼
+                         0          2                         3
+                                                                                                     = Fp4 and
+         αf + αg is minimised; set f (x) = F1 ((w0 )−1 x3 ) (if no valid irreducible pair exists, return FAIL).
+      7:     Set τ : (y, x) 7→ (σy, ωx) (order 12, ring Z[ζ12 ]); verify τ (P) = P and xp ≡ ω ±1 x (mod (P, g)).
+           Set ssm = 12 ( 12
+                          [Kf :Q]  [Kg :Q]
+                                  + 12     ) = 4.
+      8: else if deg F = 4 (BN family) then
+                                                                                                     √
+      9:     Search p-inert imaginary quadratic K2 in which 2 ramifies and 3 splits (minimal: K2 = Q( −2)
+           when u0 ≡ 1, 2 (mod 4)), and minimal-|DH | p-inert CM-sextic H ∈ H over K2 with order-3
+           σ ∈ Gal(H/K2 ). If none exists, return FAIL.
+     10:      Over Φcand , choose σ-fixed w ∈ OK2 and rational substitution z = φ(x−2 ) ∈ K2 (x−2 ) max-
+           imising cleared content c4 ∈ OK2 to obtain irreducible (f, g) in shape (6, 2) with P = pOH and
+           g irreducible mod P (if none exists, return FAIL).
+             Set τ : (y, x) 7→ (σy, −x) (order 6, ring Z[ω]) and ssm = 12 (           + g6 ) = 5 (for totally
+                                                                              [Kf :Q]  [K :Q]
+     11:                                                                        6
+           imaginary degrees 48, 12).
+     12: else return FAIL.
+     13: Verify ordr (p) = 12, gcd(r, DKf DKg hH ) = 1, [OH [x]/(P, g) : Fp ] = 12, and exact τ -equivariance
+           of (f, g); if all checks pass return (H, P, f, g, τ, ssm ), else return FAIL.
+
+
+3      Higher-order special towers: an algebraic dichotomy
+3.1        The idea and general construction
+At a high level, a number-field sieve represents elements of the target field Fp12 using two algebraic
+number fields Kf and Kg built as a tower over a base number field H. Tower automorphisms are
+symmetries shared by both fields that map valid relations to valid relations: whenever both Kf
+and Kg share a compatible automorphism τ of order m, prime ideals and relations collapse into
+orbits of size m (away from O(1) ramified or fixed degree-1 ideals whose virtual logarithms vanish
+whenever χd 6≡ 1 (mod r) for 0 < d < m). Storing one representative per generic orbit shrinks
+relation collection and matrix width by m×, and linear algebra by roughly m2 × (Figure 4).
+    In standard (6, 2) STNFS with g(x) = x2 − u0 w, the sign involution x 7→ −x gives order 2.
+Achieving order 6 or order 12 while preserving the special polynomial p = c−1 F (u0 ) is far more
+constrained than in the non-special conjugation setting [2, 7]. Algorithm 1 summarises our
+tower-selection procedure for j = 0, k = 12 families, returning explicit failure when algebraic
+prerequisites are unmet.
+
+3.2        Universal j = 0 CM splitting and the BLS12 vs. BN degree dichotomy
+Both the BLS12 and BN prime polynomials admit exact Eisenstein factorisations over Z[ω],
+machine-checked in Lean 4.36 with zero sorry (cm_split_and_gate_theorems.lean):
+      4FBLS (z) = (2z 3 − 2z 2 − z + 1)2 + 3(z + 1)2 ,            4FBN (z) = (12z 2 + 6z + 2)2 + 3(2z)2 ,
+
+                                                          8
+
+                 τ 0q      τ
+                                                                                        d× fewer relations
+       τ 5q                    τ 1q                                                     d× fewer columns
+                                           sign symmetry only
+                                                                order 2d   N
+                                                                             ×N         ≈ d2 × less solver
+              log(τ k q)                          N ×N                     d  d
+              = χk log q                                                   in Z[ζ2d ]   work
+                                               entries in Z
+                                                                                        (d = 3 BN; d = 6
+       τ 4q                    τ 2q                                                     BLS)
+
+                 τ 3q
+
+       order 6 (BN254): Z[ω]
+      order 12 (BLS12): Z[ζ12 ]
+
+
+Figure 4: Action of a tower automorphism τ of order 2d on generic full-length orbits. Relative to sign
+symmetry (d = 1), matrix width shrinks by d = 3 on BN254 (Z[ω] entries) and by d = 6 on BLS12-381
+(Z[ζ12 ] entries), with Frobenius eigenvalue χ mod r.
+
+
+yielding πBLS (z) = (z 3 − z 2 − z) − (z + 1)ω = z 3 − z 2 + ω 2 z − ω (since ω 2 = −1 − ω) and
+πBN (z) = (6z 2 + 2z + 1) − (2z)ω with ππ̄ = F identically in Z[ω][z]. Despite both families
+splitting over Z[ω], degree balancing splits BLS12 (deg F = 6) and BN (deg F = 4) into opposite
+optimal tower shapes:
+
+Proposition 1 (Algebraic splitting and seed-exponent dichotomy for BLS12 and BN).
+  (a) BLS12 family (deg FBLS = 6). In an inert (6, 2) tower with linear sieve (dA = 1), Nf
+      scales as E 6 against Ng ∼ pE (yielding imbalanced norms 738 vs. 498 bits on BLS12-381).
+      Factoring FBLS (z) = πBLS (z)π̄BLS (z) into cubics over Z[ω] inside a split degree-8 base
+      (OH /(p) ∼= Fp4 × Fp4 ) moves to shape (4, 3), reducing the f -side degree from 12 to 9 and
+      raising g-side degree from 2 to 3 (rebalancing norms to 537.5 vs. 662.4 conditioned bits on
+      BLS12-381) while enabling order-12 symmetry.
+  (b) BN family (deg FBN = 4). For FBN (z) = 36z 4 + 36z 3 + 24z 2 + 6z + 1, exact PARI/GP
+      computation certifies disc(FBN ) = 210 · 37 and Gal(FBN /Q) ∼  = D4 with degree-8 splitting
+      field S. Enumerating the subfield lattice of S and all squarefree |d| ≤ 100 shows that Q(ω)
+      (D = −3, split mod pBN ) is the unique quadratic field over which FBN factors (into [2, 2]),
+      and K4 = Q[z]/(z 4 − 3z 2 + 3) is the unique quartic field giving a linear factor ([1, 1, 2]).
+      For any CM-split (4, 3) linear sieve (dA = 1), the leading g-norm seed factor is |u0 |8
+      (8 log2 |u0 | = 496.854 bits on Ethereum’s BN254) versus |u0 |6 (6 log2 |u0 | = 372.640 bits)
+      in (6, 2). For quadratic sieving (dA = 2) with g(x) = u0 x3 − 1, the exact resultant is
+
+                           Resx (a + bx + cx2 , u0 x3 − 1) = u20 a3 + u0 (b3 − 3abc) + c3 ,
+
+      whose leading u20 a3 term has absolute norm NH/Q (·) over a degree-8 base carrying a leading-
+      term seed factor (|u0 |2 )8 = |u0 |16 (≈ 993.707 seed bits on BN254 whenever a 6= 0), far
+      worse than (6, 2)’s |u0 |6 .
+
+Proof. The universal identities πBLS π̄BLS = FBLS and πBN π̄BN = FBN in Z[ω][z] are proved in
+Lean 4.36 (Appendix C). The Galois group, discriminant, subfield factorisations of FBN , and
+resultant formula are verified symbolically in PARI/GP (Appendix C).
+
+   Evaluating all 28 candidate tower shapes (m, η 0 , κ, dA ) with η 0 κ = 12 and 4 ≤ dim ≤ 24 on
+Ethereum’s BN254 under our fixed STNFS cost model confirms the algebraic prediction: (3, 4)
+and (1, 12) fail irreducibility for x4 − c (p3 ≡ 3 (mod 4)); valid CM-split (4, 3) loses by +2.5 to
++3.5 bits on cell volume (Nf ≈ 302b, Ng ≈ 643b vs. 391b/467b in (6, 2)); K4 -split    Pshapes lose
+by > +80 bits; and non-linear dA = 2 shapes lose by +10.85 to +13.44 bits on − log2 ρ.
+
+
+
+                                                       9
+
+3.3   Regime I: the order-12 (4, 3) CM-split tower over Q(ζ15 ) (BLS12-381)
+For BLS12-381, p = 13 FBLS (u0 ) with FBLS (z) = z 6 − 2z 5 + 2z 3 + z + 1 and seed u0 =
+−0xd201 0000 0001 0000 (64 bits). Over Z[ω], FBLS (z) = F1 (z)F̄1 (z) with F1 (z) = πBLS (z) =
+z 3 − z 2 + ω 2 z − ω. Since p ≡ 7 (mod 15) satisfies 72 ≡ 4, 73 ≡ 13, 74 ≡ 1 (mod 15) (ord15 (p) = 4),
+in H = Q(ζ15 ) (Φ15 (y) = y 8 − y 7 + y 5 − y 4 + y 3 − y + 1, OH = Z[ζ15 ], DH = 34 · 56 = 1,265,625,
+root discriminant 5.791, class number 1, signature (0, 4), unit rank 3, ω = y 5 ), we have (p) = PP̄
+with OH /P ∼      = Fp4 . Choosing P to be the degree-4 prime ideal above p for which F1 (u0 ) ≡ 0
+(mod P) and substituting z = ωx3 yields
+
+             f (x) = F1 (ωx3 ) = x9 + (ω + 1)x6 + x3 − ω,             g(x) = x3 − u0 ω 2 .
+
+Every coefficient of f is a unit in Z[ω] (kf k22 = 4), both f and g are certified irreducible over H,
+and (u0 ω 2 )(p −1)/3 6= 1 in Fp4 , so OH [x]/(P, g) ∼
+                                                     = Fp12 .
+               4
+
+
+
+Proposition 2 (Order-12 automorphism, 4-column Schirokauer compression, and exact splitting
+laws on Q(ζ15 )). Let σ(y) = y 7 ∈ Gal(Q(ζ15 )/Q) (order 4 since ord15 (7) = 4, fixing ω = y 5
+because 5 · 7 ≡ 5 (mod 15)), and define τ : (y, x) 7→ (y 7 , ωx). Then:
+  (a) τ fixes f and g, preserves P (since 7 ≡ p (mod 15) induces Frobp on OH /P ∼      = Fp4 ),
+      has exact order lcm(4, 3) = 12 on Kf (degree 72) and Kg (degree 24), and acts as a
+      Frobenius generator Frobj (gcd(j, 12) = 1) on Fp12 with eigenvalue χ = pj mod r satisfying
+      Φ12 (χ) ≡ 0 (mod r).
+  (b) Every unramified degree-1 prime ideal with trivial hτ i-stabiliser lies in an orbit of size 12;
+      among degree-1 ideals, only O(1) ramified/fixed ideals have nontrivial stabiliser, and any
+      ideal (of any degree) with nontrivial stabiliser satisfies vlog(q) = 0 because χd 6≡ 1 (mod r)
+      for 0 < d < 12. Quotienting puts matrix entries in Z[ζ12 ] (6× narrower than sign symmetry
+      alone). Inside the χ-eigenspaces Pχ (Os /rOs ) (of Fr -dimensions 72/12 = 6 on Kf and
+      24/12 = 2 on Kg ), totally imaginary unit images have dimensions 3 and 1; pre-collection
+      uniform random projections Wf ∈ F3×6  r    and Wg ∈ F1×2r    compress the Schirokauer columns
+      to 3 + 1 = 4, failing injectivity on a fixed half-dimensional subspace with probability ≤ 2/r
+      per side (≤ 4/r < 2−252 under H-SM).
+  (c) Exact Chebotarev splitting densities and local valuation laws. The norm polynomial
+      H6 (t) = NQ(ω)/Q (t3 + (ω + 1)t2 + t − ω) has Galois group S3 o C2 (order 72); combining the
+      splitting of rational primes p ≡ 1 (mod 15) in Q(ζ15 ) (density 1/8) with the Frobenius-cycle
+      cubic-root and cube-lift proportions in the compositum Kf /Q and Kg /Q gives the exact
+      densities of rational primes contributing degree-1 prime ideals:
+                                     
+                 1 1 368 2 155             2131                             1 5     5
+      δ(Kf ) =         ·     + ·        =        = 0.060900,      δ(Kg ) = · =         = 0.069444.
+                 8 3 729 3 324             34992                            8 9     72
+
+      (Our finite-scale cap 0.062 enters under the smoothness-density premise H2, Section 9.)
+      Moreover, for b ∈ (OH /2OH )× (coprime to 2) and uniform a mod 4, exact local enumeration
+      certifies v2 (Ng ) ∈ {0, 12, ≥ 24} partitioned by the a-only 2-adic class rule c(a) ∈ {0, 1, 2} with
+      exact weights (225/256, 225/2048, 23/2048) (whereas unrestricted p2 -primitive pairs (a, b)
+      carry weights (256/289, 30/289, 3/289)), and for p5 -primitive pairs v5 (Nf ) = v5 (Ng ) = 0
+      identically (because f, g have no roots over OH /p5 ∼    = F25 ).
+
+Proof. (a) Direct check confirms σ(ω) = ω, (ωx)3 = x3 , and ord15 (7) = 4; since p ≡ 7 (mod 15),
+σ fixes P and induces y 7→ y p mod P. On x, (u0 ω 2 )(p −1)/3 = ω ±1 6= 1 in Fp4 , so τ induces
+                                                         4
+
+
+a generator of Gal(Fp12 /Fp ) of exact order 12. (b) Follows from [2, Theorem 25], Dirichlet’s
+unit theorem on totally imaginary fields of degrees 72 and 24, and the elementary counting
+bound that a uniform d × 2d matrix over Fr has rank < d on a fixed d-subspace with probability
+
+
+                                                   10
+
+1 − d−1          i−d ) < 2/r. (c) Verified by Frobenius-conjugacy counting in PARI/GP (cross-
+    Q
+      i=0 (1 − r
+checked empirically to p ≤ 5 × 106 : 0.060621 on Kf , 0.069605 on Kg ) and exact residue-field
+factorisation (Appendix C).
+Proposition 3 (Bounded search-space evaluation around the (4, 3) Q(ζ15 ) tower on BLS12-
+381). Across the finite characteristic-0 search families enumerated in our companion PARI/GP
+scripts (Appendix C) and evaluated under our fixed STNFS cost model, the pair (f (x) =
+x9 + (ω + 1)x6 + x3 − ω, g(x) = x3 − u0 ω 2 ) over Q(ζ15 ) attains the lowest cost:
+ (a) Polynomial rotations f + c(x)g. Because u0 ω 2 ∈ Fp mod P, degree-≤ 9 polynomials in
+     OH [x] vanishing mod (P, g) split into 12 decoupled degree-3 Z[ω]-lattices. Exact Lenstra–
+     Lenstra–Lovász (LLL) reduction of hz − u0 ω 2 , πp i yields shortest vectors kv1 k = kv2 k = 21.16
+     (Z[ω]F1 ) against Gram–Schmidt lengths ≥ 262.89 on all independent directions (a 61.7-bit
+     coefficient gap), and tested low-degree rotations c(x) 6= 0 inflate log2 Nf by > +500 bits.
+ (b) Unit twists and bounded Möbius scan. Among all 81 cube-classes of OH        ∗ , only w 0 ∈ {1, ω, ω 2 }
+
+     preserve |Aut| = 12; w = ω minimises αf + αg (by 0.06–0.07 bit), whereas non-unit twists
+                             0        2
+
+     in Z[ω] incur a volume penalty ≥ 43 log2 NZ[ω] (w0 ) ≥ +2.11 bits. Filtering all 134 = 28,561
+     4-entry Z[ω]-tuples (|A|2 , . . . , |D|2 ≤ 3) to invertible GL2 (Z[ω]) transforms finds only trivial
+     scalings/reciprocals at kFM k22 = 4; every nontrivial transform has kFM k22 ≥ 9 and loses the
+     216 | u0 2-adic bonus (> +0.5 bit net loss).
+ (c) Bounded base-field and non-special scan. Across all cyclotomics Q(ζm ) (m ≤ 60), all
+     29 πp -inert C4 /Q(ω) ray-class fields to conductor norm 300, all C4 /D4 degree-8 fields
+     with |DH | ≤ 2.5 × 106 , and a small-coefficient scan of S4 quartics over Q(ω), Q(ζ15 )
+     uniquely minimises root discriminant (5.791 vs. runner-up 5.964 at +0.19 bit). Inert (6, 2),
+     cyclic (12, 1), quadratic sieve (dA = 2), and non-special conjugation/Sarkar–Singh/GJL
+     constructions [7, 32, 33] lose by +1.26 to +88.6 bits under our cost model.
+Proof. Every finite scan (LLL Gram–Schmidt gaps, 81 unit cube-classes, invertible elements
+among the 134 Z[ω]-tuples, conductor-≤ 300 ray-class fields, |DH | ≤ 2.5 × 106 C4 /D4 fields,
+and bounded-coefficient S4 quartics) is executed and logged deterministically in PARI/GP
+(Appendix C).
+
+3.4   Regime II: order-2d (6, 2) towers, BN content reduction, and the monic
+      shift
+We now turn to shape (6, 2), governing BN254 (and our November 17 order-4 BLS12-381 stepping
+stone).
+Proposition 4 (Order-2d special (6, 2) towers and quotient system). Let H = Q[y]/(h) (deg h =
+6, h inert mod p) admit σ ∈ Aut(H) of order d ∈ {2, 3}, and let w ∈ OH , c ∈ OH          ∗ satisfy
+
+σ(w) = c w and c σ(c) · · · σ (c) = −1 (for d = 3 and σ(w) = w, one may choose c = −1). Let
+         2                    d−1
+
+f, g ∈ OH [x] be irreducible, separable even polynomials over H (with deg g = 2, g irreducible mod
+p) whose ideals (f ) and (g) are preserved by τ : (y, x) 7→ (σy, cx) and which share a common
+root in Fp12 . Then:
+ (a) τ defines an automorphism of Kf and Kg of exact order 2d with τ d = (x 7→ −x),
+     preserving (p, g) and inducing a Frobenius power Frobj of order 2d on Fp12 with eigenvalue
+     χ = pj mod r.
+ (b) Quotienting generic size-2d orbits puts matrix entries in Z[i] (d = 2) or Z[ω] (d = 3),
+     discarding O(1) ramified/fixed degree-1 ideals (and any higher-degree ideal with nontrivial
+     stabiliser, all having vlog = 0). Under H-SM [2], the χ-eigenspace of Os× ⊗Fr has dimension
+     equal to the multiplicity of Φ2d in the action of τ on Os× ⊗ Q: 9 + 1 = 10 Schirokauer
+     columns for our order-4 BLS12-381 tower (d = 2) and 4 + 1 = 5 columns for our totally
+     imaginary order-6 BN254 tower (d = 3, degrees 48 and 12).
+
+                                                    11
+
+Proof. Since σ fixes the inert ideal pOH and τ preserves (f ) and (g), τ descends to a Fp -
+automorphism of Fp12 whose d-th power sends x 7→ −x (order 2), hence has exact order 2d and
+acts as Frobj with ordr (pj ) = 2d. The quotient linear system and unit-character multiplicities
+follow from [2, Theorem 25] and Dirichlet’s unit theorem.
+
+Proposition 5 (Ramified-2 / split-3 content reduction
+                                                 √       and monic OK2 -shift for BN √ curves). Let
+H be a CM-sextic with order-3 σ fixing K2 = Q( −2) (D2 = −8), and set w = −2 + −2 ∈ OK2
+(w2 + 4w + 6 = 0, NK2 /Q (w) = 6, NH/Q (w) = 216). Then:
+                                        √
+  (a) Residue-class coverage. K2 = Q( −2) is the unique minimal imaginary quadratic field in
+      which 2 ramifies and 3 splits. It stays inert modulo pBN (u0 ) iff pBN (u0 ) ≡ 5, 7 (mod 8),
+      equivalently u0 ≡ 1, 2 (mod 4) (two of the four integer-seed residue classes mod 4, including
+      Ethereum’s BN254 where u0 ≡ 1 (mod 4)).
+  (b) Monic OK2 -shift. Applying u0 = −1 − (2 + x−2 )/w, i.e.
+
+                                 gM 1 (x) = (u0 + 1)w + 2 x2 + 1,
+                                                           
+
+                                                                                           √
+      and clearing w4 x8 in FBN (u0 ) factors out the σ-fixed content c4 = 12 + 8w = −4 + 8 −2 of
+      norm NK2 /Q (c4 ) = 144 (NH/Q (c4 ) = 212 · 36 ), leaving the monic even degree-8 polynomial
+
+            fM 1 (x) = x8 + (8 + 5w)x6 + (30 + 6w)x4 − (4 + 7w)x2 − (5 + 2w) ∈ OK2 [x],
+
+      retaining the full order-6 automorphism τ (y, x) = (σy, −x).
+  (c) Local 2/3-adic structure and linear g-splitting. On Ethereum’s BN254, the 2-adic and
+      3-adic valuations of (fM 1 , gM 1 ) are partitioned into 167 explicit local classes (accounting
+      for 99.92% of primitive mass, with 0.08% aggregated in the high-valuation tail; analytical
+      means 5.76 bits on Nf and 4.27 bits on Ng ). Furthermore, gM 1 (x) splits into linear factors
+      modulo every prime ideal of OH above r, lowering the g-side Schirokauer exponent from
+      r2 − 1 to g = r − 1.
+
+Proof. Direct evaluation of 36u40 + 36u30 + 24u20 + 6u0 + 1 (mod 8) gives 1, 7, 5, 3 for u0 ≡ 0, 1, 2, 3
+(mod 4) and (−2/p) = −1 ⇐⇒ p ≡ 5, 7 (mod 8), proving (a). Exact polynomial arithmetic
+                                                                                       √
+in Z[w]/(w2 + 4w + 6) verifies w4 z 4 FBN (−(1 + (2 + w)z)/(wz)) = (12 + 8w)fM 1 ( z) identically
+for (b). Exact mod-r factorisation in OH /(r) and local enumeration modulo powers of 2 and 3
+certify (c).
+
+Proposition 6 (Norm obstruction and bounded base-field optimality on Ethereum’s BN254).
+Within special (6, 2) STNFS on Ethereum’s BN254, the CM-sextic H = Q[y]/(y 6 − 2y 5 + y 4 +
+2y 3 − 4y + 3) (DH = −29 · 192 = −184,832) outperforms every alternative in our bounded searches:
+ (a) Hasse–Minkowski 3 - D2 obstruction to order-12 (6, 2) lifts. Any inert (6, 2) tower with order-
+     12 τ (y, x) = (σ6 y, cx) satisfying cσ6 (c) · · · σ65 (c) = −1 requires −1 ∈ NH/Q (H × ), which
+     forbids totally imaginary H and forces cyclic totally real H = K2 K3 with −1 ∈ NK2 /Q (K2× ).
+     By the Hasse–Minkowski theorem, no prime q ≡ 3 (mod 4) can divide D2 ; in particular
+     3 - D2 , blocking 3-adic ramification in K2 . Across the enumerated C12 fields, this costs
+     +1.01 to +4.77 bits on cell volume even after crediting −1.00 bit on U 0 .
+  (b) Fixed-shape discriminant scaling and bounded C3 -sextic scan. For fixed shape (6, 2) and
