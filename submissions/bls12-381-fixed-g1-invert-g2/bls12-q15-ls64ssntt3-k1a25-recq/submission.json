@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Fixed-G1 Invert-G2 (recover-Q) at 2^104.659043 Units (ARMv8.7-A +ls64 Band-2 Emitters + Pre-Biased 512B Scan + 2^49 Signed-Shoup NTT3 + Unconditional Zero-Drop Cauchy-Binet L-LA + Pure k=1 4x-Discount Descent at B=(74.40,74.76) exc=0.44)",
+  "claims": [
+    {
+      "statement": "Under the declared exploratory-v1 STNFS heuristics (H1, H2, H3, H4, H5, H-EA, H-ECM, H-R, H-SM, H-X, H-FFT) and the abstract flat-RAM scalar ARMv8.7-A +ls64 + disclosed FEAT_LSE STADDB/STADD & 64B-aligned FEAT_LS64 LD64B/ST64B cost model (memory-system scope: slab-local score arrays S_b1 and S_b2, the 64B-aligned Band-1a chunk buffer rx_buf and P64-padded L_1a slices, 64B-aligned Band-2 tx_tbl[s] drain buffers and Tier-2a tx_bulk buffers [plus 8B-aligned tx_tail], 64B-aligned replay pos[] arrays, 512B-aligned 16-vec LA dense vector X[], and 64B-aligned Signed-Shoup NTT3 working/scratch arrays reside in unified ARMv8.7-A LS64-capable coherent / Normal Non-Cacheable memory regions supporting both FEAT_LS64 [ARMv8.7-A DDI 0487] and FEAT_LSE; optional ARMv8.7-A FEAT_LS64 is absent from ARMv8.1-A/Valgrind 3.24.0, so 1 Ir per LD64B/ST64B on those 64B-aligned regions is an explicit exploratory-v1 ISA-extension modelling assumption), BLS12-381 Fixed-G1 Invert-G2 (recover-Q) is solved with cold-run success probability >= 0.39 (post-headroom floor p_floor = 0.9994, K_gate = 7198549318337727767) in expected cost < 2^104.659043 units (core E[W_run] <= 2^106.016631 units, hard core meter 2^124 units plus <= 2^66 wrapper < 2^(124 + 2^-57) units).",
+      "score": {
+        "numerator": "104659043",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "ADAPTIVE.md",
+        "DESCENT.md",
+        "KERNELS.md",
+        "KERNELS_NTT.md",
+        "KERNELS_LA.md",
+        "STORAGE.md",
+        "RANK-BRIDGE.md",
+        "cm_data.json",
+        "cm_tables.b85",
+        "cm_hist2.b85",
+        "cm_hist3.b85",
+        "toy_e2e.b85",
+        "audit_algebra.py",
+        "cm_models.py",
+        "unitdomain.py",
+        "filtsim_z12.py",
+        "hx_z12.py",
+        "w8_verifiers.py",
+        "canary1_verifiers.py",
+        "ls64_ntt_verifiers.py",
+        "q15_retain16.py",
+        "q15_descent16.py",
+        "q15_ecm16.py",
+        "q15_ecm_ntt3.py",
+        "q15_stats.b85",
+        "q15_mini_adaptive.b85",
+        "verify_q15_descent.py",
+        "q15_diag_extra.py",
+        "q15_exact_h5_diag.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "cm_audit",
+      "source": "audit_cm.py",
+      "purpose": "Pure-stdlib split-part audit (part='core' default {} in initial_inputs, plus on-demand part='diagnostics' and part='all') for recover-Q (bls12-381-fixed-g1-invert-g2) verifying all 91 raw-opcode scalar ARMv8.7-A +ls64 + STADDB/STADD + 64B-aligned LD64B/ST64B blocks in KERNELS.md + KERNELS_LA.md + KERNELS_NTT.md (covering pre-biased 512B scan at c_scan_zero=0.5025, 128x Band-1a P64-aligned LD64B/ST64B TX+RX at 1.785 Ir/hit with b1a_long_lk=49.0, Band-2 adds-free LD64B/ST64B TX emitters rot 99/64 + u4 U=16 31/16 & 47/16 + W_B=8 U=4/U=1 + 128x LD64B RX drain, replay prefix+memset at c_lbkt=1.70, 2^49 in-place Harvey +ls64 Signed-Shoup 3-prime NTT at 27.46875<=27.50, and 16-vec LA 2-vec 8-col LD64B SpMV + unconditional zero-drop 60-bit Cauchy-Binet over pre-drawn independent uniform R_e at k5_live=7.6062<=8.80, c_row_chi=430.0 in 8.730 EiB<16 EiB), unconditional 256-vertex rounding-cell coverage R_cov=[1050.17,869.68] (E_q=8.535383, 0% leakage) with 400-draw live discrete O_H pool cross-check at B=(74.40,74.76) exc=0.44, single-tier [74.4] 2D-56b Signed-Shoup NTT3 cofactorization (c_cof=0.92736, ipc_sieve=3.4868, ipc_tot=4.9167, coll<=105.575676, replay_a_tables<=102.4206, band_split 82.7436<=83.0 u), 148-run matched coupled-2D-NP explicit-middle-prime [0.70,0.80] L-LA surplus-6 + topological Cascade-FVS (nl_cap=0.0000460, sw_cap=0.0001050, nonunit_ub=0.170, la<=101.9659, gen<=93.5208), Mode-A pure k=1 zero-retry Boole (NB_R=1.0, NB_ALPHA=0.25, P0_FLOOR=0.001) E_16 Gram-ellipsoid + Random Brent-Suyama-12 Signed-Shoup Kronecker-NTT3 Stage-2 ECM descent (LX=68.25, c_thin=0.18, mu_min=2003.92>=2000.0, p0_max=0.001992, Phi_tree=0.558250<=0.60, two_log<=102.830862, live strict-k=1 full-recursive strictly-decreasing max_lp<q0 deg-(32,24) root-to-FB & PGF audit down to B_fb=2^14 + scoped fixed-window deg-(72,24) dispersion/PGF check), programmatic 9-doc sync, and 80-digit Decimal ledger/gate (E[W_run]<=2^106.016631, p_floor=0.9994, p_cold>=0.39, K_gate=7198549318337727767, E[W]<2^104.659043).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "core",
+              "diagnostics",
+              "all"
+            ]
+          },
+          "descent_mesh": {
+            "type": "integer",
+            "enum": [
+              384
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    },
+    {
+      "id": "hx_analogue",
+      "source": "hx_z12.py",
+      "purpose": "On-demand unscreened H-R & H-X check on recorded-pivot product-form operator over Z[zeta_12] mod 1,000,033.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "log2U": {
+            "type": "integer",
+            "minimum": 12,
+            "maximum": 14
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "m": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 64
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 6,
+            "maximum": 24
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": []
+    },
+    {
+      "id": "filtsim_z12",
+      "source": "filtsim_z12.py",
+      "purpose": "On-demand pure-Python Z[zeta_12] product-form filtering simulator at log2U in 10..15.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "log2U": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 15
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "W_target": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 300
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": []
+    }
+  ]
+}
