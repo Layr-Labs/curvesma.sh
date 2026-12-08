@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "title": "BN254 G_T DLP (bn254-c6-v111-gt): (66.0, 66.0) 2-Stage F_0, 2-Tier PT, Deterministic 24/25 Bareiss LLL/Ellipsoid-DP & K=64 6D+6D B_1 Descent on +ls64 C6 STNFS (<=2^75.453936653)",
+  "claims": [
+    {
+      "statement": "For bn254-gt-dlp, the scalar ARMv8.7-A +ls64 machine of proof.md (simd=0; 1-Ir FEAT_LSE/FEAT_LS64 exploratory-v1 ISA assumption; RAM <2^64 B/node, total <=2^93.4602 B <2^94 B) runs (6,2) MONIC_M1 C6 STNFS (h(y)=y^6-2y^5+y^4+2y^3-4y+3, O_h basis ZK_NUM/3, g_{M1}(a,b)=((u+1)w+2)a^2+b^2, eta^2=-1/((u+1)w+2)) on E_{12,trunc} cap JointVor ((66.0,66.0), exc=0.02300, TEXC_REL=1.5e-6, W=19, W_row=19.5, P_min=19, sl=86, P_B1_SPLIT=31, p_cut=36, p_lat=41, PT_SPLIT=62.0, log2_V<=87.565113, Ra=372.59, Rb_GA=494.86; BA=4.0/D2=2.0, H3 caps 2.80e-6/11.50/1.00, NC_CAP=5.0e-8). (1) 48-run 2^22..2^30 H3 ladder (48/48 zero-loss, min_ncols_all48=3, min_ncols_30=42, fit_err=0.0739<0.15, beta=1.478>1.4, cap/top=1.373x>=1.25x, peel exc_crit<=0.020938<0.02300) feeds Cauchy-Binet Gram BW (0 drops, bw=(640,32), mem_1own<=2^59.4250 B, _seg_mont4_cios=162<=167) -> la<=2^71.077756801, gen<=2^65.394603222. (2) {2,3,7,19} Passive Jensen + stor_bound (DELTA=2.50%, R_A_MAX=410) + 2-stage F_0 (F2_B1=62.0, F2_KS2=8, F2_CAP=198, F_0<=2^63.2924 B) + Band-1 (C_LIST_B1=5.78, C_B1_ROW_RUN=4.13, C_B1C_ROW=21.15) + 64 KiB 2-phase distributed drain (verify_dist_handoff 0 hooks, e0_score_ram_mapped=False, EMIT9<=1.272, EMIT8 448 KiB V_lo=2^87.50, E_0<=2^63.9832 B) + 2-tier PT (PT_SPLIT=2^62; Tier-A (26,28,24,26) 1.50%, maxA=1.237%, PT_BUILD_IR=2^27.35>=2^27.273; Tier-B (26,30,24,28) 2.50%, maxB=1.881%, PT_BUILD_IR_B=2^25.0>=2^24.942; ht_pool 16-seed max 6.4037<=6.405=C_LAT_LEAF, C_LAT_EMIT=5.145, 0/4,096 fallbacks, stress (1.18%,1.93%) 6/4,096 0.06716<=0.068=PT_FB_EXC) + deterministic 7-stage 24/25 Bareiss LLL (C_LAT_LLL=2^27.94>=255,965,404 for p<=2^66) and deterministic exact-node DP (C_LAT_EXC=2^27.35>=169,588,671 for p^2<=2^132, 81,438 nodes) + reg_bingcd8 (26,400), C_SCAN_ZERO=0.208, +ls64 signed-Shoup NTT (26.87, 0 errs) -> collection<=2^76.336879612, lists<=2^71.279065426, cof<=1.2975, 4-shard split<=2^71.560995647, gtree<=2^64.218546387, log_reconstruct<=2^47.853533242. (3) canon<=2^51.761257238. (4) Stage-4: deterministic K=64 6D+6D B_1 descent sieving (verify_desc_b1_6d6d: 116/116 radii exact, 25,880 live hits 0 errs, max_stor<=2^78.06 B), Citardauq _desc_bound_q2_line8, SIEVE_HIT=6.48>=6.473, PAIR_SETUP=8.417M, FIX_LLL=41B, pure k=1 1,036-node DAG (944-row plan59 + 92 0.1-bit bottom leaves on [54.4,59.0], mu_min>=500.52>=500, p0_max<=0.003980<=0.005, Phi_tree<=0.528006, E[runs/log]<=2.118668, p_descent_fail=0.0) & zero-abort B[0]-only 3-gate boot (P(Abort)===0, H-EB3 E[lll_ir]<=1.56B, H-EB2 eliminated, BOOT_ALPHA_G=0.0, BA=4.0, expanded 600/1,200-lattice miniature corroboration 95% CI LB >=0.6536>2.6x(1/BA)) -> two_logs<=2^74.459878388. (5) CRT SM mod r^2 -> sm<=2^67.204897399. Under exploratory premises H1..H5-C (incl. H-SM, H-R, H-X, H5-W, H-ECM, H-SEP), H-PT & H-EB0/H-EB1/H-EB3 (H-EB2 eliminated, zero LLL abort), recovers x in [0,r-1] with g^x=z (verify<=2^11.000001000 u) w.p. >=0.39 (success>=0.999998, K=7,194,244,577,235,879,602) with E[W]<=1+(K/2^64)*2^76.812387738<=2^75.453936653 units (C=20,000 Ir).",
+      "score": {
+        "numerator": "75453936653",
+        "denominator": "1000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "RANK-BRIDGE.md",
+        "STORAGE.md",
+        "KERNELS.md",
+        "ADAPTIVE.md",
+        "declared.json",
+        "model_bn254_v6.py",
+        "verify_bn254_v6.py",
+        "descent_bn254_v6.py",
+        "hx_z6.py",
+        "c6_adaptive.py",
+        "v20_lat_b2.py",
+        "ht_pool.b85",
+        "c6_data.b85",
+        "c6_witnesses.b85",
+        "v25_verify.py",
+        "v32_verify.py",
+        "kernels_v32.s",
+        "stor_bound.py",
+        "fd_bounds.py",
+        "pt_verify.py",
+        "pt_pop.py",
+        "kernels_pt.s",
+        "exact_levels.py",
+        "boot_dp.py",
+        "boot_mini.py",
+        "boot_dp.b85",
+        "boot_s16.b85",
+        "boot_mini5a.b85",
+        "boot_mini5b.b85"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "audit_bn_cm.py",
+      "purpose": "Pure-stdlib verifier for bn254-gt-dlp (bn254-c6-v111-gt): ledger, algebra, (66.0,66.0) exc=0.02300 48-run 2^22..2^30 W=19 H3 ladder, 2-stage F_0 (F_0<=2^63.2924 B), 2-tier PT (PT_SPLIT=2^62; Tier-A 1.50%, Tier-B 2.50%; C_LAT_LEAF=6.405, 16-seed max 6.4037, PT_FB_EXC=0.068), deterministic 7-stage 24/25 Bareiss LLL (C_LAT_LLL=2^27.94>=255,965,404) & exact-node DP (C_LAT_EXC=2^27.35>=169,588,671), deterministic K=64 6D+6D B_1 descent sieving, 448 KiB EMIT8 (V_lo=2^87.50) + 2-phase distributed drain, +ls64 kernels & NTT, pure k=1 1,036-node descent DAG & zero-abort B[0]-only 3-gate boot with 600/1,200-lattice miniature corroboration (47/47 default <6.0s <46 KiB stdout + 13 other parts).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "default",
+              "sensitivity",
+              "full",
+              "filtsim",
+              "hx",
+              "diagnostics",
+              "boot_dp",
+              "boot_mini",
+              "boot_evidence",
+              "dag_survivors",
+              "ablation",
+              "kernels",
+              "pt",
+              "descbk"
+            ]
+          },
+          "log2U": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 19
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "j0": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 13739
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "u": {
+            "type": "integer",
+            "enum": [
+              -3,
+              5
+            ]
+          },
+          "ht_run": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "texc": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1000000
+          },
+          "which": {
+            "type": "string",
+            "enum": [
+              "a",
+              "b"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "ht_run": 5
+        }
+      ]
+    }
+  ]
+}
