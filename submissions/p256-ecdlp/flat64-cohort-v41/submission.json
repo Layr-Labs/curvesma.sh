@@ -1,0 +1,69 @@
+{
+ "version": 1,
+ "title": "p256-ecdlp: flat64-cohort-v41 (elided j + 20-bit guard0 S2 + live R1-R4 resolver + switch-inclusive 8-class sw8-12st marker-wave sensitivity; PROBE_BLK=32 + R4 scalar extraction retune of v39; 124.4135)",
+ "claims": [
+  {
+   "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, order r) and fresh independent algorithm coins, the classical cold attack flat64-cohort-v41 in proof.md, phase0.md, and machine.md runs on the flat 64-bit 2D axis-switched cluster grid72 (N=2^72 scalar ARMv8.7-A +ls64+lse+rng nodes with ARMv8 architectural 2,048B DC ZVA [DCZID_EL0.BS=9, with exact 256B BS=6 sensitivity disclosed], idealized always-available uniform 64-bit random-word mrs Xd, rndr oracle matching classical-group-work-v2.json, local-port transition-only ARMv8 WFE wakeups with zero external barrier hardware, private flat 64-bit RAM <= 2^63.982014 B < 2^64 B per node including 107,008 B bounded 1-packet hardware FIFOs across 5 physically separate channels PORT_COL/PORT_ROW/PORT_YPIPE/PORT_BAR_COL/PORT_BAR_ROW supporting both FEAT_LS64 and sequential 8-word scalar FIFO subaccess, zero custom memory bridge or remote atomics, with the axis-switched FIFO hardware-delivery premise and complete exact 8-traffic-class radix-8 12-stage scalar-switched-fabric sensitivity with switch-inclusive in-band butterfly marker-wave quiescence explicitly computed in ledger.py and disclosed in machine.md), succeeds with provable probability at least 0.39 (p_gate * lo_run >= 0.39 with exact 6-insn constant-time gate p_gate = K_gate/2^128 and lo_run >= 0.999983974024010), and has total expected classical work at most 2^124.413484961003260 target-group-operation equivalents (exact reduced rational 6220674248050163/50000000000000, C=1,000 scalar AArch64 insts/unit, zero heuristics, zero Weil character sums, zero Fourier/Parseval approximations, 62/42/26/7-inst scalar field primitives, zero-frame strictly canonical [0,p) gfp_mul_p256/gfp_sqr_p256 [107/85 insts] and entry-canonicalized gfp_inv_p256 [25,526 WC, mapping 0->0], 448-bit F_fast 576B yprep_p256 [4,135 WC, folding uniform lambda_1' t^2 and ytag_w2/w3_lo], straight-line batch_y_driver_p256 [0/Y, 42 pro/epi], fused-B_Y 12x-dual-pair 64B-packed tau0 fwd_pair_p256 across fwd_a/b_p256.s [264 hot / 280 WC per dual-pair = 132.0 hot/pair, 13 LS64/dual-pair (+39 insts/dual-pair no-LS64 overhead), hoisted m==24 fast path with 2-insn t2_efold guard giving 47/Y fast outer + 63 WC rare L_t2e_slow, 33 pro/epi, per-Y canonical t2_efold[0..5] with exact lambda_1'-pairing bound <= 1/2 + 64*EPS/r] and symmetric 12x-unrolled bwd_pair[_neg]_p256 across bwd_pos/neg_a..d_p256.s [749 hot, 780 WC arith, 3-way split carry-free 36-inst TP_448 with exact independent error envelopes [-21,+9]/[-10,+9]/[-10,+9] + 2-op exact 62-bit w0=[00|L2_hi(13b)|L1_hi(49b)] packing + elided 7-bit leaf tag j from w1[6:0] deleting 2x ldp + 4x bfi (-6 hot insts/pair) + 64B st64b/ld64b [x27] i1' spill (40 LS64/pair, +120 insts/pair no-LS64 overhead), aligned-window bfi/bic/csel c1+comb lookup on 2^49-aligned TABLES 0xFB42_0000_0000_0000, bic ~d0 emit on 2^39-aligned HOP1_PTRS + ubfx flush recovery from 2^51-aligned HOP1_STAGE, 23/Y outer via ldp x9,x11,[x19,#176], 54 pro/epi, emit_cfg[4..5]=p-consts, single ld64b (-x2, d*) running Mont1 before Mul3, X2 then X1 emit, shared LS64-spilled L_bp[n]_flush_common (19 insts)], uniform multiplicative startup blind lambda_1 in F_p^* with elementary 5-line Theorem 1C exact 1/4-carry bound [N(b) <= (b - 2^v2(b))/2 pointwise for every b in F_p^*, yielding p_thm1_indep = 1/4 + 16*EPS/r < 1/4 + 2^-28 on all four MontMuls: fwd P_j, bwd B_next, bwd I12 via exact (r1,lambda_1')->(P_{j-1},B_cur) bijection, and bwd i1', plus 4x tighter i2_cred1 <= (2^248+EPS)/(p-1)+4/r < 0.0039063], 2-wise Chebyshev guard-exclusion concentration E_bad_f [delta_bad_f <= 1.5983e-62, eta_guard <= 0.001188280], 8x-unrolled 64-Y 5-line/Y packed PORT_YPIPE [1,383 / 1,692 WC, wfe_iter_wc=9], 512-record transport [block_tx_512 770, bic ~d1 relay1_block 2,836 hot, home_block 2,841 hot across home_a/b_p256.s on non-wrapping 15.515625 EiB + 3,008 B tail-guard HH_TABLE = 993*2^48 + 47 buckets with 0x0F84 (993<<50), +3 Slot-1 swap -> 2,844, inline 3/13/13 2-stage w0 verify with 10-inst cold dual-guard Stage 2 checking full 20-bit |dw1|<=30 mod 2^20 & 15-bit |dw2|<=19 mod 2^15 (3.67x tighter w_bot_g0_exp, cap-full skip 6, wrap-safe Lemma 4A expanded-cell preimages), 10-inst wrap-free probing (C_probe_max=477)], explicit deadlock-free 4-round distributed candidate resolution protocol over existing 1-pkt PORT_COL/PORT_ROW/PORT_BAR FIFOs assembled in route_p256.s [Rounds R1-R4: 1-line 64B home->source requests, res_quiesce_axis_p256, local 4,096-step x 48-X shared batch-inversion X\u00b1Y scan, 2-line 128B source->home replies written in-place to 128B CAND_BUF slots, res_quiesce_axis_p256, local linear solve + [x]P=Q, parsed 937,641,658-inst/cand incl. res_net_per_cand_wc=1,066 & 4*res_quiesce_wc=2,552/grp identical in row_sync_res and W_opened_wc], 256x zero_zva_2048 [514/512 KiB], deterministic Dirichlet-stride [K_dir=262,144] 64x block-guarded branchless table builders, B_Y=65,536 strided-lane Y-chain [seg_init_wc=57,312,673], pairwise-independent Phase-0 chains [D_STAR_BITS=56, P_X=24, P0_RECV_CAP=2^45, complete unconditional 8-(m,k)-topology Lemma 1 in phase0.md], swap-free same-pool Lemma 3, Lemma 6 blind-independent split-word inner-cell flush [G_GRP=95,400, SEGS_PER_GRP=25,000, L1=19, L23=36, L_LAG=55, non-final barriers 4,468 incl. R1/R3 quiescence], zero-abort deterministic canonical fallback on all T_rej=16 rejection sites guaranteeing every-path termination with work <= 2^134.951385 units [monotonic CAND_CAP=2^43 (1.0 PiB at 128B/cand), monotonic REQ_CAP_NODE=2^45 (4.0 PiB at 128B/req), PROBE_CAP=47 with complete Lemma 4B conditional case expansion, deterministic {u1,u2}^2 reserves, and pointwise-f 2nd-moment cross-segment bounds delta_cand_fixed <= 2.6704e-8, delta_req_fixed <= 3.3135e-9], and backlog-aware g+L_LAG delayed-arrival + order-invariant 2-slot recurrence pointwise 3/4/10 dominance + Efron-Stein + Binomial tail probing bound). Peak cluster memory is 86,032,959,434,391,982,862,011,250,159,647,560,040,448 bytes (<= 2^135.982014 B); preprocessing is <= 2^117.927138 units (included in total work); nonuniform advice is 0 bytes (2^0 B). Exact pure-Fraction sensitivities computed in ledger.py: no-LS64 is 124.689550216260995 (+100.85 insts/inc); 256B DC ZVA is 124.424954554329806 (+3.84 insts/inc); complete 8-traffic-class radix-8 12-stage scalar-switched butterfly fabric with switch-inclusive in-band bit-47 marker-wave quiescence (sw8_step_p256 + sw8_quiesce_axis_p256 in route_p256.s, flushing all 12 switch stages strictly ahead of 1-line markers before a 1-pass causal BAR_SW tree pass, covering main-loop 256-line leaf packets, Phase-0 2-axis packets/drains/barriers/P0_TAKE/4 marker waves, all post-marker & 2D-stop barriers, all 6/8 per-group axis marker waves, final 257-line drains, R1/R3 resolution packets, switch startup scans, endpoint marker-peek dispatch, contention + <=2 wfe/pkt, and full W_opened_wc tail) is 124.681822026162362 (+98.18 insts/inc). This is an analytical classical complexity bound, not a practical break of P-256.",
+   "score": {
+    "numerator": "6220674248050163",
+    "denominator": "50000000000000"
+   },
+   "evidence": [
+    "proof.md",
+    "phase0.md",
+    "machine.md",
+    "ledger.py",
+    "a64_sim.py",
+    "field_fwd_p256.s",
+    "fwd_a_p256.s",
+    "fwd_b_p256.s",
+    "bwd_pos_a_p256.s",
+    "bwd_pos_b_p256.s",
+    "bwd_pos_c_p256.s",
+    "bwd_pos_d_p256.s",
+    "bwd_neg_a_p256.s",
+    "bwd_neg_b_p256.s",
+    "bwd_neg_c_p256.s",
+    "bwd_neg_d_p256.s",
+    "relay1_p256.s",
+    "route_p256.s",
+    "home_a_p256.s",
+    "home_b_p256.s",
+    "encoding_audit.json"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify-flat64-cohort-v41",
+   "source": "experiment.py",
+   "purpose": "Independently verify exact pure-Fraction certificate reproduction (124.413484961003260, exact 6220674248050163/50000000000000, plus exact no-LS64, 256B-ZVA, and complete 8-traffic-class switch-inclusive sw8-12st marker-wave scalar-switched-fabric sensitivities), assembly encoding audit (34,035 insns across 15 units, clang -Werror), strict [0,p) canonicalization of zero-frame gfp_mul_p256/gfp_sqr_p256 (107/85 insts) / gfp_inv_p256 / yprep_frac256_p256 / yprep_p256 (576B Y_entry, 448-bit F_fast, 4 uniform lambda_1/sigma2 modes), Theorem 1B pointwise mutual exclusion on t-x2, elementary Theorem 1C N(b) <= (b - 2^v2(b))/2 & (r1,lambda_1')->(P_{j-1},B_cur) bijection exhaustively on F_509*, exact ychain_batch_p256(B) slope and live strided-lane tree expansion, deterministic Dirichlet-stride 64x block-guarded branchless tbld_tau0_p256/tbld_comb_p256 and 32x tbld_c1_p256, 256x-unrolled 512 KiB zero_zva_2048, concurrent multi-node MeshClusterSim over strict 1-packet hardware FIFOs (107,008 B/node, 320-line 64-Y YPIPE, 257-line 512-rec COL/ROW) with zero host-side quiescence shortcuts, live sw8_step_p256 8x8 scalar switch core under real output-port contention with WFE sleep/wakeup AND live 96-core SwitchedAxisClusterSim (64 endpoints + 16 DATA switches + 16 physically separate BARRIER switches across 2 radix-8 butterfly stages executing sw8_step_p256 + sw8_quiesce_axis_p256 across Phase-1 256-line home_block and Phase-2 1-line R1 packets with adversarial freezing of Stage-1 switch S1[1] proving zero premature barrier completion while packets remain in switches, zero format mixing, COL-mode sw8_quiesce_axis mode=4 and COL mode=1 final partial drain with delayed ordinary 256-line home_block ROW traffic w0>=512 during both post-COL-marker loop and Step-3 bar_tree_pass(2), WFE <= transitions on all 96 cores, and steps <= parsed ledger bound on all 32 switches), no-LS64 scalar FIFO subaccess on all 5 ports, linear Phase-0 scan, 2-pass Sidon filter across all 8 topologies + exact reduced equation counts (1,10,16,8), Lemma 3 Rank-1/Rank-2 on Z_67, segment-local batching invariance, non-wrapping 2-slot linear-probing recurrence order-invariance, delayed-arrival/capped pointwise 3/4/10 dominance, and 1-key 1-bucket Hamming lemma, expanded-cell containment across ALL THREE independent words ([-21,+9], [-10,+9], [-10,+9]) and full 20-bit guard0 E_bad boundaries, zero-synthesis end-to-end 2-hop P-256 wiring across 4 (lambda_1, sigma_2) combinations (rand_p, rand_n, one_p, neg1_n) with live 24-pair fused batch_y_driver_p256 / fwd_pair_p256 (264 hot/dual-pair) / bwd_pair[_neg]_p256 (749 hot, 3-way carry-free 36-inst TP_448, j-elided w1, LS64 i1' spill) and LIVE 2x2 MeshClusterSim distributed Rounds R1-R4 candidate resolution (res_tx_col_sched/res_relay_col/res_tx_row_sched/res_rx_row/res_quiesce_axis, private per-node SEED_ARCHIVE & REQ_BUF with zero host-side archive lookup, REQ_CAP_NODE drop test, recovering exact 256-bit secret x), 512-rec block_tx_512 (770) / relay1_block (2,836) / home_block (2,841 hot, 128B CAND_BUF stride, exact 2,844/2,847/2,855/3,305/3,312 probing steps + 12 dual-guard Stage-2 boundary tests on full 20-bit |dw1|<=30 mod 2^20 and 15-bit |dw2|<=19 mod 2^15), partial drains k=0,1,5,6,512, constant-time 6-step gate_p256, RCB Alg 4/6, small-curve E/F_2003 trials, and 7 negative controls. Finite kernel and mathematical-property verification only; production bounds are established analytically by proof.md, phase0.md, machine.md, and ledger.py.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+     },
+     "small_trials": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+     }
+    },
+    "required": [
+     "seed",
+     "small_trials"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261207,
+     "small_trials": 4
+    }
+   ]
+  }
+ ]
+}
