@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "title": "Six-class secp256k1 rho at 125.8566: 4x unrolled batch loops (644-insn step) + early-exit expected work",
+  "claims": [
+    {
+      "statement": "For a uniform full-production secp256k1 input Q=[x]P, the classical cold six-class (negation + GLV) parallel Pollard-rho attack described in proof.md and upstream-proof.md halts upon collision (or at the global step cap S_ops <= 2^126.714018) with expected total classical computation at most 2^125.8566 target-group-operation equivalents (exact rational claim 1258566/10000; certified E_ledger <= 2^125.856563) and worst-case capped work at most 2^126.0797 (certified W_cap <= 2^126.079654) under classical-group-work-v2 (C=1000). Building on b5de673a (six-class-rho-secp-fused-x3-1260864), this package (1) unrolls both pass1 and pass2 batch loops 4x in kernels/gen_loops.py for batch size n = 4*k + 1 (e.g. n = 32769 in production), cutting pass1 from 105 to 414/4 = 103.5 instructions/walk and pass2 from 465 to 1854/4 = 463.5 instructions/walk, lowering the ordinary step from 647 to 644 instructions (0.644 units) and traversal from 671 to 668 instructions; and (2) certifies the exact early-exit expected Phase 1 steps E[min(T, S_ops)] <= kappa * sqrt(N') * integral_0^U exp(-u^2/2) du <= 2^126.491344 via an alternating Taylor series upper bound on U = sqrt(2*ln(1/(1-p0))). Recovery probability is greater than 0.3900101 >= 0.39 under the disclosed H1 heuristic (kappa = 1.01, R = 2^20, p0 = 0.3901753, Markov headroom 0.000165, rare-event failure rows < 2e-7). Peak memory is below 2^72 bytes; preprocessing is capped at 2^59 units, charged and included; nonuniform advice is zero. certificate.py proves all bounds in exact integer and rational arithmetic, and experiment.py executes the unrolled AArch64 loops in its interpreter with zero mismatches against affine secp256k1 arithmetic across 129 checked walks.",
+      "score": {
+        "numerator": "1258566",
+        "denominator": "10000"
+      },
+      "evidence": [
+        "proof.md",
+        "upstream-proof.md",
+        "experiment.py",
+        "certificate.py",
+        "census_cp.py",
+        "census-cp-q29.json",
+        "README.md",
+        "kernels/build.sh",
+        "kernels/gen_loops.py",
+        "kernels/secp_fe.s",
+        "kernels/secp_loops.s",
+        "kernels/secp_tests.s",
+        "kernels/secp_walk.c",
+        "kernels/strip_asm.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secp-six-class-rho-kernels-evidence",
+      "source": "experiment.py",
+      "purpose": "Part A: production secp256k1 checks of the walk identities and truncated canonical-index rule; Part B: a scaled sequential toy pipeline of the checkpoint-only walk on configured subgroups of y^2=x^3+7 with an unreduced subgroup-order check, a T_c census, node routing, and a long-trail trap test; kernels: limb-for-limb Python ports of the generated field kernels (asserting every no-overflow step and the rare-event predicates) checked against big integers and affine secp256k1, the shipped counted loops and emitter wrappers executed by an AArch64 interpreter (including constructed reduction inputs whose last addition carries, which must return the predicted z mod p - C0), instruction counts parsed from the shipped assembly, and the work-meter ledger recomputed from the prices and rows of proof.md. The toy run does not meter production instructions or implement 2^20 concurrent walks.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "curve": {
+            "type": "string",
+            "enum": [
+              "q25",
+              "q29"
+            ]
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "R": {
+            "type": "integer",
+            "enum": [
+              4,
+              8,
+              16,
+              64,
+              256,
+              1024,
+              2048
+            ]
+          },
+          "dp_bits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "production_checks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 15
+          },
+          "dump": {
+            "type": "boolean"
+          },
+          "classes": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              6
+            ]
+          },
+          "pipeline": {
+            "type": "boolean"
+          },
+          "canon_random": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 400000
+          },
+          "canon_stress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "toy": {
+            "type": "boolean"
+          },
+          "long_trails": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 400
+          },
+          "long_len": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 16384
+          },
+          "long_escape_add": {
+            "type": "boolean"
+          },
+          "nodes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "kernels": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "curve",
+          "trials",
+          "R",
+          "dp_bits",
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "curve": "q25",
+          "trials": 2000,
+          "R": 2048,
+          "dp_bits": 5,
+          "seed": 1,
+          "production_checks": 2,
+          "seconds": 6,
+          "pipeline": true,
+          "kernels": true
+        }
+      ]
+    }
+  ]
+}
