@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "title": "BN254 G_T DLP (bn254-c6-v113-gt): (65.0, 65.0) 2-Batch Stage-2 F_0, 896 KiB EMIT8, +ls64 _bareiss_swap_gen Flow-Exact LLL, E_min Lemma-E DP & ROW_IR=192 D1 on C6 STNFS (<=2^75.222081770)",
+  "claims": [
+    {
+      "statement": "For bn254-gt-dlp, the scalar ARMv8.7-A +ls64 machine of proof.md (simd=0; 1-Ir FEAT_LSE/FEAT_LS64 exploratory-v1 ISA assumption; RAM <2^64 B/node, total <=2^92.4539 B <2^93 B) runs (6,2) MONIC_M1 C6 STNFS (h(y)=y^6-2y^5+y^4+2y^3-4y+3, O_h basis ZK_NUM/3, g_{M1}(a,b)=((u+1)w+2)a^2+b^2, eta^2=-1/((u+1)w+2)) on E_{12,trunc} cap JointVor ((65.0,65.0), exc=0.02600, TEXC_REL=1.5e-6, W=19, W_row=19.5, P_min=19, sl=86, PT_SPLIT=2^62, log2_V<=87.629595, Ra=373.98, Rb_GA=496.71; BA=4.0/D2=2.0). Evidence in audit_bn_cm.py: exact cumulative r5 third D1 table with N5(58^2)=3,455,925,421 and an all-inclusive ROW_IR=192 block certificate (24/16/32/40 Ir vs 12/24/31 measured, max LHS/RHS<=0.9671); 48-run 2^22..2^30 H3 ladder (48/48 zero-loss, NC27=6.2e-8, bw=(512,32)); 2-stage F_0 with F2_KS2=2 sequential Stage-2 batches (F_0<=2^63.3793 B); 2-tier PT on R_A_MAX=R_enum=379 (C_LAT_LEAF=6.220, C_LAT_EMIT=4.96, PT_FB_EXC=0.062, 16/16 ht_run seeds pass pt/pop, 38/38 pt/t5 mutants caught); +ls64 _bareiss_swap_gen and flow-conservation multi-stage Bareiss LLL (C_LAT_LLL=2^27.36>=172,102,124, PAIR_SETUP=5.619M>=5,618,115, FIX_LLL=26.5B>=26,027,336,592) and E_min=2764*753,729 AM-GM exact-node DP (C_LAT_EXC=2^25.15>=36,994,784, lem0..2>0, 17,849 exact nodes, <=54 ramified ideals budgeted in misc); K=64 6D+6D B_1 descent (25,880 live hits); 896 KiB EMIT8 (114,679 slots/owner, E_0<=2^63.9720 B) + 2-phase distributed drain (EMIT9 1.26986<=1.272 Ir/hit); +ls64 kernels & NTT; pure k=1 1,036-node DAG (mu_min>=500.68, p0_max<=0.003979, Phi_tree<=0.512400, E[runs/log]<=2.050861, p_descent_fail=0.0); zero-abort B[0]-only 3-gate boot (P(Abort)===0, H-EB3 E[lll_ir]<=1.03B over identical 4,096 B[0] lattices, H-EB2 eliminated, BOOT_ALPHA_G=0.0, BA=4.0, 600-lattice u=-3 and u=+5 matched 3-gate miniature corroboration). Under exploratory premises H1..H5-C (incl. H-SM, H-R, H-X, H5-W, H-ECM, H-SEP), H-PT and H-EB0/H-EB1/H-EB3, it recovers x in [0,r-1] with g^x=z (verify<=2^11.000001000 u) w.p. >=0.39 (success>=0.999998, K=7,194,244,577,235,879,602) with E[W]<=1+(K/2^64)*2^76.580532855<=2^75.222081770 units; two_logs<=2^74.3107718303. Default and explicit replay parts are dispatched by experiments[0].input_schema.",
+      "score": {
+        "numerator": "75222081770",
+        "denominator": "1000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "RANK-BRIDGE.md",
+        "STORAGE.md",
+        "KERNELS.md",
+        "ADAPTIVE.md",
+        "declared.json",
+        "model_bn254_v6.py",
+        "verify_bn254_v6.py",
+        "descent_bn254_v6.py",
+        "hx_z6.py",
+        "c6_adaptive.py",
+        "v20_lat_b2.py",
+        "ht_pool.b85",
+        "c6_data.b85",
+        "c6_witnesses.b85",
+        "v25_verify.py",
+        "v32_verify.py",
+        "kernels_v32.s",
+        "stor_bound.py",
+        "fd_bounds.py",
+        "pt_verify.py",
+        "pt_pop.py",
+        "kernels_pt.s",
+        "exact_levels.py",
+        "boot_dp.py",
+        "boot_dp.b85",
+        "boot_mini.py",
+        "boot_s16.b85"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "audit_bn_cm.py",
+      "purpose": "Pure-stdlib verifier for bn254-gt-dlp (bn254-c6-v113-gt): ledger, exact D1 5D-row certificate (ROW_IR=192), 48-run H3 ladder at (65.0,65.0), 2-batch Stage-2 F_0, 2-tier PT (16/16 ht_run pop seeds, 38/38 t5 mutants), +ls64 _bareiss_swap_gen and flow-exact Bareiss LLL & E_min exact-node DP, K=64 6D+6D B_1 descent, 896 KiB EMIT8 + distributed drain, +ls64 kernels & NTT, pure k=1 DAG & zero-abort B[0]-only 3-gate boot with fresh deterministic 60-class-per-u boot_mini regeneration and separate 600-lattice boot_evidence towers. Default runs 25 checks in under 16 s; explicit replay parts include d1, exact_w2d, kernels, filtsim (z/l/ledger/h3/rel/hnf/e8/ht), pt (core/t5/pop/light; full/all schema-omitted because the duplicated phases exceed 20 s), descbk (8 states), sensitivity (5 states), ablation (18 states: shipped_all_on + 17 switches), boot_evidence (u=-3 default; u=+5 separately), diagnostics, hx, boot_dp, boot_mini, dag_survivors, and full.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "default",
+              "sensitivity",
+              "full",
+              "filtsim",
+              "hx",
+              "diagnostics",
+              "boot_dp",
+              "boot_mini",
+              "boot_evidence",
+              "dag_survivors",
+              "ablation",
+              "kernels",
+              "pt",
+              "descbk",
+              "d1",
+              "exact_w2d"
+            ]
+          },
+          "log2U": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 19
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "j0": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 13739
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "u": {
+            "type": "integer",
+            "enum": [
+              -3,
+              5
+            ]
+          },
+          "ht_run": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "texc": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1000000
+          },
+          "which": {
+            "type": "string",
+            "enum": [
+              "z",
+              "h3",
+              "rel",
+              "hnf",
+              "ht",
+              "e8",
+              "l",
+              "ledger",
+              "core",
+              "t5",
+              "pop",
+              "light",
+              "all_on",
+              "all_off",
+              "PAIR_off",
+              "FIXB_off",
+              "OMEGA_off",
+              "IDEAL_off",
+              "SCANZERO_off",
+              "HIT_off",
+              "plain_dickman_rho",
+              "conservative_lat_b2_plus10",
+              "conservative_srt_030_cap",
+              "flat_shared_arena_ref",
+              "de_bruijn_tighter_cap",
+              "shipped_all_on",
+              "SECTORS_off",
+              "LISTS_LS64_off",
+              "EMIT7_off",
+              "PT_off",
+              "L_LA_off",
+              "SM_CRT_off",
+              "PJ719_off",
+              "CANON_off",
+              "BOUND_CELL_Q2_off",
+              "LA_MONT4_off",
+              "F0_67_off",
+              "BOT_SUBBINS_off",
+              "KNAP_S4_off",
+              "BOOT_1CAND_CAP_off",
+              "BOOT_3G_off",
+              "DESC_B1_6D6D_off",
+              "C47_RPN_off"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
