@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: shared-t-k6-sqtbl-zz2-casp-v18 (Shared-T K=6 Sextic + Exact SQ_TBL + 5-Bank (103,102,51) Z/Z2/ZZ2_W2 + Direct-Home CASP, [-7,+7] Centered LDEC, 124.2481)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, order r) and fresh independent algorithm coins, the classical cold attack shared-t-k6-sqtbl-zz2-casp-v18 in proof.md and machine.md runs on N=2^72 scalar ARMv8.7-A +ls64+lse+rng nodes (with ARMv8 architectural 2,048B DC ZVA [DCZID_EL0.BS=9, with exact 256B BS=6 sensitivity disclosed], idealized always-available uniform 64-bit random-word mrs Xd, rndr oracle matching classical-group-work-v2.json, local-port transition-only ARMv8 WFE wakeups, disjoint flat 64-bit virtual address layout <= 2^63.973430 B < 2^64 B per node mapping 15.5 EiB 2-slot HH_TABLE, 4 PiB R2_OVERFLOW, passive read-only shared-T decode apertures [SQ_0..2, K6_96_0..7, K6_103_0..4, Z5_AP], contiguous-72b H_LATCH direct-home 128-bit CASP / LDADD routing, and 18,048 B bounded 1-packet hardware FIFOs across PORT_COL/PORT_ROW/PORT_YPIPE/PORT_BAR_COL/PORT_BAR_ROW supporting both FEAT_LS64 and sequential 8-word scalar FIFO subaccess), succeeds with provable probability at least 0.39 (p_gate * lo_run >= 0.39 with exact 6-insn constant-time gate p_gate = K_gate/2^128 and lo_run >= 0.999972726034529), and has total expected classical work at most 2^124.248138260426464 target-group-operation equivalents (exact reduced rational 3882754320638327/31250000000000, -326.5966 mbit below live #1 SOTA flat64-cohort-v16, C=1,000 scalar AArch64 insts/unit, zero heuristics, zero Weil character sums, zero x18/w18 references, 100% full-domain shared-T table builds across all global SQ_0..2 [2^115 rows via 8x tbld_sq_p256], all X_GLOBAL=983,040 global X-points' 5-bank (103,102,51) Z_0/Z_1/Z2_0/Z2_1/ZZ2_W2 tables [via 32x tbld_c1_p256 and Dirichlet K_dir=1,024 32x tbld_comb_p256], and all N_PL=2,048 (pool,lane) sets' K=6 sextic & 3-quartic cofactor tables [via 16x tbld_k6_2col_p256] totaling <= 2.4898 insts/inc = 0.581% of E_run, standard-coordinate Phase-0 conjugate-pair mining x_{2,std}-x_{1,std} === d* 2^192 (mod p) [d*<2^56] yielding zero-conversion canonical standard R^0 inverse outputs i_{m,1}, i_{m,2} with per-batch independent (sigma_1,sigma_2) in {+-1}^2 Theorem 1 sign randomization across 100% of fwd_k6 and bwd_k6 MontMuls while leaving all shared-T banks batch-invariant, 2-hexad-at-a-time fwd_k6_p256 [402 hot / 12 pts = 33.50 hot insts/inc], 3-quartic cofactor bwd_k6_p256 / bwd_k6_neg_p256 + L_k6_ldec_emit_one [58-hot exact mod-p SQ_TBL on W_SQ=(30,113,113) + 7-insn deterministic WC fix, 41-insn u-only-on-w 5-bank (103,102,51) Z/Z2/ZZ2_W2 lookup with 1-insn bic inverted-row addressing, 48-insn 448-bit truncated product with 3-entry u_carry in {0,1,2} and centered [-7,+7] torus rounding cutting BAD_RESIDUES from 21 to 14, and 15/14-insn Direct-Home 128-bit CASP emission with Slot-0 L1-match overflow forwarding + post-barrier home_ovf_drain_p256 128-step linear probing eliminating mid-run staging lag so delta_flush_1leaf = 0 and OVF_CAP_NODE=2^47 Chebyshev tail delta_ovf_fixed <= 2.69e-11], and parsed 28,952,340-inst/cand 4,096-step candidate resolution). Peak cluster memory is 87,000,719,189,864,111,629,213,455,321,211,189,854,208 bytes (<= 2^135.998152 B, of which passive shared-T banks are <= 2^130.908393 B); preprocessing (Phase-0 mining, Sidon filter, 15.5 EiB DC ZVA zeroing, and 100% full-domain shared-T table builds) is <= 2^118.493100 target-group-operation equivalents and is included in total work; nonuniform advice is 0 bytes (2^0 B). Exact sensitivities: no-LS64 is 124.394547419633707 (+45.01 insts/inc); 256B DC ZVA (DCZID_EL0.BS=6) is 124.260981735211659 (+3.84 insts/inc); strict local-RAM-only pure_grid72 (zero shared-T, zero H_LATCH, evaluated on retained v17 kernels) is 124.546679613734097. This is an analytical classical complexity bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "3882754320638327",
+        "denominator": "31250000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "bwd_emit_p256.s",
+        "route_p256.s",
+        "home_p256.s",
+        "shared_fwd_p256.s",
+        "shared_bwd_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-shared-t-k6-sqtbl-zz2-casp-v18",
+      "source": "experiment.py",
+      "purpose": "Independently verify exact pure-Fraction certificate reproduction (3882754320638327/31250000000000 = 124.248138260426464, plus no-LS64, 256B-ZVA, and pure_grid72 sensitivities), 6-unit static assembly encoding & zero-x18/w18 audit (13,095 static insns), strict [0,p) canonicalization of field/batch-chain kernels plus v18 yprep_k6_p256 & ylatch_k6_p256, assembled shared-T table builders (8x tbld_sq_p256, 16x tbld_k6_2col_p256, 32x tbld_c1_p256, and Dirichlet-stride 32x tbld_comb_p256 across non-aligned tails), concurrent MeshClusterSim PORT_YPIPE & 2x2 2-hop bounded-FIFO routing with distributed tree quiescence barriers and no-LS64 8-word scalar FIFO subaccess, Phase-0 linear scan, Lemma 3 on Z_67, 2-pass Sidon filter across all 8 topologies, 100%-AArch64-builder provenance-enforced (SharedTBankStore(require_provenance=True)) 384-leaf 4-sign batch_y_k6_driver_p256 roundtrip and end-to-end planted 256-bit P-256 ECDLP secret recovery across all 4 (sigma_1, sigma_2) in {+-1}^2 via Direct-Home 128-bit CASP + R2_OVERFLOW LDADD + home_ovf_drain_p256 + live AArch64 block resolver, Slot-0/Slot-1/128-drop probing & bit-54 saturation clamp, [-7,+7] (BAD_RESIDUES=14) centered 5-bank LDEC torus error envelope and genuine guard-cell boundary crossings, constant-time 6-step gate_p256, Theorem 1 pairing, RCB formulas, small-curve E/F_2003 trials, and 12 negative controls.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261209,
+          "small_trials": 6
+        }
+      ]
+    }
+  ]
+}
