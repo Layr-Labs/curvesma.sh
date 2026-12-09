@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "title": "Six-class secp256k1 rho at 126.0367: phase-1 top-correction shortcut, 625-instruction ordinary step",
+  "claims": [
+    {
+      "statement": "For a uniform full-production secp256k1 input Q=[x]P, the cold classical six-class negation-plus-GLV parallel Pollard-rho attack in proof.md, parent-proof.md and upstream-proof.md halts on every run with total work below 2^126.0367 target-group-operation equivalents under classical-group-work-v2 (C=1000). The exact nine-instruction orbit decision is retained. The generated phase-1 ordinary batch loop omits the final top-limb borrow correction from fe_sub and fe_sub2, reducing pass1/pass2 from 105/465 to 104/461 and ordinary step cost from 630 to 625 instructions. The run is declared a failure on the disclosed omitted-borrow event. Traversal uses the retained exact kernels and a charged 34-instruction contiguous list move; doubling, phase 2 and re-walk use retained exact kernels; traversal and doubling prices are 688 and 777 instructions; phase 2 and re-walk retain 600 units per operation. A global exact traversal queue holds fewer than 2^15 pending states and uses only full batches during phase 1; a dedicated hard 2^40-unit reserve pays for one padded terminal batch. The inherited H1 birthday heuristic uses kappa=1.01, R=2^20, p0=0.3901753 and Markov headroom 0.000165. An additional disclosed conditional ordinary-arrival pseudouniformity/partition-enrichment heuristic bounds the topcut rare-event union by a conservative factor 512 and 4.88867390838e-8. Toy tail observations support plausibility only and do not establish this production bound. The exact-integer ledger gives W below 2^126.0367 equivalents and success greater than 0.3900101. Peak memory is below 2^72 bytes, preprocessing is capped at 2^59 equivalents and included, and nonuniform advice is zero. This is an analytical heuristic cost bound, not an executed production attack; all source lineage is attributed in the dependency declaration.",
+      "score": {
+        "numerator": "1260367",
+        "denominator": "10000"
+      },
+      "evidence": [
+        "proof.md",
+        "upstream-proof.md",
+        "experiment.py",
+        "certificate.py",
+        "census_cp.py",
+        "census-cp-q29.json",
+        "README.md",
+        "kernels/build.sh",
+        "kernels/gen_loops.py",
+        "kernels/secp_fe.s",
+        "kernels/secp_loops.s",
+        "kernels/secp_tests.s",
+        "kernels/secp_walk.c",
+        "kernels/strip_asm.py",
+        "arrival_check.py",
+        "kernels/arrival_f1.s",
+        "parent-proof.md",
+        "parent-certificate.py",
+        "decision_check.py",
+        "kernels/decision9.s",
+        "kernels/gen_loops_exact.py",
+        "kernels/secp_loops_exact.s",
+        "kernels/secp_tests_exact.s",
+        "kernels/gen_sub2_topcut.py",
+        "kernels/sub2_topcut.s",
+        "topcut_check.py",
+        "topcut_toy_probe.py",
+        "topcut-toy-results.md",
+        "topcut-toy-q25-r2048.json",
+        "topcut-toy-q29-r2048.json",
+        "topcut-toy-q29-r8192.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secp-six-class-rho-kernels-evidence",
+      "source": "experiment.py",
+      "purpose": "Production secp256k1 walk identities and truncated canonical-index checks; scaled checkpoint-only toy pipeline; Python and AArch64-interpreter checks of shortened ordinary-step field kernels, including exact rare-boundary behavior; 104/461 topcut loop counts, 105/465 exact traversal loop counts, 625/688/777 instruction prices and 126.0367 ledger. The separate decision and topcut checkers verify their listed local claims. The toy run does not meter full-production instructions or prove the conditional rare-event rate.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "curve": {
+            "type": "string",
+            "enum": [
+              "q25",
+              "q29"
+            ]
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "R": {
+            "type": "integer",
+            "enum": [
+              4,
+              8,
+              16,
+              64,
+              256,
+              1024,
+              2048
+            ]
+          },
+          "dp_bits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "production_checks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 15
+          },
+          "dump": {
+            "type": "boolean"
+          },
+          "classes": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              6
+            ]
+          },
+          "pipeline": {
+            "type": "boolean"
+          },
+          "canon_random": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 400000
+          },
+          "canon_stress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "toy": {
+            "type": "boolean"
+          },
+          "long_trails": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 400
+          },
+          "long_len": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 16384
+          },
+          "long_escape_add": {
+            "type": "boolean"
+          },
+          "nodes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "kernels": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "curve",
+          "trials",
+          "R",
+          "dp_bits",
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "curve": "q25",
+          "trials": 2000,
+          "R": 2048,
+          "dp_bits": 5,
+          "seed": 1,
+          "production_checks": 2,
+          "seconds": 6,
+          "pipeline": true,
+          "kernels": true
+        }
+      ]
+    }
+  ]
+}
