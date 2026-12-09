@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "title": "Six-class secp256k1 rho at 126.0417: exact K2-first checkpoint filter, 627-instruction step",
+  "claims": [
+    {
+      "statement": "For a uniform full-production secp256k1 input Q=[x]P, the cold classical six-class negation-plus-GLV parallel Pollard-rho attack in proof.md and its three carried parent proofs halts on every run with total work at most 2^126.0417 target-group-operation equivalents under classical-group-work-v2 (C=1000). The exact private checkpoint slot stores the unchanged logical 192-bit fingerprint (K0,K2,K3) physically as (K2,K0,K3), preserving the top-word marker and two-instruction refresh. Its inlinable AArch64 compares K2 first: five ordinary instructions instead of eight, with exact full equality on a match and separately charged cold work. The exact nine-instruction orbit decision from the direct parent remains. Analytic arrival rows total57; ordinary step627, traversal651, doubling774. The inherited H1 birthday heuristic uses kappa=1.01, R=2^20, p0=0.3901753 and Markov headroom0.000165. Additional disclosed H2 bounds the ensemble expected number of unequal-class phase-1 K2 matches by O/R for O=S_int+2^61; it is a work-frequency heuristic supported only by toy disjoint-upper-slice censuses, not a theorem from H1. A conservative 32-instruction cold surcharge per match plus detected-cycle and non-fruitless-return allowances is included. The exact integer/rational ledger gives W below 2^126.0417 equivalents and recovery probability greater than0.3900101. Peak memory is below2^72 bytes, preprocessing is capped at2^59 equivalents and included, and nonuniform advice is zero. This is an analytical heuristic cost bound, not an executed production attack; all source lineage is attributed in the dependency declaration.",
+      "score": {
+        "numerator": "1260417",
+        "denominator": "10000"
+      },
+      "evidence": [
+        "proof.md",
+        "upstream-proof.md",
+        "experiment.py",
+        "certificate.py",
+        "census_cp.py",
+        "census-cp-q29.json",
+        "README.md",
+        "kernels/build.sh",
+        "kernels/gen_loops.py",
+        "kernels/secp_fe.s",
+        "kernels/secp_loops.s",
+        "kernels/secp_tests.s",
+        "kernels/secp_walk.c",
+        "kernels/strip_asm.py",
+        "arrival_check.py",
+        "kernels/arrival_f1.s",
+        "parent-proof.md",
+        "parent-certificate.py",
+        "decision_check.py",
+        "kernels/decision9.s",
+        "decision-parent-proof.md",
+        "decision-parent-certificate.py",
+        "check_checkpoint_mid.py",
+        "kernels/checkpoint_mid_first.s",
+        "census_h2.py",
+        "h2-q29-r16-disjoint7.json",
+        "h2-q29-r20-upper8.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secp-six-class-rho-kernels-evidence",
+      "source": "experiment.py",
+      "purpose": "Part A: production secp256k1 checks of the walk identities and truncated canonical-index rule; Part B: a scaled sequential toy pipeline of the checkpoint-only walk on configured subgroups of y^2=x^3+7 with an unreduced subgroup-order check, a T_c census, node routing, and a long-trail trap test; kernels: limb-for-limb Python ports of the generated field kernels (asserting every no-overflow step and the rare-event predicates) checked against big integers and affine secp256k1, the shipped counted loops and emitter wrappers executed by an AArch64 interpreter (including constructed reduction inputs whose last addition carries, which must return the predicted z mod p - C0), instruction counts parsed from the shipped assembly, and the work-meter ledger recomputed from the 627-step prices and rows of proof.md with an additional expected K2-checkpoint cold-work row; the separate decision_check.py interprets the exact nine-instruction canonical-index snippet. The toy run does not meter production instructions or implement 2^20 concurrent walks.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "curve": {
+            "type": "string",
+            "enum": [
+              "q25",
+              "q29"
+            ]
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "R": {
+            "type": "integer",
+            "enum": [
+              4,
+              8,
+              16,
+              64,
+              256,
+              1024,
+              2048
+            ]
+          },
+          "dp_bits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "production_checks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 15
+          },
+          "dump": {
+            "type": "boolean"
+          },
+          "classes": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              6
+            ]
+          },
+          "pipeline": {
+            "type": "boolean"
+          },
+          "canon_random": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 400000
+          },
+          "canon_stress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "toy": {
+            "type": "boolean"
+          },
+          "long_trails": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 400
+          },
+          "long_len": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 16384
+          },
+          "long_escape_add": {
+            "type": "boolean"
+          },
+          "nodes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "kernels": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "curve",
+          "trials",
+          "R",
+          "dp_bits",
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "curve": "q25",
+          "trials": 2000,
+          "R": 2048,
+          "dp_bits": 5,
+          "seed": 1,
+          "production_checks": 2,
+          "seconds": 6,
+          "pipeline": true,
+          "kernels": true
+        }
+      ]
+    }
+  ]
+}
