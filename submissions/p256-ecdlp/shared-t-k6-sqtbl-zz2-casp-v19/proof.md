@@ -1,0 +1,79 @@
+# `shared-t-k6-sqtbl-zz2-casp-v19`: Zero-Heuristic Classical ECDLP Upper Bound for NIST P-256 (`124.2575`)
+
+## 1. Executive Summary & Main Theorem
+
+**Target (`tracks/p256-ecdlp/target-profile.json`)**: NIST P-256 (`secp256r1`, SEC 2 v2.0 Sec. 2.4.2) over $\mathbb{F}_p$,
+$$p = 2^{256} - 2^{224} + 2^{192} + 2^{96} - 1, \qquad E/\mathbb{F}_p:\; y^2 = x^3 - 3x + b,$$
+prime group order $r = |E(\mathbb{F}_p)| = \texttt{0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551}$, cofactor $1$, generator $P = (G_x, G_y)$. Given $Q = [x]P$ for uniform $x \in \{0, \dots, r-1\}$ (including $Q = \mathcal{O} \mapsto x = 0$) and fresh independent algorithm coins, recover $x$.
+
+**Accounting (`tracks/classical-group-work-v2.json` & `tracks/docs/COST_MODEL.md`)**: Every retired scalar AArch64 instruction across all $N = 2^{72}$ nodes (preprocessing, Phase-0 mining & Sidon filter, **100% full-domain shared-`T` table builds**, `DC ZVA`, per-segment `PORT_YPIPE` seed distribution, `K=6` polynomial/cofactor evaluation, `SQ_TBL`, `5`-bank `Z/Z2/ZZ2_W2` LDEC, `Direct-Home CASP`, post-barrier `home_ovf_drain_p256` probing, distributed barriers, both-sign $[x]P = Q$ candidate resolution, and 2-axis `bar_extract_winner_p256` scalar delivery to `(0, 0)`) is charged once in full and divided by $C = 1{,}000$, with zero nonuniform advice.
+
+**Main Theorem (Exact Pure-`Fraction` Certified Bound — `ledger.py`, Complete Proofs in `phase0.md` & `probability.md`)**: On the $N = 2^{72}$-node scalar ARMv8.7-A `+ls64+lse+rng` cluster (`machine.md`), `shared-t-k6-sqtbl-zz2-casp-v19` satisfies:
+
+1. **Provable Success (Zero Heuristics, Zero Weil Sums)**: Over uniform $Q = [x]P$ and fresh coins,
+   $$\Pr[\text{output} = x] \;\ge\; p_{\text{gate}} \cdot \mathrm{lo}_{\text{run}} \;\ge\; \frac{39}{100} = 0.39,$$
+   with $K_{\text{gate}} = 132713742729202677573620209318301829587$, $p_{\text{gate}} = K_{\text{gate}}/2^{128} \le 0.390010637136651$, and $\mathrm{lo}_{\text{run}} \ge 0.999972726034529$ (`phase0.md` Lemma 1, `probability.md` Lemmas 2–5 & Theorem 0).
+2. **Total Expected Work**:
+   $$W_{\text{total}} = \frac{\mathbb{E}[\text{total scalar AArch64 insts}]}{1{,}000}, \qquad \log_2(W_{\text{total}}) \in [124.257489675629260454,\; 124.257489675629260455],$$
+   certifying exact reduced rational **`124257489675629261 / 1000000000000000 = 124.257489675629261`** (**`-0.155996` bits = `-156.00 mbit`** below live `#1` `flat64-cohort-v42` at `124.413485753672228`, and **`-317.25 mbit`** below `flat64-cohort-v16` at `124.574734881592384`).
+3. **Strict Finite Every-Path Worst Case**: Every execution path (with canonical `(1, 1)` fallback on all $T_{\text{rej}} = 16$ modular draws so no node ever aborts mid-phase) terminates in $\le 2^{132.515656}$ units (`cand_res_wc = 30,067,868` insts/cand).
+4. **Memory, Preprocessing, Advice, & Simulator-Verified Sensitivities**:
+   - Peak cluster physical RAM: `87,000,719,189,864,266,371,718,365,993,745,552,244,736` B ($\le 2^{135.998152}\text{ B}$, including $\le 2^{130.908393}\text{ B}$ passive shared-`T` banks; per-node VA span `18,110,118,723,056,374,144` B $\le 2^{63.973430}\text{ B} < 2^{64}\text{ B}$).
+   - Preprocessing (Phase-0 + `15.5 EiB` `2,048B` `DC ZVA` + 100% full-domain shared-`T` builds): $\le 2^{118.493100}$ units (charged inside $W_{\text{total}}$). Advice: `0` B ($2^0\text{ B}$).
+   - Exact sensitivities (`ledger.py`, `machine.md`):
+     - `no-LS64` (via dedicated scalar `SQ_LATCH_MMIO` `0xFFFA_0000_0000_0980` 4-insn write, `Z5_LATCH_MMIO` `0xFFFA_0000_0000_8000` 7-insn write, `K6_LATCH_BASE` scalar `stp`, `TBLD_AP` scalar `stp`, 8-word scalar FIFO subaccess, and `4 x ldp` table reads — zero scalar writes to read-only `T` apertures, executed live with `allow_ls64 = False` in `experiment.py`): **`124.402999028483521`** ($+45.01$ insts/inc);
+     - `256B DC ZVA` (`DCZID_EL0.BS = 6`): **`124.270250535338987`** ($+3.84$ insts/inc).
+
+---
+
+## 2. End-to-End Protocol & Five Architectural Innovations
+
+### 2.1 Identity Check, Randomized Gate, & Zero-Abort Canonical Fallbacks
+1. **Identity ($Q = \mathcal{O}$)**: Node `(0, 0)` decodes $Q$; if $Q = \mathcal{O}$, outputs $x = 0$ in $\le 122$ insts (success $1 \ge 0.39$).
+2. **Constant-Time Gate (`gate_p256`)**: Under the ideal `mrs Xd, rndr` oracle (`Z = 0`), `(0, 0)` executes 6-insn `gate_p256` (`256` insts charged for decode+id+gate), drawing uniform $U \in [0, 2^{128})$. If $U \ge K_{\text{gate}}$, halt outputting `0`; else open w.p. $p_{\text{gate}} = K_{\text{gate}} / 2^{128}$. Every non-power-of-two modular draw anywhere in Phase 0 or Phase 1 uses $T_{\text{rej}} = 16$ bounded tries and substitutes canonical fallback `(1, 1)` on exhaustion so no producer ever aborts a distributed phase; exhaustion is union-bounded in $\delta_{\text{p0,rej}} + \delta_{\text{rej,main}}$ and charged full $W_{\text{opened,wc}}$ in `row_cap_tail`.
+
+### 2.2 Shared-`T` Cohort Amortization, Phase-0 Standard-Coordinate Mining, & 100% Full-Domain Table Builds
+Partition $N = 2^{72}$ nodes into $N_{\text{coh}} = 2^{69}$ row cohorts of $K_{\text{coh}} = 8$ lanes across $N_{\text{pools}} = 256$ disjoint $X$-pools (`N_PL = 2,048`, $2^{61}$ cohorts per `(pool, lane)` set). Each node evaluates $N_{\text{hex}} = 80$ hexads ($P_X = 240$ conjugate pairs, $M_X = 480$ permanent $X$-points; `P_GLOBAL = 491,520`, `X_GLOBAL = 983,040`).
+- **Phase-0 Mining & Deterministic 2-Pass Sidon Filter (complete proof of Lemma 1 in `phase0.md`)**: Mines chain-disjoint conjugate pairs on $z = \mathrm{MontMul}(x_{\text{mont}}, 2^{-192}\bmod p) = (x_{\text{std}} \cdot 2^{-192}) \bmod p$ (`512 * 2,048` chains/node $\times 2^{20}$, $\delta_{\text{phase0}} \le 3.8675 \times 10^{-7}$) so $x_{m,2,\text{std}} - x_{m,1,\text{std}} \equiv d_m^* \cdot 2^{192} \pmod p$ ($1 \le d_m^* < 2^{56}$), removes all 1–4-term $\{\pm 1, \pm 2\}$-relations mod $r$ ($E_{\text{sidon}}$), and draws fresh 2-wise affine hash $(M_{\text{hash}}, A_{\text{hash}}) \in \mathbb{F}_p^* \times \mathbb{F}_p$ after Phase 0.
+- **100% Full-Domain Shared-`T` Table Builds (`2.4898` insts/inc = `0.577%` of $E_{\text{run}}$)**:
+  1. Global `SQ_0..2` ($2^{113} + 2^{113} + 2^{114} = 2^{115}$ rows) via 8x-unrolled `tbld_sq_p256` (`tsq_loop8_wc` charged at 100% worst case on every row).
+  2. `X_GLOBAL = 983,040` 5-bank `(103, 102, 51)` `Z/Z2/ZZ2_W2` tables: `Z_0` ($2^{103}$) and `Z_1` ($2^{102}$) store 3-word centered `F` via 32x `tbld_c1_p256`; `Z2_0` ($2^{103}$), `Z2_1` ($2^{102}$), and `ZZ2_W2` ($2^{102}$) store `(u, F)` via deterministic Dirichlet-stride (`K_dir = 1,024`, telescoping `+p` fixups $\le N_r / 1{,}024 + 1{,}024$ per bank) 32x `tbld_comb_p256`.
+  3. `N_PL = 2,048` `K = 6` sextic & 3-quartic cofactor tables: `K6_96_0..7` ($8 \times 2^{96}$ rows, `40` fwd sextic pairs + `160` bwd cofactor pairs) and `K6_103_0..4` ($2 \times 2^{103} + 3 \times 2^{102}$ rows, `40` fwd sextic pairs) via 16x `tbld_k6_2col_p256` (`tk2_loop16_wc` 100% worst case), closed by `dsb sy` + 2D `bar_quiesce_axis_p256`.
+
+### 2.3 `K = 6` Sextic Forward, 3-Quartic Cofactor Backward, & Zero-Conversion Canonical ($R^0$) Split
+1. **Per-Segment `PORT_YPIPE` Seed Distribution & `Y`-Chain (`B_Y = 32,768`)**: Each cohort runs $G_{\text{grp}} = 4{,}950$ groups of $\text{SEGS\_PER\_GRP} = 47{,}025$ independent segments of length $L_{\text{seg}} = 2^{20} = 32 B_Y$. At segment start, the cohort leader draws $(b_c, c_c, s_c)$, forwards the 9-line seed header `(b_c, c_c, s_c, seg_idx)` down `PORT_YPIPE` (`ypipe_tx_entry_p256` $\to$ `y_pipe_step_p256`, charged in `seed_ypipe_seg_wc`) so all 8 cohort lanes archive `SEED_ARCHIVE[seg_idx]`, builds $Y_c(0..2^{20}-1)$ via 15-round binary doubling + `ychain_batch_p256(32768)` (`seg_init_wc = 30,957,183`), runs `yprep_k6_p256`, and streams 512B `Y_K6_CTX` packets down `PORT_YPIPE`.
+2. **2-Hexad-per-`LD64B` `fwd_k6_p256` (`402` hot / `12` inc = `33.50` hot insts/inc) & `bwd_k6[_neg]_p256`**:
+   - `fwd_k6_p256` evaluates two monic sextics $Q_{2g}(t), Q_{2g+1}(t)$ (`12` points) per `LD64B` across `8` limb-aligned `96`-bit windows on $(t_{\text{mont}}^1, t_{\text{mont}}^2, t_{\text{mont}}^3)$ and `5` `(103,103,102,102,102)` windows on $(t_{\text{mont}}^4, t_{\text{mont}}^5)$.
+   - `bwd_k6[_neg]_p256` reuses the `8` `96`-bit latches to sum `3` monic quartic cofactors $R_{h,0}, R_{h,1}, R_{h,2}$ (`1.50` `MontMul`s/pt across `fwd + bwd`). Multiplying $i_{m,12} \equiv 2^{256}/((t - x_{m,1})(t - x_{m,2}))$ ($R^1$) by standard $(t_{\text{std}} - x_{m,2,\text{std}}) \bmod p$ ($R^0$) in `MontMul` ($R^{-1}$) outputs standard $i_{m,1} \in [0, p)$ ($R^0$), and 1-word P-256 Montgomery reduction (`2^{-64}`) on $i_{m,12} d_m^*$ cancels $2^{256} \cdot 2^{-64} = 2^{192}$ against $d_m^* 2^{192} \equiv x_{m,2,\text{std}} - x_{m,1,\text{std}}$, yielding standard $i_{m,2} \in [0, 2^{256})$.
+   - Independent per-batch $(\sigma_1, \sigma_2) \in \{\pm 1\}^2$ sets $\mathrm{acc}_0 = \sigma_1 \cdot 2^{256} \bmod p$ and selects `bwd_k6_p256` vs `bwd_k6_neg_p256`: shared-`T` tables remain 100% batch-invariant, Theorem 1 (`probability.md` Sec. 1) is applied **only** to single-operand sign-flipped `MontMul`s (`2` in `fwd_k6`, `inv_acc_next` and `3 x i_{m,12}` in `bwd_k6`), and `inv_Q`, `3 x i_{m,1}`, `3 x t_diff`, and `3 x i2_f1` are charged at **100% deterministic worst case (`p = 1`)**.
+
+### 2.4 Exact Mod-$p$ `SQ_TBL` & `u`-Only-on-$w$ 5-Bank `(103, 102, 51)` Centered `[-7, +7]` LDEC
+1. **`SQ_TBL` (`W_SQ = (30, 113, 113)`, `58` hot + `7` deterministic WC insts)**: Decomposing $i_{\text{std}} = c + 2^{30} a + 2^{143} b$ ($c < 2^{30}$, $a, b < 2^{113}$, $a + b < 2^{114}$) evaluates $i_{\text{std}}^2 = 2 c i_{\text{std}} - c^2 + (2^{60}-2^{173})a^2 + (2^{286}-2^{173})b^2 + 2^{173}(a+b)^2$, folds $q \cdot 2^{256} \equiv q(2^{224}-2^{192}-2^{96}+1) \pmod p$ ($0 \le q \le 2^{31}+2$) into $V \in (-2^{60}, 2^{256} + 2^{255} + 2\cdot 2^{224}) \subset (-p, 2^{256}+p)$, and applies 1-pass `L_k6_sq_fix` (`7` insts charged at `100%` WC) to output $w_{\text{std}} \in [0, 2^{256})$ with $w_{\text{std}} \equiv i_{\text{std}}^2 \pmod p$.
+2. **`u`-Only-on-$w$ `5`-Bank `(103, 102, 51)` `Z/Z2/ZZ2_W2` & Centered `[-7, +7]` Torus Error (`BAD_RESIDUES = 14`)**:
+   In $f(x(X \pm Y)) \equiv H_0 + H_1 i_{\text{std}} + H_2 w_{\text{std}} \mp (2 y_Y)((U_{\text{coef}} w_{\text{std}})\bmod p) \pmod p$, `Z_0` (`i[102:0]`) and `Z_1` (`i[255:154]`, 1-insn `bic` inverted row via `0x0FFF_FFFF_FFC0`) store 3-word centered `F` only; `Z2_0` (`w[102:0]`), `Z2_1` (`w[255:154]`, `bic`), and joint `ZZ2_W2` (`(i[153:103], w[153:103])`) store `(u, F)`, summing 3 canonical `u` words (`u_carry` $c \in \{0, 1, 2\}$). Any $+p$ on lazy $i_{\text{std}}, w_{\text{std}} < 2^{256}$ shifts the torus quotient by an integer multiple of $2^{192} \equiv 0 \pmod{2^{192}}$ and leaves `u mod p` invariant. Five $+0.5$-ULP centered `F` banks (`row < 2^{39}`, drift $\le 2^{-25}$) have error $e_F \in (-2.5 - 5\cdot 2^{-24}, +2.5]$; the `48`-insn 448-bit truncated product with `+4` bias ($\Delta_{\text{TP}} \in [0, 8)$, $e_c \in (-0.5, +0.5]$) has $e_{\text{TP}} = 4 + e_c - \Delta_{\text{TP}} \in (-4.5, +4.5]$; combining with $\{R_{\text{real}}^{\pm}\} \in [0, 1)$ gives for every $Z \in E(\mathbb{F}_p)\setminus\{\mathcal{O}\}$:
+   $$\widehat{L}(X \pm Y) - L_{\text{exact}}(X \pm Y) \;\in\; (-7 - 5\cdot 2^{-24},\; +8) \cap \mathbb{Z} \;=\; \mathbf{[-7, +7]} \qquad (\text{BAD\_RESIDUES} = 14).$$
+
+### 2.5 Direct-Home `CASP`, Zero-Lag `home_ovf_drain_p256`, Candidate Resolver, & 2-Axis Scalar Extraction
+1. **Direct-Home `CASP` (`15`/`14` hot insts) & Post-Barrier `home_ovf_drain_p256` (`delta_flush_1leaf = 0`)**: Contiguous 72-bit home ID `(w2[63:0], w0[63:56])` written to `H_LATCH` routes 128-bit `casp` directly to `HH_TABLE` (`bkt = umulh(L1, 31 << 53)`). Slot-0 `L1` matches and full-bucket misses forward atomically via `ldadd #32` to `R2_OVERFLOW` (`OVF_CAP_NODE = 2^{47}`). At the end of **every** group $g$, after `dsb sy` and 2D `bar_quiesce_axis_p256`, `home_ovf_drain_p256` linearly probes (`PROBE_CAP = 128`) 100% of `R2_OVERFLOW` into `CAND_BUF` and resets `H_OVF_CUR_LOC = R2_OVF_BASE`, leaving zero cross-group lag.
+2. **Deadlock-Freedom (`Theorem 0B`), Both-Sign Candidate Resolution (`cand_res_wc = 30,067,868`), & `bar_extract_winner_p256`**:
+   Over the 5 separate 1-pkt FIFOs (`machine.md`), the acyclic hierarchy (`L0` non-blocking RX $\prec$ `L1` `PORT_ROW` $\prec$ `L2` `PORT_COL` $\prec$ `L3` `PORT_YPIPE` DAG $\prec$ `L4` `PORT_BAR` trees) drains lower active levels before `wfe` (minimum-blocked-level contradiction), and each completed `wfe` matches a distinct port readiness transition (`verify_wfe_wakeup_bound` in `experiment.py`). For each candidate pair in `CAND_BUF`, both source endpoints reconstruct their `4,096`-step block from private `SEED_ARCHIVE[seg_idx]` (`res_1endpt_wc = 13,888,406`), the home node solves the linear relation for **both** signs $\varepsilon \in \{+1, -1\}$ and checks $[x]P = Q$ on both branches (`2 * 1,115,528 + 60,000 = 2,291,056`, total `cand_res_wc = 30,067,868` charged identically in `row_sync_res` and `W_opened_wc`), and 2-axis `bar_extract_winner_p256` (`PORT_BAR_ROW` then `PORT_BAR_COL`, charged in `bar_mid_grp_per_node` and `bar_grp_per_node`) delivers the verified winning scalar $x$ directly to `(0, 0)` `CAND_BUF[0]`.
+
+---
+
+## 3. Complete Exact Cost Ledger (`ledger.py`, `13,155` Static Instructions Across 6 `.s` Units)
+
+| Ledger Row | Insts/Inc (Ceil) | Share | Scope Included |
+| --- | ---: | ---: | --- |
+| `leaf_hot` | `422.2676` | `97.904%` | `fwd_k6` (`33.8855`) + `bwd_k6[_neg]` & `L_k6_ldec_emit_one` (`387.2636`, incl. `100%` deterministic WC on `inv_Q`, `3x i_{m,1}`, `3x t_diff`, `3x i2_f1`, & `6x 7`-inst `sq_fix`, Theorem 1 on single-flip `MontMul`s, `5`-bank `Z/Z2/ZZ2_W2`, `48`-inst `TP`, `2x Direct-Home CASP`) + `batch_y_k6_driver`/`ylatch`/`gfp_inv`/`PORT_YPIPE`+seed-header/leader (`1.1187`) |
+| `home_cold` | `5.9126` | `1.371%` | Theorem 2 (`probability.md` Sec. 4) Slot-1 `CASP` (`+8`), `R2_OVERFLOW` `LDADD` (`+7`), `home_ovf_drain_p256` (`41 + 18k`), Efron–Stein/LOO slack (`0.0061`), and `L1`-match verifies (`74` WC) |
+| `tbl_build` | `2.4898` | `0.577%` | **100% full-domain shared-`T` builds**: global `SQ_0..2` ($2^{115}$ rows) + `983,040` global $X$-points' `Z_0, Z_1, Z2_0, Z2_1, ZZ2_W2` + `2,048` `(pool, lane)` `K6_96_0..7` & `K6_103_0..4` + 2D barrier |
+| `zero_init` | `0.5474` | `0.127%` | Startup `2,048B` `DC ZVA` (`BS = 9`, 256x unrolled) across `15.5 EiB` `HH_TABLE` + pointer init |
+| `phase0` | `0.0574` | `0.013%` | Phase-0 standard-coordinate conjugate-pair mining (`phase0.md`, `1,048,576` chains/node $\times 2^{20}$), 2-hop route/drain/barriers, radix sort + exact-size-2 scan, 2D collect, `2^70` 2-pass Sidon filter |
+| `cap_tail` | `0.0321` | `0.007%` | Continuation tail $\delta_{\text{fail,det}} \cdot W_{\text{opened,wc}}$ (`OVF_CAP_NODE=2^{47}`, `CAND_CAP=2^{43}`, `REQ_CAP_NODE=2^{44}`, `cand_res_wc = 30,067,868`) |
+| `xport_hot` | `0.0000` | `0.000%` | Eliminated by `H_LATCH` Direct-Home 128-bit `CASP` (charged inside `leaf_hot` & `home_cold`) |
+| `grp_drain` | `<= 0.0001` | `0.000%` | Per-group `home_ovf_drain_p256` prologue/epilogue (`25` insts/node/opened group) |
+| `sync_res` | `<= 0.0001` | `0.000%` | Per-group 2D quiescence, stop, & `bar_extract_winner_p256` scalar delivery + `30,067,868`-inst/cand both-sign 4,096-step block resolution + $[x]P = Q$ |
+| **Total $E_{\text{run}}$** | **`431.3069`** | **`100.000%`** | $\log_2(E_{\text{run}}) \le 135.581689$ insts ($\le 125.615905$ units) |
+
+Multiplying by $p_{\text{gate}} \le 0.390010637136651$, adding `256` gate + decode instructions, and dividing by $C = 1{,}000$:
+$$W_{\text{total}} = \frac{256 + p_{\text{gate}} \cdot E_{\text{run}}}{1{,}000}, \qquad \log_2(W_{\text{total}}) \;\le\; \frac{124257489675629261}{1000000000000000} \;=\; \mathbf{124.257489675629261}.$$

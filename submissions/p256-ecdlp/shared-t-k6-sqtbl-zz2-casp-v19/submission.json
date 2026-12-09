@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: shared-t-k6-sqtbl-zz2-casp-v19 (Shared-T K=6 Sextic + Exact SQ_TBL + 5-Bank (103,102,51) Z/Z2/ZZ2_W2 + Direct-Home CASP, [-7,+7] Centered LDEC, Unabridged Proofs & MMIO no-LS64, 124.2575)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, order r) and fresh independent algorithm coins, the classical cold attack shared-t-k6-sqtbl-zz2-casp-v19 in proof.md, phase0.md, probability.md, and machine.md runs on N=2^72 scalar ARMv8.7-A +ls64+lse+rng nodes (with ARMv8 architectural 2,048B DC ZVA [DCZID_EL0.BS=9, with exact 256B BS=6 sensitivity disclosed], idealized always-available uniform 64-bit random-word mrs Xd, rndr oracle matching classical-group-work-v2.json, local-port transition-only ARMv8 WFE wakeups, disjoint flat 64-bit virtual address layout <= 2^63.973430 B < 2^64 B per node mapping 15.5 EiB 2-slot HH_TABLE, 4 PiB R2_OVERFLOW, passive read-only shared-T decode apertures [SQ_0..2, K6_96_0..7, K6_103_0..4, Z5_AP], dedicated scalar no-LS64 bank-latch MMIO registers [K6_LATCH_BASE, SQ_LATCH_MMIO, Z5_LATCH_MMIO], contiguous-72b H_LATCH direct-home 128-bit CASP / LDADD routing, and 18,048 B bounded 1-packet hardware FIFOs across PORT_COL/PORT_ROW/PORT_YPIPE/PORT_BAR_COL/PORT_BAR_ROW supporting both FEAT_LS64 and sequential 8-word scalar FIFO subaccess), succeeds with provable probability at least 0.39 (p_gate * lo_run >= 0.39 with exact 6-insn constant-time gate p_gate = K_gate/2^128 and lo_run >= 0.999972726034529 established by the unabridged self-contained proofs in phase0.md and probability.md), and has total expected classical work at most 2^124.257489675629261 target-group-operation equivalents (exact reduced rational 124257489675629261/1000000000000000, C=1,000 scalar AArch64 insts/unit, zero heuristics, zero Weil character sums, zero x18/w18 references, 100% full-domain shared-T table builds across all global SQ_0..2 [2^115 rows via 8x tbld_sq_p256], all X_GLOBAL=983,040 global X-points' 5-bank (103,102,51) Z_0/Z_1/Z2_0/Z2_1/ZZ2_W2 tables [via 32x tbld_c1_p256 and Dirichlet K_dir=1,024 32x tbld_comb_p256], and all N_PL=2,048 (pool,lane) sets' K=6 sextic & 3-quartic cofactor tables [via 16x tbld_k6_2col_p256] totaling <= 2.4898 insts/inc = 0.577% of E_run, standard-coordinate Phase-0 conjugate-pair mining x_{2,std}-x_{1,std} === d* 2^192 (mod p) [1<=d*<2^56, complete 8-topology Lemma 1 proof in phase0.md] yielding zero-conversion canonical standard R^0 inverse outputs i_{m,1}, i_{m,2} with per-batch independent (sigma_1,sigma_2) in {+-1}^2 Theorem 1 sign randomization applied strictly to single-operand sign-flipped MontMuls and 100% deterministic worst-case charging on inv_Q, 3x i_{m,1}, 3x t_diff, and 3x i2_f1 while leaving all shared-T banks batch-invariant, per-segment PORT_YPIPE seed-header distribution to every source node's SEED_ARCHIVE, 2-hexad-at-a-time fwd_k6_p256 [402 hot / 12 pts = 33.50 hot insts/inc], 3-quartic cofactor bwd_k6_p256 / bwd_k6_neg_p256 + L_k6_ldec_emit_one [58-hot exact mod-p SQ_TBL on W_SQ=(30,113,113) + 7-insn deterministic WC fix, 41-insn u-only-on-w 5-bank (103,102,51) Z/Z2/ZZ2_W2 lookup with 1-insn bic inverted-row addressing, 48-insn 448-bit truncated product with 3-entry u_carry in {0,1,2} and centered [-7,+7] torus rounding giving BAD_RESIDUES=14, and 15/14-insn Direct-Home 128-bit CASP emission with Slot-0 L1-match overflow forwarding + post-barrier home_ovf_drain_p256 128-step linear probing eliminating mid-run staging lag so delta_flush_1leaf = 0 and OVF_CAP_NODE=2^47 Chebyshev tail delta_ovf_fixed <= 2.69e-11, with complete Steps A-D Leave-One-Segment-Out & Efron-Stein stopping-cost proof in probability.md], zero-abort canonical fallback on all T_rej=16 modular draws giving every-path termination <= 2^132.515656 units, parsed 30,067,868-inst/cand both-sign 4,096-step candidate resolution, and assembled 2-axis bar_extract_winner_p256 delivering the winning scalar to (0,0) CAND_BUF[0]). Peak cluster memory is 87,000,719,189,864,266,371,718,365,993,745,552,244,736 bytes (<= 2^135.998152 B, of which passive shared-T banks are <= 2^130.908393 B); preprocessing is <= 2^118.493100 target-group-operation equivalents and is included in total work; nonuniform advice is 0 bytes (2^0 B). Exact sensitivities: no-LS64 (executed via SQ_LATCH_MMIO, Z5_LATCH_MMIO, K6_LATCH_BASE, TBLD_AP, and 8-word scalar FIFO subaccess with zero scalar writes to read-only T apertures) is 124.402999028483521 (+45.01 insts/inc); 256B DC ZVA (DCZID_EL0.BS=6) is 124.270250535338987 (+3.84 insts/inc). This is an analytical classical complexity bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "124257489675629261",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "phase0.md",
+        "probability.md",
+        "machine.md",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "bwd_emit_p256.s",
+        "route_p256.s",
+        "home_p256.s",
+        "shared_fwd_p256.s",
+        "shared_bwd_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-shared-t-k6-sqtbl-zz2-casp-v19",
+      "source": "experiment.py",
+      "purpose": "Independently verify exact pure-Fraction certificate reproduction (124257489675629261/1000000000000000 = 124.257489675629261, plus exact no-LS64 and 256B-ZVA sensitivities), 6-unit static assembly encoding & zero-x18/w18 audit (13,155 static insns), strict [0,p) canonicalization of field/batch-chain kernels plus yprep_k6_p256 & ylatch_k6_p256, assembled shared-T table builders (8x tbld_sq_p256, 16x tbld_k6_2col_p256, 32x tbld_c1_p256, and Dirichlet-stride 32x tbld_comb_p256), concurrent MeshClusterSim PORT_YPIPE & 2x2 2-hop bounded-FIFO routing with distributed tree quiescence barriers and no-LS64 8-word scalar FIFO subaccess, live 2x2 MeshClusterSim bar_extract_winner_p256 2-axis scalar delivery from (1,1) to (0,0) CAND_BUF[0], live pure-scalar no-LS64 execution (allow_ls64=False, 0 ld64b/st64b) of shared-T builders and batch_y_k6_driver_p256 across all 4 sign pairs via SQ_LATCH_MMIO and Z5_LATCH_MMIO confirming bit-identical leaves and instruction delta <= charged budget, Phase-0 linear scan, Lemma 3 on Z_67, 2-pass Sidon filter across all 8 topologies, provenance-enforced 384-leaf 4-sign batch_y_k6_driver_p256 roundtrip and end-to-end planted 256-bit P-256 ECDLP secret recovery across all 4 (sigma_1, sigma_2) in {+-1}^2 via Direct-Home 128-bit CASP + R2_OVERFLOW LDADD + home_ovf_drain_p256 + live AArch64 block resolver, [-7,+7] (BAD_RESIDUES=14) centered 5-bank LDEC torus error envelope, constant-time 6-step gate_p256, Theorem 1 pairing, RCB formulas, small-curve E/F_2003 trials, and 13 negative controls.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "seed",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261209,
+          "small_trials": 6
+        }
+      ]
+    }
+  ]
+}
