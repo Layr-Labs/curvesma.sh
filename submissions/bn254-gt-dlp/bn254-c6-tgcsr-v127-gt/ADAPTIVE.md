@@ -1,0 +1,43 @@
+# ADAPTIVE.md: Pure k=1 Paley-Zygmund, `BA=10.0` `B[0]`-Only Boot (`H-EB3` `1.56B`), Pulled-Back Q32 Band-2 (`H5-B2`) & `DESCBK`
+
+## 1. Pure k=1 Zero-Retry DAG, Pulled-Back Q32 Band-2 & `BA=10.0` 3-Gate Boot
+
+**1,036 nodes** (`LB=59.0`, `p0_floor=0.001`: 944-row `plan59` [`928` `0.25`-bit rows `[59.0,175.0]` + `16` tail `(175.0,215.0]`] on `cells[2..117]` + `92` `0.1`-bit bottom `[54.4,59.0)->54.4`, `DESC_B1_6D6D_ON=True`, `_D1_ROW_IR=448`, `PT_BUILD=0` Stage-4, `PAIR_SETUP=8.80M`, `SIEVE_HIT=52.0`, `t_run=2^{112}` u) in i.i.d. fresh-`e` zero-abort `B[0]`-only 3-gate boot (`BA=10.0`, `BOOT_ALPHA_G=0.0`, `c_boot=96`, `sc=2` `KNAP-SG`, `ALPHA=-0.995/-0.946`, `SEPARATION=0.60`, `2.0*psurv512_hi`, `[175,91,13,1]`, `[2,1320]`, `x_EA=61.4167`):
+
+1. **Pure `k=1` DAG (`p_descent_fail=0`, `mu_min>=501.00>=500`, `p0_max<=0.003977<=0.005`, pre/post-norm, `tdiv20`):**
+   - **`H5` (Distribution-Free Paley–Zygmund / Cantelli) & `H5-W`:** Each slot sieves once (`k=1`); `0` usable rels restarts at root with fresh uniform `e in [1,r-1]`. Paley–Zygmund / Cantelli gives $\Pr[M=0\mid\mathfrak{q}]\le \operatorname{Var}(M)/(\mathbb{E}[M]^2+\operatorname{Var}(M))=(1+\mu/F)^{-1}$ with **zero vector-to-vector independence**, needing only within-ball Fano factor $F:=\operatorname{Var}(M)/\mu\le 2.0$ (up to $F\le 250$ at the `0.001` floor for $\mu\ge 501$), corroborated by fixed-`q` `u=5` `F<=1.50<=2.0`, `u=13` `post_sel_zero_slots=0` (heterogeneous-`q` pooled `F=7.4689<<250`), & `24`-height `[2^{65},2^{212}]` `>=1.58x` yield (`dag_survivors` `2x`: `75.091367<75.10`). **`H5-W`:** cands `<=2.0*psurv512_hi`.
+   - **`H5-B2` (Zero-PT Pulled-Back Q32 12D FP-DFS Band-2; `PT_BUILD=0`, `SIEVE_HIT=52.0`):** For $v=B_{\mathfrak{q}}^T t$ ($\|t\|_2\le R$, $\det B_{\mathfrak{q}}=\pm q$), Band-2 $h_{\mathfrak{p}}\cdot v\equiv 0\pmod p$ ($p\in(2^{p_1},2^J]$, $J\in\{54.4,59.0\}$, $\gcd(p,q)=1$) pulls back to $h_{\mathrm{pull}}=B_{\mathfrak{q}}h_{\mathfrak{p}}\bmod p\ne 0$; swap $t_0\leftrightarrow t_{i_0}$ preserves $\|t\|_2^2$. **Euclidean $I_{12}$ covolume invariance:** in `t`-coords $\|t\|_2\le R$ uses fixed metric $I_{12}$ (not $B_{\mathfrak{q}}^T B_{\mathfrak{q}}$), so for *any* $h_{\mathrm{pull}}\in\mathbb{F}_p^{12}\setminus\{0\}$, $\Lambda=\{t\in\mathbb{Z}^{12}:h_{\mathrm{pull}}\cdot t\equiv 0\pmod p\}$ has exact $\det\Lambda=p$ prior to fresh 8-stage `9/32->3/4` Bareiss LLL in $I_{12}$. Costs: (i) pullback+inv (`<=2,800`) + 8-stage LLL (`5,618,115` WC, `p<2^{59}`), (ii) Q32/Q38 setup (`26,994` WC; `29,794<=31,885`, `ulp=0`) + `DFS_FIXED=3.15M` (`PAIR_SETUP=8.80M`), (iii) exact `v20_lat_b2.py` (`Q,G,Ak,Al`) stepper of `kernels_v32.s` (`FP_CL=[24,71,67,95,74,72,70,68,66,64,62,95]` + drain / (`CELLS[R]/p`)).
+     - *Recurrence, ASM & Structured-Normal Stress:* `verify_descent_b2_fp_dfs` runs exact `body_2+k0_body` (`rec_dominates_direct_errs=0`), emulates `seg_top_2..seg_k0_skip` (`24` trials, `asm_chord_errs=asm_ir_errs=0`, `<=71+24*n_{k1}`), checks `Bp<2^{36.75}<2^{40}`, covers `9,992` `||t||_2<=2` (`q32_missed_true_hits=pullback_equiv_errs=0`), and verifies `6` non-degenerate structured normals $h_{\mathrm{pull}}\bmod p$ (`p~2^{31},2^{45}`): **`structured_normal_max_net=35.236<=52.0`** (`default`: `49.109`).
+     - *Contiguous-Strata HT, `14` Bases & `u=13` Q32 Cost:* `(p_1,J]` across `12` `(R,J)` splits into `27` odd-integer HT strata (`27x6=162` draws across `14` `B_q` [`4` `plan59`-usable `usable_parent_rel_errs=0` + `2` post-boot-gate `42`b/`58`b `post_boot_gate_bases=2, boot_gate_errs=0` + `2` `56`b + `6` `special_q`], `38` full-tree): `max_node_net=max_pw_clamp=29.908`, **`max_pw_clamp_plus_3se=38.849<=52.0`**, tw `26.369/26.496/34.146<=52.0` (`default` `45.358`); `u=13` post-selection reached children Q32 vs matched uniform ctrl: **`u13_post_sel_q32_net_ir=42.902<=52.0`** vs `36.415` (`ratio=1.1781`); basis equivalence stays scoped under **`H5-B2`**.
+   - **`H5-C` (`G===1.0` on `[54.4,59.0]` & 46-Bin):** `verify_h5c_omitted_incidence`: 6 regimes `<=0.9861`, 500 descents `0.0940`, `u13_post_selection_h5c_audit` `273`/`11`/`16` chains `<=1.045`, `post_sel_zero_slots=0`, `F=7.4689`. `46` `0.1`-bit bins (`part_err=0`, `bot_mu_min>=1605.05`, `bot_p0_max<=0.001245`) + `K=64` `6D+6D` `B_1` (`116/116`, `25,880` hits `0` errs, `<=2^{76.14}` B).
+   - **D1 exact 5D (`part='d1'`):** `_d6_tabs[2]` (`N5(58^2)=3,455,925,421`), `ROW_IR=448`, `max LHS/RHS=0.6662340951`, `max V/Q=3.7001149614`.
+   - Boole+Wald: `Phi_tree<=0.526735<=0.60`, **`E[runs/log]<=2.112980<=2.50`**. **H-ECM/H-SEP:** `936`/`963,733` (`min_iv_ratio=1.005403`).
+2. **Zero-Abort `B[0]`-Only 3-Gate Boot (`[175,91,13,1]`, `BA=10.0`, `c_boot=96`, `KNAP-SG`, `sc=2`, Zero `H-EB2`):**
+   - **Uncapped Bareiss (`P(Abort)===0`) & `H-EB3` (`1.56B`):** `11/40->9/10` (`FIX_LLL=41B>=28,998,985,006` `_bareiss_swap_gen` WC, `40,692,920,651<=41B` scalar WC). `4,096` `MT19937`: `mean=1.0561B`, `std=14.24M`, `max=1.1087B`; Maurer-Pontil `1.5579B<=1.56B`.
+   - **Zero `H-EB2`:** Inspects `v=B[0]` only (`4,028/4,096` prim., `pair_loss===0.0`, `CS=1.762B<=1.763B`, `E[W_trial]<=2^{32.00}` Ir): Gate-1 `<=1320`, ECM `(24,1100.0)`/`(60,640.0)`, final `<=13` A/`<=1` B `<=2^{175}`, PS `<=2^{57.997}` chg `2^{59}` Ir.
+   - **`H-EB0`/`H-EB0-3G`:** `2.0*psurv512_hi` + `joint_u2`/`df_sg` (`boot_2gate_mono=True`, `nl=1.0727+-0.0150`, `margin=2.7912>=1.0`).
+   - **`H-EB1` (`BA=10.0`, `2.5x` `v112-gt`'s `4.0`; `BOOT_ALPHA_G=0.0`):** Discards `+1.296`b, `df192/df96>=1.366x` (`0.71253..0.73163`), `n_mc=4,000` `cont_mc/df96=1.928..2.116` (`se_rel=8.76%..11.70%`), giving **`>=13.66x`** (`df192`) / **`~19.3x..21.2x`** (MC) vs `1/BA=0.10` (`2x`->`75.422109`, `4x`->`75.592992`).
+   - **Rare-Tail Bridges:** `4,096` `B[0]` `16.4681+-0.1817` vs `15.1721` (`boot_prob>=3.2738e-17`); `prod_s20_512_audit` `ratio=0.9783`, **`interband_corr_s16_s16_20=-0.0305`** (`|r|<0.20`), **`p98_joint_s20_obs_bits=58.32`** vs `54.5995` (**`p98_obs_over_ctrl=1.0681>=0.85>>0.10`**); `matched_3g_accept_audit` (`600`/u): `u=-3` `1.0053`, `u=+5` `0.7019` (`>=3.53x/BA`), **rare-tail 3-gate rung** (`0.85` cofactor & `cap_A<=11`): `u=-3` **`0.7778`** (`14/18`), `u=+5` **`0.8000`** (`4/5>=0.10`).
+
+## 2. Empirical Diagnostics (`part="diagnostics"`, `8/8` PASS)
+
+1. **`MONIC_M1` (`u=5, p=27631, r=27481`):** 100 matched-`q` + 6 replays: `0/100` zeros vs `19.80`, Fano `<=1.50`, H5-W `0.9763<1.00`, `prod_mu_cons_over_mod_min=1.58>=1.5`.
+2. **24 Sq + 24 Boot 12D:** Bareiss `9/10` (`q in [2^{65},2^{212}]`), `3,456` gated (`0` fails).
+3. **`u=13, 2`:** `0/224` (`u=13`), `u13_post_selection_h5c_audit` (`273`/`11`/`16` `oe_omitted<=1.045`, `post_sel_zero_slots=0`, `post_sel_fano_v_over_m=7.4689`, `u13_post_sel_q32_net_ir=42.902<=52.0` vs `36.415`), `64+9,870` (`u=2`, `pooled_oe_fail=0.7935<0.85`).
+
+## 3. L-LA Gram + `TG-CSR` & Plan Numbers
+
+48-run `2^{25}..2^{33}` `(64,64), exc=0.00680, W=14, W_row=20.5` `H3` (`min_ncols_33=57>=50`, `max_rel=0.0985<0.15`, `beta=3.600>1.4`, `exc_crit<=0.005202<0.00680`, `h<=0.999400`, `K5_CAP=10.1` vs `8.9294`, `NC=4.0e-8`) -> `M_gram=M_prod^T D_alpha M_prod` (`_tgcsr_ext32_loop` `5.87/18.50/22.45`, `c_tail_z6=364.0>=358.842`, `<=1.53822e-9`, `LA_MONT4_IR=167>=162`, `bw=(256,32)`, `mem_1own<=2^{59.3509}` B). `1,036` nodes (`BA=10.0, D2=2.0, BOOT_ALPHA_G=0.0`): `mu_min>=501.00`, `p0_max<=0.003977`, `Phi_tree<=0.526735`, `E[runs/log]<=2.112980`, `boot_prob>=3.2738e-17`, `boot_root_bytes<=2^{61.9455}` B, `bbw<=3.4255e24, bbp<=0.011953, bbc<=11.612`, **`two_logs<=2^{76.231531949}`**, claim **`<=2^{75.075318900}`**.
+
+## 4. `DESCBK` Constants (`part='descbk'`)
+
+Stage-4 has **zero PT** (`PT_BUILD=0`). `SCAN`, `ZERO`, `PAIR_SETUP`, `IDEAL`, `FIX_LLL` (WC), `OMEGA_BITS` are deterministic; `SIEVE_HIT=52.0` is under **`H5-B2`** (`HIT_off=62.0`->`75.222974072`).
+
+|Const.|Typed|Used / Class|Evidence & Scope (§1)|
+|---|---:|---:|---|
+|`SIEVE_HIT`|62.0|52.0 (`H5-B2`)|Pulled-back Q32 `body_2+k0_body` FP-DFS (`0` errs): `6` struct normals `35.236<=52.0`; `27x6=162` HT / `14` `B_q` (`4` `plan59`, `2` post-boot) x `12` `(R,J)`: `max_pw_clamp_plus_3se=38.849<=52.0`, `tw=34.146<=52.0`; `u13` Q32 `42.902<=52.0`|
+|`SCAN`/`ZERO`|2.0 / 0.25|43/256 / 34/1024 (Proved)|4x `desc_scan8_u8`, 16x `desc_zero16`; `_desc_bound_q2_line8` (`0.21875+148/(0.7087*R)`)|
+|`PAIR_SETUP`|7.7088e7|8,800,000 (Proved+`DFS_FIXED`)|`5,618,115` (8-stage Bareiss WC) `+ 31,885` (`29,794` WC, `ulp=0`) `+ 3,150,000` (`DFS_FIXED`)|
+|`IDEAL`|2^26|2^24 (Proved)|`6*215*45*mul_L(4)=16,602,300<16,777,216`|
+|`FIX_LLL`|2^40|41B WC (Proved) / `1.56B` (`H-EB3`)|`_bareiss_swap_gen` `28,998,985,006<=41B`, scalar `40,692,920,651<=41B`; `H-EB3` `<=1.56B`|
+|`OMEGA_BITS`|16|20 (Proved)|`tdiv20` (`82,025` primes `<=2^{20}`, `936` ECM targets)|
