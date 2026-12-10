@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "title": "Even/Odd 6D MX=60 + 28-Insn SQ_TBL/H_D + C1-C10 Kernels + TOI-Droplet Quadratic Schedule + Half-Zeroed HH_INLINE",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted production secp256k1 ECDLP challenges and ideal fresh algorithm coins (every RNDR read succeeds with an independent uniform 64-bit value), under the analytical scalar AArch64 machine model in proof.md Section 2.1 (flat 64-bit analytical local address space [0, 2^64) per processor, blocking single-outstanding in-order CPU-to-decode bridge with AXI5 remote atomics and local MMIO window-base route latches, leaf-only SQ_T0_LEAF_ALIAS at 0x7e00_0000_0000_0000 with passive m=z0[31:1] response, a 113-bit decoder sum s=a+b charged two scalar additions per incidence, separate SQ_M0 LDP at +64/+72 and H_D indexed physical 8-B load at SQ_T2_BASE+8*x7, with all physical reads and the 64-insn/row full H_D builder charged across all 2^97 rows, 2,048-B DC ZVA granule on H, and ARMv8 LDAXR+WFE monitor-clear wakeups on 2-KiB ERG-isolated flag granules with single-sender ACK serialization and no spurious wakeups), the grouped stored-leaf search in proof.md has success probability >= 0.39 and upper bound 122.588512449574670 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), exact rational 12258851244957467/100000000000000. All preprocessing, failed paths, arithmetic, addressing, direct-home atomics, scans, transfers, verification and output are included across processors. Peak memory <= 2^140.466069 B < 2^142 B; advice is zero with no future-target amortization. The concrete scalar AArch64 implementation combines: (0) Even/Odd 6D ring with c&511-invariant GF(32) 0x25 pools (M_G=32, R_POOL=16, N_POOLS=512, MAX_POOL_GEN=2^49, sigma=(s_hi<<9)|(c'&511)), asymmetric 5-bank ZZ2_W2 tables (W_Z=(103,103,50), W_Z2=(102,102,52), FAM 0..299 w/ 4x-scaled z^2 coeffs behind 15-KiB Z_TRIG + 1,280-B Z_ACT passive-wire ST64B routing + packed Slice-1/2 lines at [x29,#3712..#3839] + per-Y K6_PREP_TAIL sp-pointer cache at [x29,#384..#447] via single [sp-128] ld64b), sub-banked 12-FAM K=6 tables (7-bank K6_32 FAM 300..306 WK6_7=(102,)*7 R=45 2,048-B; 5-bank K6_8 FAM 307..311 (103x2,102x3) R=47 512-B; 128-B K6 T_LATCH; 2-MiB sub_fwd_const, FWD_CONST_INIT=2,097,152, XTBLD_PRIV=0), global (86,85,85) 448-bit BETA_TBL (N_T_BETA=2^41, tbld_beta448=15+(73/8)*n, 21-insn BETA_TBL_LOOKUP) + FFAST_STORE_NEG/S7 + 64-B quarter-scaled SQ_TBL W_SQ=(32,112,112) (fe_sqr_r=67, fe_sqr_f=71, exact SQR_TBL_NC_BODY_H=56 w/ SQ_M0 ldp x3,x2,[sq0,#64] & ld64b x10,[x18], REDC_NC_OUT=26; SQ_2 w6..7=G34_SCRATCH_K6+384/+3712) + looped hoisted fe_inv (INV=16,276) + non-canonical WORDS/yfwd/ybwd + outlined ybwd_chain_m (YR_WORDS_NEW=1,305 incl. 23-insn YALLOC_B_BODY, Y_VIEW [0..63] w/ [56]=x29+3712, [64..127], [512]/[632] self-pointers, and 8-word R_PAIR [1536..1599] EXPAND_K6_INPLACE; YR_FIX=16,286, YR_BLK=58,146, YR_BLK_MINE=17,925), deterministic UDIV Dirichlet builders (4096x tbld_p1_dir_pp/pm K_Z39=5,734, K_Z38=4,551, K_K6_32=22,934, K_K6_8=36,406; unified 4096x tbld_fe1 K_FE1=2,710; 2048x tbld_o2_fe1_dir K_O2=2,185, K_O2AB=173; E_Z_CARRY=0, DIRICHLET_SEARCH_BOUND<=2^52.9340 in COLD_EXPLICIT_BOUND<=2^113.0066; 1D-Dirichlet 1024x tbld_sq_dir/tbld_sq2_dir for 32-PiB SQ_0/1/2), direct lock-free G->B archive (B_LATCH/B_META_AP LDADD #1, bit-63 G_YDROP clamp), single-fe_inv 1,024-sub-slice B->YVIEW (38 TiB, EB=4 TiB, CHK=2, SUB_OVERHEAD=257, CHUNK_FIXED=16,628, 16-KiB ERG blocks, card54_y=64/ch, Y_TRANSPORT=0), 18-ERG 2-KiB generic.s, 2x E60 zero-b cbz-exit fused bwd (x0=C0, K6_PREP_TAIL [sp-128] ld64b w/ x13=x29+3712 & direct x8/x9 R_PAIR_YID_P0/REUSE_P1, 3-block x20/x10/x22 ping-pong EO_INC w/ SQ_2 w6/w7, live (x1,x30) (bE0+bO0) + MUL_F128_O2_IP, persistent x22/x23, C1BSPLIT 3-word packing, R_PAIR ld64b x2,[x1] & word-7 ld64b x8,[x27], x13/x14 -Y, x1/x3-preserving st64b x16,[x3] SPLIT3_BODY w/ 18 shx_fix_*, BWD_R2_PREFIX, 20x PAIR7C/I + FDX_U, EM_D_TO in NETK_Z/FS_Z/B0_Z + 3-insn 2-torus argmax JPATH=2 + 3-zone +-1 MiB .text COLD_Z_CORE/HH_H/HH_HL + 22 9-insn bwd_done, zero per-leaf EB writes), packed F_fast + 22-insn MUL_F128, 28-insn quarter-scaled SQ_TBL (W_SQ=(32,112,112), z=z_0+2m+2^32a+2^144b, output z^2/4 mod p; SQ_T0_LEAF_ALIAS passive m, SQ_LEAF_ROUTE_ADD_COST=2, SQ_M0 2^64x16-B LDP, and H_D 2^64x2^33-row 8-B correction lookup, 2^100 B data @ 64 charged insns/row), k_madd=5 unchecked EO_INC folds, half-zeroed 173-bit (23,17,20,20) direct-s HH_INLINE (HB=44, 512 TiB VA / 256 TiB zeroed, q at [s,#2048]) + top-bit HH_OVF (HB_OVF=39, G=32, 16 TiB VA / 8 TiB zeroed, MH_A=23, KB_172, CAP_H=2^46-1 + 32-B sink, 1792x+56 8-insn OVF_REC OVF_SCAN_REC=14369/1792, OVF_SCAN_GRP=178, OVF_INL_HIT=9, OVF_CHAIN_VISIT=6, OVF_VER=8, OVF_LS1=13), TOI-Droplet convex quadratic stopping (G_GROUPS=91,179, G_LIN=10, G_QUAD=1, m_g=floor(Q1GD*g*(10*91179+g)/(11*91179^2)), q_g in [131,067,006, 157,280,092], <=3/32 active banks, NBAR_ALLOW=833,620), schedule-independent 2-branch M_env (fixed disjoint complete chain-seed independence) + Bombieri 2-drop 4Q Abel DEFWLT (_WLT_P_2UP<=2^-51.3961, WLT_PAIR_COEF<=2^-12.5640, DEFWLT<=2^118.8423), and swap-free same-pool j_1<j_2 pairs on MX=60 X/pool (YROUNDS=15,887, L_CHAIN=524,271, K_S=54, N_SUB=1,024, N_BANK=2^68, 312-FAM): each 514.5-mean-CPU-base-insn incidence (+2 decoder additions, 277 B active G latch state) folds five 4-limb coordinates (10 WLT + SQ_MADD_BAD + SQ_ADC_BAD, 8-regime 384-mode Lemma V, D_M=259,200, D_M_MAX=311,040, D_WLT<=2^-22.4902), multiplies against 10 6-limb F_fast (<=1+7/2^19) via 22-insn MUL_F128 (_FE1_DRIFT=511/1024+5/2^26, WH=87, WL=97, NWIN=1,116, D_WJ<=2^-52.8758, D_LAB_SYM<=2^-10.6364, KB_C132/KB_BUCKET<=0.375627, S2_OVF_MAX<0.809145*32*KB_C132^2, PAIRM_L2<1.016145*2^-132), and emits 6 leaves via CASP (EMIT=5, H_HIT_DELTA=6 / 1D-safe 5359/1080 + H_HIT_CROSS_BND<=2^112.0120, 730-insn xframe_init); (1) 312-FAM + global SQ_0..2/SQ_M0/H_D + BETA_0..2 (T_SQ_BARRIER<=2^78.242309 + T_BUILD_BARRIER<=2^93.1451), N_T<=2^81.2292<2^88, T memory <=2^127.9455 B, T_BUILD_ALL<=2^124.7227 (~0.1712% of E_run), T_LOADS_INC=91/4; (2) Q1GD=13.1456T, Q2=31,456,260, 128x fwd (FWD60_ONE=1,635, FWD_INC=104641/3840, FWD_FIX=28), 2x E60 bwd (BWD_BASE_2Y=79,323, BWD_BASE_1Y=39,663, BWD_INC_BASE=26441/40, BWD_INC<=663.0303, BWD_FIX=32, FB_FIX=60, 2x4^720 DAG PJ_BASE=4/3, bwd+2+6*PJ_BASE=26841/40+(4/3)*P_A_SMALL_HI), 2x Z8192 zero16384, d_p2<=2^-24.2185, REQ_CAP=256*933*2^39 (d_rq<=2^-25.1355), Phase-0 A(X)<2^248 mining (K_MINE_FILT=8, NBATCH_MINE=34.9184B, K_NEED_MINE=15,360, E_MINE<=2^117.3647, POIS_LT_K<=2^-102.5218), CAND_CAP=2^36, chain-isolated PHIN_OVF2/3/4 (_OVF2/3/4_R_EXTRA<=2^-17.7410). The expanded A64 parser/encoder (a64.py, count_audit.py, encoding_checks.py) verifies all 69 units at 4,823,528+262,144=5,085,672 B <= 5 MiB (inheriting LLVM 23.1.3 exit-0 assembly for 65 unchanged units and recording exit_code=null for the 4 modified templates on x86_64 without local llvm-mc reassembly). Bounded mode=fast checks the exact certificate, numeric/algebra/table/archive tests, count audit, 12 leaf decoder/carry vectors, passive-m SQ0 packet, and 256 executed H_D boundary rows; selectable mode=full runs the full archived experiment.py. Neither finite run is production execution, RTL synthesis, or a production collision law.",
+      "score": {
+        "numerator": "12258851244957467",
+        "denominator": "100000000000000"
+      },
+      "evidence": [
+        "archive_check.py",
+        "bank_checks.py",
+        "callbacks.md",
+        "certificate.py",
+        "count_audit.py",
+        "encoding-audit.json",
+        "encoding_checks.py",
+        "fabric.md",
+        "fabric_delta_checks.py",
+        "fast_experiment.py",
+        "lemmas.md",
+        "math_checks.py",
+        "numeric_check.py",
+        "proof.md",
+        "run.py",
+        "runtime.json",
+        "runtime2.json",
+        "selected-x.md",
+        "success.md",
+        "table_check.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "run.py",
+      "purpose": "Bounded initial screen (mode=fast): restore and hash all nine runtime sources (testing four codec failures per archive), run the exact-rational certificate and independent schedule/log/gate/memory/cost/fiber/L2/324-pair-orbit/Bombieri-4Q-DEFWLT/Row-24 numerics, finite algebra and table-builder tests, archive transport checks, 69-unit A64 expanded count audit (4,823,528 B), 12 direct leaf decoder/carry vectors, passive-m single-SQ0-packet test and complete 2^97-row H_D builder bound, and 256 executed H_D boundary rows with missing-row controls. Selectable mode=full runs the full archived experiment.py (canonical fe_sqr_r=67/fe_sqr_f=71 + exact 56-insn fe_sqr1_nc_h/fe_inv=16,276 + YR_WORDS_NEW=1,305/YR_FIX=16,286/YR_BLK=58,146/YR_BLK_MINE=17,925 across 33/33 direct-B Y_VIEW frames, 720-leaf write-before-read poisoned Y_VIEW -> 730-insn xframe_init -> 128x fwd -> 2x E60 zero-b cbz-exit fused bwd BWD_BASE_2Y=79,323/BWD_BASE_1Y=39,663 w/ 28-insn SQ_TBL + H_D + C1-C9 + 2x4^720 pure-1D DAG, 312-FAM+SQ_0..2/SQ_M0/H_D/BETA round-trip, multi-sub-slice yconsume->ychunk CHUNK_FIXED=16,628, generic.s/archive LDAXR/WFE, 1792x+56 ovf_scan + half-zeroing zero16384, encoding_checks.py, and 56 negative controls). Optional source returns one restored source file without running the suite.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "fast",
+              "full"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kernels/a64.py",
+              "kernels/generic.s",
+              "kernels/leaf.s",
+              "kernels/pointer_init.s",
+              "kernels/route.s",
+              "kernels/secp_fe.s",
+              "kernels/ystage.s",
+              "kernels/ytransport.s",
+              "experiment.py"
+            ]
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261123,
+          "mode": "fast"
+        }
+      ]
+    }
+  ]
+}
