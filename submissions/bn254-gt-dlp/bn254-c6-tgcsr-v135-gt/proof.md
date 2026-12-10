@@ -1,0 +1,48 @@
+# bn254-gt-dlp (bn254-c6-tgcsr-v135-gt): `(64.0,64.0)` `R_A_MAX=330` `exc=0.00680` `W=14` (`W_row=20.5`), `TG-CSR` `+ls64` LA, `24/25` Bareiss LLL, 11-Stage `7/8` Pulled-Back Q32 Band-2 (`PAIR_SETUP=14.50M`, `SIEVE_HIT=38.0`) & `kA=33` `BA=4.0` Boot (`<= 2^74.754979701` u)
+
+Track `bn254-gt-dlp` (no prior verdict is a premise). Input: uniform `z in G_T` (`g=e(P_0,Q_0)`, prime order `r`); recover `x in [0,r-1]` with `g^x=z` via (6,2) STNFS (`verify<=2^{11.000001000}` u, `KERNELS.md` §3). Unit: `C=20,000` scalar AArch64 integer insns (`-march=armv8.7-a+ls64 -mgeneral-regs-only`, `simd=0`); disclosed `1`-Ir atomics: `FEAT_LSE` `STADDB`/`LDADD` & `FEAT_LS64` `LD64B`/`ST64B` (`64`B across 8 GPRs; exploratory-v1 ISA assumption). No SIMD/DC ZVA/fp64/TABM/C/routers/`x18`; movement & 2-phase `E_0`/`C[a]` drain live-assembled (`STORAGE.md` §2); `p_num=0`. `all_ok=True` verifies the executed bounded algebraic, enumeration, storage, kernel, and ledger subbound checks; expected-work and success bounds hold conditionally under §6 and `ADAPTIVE.md` §1.
+
+## 1. Tower, Exact Algebra, `{2,3,7,19}` Passive Jensen & CRT Schirokauer Maps
+
+BN254: `u=4965661367192848881`, `p=36u^4+36u^3+24u^2+6u+1`, `r=36u^4+36u^3+18u^2+6u+1` (254b, `6|r-1`, `ord_r(p)=12`, `gcd(r,p^6-1)=1`). `C_6` tower `K_h=Q[y]/(h(y))` (`h=y^6-2y^5+y^4+2y^3-4y+3`, `w=-y^5+y^4-y^2-2y`, `norm_w=216`, `sigma(w)==w`, `tau=Frob^{10}`, `O_h=ZK_NUM/3`, `disc=-184,832`). `MONIC_M1`: `f_{M1}(x)=x^8+(8+5w)x^6+(30+6w)x^4+(-4-7w)x^2+(-5-2w)` (`r_2=24`, `epsilon_f=r^2-1`), `g_{M1}(a,b)=((u+1)w+2)a^2+b^2` (`r_2=6`, `epsilon_g=r-1`, `eta^2=-1/((u+1)w+2)`). Verified by `verify_tower_algebra_and_crt`, `verify_exhaustive_fd` (`min_lo=+0.449890`, `eps_G_hi=2.588e-5`, `max_order_dedekind_ok=unit_index1_proved=True`), `stor_bound.py`. `{2,3,7,19}` Passive Jensen (`2,979` `Fraction` classes: `trunc_f=8.00153<=8.03358`, `trunc_g=5.37781<=5.41069`). **CRT Deg-2/1 SM (`verify_crt_sm_r2`):** `24` quad (508b)+`12` lin (254b) mod `r^2`, `1,685` Ir -> **`sm<=2^{63.492370830}` u**.
+
+## 2. Stage-1 & Stage-2: C47 Sieve (`R_A_MAX=330`), 2-Stage `F_0`, `448 KiB` `EMIT8` & 2-Tier PT
+
+- `E_{12,trunc} cap JointVor` (2M HNF): `log2_V<=84.572032`, `B_f=B_g=2^{64.0}`, `P_min=19`, `sl=86`, `U'<=2^{56.977398}`, `exc=0.00680` (`+0.005`b `>4.14*SE`), `R_a=313.44<330`, `R_{b,GA}=416.29`, `V_b<=2^{46.0657}`, `N_a<=2^{42.0242}`, `N_5<=2^{34.8453}`, `sup|N_f|<=380.65<448`, `sup|N_g|<=466.86<512`, `wp_errs=0`.
+- **Band-1 `[2^{19},2^{41})` (`N_L=2^{27}`, `rep_lo<=1.2621`, `occ_sb=hi_ap=0`):** `256x b1_apply`, `b1c_row` (`21.13<=21.15`), `16x b1_row_sec` (`4.125<=4.13`), `lists_node_max<=2^{58.2071}` B (`2,378,617<=2^{27}` shards), `list_p1`+`32x list_b1_p2` -> `C_LIST_B1=5.78` -> **`lists<=2^{69.880834428}` u**.
+- **Band-2 `[2^{41},2^{64.0}]` (`lat_b2<=4.1585`, `lat_lll<=1.3130`, `C_LAT_EMIT=4.840`, `C_LAT_LEAF=6.100`, 2-tier PT at `2^{62}`, `DELTA=2.50%`):** `448 KiB`/shell (`57,335` slots, `E_0<=2^{63.0288}` B, `V_lo=2^{84.50}`), 7-stage `24/25` Bareiss LLL **`C_LAT_LLL=2^{27.34}`** (`169,303,054<=169,886,974`), exact-node DP **`C_LAT_EXC=2^{25.15}`** (`36,994,334<=37,230,973`), `EMIT9` (`1.27150<=1.272`, `hooks_used=0`), `ht_pool.b85` 16-seed max **`6.0946<=6.100`** (`0/4,096` fail, stress `5/4,096` `0.04790<=0.050`).
+- **Scan, `F_0` & `canon`:** `C_SCAN_ZERO=0.208` (`scan_zero<=0.2166`), `C_SRT_G_LEAF=26,400>=26,374`, `F2_KS2=2` (`F_0<=2^{63.2924}` B `<2^{64}` B, `machine_total<=2^{91.3713}` B `<2^{92}` B), `+ls64` `NTT3`/`NTT2` (`26.87`, `cof<=0.7475`), `<=7.6974` Ir/cell -> **`collection<=2^{73.22868819651}` u**; **`canon<=2^{48.051765164}` u**.
+
+## 3. Stage-3 Filtering (H3, `W=14`, `W_row=20.5`), 4-Shard Split & `TG-CSR` Gram BW LA
+
+48/48 zero-loss `2^{25}..2^{33}` `W=14` (`W_ROW=20.5`) `H3` ladder (`min_ncols_all48=3`, `min_ncols_33=57>=50`, `max_rel_fit_err=0.0985<0.15`, `beta=3.600>1.4`, `N_sw_U_33<=1.2760e-7<1.80e-7`, `k5_exp_33<=8.9294<10.10=K5_CAP`, `tab_r<=0.7598<1`, `ncols_33/U<=7.102e-9<4.0e-8`, peel `exc_crit<=0.005202<0.00680`) feeds unmodified `M` (`0` drops) to `M_gram=M_prod^T D_alpha M_prod` (`RANK-BRIDGE.md` §1; `_seg_mont4_cios=162<=167`, `_tgcsr_ext32_loop` `5.87/18.50/22.45`, `c_tail_z6=364.0>=358.842`, `bw=(256,32)`): **`gen<=2^{59.573224474}`**, **`la<=2^{67.481074804}`**, `mem_1own<=2^{59.3509}` B, **`split<=2^{68.872082617}`**, **`gtree<=2^{61.680482829}`**, **`log_reconstruct<=2^{44.141006673}`**.
+
+## 4. Stage-4: `K=64` 6D+6D `B_1`, 11-Stage `7/8` Pulled-Back Q32 Band-2 (`SIEVE_HIT=38.0`) & `kA=33` `BA=4.0` Boot
+
+`1,036`-node pure `k=1` zero-retry `plan59`+46-bin (`bot_mu_min>=1605.05`, `bot_p0_max<=0.001245`, `mu_min>=501.00`, `p0_max<=0.003977`, `Phi_tree<=0.564913`, `E[runs/log]<=2.298386`, `c_det_one<=507.433`, `IDEAL=2^{24}>16,602,300` WC, zero pre-sieve ideal rejections), `K=64` `6D+6D` `B_1` (`116/116`, `25,880` hits, `<=2^{76.14}` B), `_desc_bound_q2_line8`, `desc_zero16` (`34/1024`), `desc_scan8_u8` (`43/256`), D1 (`N_5(58^2)=3,455,925,421`, `_D1_ROW_IR=448`, `LHS/RHS=0.6662341`, `V/Q=3.700115`):
+- **Zero-PT 11-Stage `7/8` Pulled-Back Q32 12D FP-DFS Band-2 (`PT_BUILD=0`, `PAIR_SETUP=14.50M`, `SIEVE_HIT=38.0` under `H5-B2`, `ADAPTIVE.md` §1):** $h_{\mathrm{pull}}=B_{\mathfrak{q}}h_{\mathfrak{p}}\bmod p\ne 0$ before 11-stage `9/32->7/8` Bareiss LLL (`10,269,108+31,885+4,199,007=14,500,000` Ir, `ulp=0`); `0` errs (`9,992` cover, `24` ASM, `38` exact trees), `6` struct `33.119<=38.0`, `162` HT **`max_pw_clamp_plus_3se=34.157<=38.0`**, tw `32.254` (`default`/`descbk` `35.681`/`35.403<=38.0`, `u13` `37.059<=38.0`; `HIT_off=64.0` -> `75.165619494`).
+- **Pure `k=1` Boole + Wald Zero-Abort `B[0]`-Only 3-Gate Boot (`[175,91,33,1]`, `BA=4.0`, `ADAPTIVE.md` §§1–2):** Under declared exploratory premise **`H5`** (`P(M=0|slot)<=max(0.001,(1+0.5*mu)^{-1})`) and **`H5-W`** (`<=2.0*psurv512_hi`), any empty reached slot triggers an immediate fresh-`e` root restart (`Phi_tree<=0.564913`, `E[runs/log]<=2.298386`), backed by scoped finite-regime diagnostics (`72` 254b bases `<=0.4537`b, `24` 254b child/ctrl proxies, `80` `E_0`-postselected `u=13` slots with $q>B_{\mathrm{FB}}=8,192$ and strictly decreasing $P_1<q$ at $R^2=8$ [`773.65..1,203.20`, `min=502>501`, `0/80` zeros, live `E_0->116,668`-pt replay `0` errs], `100` `u=5` ideals, `224` `u=13` PGF slots, `9,870` `u=2` roots). Boot inspects `v=B[0]` only (`P(Abort)===0`, `H-EB3` `E[lll_ir]<=1.56B`, `H-EB2` eliminated, unconditionally redundant `#A` cap `kA=33=floor(1975/59)` since `34*59=2006>1975`, 4-threshold `sc=2` `KNAP-SG`) under **`H-EB1` (`BA=4.0`, `BOOT_ALPHA_G=0.0`, `boot_prob>=8.3235e-17`, `BA*df192/df96>=5.49x`, miniature 95% CI LBs `>=0.3529>0.25`)**. **`two_logs<=2^{75.856181032}`**.
+
+## 5. Itemized 16-Row Ledger, FIX-U & Exact Rational Gate
+
+|Row|Comp.|Decl.|Row|Comp.|Decl.|
+|---|---:|---:|---|---:|---:|
+|collection|73.2286881965|73.22868819651|misc|66.158098056|66.158098056|
+|chi_setup|65.712288000|65.712288000|fb|67.968810329|67.968810330|
+|la|67.481074804|67.481074804|split|68.872082617|68.872082617|
+|gen|59.573224473|59.573224474|gtree|61.680482828|61.680482829|
+|lists|69.880834427|69.880834428|log_reconstruct|44.141006673|44.141006673|
+|two_logs|75.856181032|75.856181032|cert|50.000001000|50.000001000|
+|canon|48.051765164|48.051765164|verify|11.000001000|11.000001000|
+|sm|63.492370829|63.492370830|wrapper|53.712288000|53.712288000|
+|exp_run|76.113430785|76.113430786|E[W] claim|74.754979700|74.754979701|
+
+FIX-U: CB+SZ `<=1.53822e-9` + split `<=1.041e-13` + meter `t_run=2^{112}` `<=1.608e-11` + MR `<=1.735e-18` + group/SM `<=2.522e-60` `=>` `success>=0.99999999>=0.999998`. `K=7,194,244,577,235,879,602`; **`E[W]<=1+(K/2^{64})*2^{76.113430786}<=2^{74.754979701}` units**.
+
+## 6. Declared Heuristics, Applicability Conditions, Sensitivity & Ablation
+
+- **`H1` & `H2`:** Dickman–de Bruijn (`rho_dB`)/Buchstab on $\mathcal{O}_h$-primitive norms after coprime-to-6 Murphy $\alpha=-0.995/-0.946$ (`+0.08`b pad) + `2,979`-class `{2,3,7,19}` Passive Jensen in sieve/DAG and `BOOT_ALPHA_G=0.0` in boot; Chebotarev/JointVor/HT (`log2_V<=84.572032`, `C_LAT_LEAF=6.100`, caps `0.30/0.08/0.16/0.20`).
+- **`H3/H3-left` & `H-SM/H-R/H-X` (`RANK-BRIDGE.md` §1):** `(64,64), exc=0.00680, W=14, W_row=20.5, NC=4.0e-8` 48-run `2^{25}..2^{33}` zero-loss caps (`1.80e-7/1.80e-7/10.10/1.00`); trivial $\chi$-isotypic $\mathrm{Cl}[r]$, SM ranks `4,1`, `H-R`, BW `H-X` on `M_gram` (Cauchy-Binet Gram+`TG-CSR` conditional on full column rank).
+- **`H5`, `H5-B2/H5-W/H5-C/H-ECM/H-SEP` (`ADAPTIVE.md` §§1–2):** Pure `k=1` zero-retry empty-slot premise `P(M=0|slot)<=max(0.001,(1+0.5*mu)^{-1})` (`Phi_tree<=0.564913`, `E[runs/log]<=2.298386`); 11-stage `7/8` pulled-back Q32 `SIEVE_HIT=38.0` (`H5-B2`, `PAIR_SETUP=14.50M`); `2.0*psurv512_hi` (`H5-W`); `G===1.0` on `[54.4,59.0)` (`H5-C`); T2 ECM (`SEPARATION>=0.60`).
+- **`H-EB0/H-EB1/H-EB3` (`ADAPTIVE.md` §1) & Stage-1/2 `H-PT` (`2^{62}, 2.50%, 0.050`):** `H-EB0` gate/primitivity monotonicity (`margin=2.7912>=1`); `H-EB1` `BA=4.0` 3-gate `E_use(N_g(B[0]))` (`BOOT_ALPHA_G=0.0`, redundant `kA=33`); `H-EB3` `E[lll_ir]<=1.56B`.
+- **Sensitivity, `dag_survivors` (`2x` `74.791189`), Ablation (`20`, `74.754980`) & `descbk` (`8`):** `plain_dickman_rho` `74.736182`, `lat_b2+10` `74.917110`, `srt_030` `74.755271`, `flat_shared_arena` `74.764965`, `dB_tighter` `74.754916` (`BA=12` `74.950530`, `4x` boot survivors `75.054576`). Ablation: `TG_CSR` `74.754986` .. `BOOT_3G` `76.456955`; `descbk`: `HIT` (`64.0`) `75.165619`, `PAIR` `75.246980`, `all_off` `80.036002`. `clang -arch arm64 -march=armv8.7-a+ls64 -mgeneral-regs-only -Wall -Wextra -Werror -c` `0/0`.
