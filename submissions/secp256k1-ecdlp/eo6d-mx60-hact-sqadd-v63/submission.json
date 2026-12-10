@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "title": "Even/Odd 6D MX=60 + Passive-Wire H_ACT_0/1/2 (EMIT=4), Quarter-Zeroed CAS HH_INLINE, Single-Line EM_NL, 27-Insn CPU SQ_TBL + 2 Charged Decoder Adds, Checked PAIR7C FDX_B & 7-Insn SWP HH_OVF on secp256k1",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted secp256k1 ECDLP challenges and ideal fresh RNDR coins, the grouped stored-leaf search in proof.md has success probability at least 0.39 and an exact upper bound of 122.572350407944541 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), rational 122572350407944541/1000000000000000. This is conditional on the explicit analytical machine model in proof.md Section 2.1: flat 64-bit analytical local address space per processor, a blocking single-outstanding in-order CPU-to-decode bridge, AXI5 remote atomics, local MMIO route latches and the mapped global tables, 2,048-byte DC ZVA granules on H, and ARMv8 LDAXR+WFE monitor-clear wakeups on isolated 2-KiB exclusive reservation granules with single-sender ACK serialization and no spurious wakeups. The 12-KiB H_ACT aperture routes ST64B/CAS/STP/LDR by passive wiring; its physical H, overflow and zeroing costs are charged. The global 64-PiB SQ tables use the same physical six-bank read path for the generic and new leaf-only SQ_T0 alias. On the leaf alias, shifts are passive wires and two active 64-bit additions form s_raw from raw z; the model charges two scalar instruction equivalents per incidence for those additions. Generic squaring computes s_raw on the CPU. The SQ latch remains 47 bytes, and the alias adds no table copy, read packet, or latch state. The scalar AArch64 source has a 27-instruction leaf SQ_TBL macro and 69 assembly units totaling 4,699,760 bytes; its constructive program reserve including 262,144 analytic bytes is within 5 MiB. The algorithm uses the Even/Odd 6D ring, GF(32) pools, 312-family banked and global lookup tables, MX=60 paired X points, two fused E60 backward chains per Y, direct H emission, overflow scan and quarter-zeroing, strict builder-to-reader table provenance, and explicit Dirichlet builders. Every finite and cold operation, preprocessing, failed path, arithmetic, addressing, physical table read, active decoder service, direct-home atomic, scan, transfer, verification and output is charged across processors. Peak memory is below 2^140.466084 bytes and the limit of 2^142 bytes. Advice is zero and there is no future-target amortization. The experiment checks the rational certificate, source hashes and instruction counts, 720 exact EC leaves, assembly, algebra, table round trips and active SQ alias controls. It does not establish production hardware performance, RTL synthesis or a production collision law.",
+      "score": {
+        "numerator": "122572350407944541",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "archive_check.py",
+        "assembly_report.json",
+        "bank_checks.py",
+        "callbacks.md",
+        "certificate.py",
+        "encoding-audit.json",
+        "encoding_checks.py",
+        "fabric.md",
+        "fabric_delta_checks.py",
+        "lemmas.md",
+        "math_checks.py",
+        "numeric_check.py",
+        "proof.md",
+        "review-response.md",
+        "run.py",
+        "runtime.json",
+        "runtime2.json",
+        "selected-x.md",
+        "success.md",
+        "table_check.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "run.py",
+      "purpose": "Run the exact-rational certificate, independent schedule/log/gate/memory/cost/fiber/L2/324-pair-orbit/4Q-DEFWLT/Row-24 numerics, finite algebra (GF(32) 0x25 pool map, selected-X, w1[51]-split middle-m SQ_TBL, WLT cyclic-interval containment, MUL_F128, 4-regime 128-mode Lemma V, quarter-zeroed s_1->s_0 & 0x7000_0fff_ffff_eff0 HH_OVF mapping, 18-slot error cancellation, Bombieri-Weil, Abel SWP OVF_REC chain bounds, 2-limb Dirichlet drift), direct SQ_TBL fe_sqr_r (60)/fe_sqr_f (64)/fe_sqr1_nc_h (50)/fe_mul_r_nc (92)/looped fe_inv (14,491) and ordinary/mining yround + 21-insn BETA_TBL_LOOKUP + FFAST_STORE_NEG + 23-insn YALLOC_B_BODY + EXPAND_K6_INPLACE (YR_WORDS_NEW=1,265, YR_FIX=14,501, YR_BLK=56,595, YR_BLK_MINE=17,463, 33/33 direct-B Y_VIEW frames and C+[33]S), 720 exact EC leaves through write-before-read t_words -> poisoned direct-B Y_VIEW / 731-insn xframe_init / 128x fwd (FWD60_ONE=1,635, 12-FAM K6_32/K6_8, 128-B T_LATCH) / 2x E60 fused bwd (x0=C0, 20x checked FDX_B PAIR7C, K6_PREP_HI_LATCH_60, word-7 R_PAIR, BWD_R2_PREFIX, SPLIT3_BODY, C1BSPLIT, 27-insn CPU w1[51]-split SQ_TBL plus 2 charged decoder adds, 507.5-mean-base EO_INC w/ Z_TRIG/Z_ACT + 5-bank ZZ2_W2, x12/x13 -Y, live (x1,x30) + MUL_F128_O2_IP, k_madd=5 folds, F_fast MUL_F128, single-line EM_NL [x29,#448] w/ x19=sp-64 + uniform Rt={x2,x6,x22} NETS_POS/NEG + H_ACT_0/1/2 ST64B/CAS/STP EMIT=4 + FS_TAIL_EXIT/FT + 3-zone +-1 MiB .text COLD_Z_CORE/HH_H/HH_HL w/ local [x15,#8] s_1-readback + mov x18,#0 + 22 9-insn bwd_done, 3-color DFS 2x4^720 pure-1D miss + 2,160 cold hit DAG + 40 fs_bor_* + 18 shx_fix_* + k6prep_r2_fix + 14 CAS-hit checks) into quarter-zeroed HB=44 HH_INLINE via 12-KiB H_ACT_0/1/2 ST64B/CAS/STP, strict-provenance 312-FAM + SQ_0..2 (flag=0/1)/SQ_M0..M2 builder-to-reader round-trip (360 EC leaves built by UDIV 4096x tbld_p1_dir_pp/pm, 4096x tbld_fe1, 2048x tbld_o2_fe1_dir, 1024x tbld_sq_dir/tbld_sq2_dir, 16x tbld_sq_m0/m2, and 16x tbld_beta448), E2E multi-sub-slice yconsume->ychunk->fwd->fe_inv->quartic-reload->bwd (720/720 EC leaves) + 1,024-sub-slice chunk-closing, LIFO bwd, stale-tag trap, and driver-budget checks, interleaved LDAXR/WFE archive transport + concurrent yalloc_b LDADD #1 / G_YDROP clamp / 16-KiB ERG blocks (card54_y=64/ch, Y_TRANSPORT=0), 18-ERG 2-KiB generic.s concurrent-PE isolation + SWP INBOX_LOCK checks, 128x fwd (n=0..5) and 2x E60 bwd (n=1..4) counts, 1792x+56 7-insn SWP direct-s_1 HH_OVF ovf_scan (HB_OVF=39, G=32, OVF_SCAN_REC=12577/1792, OVF_SCAN_GRP=178, OVF_INL_HIT=9, OVF_CHAIN_VISIT=6, OVF_VER_FALSE=8, OVF_LS1=13, L=1..3 deltas 6/18/35, sibling q-match rejection + unzeroed-half poison), 2x Z8192 8-KiB-stride quarter-zeroing zero16384 (32 MiB/pass), Phase-0 A<2^248 xemit_ovf/ovf_scan_p0/hh_ovf_clr/yhome_reset, 7 adversarial boundary tests, direct H<->G reqh (both inline s_1->s_0 & R2_OVERFLOW)/dlvq/sendh (REQ_BASE=8 EiB, REQ_CAP=256*933*2^39), yworker_once, pfilt/psel_global/ptick, 5,000 bit-extraction vectors, 200 OFFS_K6 vectors, 69-unit Apple Clang 21.0.0 audit hash/count checks, and 53 inherited negative controls plus the charged SQ alias edge/random and invalid-access controls. Restores nine hashed runtime sources from two archives and tests four codec failures on each. Optional source returns one restored file.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kernels/a64.py",
+              "kernels/generic.s",
+              "kernels/leaf.s",
+              "kernels/pointer_init.s",
+              "kernels/route.s",
+              "kernels/secp_fe.s",
+              "kernels/ystage.s",
+              "kernels/ytransport.s",
+              "experiment.py"
+            ]
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261123
+        }
+      ]
+    }
+  ]
+}
