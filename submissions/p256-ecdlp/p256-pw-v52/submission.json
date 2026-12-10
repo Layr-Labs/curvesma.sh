@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: Passive-Wire K=6 MX=96 Zero-Fold Non-Overlapping 6-Table SQ_TBL + 3-Channel MUL_F192_3CH + 2-Wise Affine Hash + 1920x+48 8-Insn 3-in-1 SWP HH_OVF (123.8074)",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted production NIST P-256 ECDLP challenges Q=[x]P (SEC 2 v2.0 Section 2.4.2, a=-3, odd prime order r, including Q=O at x=0) and ideal fresh algorithm coins (every RNDR read succeeds with an independent uniform 64-bit value, using 8-attempt rejection sampling per scalar with exact failure bound P_COIN_FAIL = ((2^256 - r + 1)/2^256)^8 < 2^-255.9999), under the analytical scalar ARMv9.6-A passive-wire machine model explicitly disclosed in proof.md Section 2 and fabric.md (flat 64-bit analytical local address space [0, 2^64) per processor across four disjoint roles G/H/B/T, blocking single-outstanding in-order CPU-to-decode bridge with AXI5 remote atomics CASP/LDADD/SWP/STADDL and pure bit-sliced local MMIO window-base route latches H_LATCH/T_LATCH/B_LATCH/Z_TRIG/SQ_T0, 2,048-B DC ZVA granule on H, and ARMv8 LDAXR+WFE monitor-clear wakeups on 2-KiB ERG-isolated Normal Outer-Shareable flag granules with single-sender ACK serialization and no unrelated spurious wakeups), the grouped stored-leaf search p256-pw-v52 in proof.md has provable success probability >= 0.39 (P_gate * LO_RUN >= 0.39 with exact 4-insn constant-time gate P_gate = 132711783434426227919732331237146456916/2^128 <= 0.390004879286798 and LO_RUN >= 0.999987489164) and upper bound 123.807446991069146 on log2(total expected classical computation in the fixed C=1,000 scalar AArch64 instruction normalization), exact reduced rational 61903723495534573/500000000000000. All preprocessing (<= 2^117.6824 units), failed paths, arithmetic, addressing, direct-home atomics, scans, transfers, both-sign Round R4 verification, and output are included across all processors. Peak cluster memory is 1925825504151191806695990730007793967046752 B (<= 2^140.466457 B < 2^142 B); nonuniform advice is 0 bytes with zero future-target amortization. The concrete scalar AArch64 architecture combines: (1) Exact NIST P-256 LDEC identity x(X_j -+ Y) = [A_j + (3A_j^2 - 3)z + 2*y_{A_j}^2*z^2] +- 2*y_Y*(y_{A_j}*z^2) mod p composed with a startup 2-wise affine hash f(x) = M*x + A_aff mod p baked into per-pool 5-bank asymmetric zero-fold tables (17x Z_0 for c_z in {-9..+7}, 1x Z_1, 1x Z2_0, 1x Z2_1, 5x ZZ2_W2 for x7 in {0..4} with explicit low-52b/inner-38b bank layout), yielding exact negative-covariance Chebyshev D_LAB_SYM = 1327105/2^32 (P_MA_LAB_FAIL < 2^-183.3399), 3-line exact 2-wise affine bucket-union bounds PAIRM_L2 < 1.000619*2^-132, KB_145 < 2^-141.8396, KB_168 < 2^-168.4315 (zero heuristic KBF), and deterministic fixed-difference-window + degree-4 fiber same-Y bounds KB_168_DIFF < 2^-165.8094, KB_145_DIFF < 2^-137.2450, KB_BUCKET_DIFF < 2^-126.4145 holding for every fixed (X, M, A_aff) in G_X x F_p^* x F_p; (2) Global non-overlapping 6-table zero-fold SQ_TBL (19x SQ_0, 19x SQ_1, 1x zero-XOR 117b SQ_2, 1x 16-B SQ_M0 words 0..1, 1x 16-B SQ_M1 words 2..3, 19x 2-GiB-bank SQ_M2, scaled by 2^-116, R_SQ=2^114, 31-insn LF_SQ_RAW_1/2, 77-insn unfolded LF_SQ_MUL_UF, D_WLT=0, D_M=0) and zero-multiply signed-carry 1-word P-256 MontMul1 (mul/smulh/adds/adc exploiting p = -1 mod 2^64) paired with Phase-0 mined differences d_m = 2^-50*(A_{2m+1} - A_{2m}) mod p in (0, 2^63) (K_NEED_MINE=24,576, MU_POOL_LO >= 27,608.606633, POIS_LT_K <= 2^-247.8967, E_MINE <= 2^117.8525); (3) K=6 MX=96 hexad batching across N=2^58 generators in 512 GF(32) 0x25 pools (16 hexads, 48 mined pairs, K_S=54 sub-slicing N_SUB=1,024, 12-bank K6_32/K6_8 tables, Q_ACC_REC=1,024 B, CH=2^20, fwd(n)=20+2921*n [FWD_INC=2921/96], bwd(n)=30+27043*n [BWD_INC=27043/96], FWD+BWD=312.125 insns/X = 156.0625 insns/leaf, H_HIT_DELTA=6, H_HIT_DELTA_CROSS=11/2, JPATH=0, 49 metered cold fold sites/Y with _FIX_WEIGHT_Y=4,696, E_FIX=0.5732, EF_Q < 2^-100.80, fe_inv_bar=13,111 <= INV=15,600, YR_BLK=77,432 <= 84,000, YR_BLK_MINE=17,398 <= 20,000, 6x-unrolled yc_rel_r SUB_OVERHEAD=300 >= 283 measured); (4) Exact 6-kernel 16x-unrolled branchless P-256 table builders (zero Dirichlet search, <2^-89 ULP 320-bit torus drift, slopes 137/8, 57/8, 169/8, 241/8, 25/8, 129/8, T_BUILD_ALL=0.3742% of E_run); (5) 3-channel MUL_F192_3CH + c*(r_2,r_1,r_0) with exact ULP bounds O_ERR_2=O_ERR_1=10, O_ERR_0=14 -> DELTA_2=DELTA_1=26=Q1_TOL, DELTA_0=34<=36=Q_TOL, single-word 3-in-1 q_60 = (L_0[19:0]<<44)|(L_2[43:40]<<40)|(L_1[19:0]<<20)|L_2[19:0] in half-zeroed 512-TiB/H HH_INLINE (HB=44, ZERO_PASS=32,770), and 1920x+48 compacted 8-insn SWP HH_OVF ovf_scan (HB_OVF=39, OVF_SCAN_REC=15401/1920, monotone OVF_CHAIN_VISIT=7, +(37<<44)<(74<<44) prefilter with D_LAB_q=0, shared cold verifier checking exact 44-bit x8 on HH_OVF hits plus +-26/+-26/+-36 lanes with OVF_VER=26, OVF_INL_HIT=29, OVF_LS1=32); (6) Uniform G_BASE=25,000 group schedule (Q1GD=40.96T, q_g=1,638,400,000 <= ARCHIVE_CAP=2,147,483,648) with direct H<->G 46-bit k-1 request/reply and explicit both-sign Round R4 scalar extraction x = (a_A - eps*a_B)*(eps*b_B - b_A)^-1 mod r for both eps=+1 (Z_A=+Z_B) and eps=-1 (Z_A=-Z_B). All 5 assembly units + 64 generic.s bindings assemble cleanly under Apple clang 21.0.0 (-Wall -Wextra -Werror, 159,598 insns = 638,392 B + 262,144 B analytic = 900,536 B <= 5 MiB) with 0 SP=0 mod 64 violations across all 63 static SP-modifying operations. Authored by cryptography.consulting. This is an analytical classical complexity bound, not a practical break of NIST P-256.",
+      "score": {
+        "numerator": "61903723495534573",
+        "denominator": "500000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "fabric.md",
+        "lemmas.md",
+        "success.md",
+        "callbacks.md",
+        "selected-x.md",
+        "certificate.py",
+        "encoding-audit.json",
+        "experiment.py",
+        "numeric_check.py",
+        "math_checks.py",
+        "encoding_checks.py",
+        "table_check.py",
+        "bank_checks.py",
+        "a64.py",
+        "generic.s",
+        "pointer_init.s",
+        "p256_fe.s",
+        "ystage.s",
+        "ytransport.s",
+        "leaf.s",
+        "route.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-p256-pw-v52",
+      "source": "experiment.py",
+      "purpose": "Independently verify exact pure-Fraction certificate.py reproduction (61903723495534573/500000000000000 = 123.807446991069146, all_checks_pass=true, 26-row ledger, disjoint 64-bit role maps, PEAK_BYTES<=2^140.466457 B), 100-digit Decimal numeric cross-check, finite algebraic invariants (P-256 LDEC, non-overlapping 6-table SQ_TBL across all 19 signed carries sgn in {-9..+9}, signed MontMul1, P256_FOLD boundaries, 3-channel ULP bounds O_err<10/10/14, exact negative covariance on F_101, GF(32) 0x25 pool map, monotone cumulative OVF_CHAIN_VISIT=7, LIVE both-sign Round R4 scalar extraction eps=+1 and eps=-1, fixed-difference-window torus identity T(d)=(T(u_B)-T(u_A)+eta) mod 2^192 on 10,000 pairs + 12-coset adversarial check, exhaustive degree-4 fiber |g^-1(c)|<=4 on prime-order E/F_101 r=109 + negative controls), static SP=0 mod 64 audit across all 7 .s files (63 ops, 0 violations), encoding-audit.json SHA-256 and count verification across all 5 units + 64 generic.s bindings (159,598 insns = 638,392 B), constant-time 128-bit gate, 4-KiB-stride DC ZVA zero16384 (32,771 insns), direct H<->G dlvq with 46-bit k-1 bit-62 preservation, 1920x+48 8-insn 3-in-1 ovf_scan slope (15401/1920) and exact inline/chain verifier deltas (OVF_VER=26, OVF_INL_HIT=29, OVF_LS1=32, L=2/3 +7/+21) + boundary/non-wrap/44-bit-x8-sibling rejection, live Phase-0 xemit_ovf->ovf_scan_p0 E2E (exact 171-bit m[247:77], self-contained x16/x20 init, bit-210 q-flip rejection) + pfilt, all 6 exact 16x-unrolled branchless P-256 builders (137/8, 57/8, 169/8, 241/8, 25/8, 129/8) with 25 full-256-bit arbitrary-signed zero-oracle live builder-to-reader fe_sqr_bar_f/fe_mul_bar_f round-trips, xframe_init (1,429 insns), p256_fe.s primitives (fe_sqr_bar_f AAPCS64 callee-saved x19..x28 check, fe_inv_bar=13,111) + 33-frame ordinary (77,432) and mining (17,398, asserting all 33 m(X) outputs) yround, native owner_sub_base E2E yconsume->ychunk->fwd->fe_inv_bar->6x-unrolled yc_rel_r->bwd delivering 384/384 real NIST P-256 EC leaves inline and 384/384 cold CASP-loser overflow leaves + bit-63 clamp, exact fwd/bwd counts ([10, 2941, 5862], 27,073, slope 27,043, hit delta 1,056), exact non-empty sub-slice overhead (48 + 235 = 283 <= 300 = SUB_OVERHEAD), ystage.s archive/ERG checks, and 21 negative controls. Finite verification only; production bounds are established analytically by proof.md, fabric.md, lemmas.md, success.md, and certificate.py.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261209
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# Selected-$X$ Pair Mining and `K = 6, MX = 96` Optimality on NIST P-256 (`p256-pw-v52`)
+
+## 1. Phase-0 Mining Target ($m(X) = 2^{-50} x(X) \bmod p < 2^{248}$)
+
+Because NIST P-256 `bwd` computes $I_{P_m} = 2^{114} / ((B - A_{2m})(B - A_{2m+1})) \pmod p$ in $R_{\text{SQ}} = 2^{114}$ scaling (with signed carry $c_I \in \{-5, \dots, +4\}$) and 1-word signed-carry `MontMul1` computes $(I_{P_m} + c_I 2^{256}) \cdot d_m \cdot 2^{-64} \pmod p$ with zero multiply in the reduction step ($p \equiv -1 \pmod{2^{64}}$), exact recovery of $z_{2m} = z_{2m+1} - \text{MontMul1}(I_{P_m}, d_m)$ requires
+$$d_m \cdot 2^{114} \cdot 2^{-64} \equiv A_{2m+1} - A_{2m} \pmod p \iff d_m = 2^{-50}(A_{2m+1} - A_{2m}) \bmod p \in (0, 2^{63}).$$
+Defining the linear scaling $m(X) = 2^{-50} x(X) \bmod p$ (evaluated in 33 scalar instructions by `p256_mine_scale`), any pair of distinct curve points $(X_{2m}, X_{2m+1})$ satisfying $0 < m(X_{2m+1}) - m(X_{2m}) < 2^{63}$ yields an exact 63-bit single-word multiplier $d_m = m(X_{2m+1}) - m(X_{2m}) \in (0, 2^{63})$.
+
+Phase 0 filters for $m(X) < 2^{248}$ (`K_MINE_FILT = 8`) via `xemit_ovf` (reading `m1, m2, m3` at `[x1, #392..#415]`), hashes the 171 contiguous bits $m[247:77]$ (`d1 = m[120:77]`, `d2 = m[164:121]`, `p[63:19] = m[209:165]`, `q[63:26] = m[247:210]`) into `HH_OVF` (`ovf_scan_p0`), filters candidate pairs via `pfilt` (enforcing $0 < d_m < 2^{63}$ and distinct source chains), and deduplicates chain IDs and x-coordinates globally via `psel_global` across all $N_{\text{pools}} = 512$ pools. With `NBATCH_MINE = 44,646,400,000`, `MU_POOL_LO >= 27,608.606633` vs `K_NEED_MINE = 48 * 512 = 24,576`, so `POIS_LT_K <= 2^{-247.8967}` and total mining work `E_MINE <= 2^{117.8525}` is only `0.0006%` of $E_{\text{run}}$.
+
+---
+
+## 2. Explicit Derivation of `P_BAD_X` & `P_X_ORBIT_ALL_POOLS` on NIST P-256 ($\mu_2 = \{\pm 1\}$)
+
+On NIST P-256, the only non-trivial curve automorphism is negation $\mu_2 = \{\pm 1\}$ ($\text{LEAVES} = 2$). For any pair of leaves $L_1 = X_{\sigma_1} + s_1 Y_1$, $L_2 = X_{\sigma_2} + s_2 Y_2$ and overlapping pair $L_3 = X_{\sigma_3} + s_3 Y_1$, $L_4 = X_{\sigma_4} + s_4 Y_2$ ($s_i \in \{\pm 1\}$) sharing both chains $(Y_1, Y_2)$ in the Chen-Stein neighborhood $B_\alpha$, a zero-determinant collision $L_1 = \varepsilon_1 L_2$ and $L_3 = \varepsilon_2 L_4$ ($\varepsilon_1, \varepsilon_2 \in \{\pm 1\}$) eliminates both $Y_1$ and $Y_2$ whenever $s_1 \varepsilon_2 = \varepsilon_1 s_3$ and $s_2 \varepsilon_2 = \varepsilon_1 s_4$, yielding a linear relation
+$$\sum_{i=1}^{4} u_i X_{\sigma_i} = \mathcal{O}, \qquad u_i \in \{\pm 1\}.$$
+Collecting like slots among $1 \le k \le 4$ distinct selected $X$-slots produces normalized nonzero coefficient tuples $(\gamma_1, \dots, \gamma_{k-1}, 1)$ with raw coefficients drawn from $\{\pm 1, \pm 2, \pm 3\}$ (at most 4 terms of $\pm 1$, and $k = 1$ gives $c X = \mathcal{O}$ with $|c| \in \{1, 2, 3, 4\}$, excluded since $r$ is odd prime and $X \ne \mathcal{O}$ on `MINE_ZERO_ALL`$^c$). Enumerating all $2 \le k \le 4$ slot patterns:
+- **Single mined pair ($d = 1, k = 2$):** Partitioning four $\pm 1$ coefficients across $k = 2$ slots enforces $|c_U| + |c_V| \le 4$ with $\gcd(|c_U|, |c_V|) = 1$. Equal magnitudes $|c_U| = |c_V| = 1$ give $V = \pm U \implies m(V) = m(U)$, contradicting $0 < m(V) - m(U) < 2^{63}$. The only remaining primitive ratios are $\{|c_U|, |c_V|\} \in \{\{1, 2\}, \{1, 3\}\}$ ($8$ signed ratios total). Parameterizing $(U, V) = ([c_V]W, [-c_U]W)$, the difference $m(V) - m(U) = 2^{-50}(x([c_U]W) - x([c_V]W)) = \delta$ on $W \in E(\overline{\mathbb{F}}_p)$ has pole degree $2 \cdot 2^2 = 8$ for $\{1, 2\}$ (at $\mathcal{O}$ and the three non-trivial 2-torsion points) and $2 \cdot 3^2 = 18$ for $\{1, 3\}$ (at $\mathcal{O}$ and the eight non-trivial 3-torsion points, since $1/9 \not\equiv 1 \pmod p$). Summing over all $4$ ratios of $\{1, 2\}$ and $4$ ratios of $\{1, 3\}$ gives total multiplicity $4 \cdot 8 + 4 \cdot 18 = 104 < 504 = 36 \cdot 14$, strictly dominated by `certificate.py`'s charged $36 \cdot S_{\text{mine,tot}}^2 \cdot 14 \cdot 2^{63} / r^2$.
+- **Multi-pair last pair supplying 1 slot ($d \in \{2, 3, 4\}$):** Conditioning on the first $d - 1$ chain-disjoint mined pairs (contributing $\le \lambda_{\text{ord}}^{d-1}$), the relation uniquely fixes the constrained endpoint $U$ of the $d$-th pair (prob $1/r$); its independent partner $V$ satisfies $0 < |m(V) - m(U)| < 2^{63}$ with prob $\le 2 \cdot P_{\text{bucket,max}}$, giving $\le 2 \lambda_{\text{unfilt}} / r$ where $\lambda_{\text{unfilt}} = S_{\text{mine,tot}}^2 P_{\text{bucket,max}}$. Total distinct ordered slot/sign patterns across $k \in \{2, 3, 4\}$ is $< 1,000 \ll 65,536$.
+- **Multi-pair last pair supplying 2 slots ($d \in \{2, 3\}$):** With $T = -\sum_{\text{other}} u_i X_i$ fixed by the first $d - 1$ pairs, the remaining two slots satisfy $c_U U + c_V V = T$ with $|c_U| + |c_V| \le 3$ (since $d \ge 2$ uses at least 1 other slot!), so $\{|c_U|, |c_V|\} \in \{\{1, 1\}, \{1, 2\}\}$. Clearing denominators in $m(V) - m(U) = \delta$ on $V = \pm (T - c_U U)$ (for $\{1,1\}$: $x(T - U) - x(U) = \delta$ has pole degree $4$; for $\{1,2\}$: $x(T - [2]U) - x(U) = \delta$ has pole degree $\le 2 \cdot 4 + 2 = 10$, exact $\le 10$ solutions $U$ per $\delta$!). Thus every single $(d, \delta)$ pattern contributes at most $10 \cdot 2^{63} / r^2$ (`certificate.py:524`).
+- **Cross-pool $x$-ties (`P_X_ORBIT_ALL_POOLS`):** Two distinct mined pairs share an $x$-coordinate ($X_2 = \pm X_1$) on any of their $2 \times 2 = 4$ endpoint combinations with probability at most $4 \lambda_{\text{ord}} (2 \lambda_{\text{unfilt}} / r)$ (`certificate.py:527`, $\le 2^{-210}$).
+
+Summing gives `P_BAD_X < 2^{-140}` (`c19b_mine`).
+
+---
+
+## 3. Why `K = 6, MX = 96` Is Optimal
+
+Comparing hexad batching degree $K \in \{2, 4, 6, 8\}$ at `MX = 96` (48 mined pairs/Y):
+- **`K = 2` (48 pairs):** Requires $3 \times 48 = 144$ `FWD + QLOOP` muls plus $48$ $z_{2m+1}$ muls = `192` muls/Y (`2.00` muls/X) and 3$\times$ larger `Q_ACC`.
+- **`K = 4` (24 quads):** Requires $3 \times 24 = 72$ `FWD + QLOOP` muls plus $96$ `PAIR_EVAL` muls = `168` muls/Y (`1.75` muls/X), 50% larger `Q_ACC`, and extra $B^2$ table banks.
+- **`K = 6` (16 hexads, chosen):** Requires only $16 + 32 = 48$ `FWD + QLOOP` muls plus $96$ `PAIR_EVAL` muls = **`144` muls/Y (`1.50` muls/X)**, fits all 16 hexads cleanly into 8 `FWD_BLK_P256` blocks and 24 zero-fold `BWD_RPAIR` blocks with exact power-of-2 `Q_ACC_REC = 1,024 B`, and achieves **`FWD + BWD = 312.125` insns/$X$ = `156.0625` insns/leaf**.
+- **`K = 8` (12 octads):** Saves 12 muls/Y but increases degree-6 $R_m$ table lookups from 7 to 12 `LD64B`s across 24 pairs, net slower.
