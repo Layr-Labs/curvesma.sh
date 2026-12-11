@@ -1,0 +1,17 @@
+# `RANK-BRIDGE.md`: Exact 1D-Kernel Rank Bridge (`H-SM`, `H-R`, Cauchy-Binet Gram, `H-X` & 5-Col `sigma`-Basis)
+
+## 1. Separated Premises (`H-SM`, `H-R`, Unconditional Cauchy-Binet Gram, `H-X`)
+
+Let `M_full in Z[omega]^{R x U'}` be the raw relation matrix over order-6 `tau`-orbits (`tau=Frob^{10}`, `chi=p^{10} mod r`, `chi^2-chi+1=0 mod r`), augmented by `s_sm=5` Schirokauer columns `S_full=[W_f(P_chi Lambda_f) | W_g(P_chi Lambda_g)] in F_r^{R x 5}` (`eps_f=r^2-1` `[2,2,2,2]`; `eps_g=r-1` `[1,1]`; `chi`-dims `4,1`; rank loss `<=5/r<2^{-250}`). After purge, zero-loss `_dc`-guarded Markowitz merge (`TEXC_REL=4e-6`, `W_avg<=25`, `0` lost cols/drops), and unit-lower-triangular `L_rec`, the unmodified live system (`N_l` rows, `c_live<=5.20e-7 U'` cols) has Schur complement `M_prod=M_live-E_live L_rec^{-1} B_rec`, `S_prod=S_live-E_live L_rec^{-1} S_rec`, `A_rect=[M_prod | S_prod] in F_r^{N_l x (c_live+5)}`.
+
+0. **`H-SM`:** *(Live, `verify_tower_algebra_and_crt`):* `r` unramified, `[2,2,2,2]` & `[1,1]` splits, `gcd(r,p^6-1)=gcd(N((u+1)w+2),r)=1` => `chi`-dims `4,1`. *(Hypothesis):* Trivial `chi`-isotypic `Cl(K_f)[r], Cl(K_g)[r]` and full `F_r`-ranks `4,1` for `P_chi Lambda_f(O_{K_f}^*), P_chi Lambda_g(O_{K_g}^*)`, preserved w.p. `>=1-5/r`.
+1. **`H-R` & Unconditional Cauchy-Binet Gram:** `H-R` asserts `rk(M_prod)=c_live`, `rk(A_rect)=c_live+4`, so `ker(A_rect)=span{(w_true,c_true)}` (`c_true!=0`). With i.i.d. uniform 64b `alpha_i`, `D_a=diag(alpha)`, `M_g=M_prod^T D_a M_prod`, `S_g=M_prod^T D_a S_prod`: `det(M_g)=sum_{|J|=c_live} det((M_prod)_J)^2 prod_{j in J} alpha_j != 0` identically of degree `c_live`; Schwartz-Zippel gives `Pr[det(M_g)=0]<=c_live/2^{64}`.
+2. **`H-X` (Coppersmith BW & 5-Col Shifted `sigma`-Basis):** Uniform 64b `Z in F_r^{c_live x (n-5)}`, `Y=[S_g, M_g Z]`, block-diagonal `X in F_r^{m x c_live}`. At `d=ceil(c_live/n)+1+ceil(c_live/(128n))`, `e=ceil(c_live/m)+1+ceil(c_live/(128m))`, `H-X` asserts `rk(C_d)=rk(O_e)=c_live`.
+   - **Deterministic Extraction (`hx_z6.py`):** `L=d+e<L_cap`, `A(z)=sum_{t=0}^{L-1} X M_g^t Y z^t`, `F(z)=[A(z) | -I_m]`, shift `s=(0^n, 1^m)`. Invertibility of `LC_s(V)` forces `u^{(l)}:=coeff_{delta_l}(v_l)_{0..4}` to span `F_r^5`, selecting `U in GL_5(F_r)` with `M_g V=-S_g U`, `rk(M_prod V+S_prod U)=4`, recovering `(w_true,c_true)` and `L_rec w_rec=-(B_rec w_true+S_rec c_true)`.
+   - **`PM-Basis` (`bw=(1024,48)`, `NC_CAP=5.20e-7`):** `<=35` levels, 9-limb Kronecker (`SS49` NTT3) -> **`gen<=2^{71.017217840}` u**. Failure: CB (`<=c_live/2^{64}`) + SZ (`<=4 c_live/2^{64}`) => `main_matrix<=5 D_cap/2^{64}<=1.3071e-7`.
+
+## 2. Live UNPLANTED 5-SM Gram BW, `Z[omega]` Schur & Math-Drop Verification
+
+1. **`unplanted_two_sided_5sm_bw_check` (`hx_z6.py`, `seed=901`):** `p=1187, r=593, s_sm=5`, `68` rels, `N=59`, `0` drops: `rk(M)=rk(M_g)=59, rk(A_rect)=63`, `18x18` `sigma`-basis (`residual_zero=True, U in GL_5`), 1D kernel across `68/68` rels, live `F_{1187}^*` DLP `275^{468}=679 mod 1187`.
+2. **`z6_schur_operator_check` (`U'=2^{15}`):** `118` rows, `37` pivots, `81` live rows, `41` live cols: `prod_eq_schur=adj_eq_schur_T=gram_symmetric=True`, `rk(M_prod)=rk(M_g)=41`.
+3. **Math-Drop Guardrails (`verify_math_drop_theorems`):** Molloy-Reed Talagrand (`V=2^{39}`, `0.0103%`, `two_core_not_certified_by_talagrand=True`), exact `Fraction` `HeterogeneousJanson` witnesses (`1001/2000`), vacuous `Dickman` `(e^2/u)^u>1` (`u<=7.39`) & `LinearNibble` `k=3` (`D_t>2^{58.65}`), and exact `O_h` Harder-Narasimhan isometry (`P^T G P=G`, `P^3=I`, `det(P)=1`, 6/6 Sylvester minors `>0`).
