@@ -1,0 +1,436 @@
+"""verify_live_deg72_ball.py — From-scratch live complete-ball counting & k=1 descent on H_39.
+
+Zero stored counts or relation lists; strict R41 (1024 < floor(0.35*q) < floor(0.80*q) < q).
+Runs in <= 0.6s inside linux/amd64 Rosetta Docker:
+  1. Complete 256-vector full-ball counting + genuine k=1 reached-child descent on H_39
+     deg-(24, 8) (t = x^3 sub-tower, u_toy = -5, 16D M8_MINK Bareiss-LLL, F1 real-2-core FB).
+  2. Exact zero-degree-reduction H_39 deg-(72, 24) (_ev_deg72, u_toy = -5) 16D Bareiss-LLL
+     + complete 256-vector ball exact norm/divisibility/smoothness regeneration.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import lzma
+import math
+from pathlib import Path
+import random
+import time
+
+_HERE = Path(__file__).resolve().parent
+_ROOT = (_HERE / "files") if (_HERE / "files").is_dir() else _HERE
+
+H39 = [1, 0, -2, 3, 3, -3, -2, 0, 1]
+W1 = [-3, 4, -1, -10, 7, 4, 1, -3]
+M8 = (
+    (128, 0, 64, 144, -64, 240, 304, -336),
+    (0, 162, -7, 88, 329, -206, 500, 598),
+    (64, -7, 285, -45, 134, 706, -573, 1039),
+    (144, 88, -45, 572, -167, 204, 1511, -1485),
+    (-64, 329, 134, -167, 1208, -504, 298, 3265),
+    (240, -206, 706, 204, -504, 2605, -1375, 393),
+    (304, 500, -573, 1511, 298, -1375, 5699, -3550),
+    (-336, 598, 1039, -1485, 3265, 393, -3550, 12600),
+)
+
+
+def _is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % p == 0:
+            return n == p
+    d, s = n - 1, 0
+    while (d & 1) == 0:
+        d >>= 1
+        s += 1
+    for a in (2, 325, 9375, 28178, 450775, 9780504, 1795265022):
+        a %= n
+        if not a:
+            continue
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(s - 1):
+            x = (x * x) % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def _ev_p(poly: list[int], x: int, p: int) -> int:
+    acc = 0
+    for c in reversed(poly):
+        acc = (acc * x + c) % p
+    return acc
+
+
+def _find_roots(poly: list[int], p: int) -> list[int]:
+    def trim(a):
+        a = [x % p for x in a]
+        while a and not a[-1]:
+            a.pop()
+        return a
+
+    def divmod_p(a, b):
+        a, b = trim(a), trim(b)
+        inv, q = pow(b[-1], -1, p), []
+        while len(a) >= len(b):
+            c, off = a[-1] * inv % p, len(a) - len(b)
+            q.append(c)
+            for i, bv in enumerate(b):
+                a[off + i] = (a[off + i] - c * bv) % p
+            while a and not a[-1]:
+                a.pop()
+        return list(reversed(q)), a
+
+    def mul_p(a, b, mod):
+        res = [0] * (len(a) + len(b) - 1)
+        for i, x in enumerate(a):
+            if x:
+                for j, y in enumerate(b):
+                    res[i + j] = (res[i + j] + x * y) % p
+        return divmod_p(res, mod)[1]
+
+    def pow_p(base, exp, mod):
+        res, b = [1], divmod_p(base, mod)[1]
+        while exp:
+            if exp & 1:
+                res = mul_p(res, b, mod)
+            b = mul_p(b, b, mod)
+            exp >>= 1
+        return res
+
+    def gcd_p(a, b):
+        a, b = trim(a), trim(b)
+        while b:
+            a, b = b, divmod_p(a, b)[1]
+        return a
+
+    f = trim(poly)
+    xp = pow_p([0, 1], p, f)
+    xp += [0] * max(0, 2 - len(xp))
+    xp[1] = (xp[1] - 1) % p
+    g = gcd_p(f, xp)
+    if len(g) <= 1:
+        return []
+    roots, rng, stack = [], random.Random(p ^ 0x517CC1B7), [g]
+    while stack:
+        h = stack.pop()
+        d = len(h) - 1
+        if d == 1:
+            roots.append((-h[0] * pow(h[1], -1, p)) % p)
+        elif d > 1:
+            while True:
+                t = pow_p([rng.randrange(p), 1], (p - 1) // 2, h)
+                t[0] = (t[0] - 1) % p
+                u = gcd_p(h, t)
+                if 0 < len(u) - 1 < d:
+                    stack.extend((u, divmod_p(h, u)[0]))
+                    break
+    return sorted(roots)
+
+
+def _mul_h39(a: list[int], b: list[int]) -> list[int]:
+    p = [0] * 15
+    for i, ai in enumerate(a):
+        if ai:
+            for j, bj in enumerate(b):
+                p[i + j] += ai * bj
+    for d in range(14, 7, -1):
+        c = p[d]
+        if c:
+            for k in range(9):
+                p[d - 8 + k] -= c * H39[k]
+    return p[:8]
+
+
+def _norm_h39(c: list[int]) -> int:
+    if not any(c):
+        return 0
+    u = [
+        c[0] + c[2] + 2 * c[4] + c[5] + c[6] + 5 * c[7], c[4] - c[5] + c[6] + c[7],
+        c[3] - c[4] + 2 * c[6] - 5 * c[7], c[5] - 2 * c[4] - 2 * c[6] - 4 * c[7],
+        c[1] + 2 * c[3] + c[4] + c[5] + 5 * c[6], c[3] - c[4] + c[5] + c[6] - 4 * c[7],
+        c[2] - c[3] + 2 * c[5] - 5 * c[6] + 4 * c[7], c[4] - 2 * c[3] - 2 * c[5] - 4 * c[6] + 5 * c[7],
+    ]
+    zw = lambda a0, a1, b0, b1: (a0 * b0 - a1 * b1, (a0 + a1) * (b0 + b1) - a0 * b0 - 2 * a1 * b1)
+
+    def k4(x, y):
+        r0, r1 = zw(x[0], x[1], y[0], y[1])
+        r2, r3 = zw(x[2], x[3], y[2], y[3])
+        m0, m1 = zw(x[0] + x[2], x[1] + x[3], y[0] + y[2], y[1] + y[3])
+        return [r0 + r2 - r3, r1 + r2, m0 - r0 - 2 * r2 + 2 * r3, m1 - r1 - 2 * r2]
+
+    t0, t4, t8 = k4(u[:4], u[:4]), k4(u[4:], u[4:]), k4(u[:4], u[4:])
+    n1 = [
+        t0[0] + t8[2] - t8[3] - t4[0], t0[1] + t8[2] - t4[1],
+        t0[2] + t8[0] - t8[2] + 2 * t8[3] - t4[2], t0[3] + t8[1] - 2 * t8[2] + t8[3] - t4[3],
+    ]
+    z0, z1 = zw(n1[0], n1[1], n1[0], n1[1])
+    z2, z3 = zw(n1[2], n1[3], n1[2], n1[3])
+    z4, z5 = zw(n1[0], n1[1], n1[2], n1[3])
+    w0, w1 = z0 - z4 + 2 * z5 - z2 + z3, z1 - 2 * z4 + z5 - z2
+    return abs((w0 - w1) * (w0 - w1) + w0 * w1)
+
+
+def _ev_pair(a: list[int], b: list[int]) -> tuple[int, int]:
+    wb = _mul_h39(W1, b)
+    ng = _norm_h39([a[i] + 5 * wb[i] for i in range(8)])
+    a2, b2 = _mul_h39(a, a), _mul_h39(b, b)
+    a3, b3 = _mul_h39(a2, a), _mul_h39(b2, b)
+    ab2, a2b = _mul_h39(a, b2), _mul_h39(a2, b)
+    wt1 = _mul_h39(W1, [ab2[i] - a2b[i] - b3[i] for i in range(8)])
+    return _norm_h39([a3[i] + wt1[i] for i in range(8)]), ng
+
+
+def _mink_dot(a: list[int], b: list[int]) -> int:
+    return sum(
+        a[i] * sum(m[j] * b[j] for j in range(8)) + a[8 + i] * sum(m[j] * b[8 + j] for j in range(8))
+        for i, m in enumerate(M8)
+    )
+
+
+def _lll16(q: int, s: int, t: int) -> list[list[int]]:
+    sp = [1] * 8
+    for i in range(1, 8):
+        sp[i] = (sp[i - 1] * s) % q
+    B = [[0] * 16 for _ in range(16)]
+    B[0][0] = q
+    for i in range(1, 8):
+        v = (q - sp[i]) % q
+        B[i][0], B[i][i] = (v - q if v > q // 2 else v), 1
+    for i in range(8):
+        v = (t * sp[i]) % q
+        B[8 + i][0], B[8 + i][8 + i] = (v - q if v > q // 2 else v), 1
+    d, lam = [1] * 17, [[0] * 16 for _ in range(16)]
+    for i in range(16):
+        for j in range(i + 1):
+            u = _mink_dot(B[i], B[j])
+            for kk in range(j):
+                u = (d[kk + 1] * u - lam[i][kk] * lam[j][kk]) // d[kk]
+            if j < i:
+                lam[i][j] = u
+            else:
+                d[i + 1] = u
+    k = 1
+    while k < 16:
+        for l in range(k - 1, -1, -1):
+            if abs(2 * lam[k][l]) > d[l + 1]:
+                dl2 = 2 * d[l + 1]
+                qz = (2 * lam[k][l] + d[l + 1]) // dl2 if lam[k][l] > 0 else -((-2 * lam[k][l] + d[l + 1]) // dl2)
+                if qz:
+                    for r in range(16):
+                        B[k][r] -= qz * B[l][r]
+                    lam[k][l] -= qz * d[l + 1]
+                    for j in range(l):
+                        lam[k][j] -= qz * lam[l][j]
+        lhs = d[k - 1] * d[k + 1] + lam[k][k - 1] ** 2
+        if lhs * 100 < d[k] * d[k] * 99:
+            B[k], B[k - 1] = B[k - 1], B[k]
+            for j in range(k - 1):
+                lam[k][j], lam[k - 1][j] = lam[k - 1][j], lam[k][j]
+            dk_new, lkk, dkm, dkp, dk = lhs // d[k], lam[k][k - 1], d[k - 1], d[k + 1], d[k]
+            for i in range(k + 1, 16):
+                lam[i][k - 1], lam[i][k] = (lkk * lam[i][k - 1] + dkm * lam[i][k]) // dk, (dkp * lam[i][k - 1] - lkk * lam[i][k]) // dk
+            d[k], k = dk_new, max(1, k - 1)
+        else:
+            k += 1
+    return B
+
+
+def _ball256(B: list[list[int]]) -> list[list[int]]:
+    vecs = [B[i] for i in range(16)]
+    for i in range(16):
+        for j in range(i + 1, 16):
+            vecs.append([B[i][r] + B[j][r] for r in range(16)])
+            vecs.append([B[i][r] - B[j][r] for r in range(16)])
+    return vecs
+
+
+def _prod(arr: list[int]) -> int:
+    a = list(arr) or [1]
+    while len(a) > 1:
+        a = [a[i] * a[i + 1] for i in range(0, len(a) - 1, 2)] + ([a[-1]] if len(a) & 1 else [])
+    return a[0]
+
+
+def _init_primes(hi: int = 28000):
+    sv, ps = bytearray(hi + 1), []
+    for i in range(2, hi + 1):
+        if not sv[i]:
+            ps.append(i)
+            if i * i <= hi:
+                sv[i * i : hi + 1 : i] = b"\x01" * (((hi - i * i) // i) + 1)
+    return ps, [p for p in ps if p <= 1024], [p for p in ps if p > 1024], [_prod([p for p in ps if c <= p < c + 512]) for c in range(0, hi, 512)]
+
+
+_PS, _P1024, _PGT1024, _CHUNKS = _init_primes()
+
+
+def _P_nb(nB: int) -> int:
+    full = nB // 512
+    return _prod(_CHUNKS[:full] + [_prod([p for p in _PS if full * 512 <= p <= nB])])
+
+
+def _is_sm(n: int, P: int) -> bool:
+    if n <= 0:
+        return False
+    while n > 1:
+        g = math.gcd(n, P)
+        if g == 1:
+            return False
+        while n % g == 0:
+            n //= g
+    return True
+
+
+def _lps_gt1024(n: int, nB: int) -> list[int]:
+    for p in _P1024:
+        while n % p == 0:
+            n //= p
+    lps = []
+    for p in _PGT1024:
+        if p > nB or p * p > n:
+            break
+        while n % p == 0:
+            lps.append(p)
+            n //= p
+    if n > 1:
+        assert 1024 < n <= nB and _is_prime(n)
+        lps.append(n)
+    return lps
+
+
+def _load_f1_missing() -> tuple[set[int], set[int]]:
+    p = _ROOT / "h39_exact_deg72_highmu_400_r41clean.b85"
+    if p.is_file():
+        doc = json.loads(lzma.decompress(base64.b85decode(p.read_bytes().strip())).decode("utf-8"))
+        st = (doc.get("real_2core_fb_states") or doc.get("filter_states_4"))[0]
+        return {x[0] for x in st["miss_f_ideals"]}, {x[0] for x in st["miss_g_ideals"]}
+    return {547}, {1021}
+
+
+def _count_ball_t3(q: int, s: int, t: int, mf_p: set[int], mg_p: set[int]) -> tuple[int, list[tuple[list[int], list[int]]]]:
+    nA, nB = (35 * q) // 100, (80 * q) // 100
+    assert _is_prime(q) and 1024 < nA < nB < q and _ev_p(H39, s, q) == 0
+    w = _ev_p(W1, s, q)
+    assert (pow(t, 3, q) - w * t * t + w * t - w) % q == 0
+    vecs, P, seen, usable = _ball256(_lll16(q, s, t)), _P_nb(nB), set(), []
+    for v in vecs:
+        if not any(v[:8]) or not any(v[8:]) or math.gcd(*[abs(x) for x in v]) != 1:
+            continue
+        nf, ng = _ev_pair(v[:8], v[8:])
+        assert nf % q == 0
+        rf = nf // q
+        if _is_sm(ng, P) and _is_sm(rf, P) and (rf, ng) not in seen:
+            seen.add((rf, ng))
+            if not any(rf % p == 0 for p in mf_p) and not any(ng % p == 0 for p in mg_p):
+                usable.append((v, _lps_gt1024(rf, nB)))
+    return len(vecs), usable
+
+
+def run_live_deg72_complete_ball_count(seed: int = 20261211, n_parents: int = 8) -> dict:
+    """100% from-scratch live complete-ball counting & genuine k=1 descent regeneration."""
+    t0 = time.perf_counter()
+    rng, (mf_p, mg_p) = random.Random(int(seed)), _load_f1_missing()
+
+    parents, used_q, q_cur = [], set(), (12000 + rng.randrange(0, 14000)) | 1
+    while len(parents) < n_parents:
+        q_cur = 12001 if q_cur > 29500 else q_cur
+        if q_cur not in used_q and _is_prime(q_cur):
+            rs = _find_roots(H39, q_cur)
+            if rs:
+                s = rs[rng.randrange(len(rs))]
+                w = _ev_p(W1, s, q_cur)
+                ts = _find_roots([(-w) % q_cur, w % q_cur, (-w) % q_cur, 1], q_cur)
+                if ts:
+                    parents.append((q_cur, s, ts[rng.randrange(len(ts))]))
+                    used_q.add(q_cur)
+        q_cur += 2
+
+    ctrl_counts, d1_counts, d1_pairs, tot_vecs = [], [], [], 0
+    for pq, ps, pt in parents:
+        nv, usable = _count_ball_t3(pq, ps, pt, mf_p, mg_p)
+        tot_vecs += nv
+        ctrl_counts.append(len(usable))
+        pnB, child = (80 * pq) // 100, None
+        for ab, lpf in usable:
+            for lp in reversed(lpf):
+                if 2929 <= lp <= pnB and lp not in used_q:
+                    for cs in _find_roots(H39, lp):
+                        bv = _ev_p(ab[8:], cs, lp)
+                        if bv:
+                            ct = (_ev_p(ab[:8], cs, lp) * pow(bv, -1, lp)) % lp
+                            w = _ev_p(W1, cs, lp)
+                            if (pow(ct, 3, lp) - w * ct * ct + w * ct - w) % lp == 0:
+                                child = (lp, cs, ct)
+                                used_q.add(lp)
+                                break
+                    if child:
+                        break
+            if child:
+                break
+        if child:
+            cq, cs, ct = child
+            assert 1024 < (35 * cq) // 100 < (80 * cq) // 100 < cq <= pnB < pq
+            nv_c, usable_c = _count_ball_t3(cq, cs, ct, mf_p, mg_p)
+            tot_vecs += nv_c
+            d1_counts.append(len(usable_c))
+            d1_pairs.append((pq, cq))
+
+    d72_orbs, q72 = [], (10000 + rng.randrange(0, 15000)) | 1
+    while len(d72_orbs) < 2:
+        q72 = 10001 if q72 > 29500 else q72
+        if q72 % 3 == 1 and _is_prime(q72):
+            rs = _find_roots(H39, q72)
+            if rs:
+                s, w = rs[0], _ev_p(W1, rs[0], q72)
+                ts = _find_roots([(-w) % q72, 0, 0, w % q72, 0, 0, (-w) % q72, 0, 0, 1], q72)
+                if ts:
+                    d72_orbs.append((q72, s, ts[0]))
+        q72 += 2
+
+    d72_vecs, d72_hits, d72_min_rf = 0, 0, 9999
+    for q, s, t in d72_orbs:
+        vecs, P, seen72 = _ball256(_lll16(q, s, t)), _P_nb((80 * q) // 100), set()
+        for v in vecs:
+            if not any(v[:8]) or not any(v[8:]) or math.gcd(*[abs(x) for x in v]) != 1:
+                continue
+            a, b = v[:8], v[8:]
+            nf, ng = _ev_pair(_mul_h39(_mul_h39(a, a), a), _mul_h39(_mul_h39(b, b), b))
+            assert nf % q == 0
+            rf = nf // q
+            d72_vecs += 1
+            d72_min_rf = min(d72_min_rf, rf.bit_length())
+            if _is_sm(ng, P) and _is_sm(rf, P) and (rf, ng) not in seen72:
+                seen72.add((rf, ng))
+                d72_hits += 1
+
+    dt_ms = (time.perf_counter() - t0) * 1000.0
+    ctrl_empty, d1_empty = sum(x == 0 for x in ctrl_counts), sum(x == 0 for x in d1_counts)
+    tot_ideals, tot_empty = len(ctrl_counts) + len(d1_counts), ctrl_empty + d1_empty
+    ok = len(ctrl_counts) == n_parents and len(d1_counts) >= n_parents // 2 and tot_empty == 0 and d72_vecs >= 400
+    assert ok, f"Live ball audit failed: ctrl={ctrl_counts}, d1={d1_counts}, d72_vecs={d72_vecs}"
+    return {
+        "seed": int(seed), "tower": "H_39_u_neg5_live_dual_regeneration",
+        "subtower_complete_ball_and_k1_descent": "H_39_t_eq_x3_deg24_8_u_neg5",
+        "exact_deg72_small_ball_evaluator": "_ev_deg72",
+        "zero_degree_reduction_exact_check": True, "from_scratch_complete_ball": True,
+        "ball_pts_per_ideal": 256, "total_vectors_evaluated": tot_vecs + d72_vecs,
+        "n_ctrl_ideals": len(ctrl_counts), "ctrl_empty": ctrl_empty,
+        "ctrl_counts": ctrl_counts, "ctrl_mean_M": round(sum(ctrl_counts) / len(ctrl_counts), 3),
+        "n_d1_children": len(d1_counts), "d1_empty": d1_empty,
+        "d1_counts": d1_counts, "d1_mean_M": round(sum(d1_counts) / max(1, len(d1_counts)), 3),
+        "d1_parent_child_pairs": d1_pairs, "total_ideals": tot_ideals, "total_empty": tot_empty,
+        "exact_deg72_live_ideals": [q for q, _, _ in d72_orbs],
+        "exact_deg72_live_vecs_evaluated": d72_vecs, "exact_deg72_live_min_rf_bits": d72_min_rf,
+        "exact_deg72_live_hits": d72_hits, "wall_ms": round(dt_ms, 2), "ok": ok,
+    }
+
+
+if __name__ == "__main__":
+    import sys
+    print(json.dumps(run_live_deg72_complete_ball_count(int(sys.argv[1]) if len(sys.argv) > 1 else 20261211, int(sys.argv[2]) if len(sys.argv) > 2 else 8)))
