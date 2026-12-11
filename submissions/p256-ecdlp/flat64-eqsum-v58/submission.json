@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: flat64-eqsum-v58 (role-separated flat-64 grid73_sep + Equal-Sum Hexad Newton telescoping + all-5-window local tables + pow2 8 EiB HH_TABLE; 124.3403)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, prime order r) and fresh independent algorithm coins, the cold classical algorithm flat64-eqsum-v58 specified in proof.md, lemmas.md, phase0.md, and machine.md runs on the role-separated flat 64-bit 2D axis-switched scalar ARMv8.7-A (+ls64+lse+rng) cluster grid73_sep (N_H = 2^36 x 2^37 = 2^73 home/relay nodes and N_G = 2^27 x 2^37 = 2^64 generator nodes; ARMv8 architectural 2,048B DC ZVA with exact 256B sensitivity disclosed; idealized always-available uniform 64-bit mrs Xd, rndr oracle matching classical-group-work-v2.json; local-port transition-only ARMv8 WFE wakeups; strictly private flat 64-bit RAM <= 2^63.930926 B < 2^64 B per G-node and <= 2^63.002464 B < 2^64 B per H-node including 107,008 B bounded 1-packet hardware FIFOs across 5 physically separate channels PORT_COL/PORT_ROW/PORT_YPIPE/PORT_BAR_COL/PORT_BAR_ROW supporting both FEAT_LS64 and sequential 8-word scalar FIFO subaccess; zero custom memory bridges, zero passive-wire hardware, and zero remote atomics; with complete exact 8-traffic-class radix-8 13-stage scalar-switched-fabric sensitivity with switch-inclusive in-band marker-wave quiescence computed in ledger.py and disclosed in machine.md), terminates on every path with worst-case work <= 2^132.723477 units, succeeds with provable probability at least 0.39 (p_gate * lo_run >= 39/100 via exact 6-instruction constant-time gate_p256 with p_gate = K_gate / 2^128 <= 0.390010709111505 and lo_run >= 0.999972541493721), and has total expected classical work at most 2^124.340285850520501 target-group-operation equivalents (exact reduced rational 124340285850520501/1000000000000000, C = 1,000 scalar ARMv8.7-A instructions/unit, enclosure [124.340285850520500332, 124.340285850520500333]). Key verified components across 7 clang -Werror assembly units (14,029 instructions, 56,116 B .text, 83/83 static SP ops 0 mod 64): Equal-Sum Hexad (r = 3 equal-sum pairs, M_X = 6 points, 12 leaves/Y) evaluated via fwd_hexad_{pos|neg}_p256 (53.0001 insts/inc) and single sign-unified bwd_hexad_p256 (368.1668 insts/inc) using Newton telescoping (J_3, J_2, I_{p,0}, I_{p,1}, I_{p,2}) and 18 all-5-window (52,51,51,51,51) 64-byte local tables (14.250 EiB, all 18 Window-0 slabs 2^58-aligned, K_DIR = 262,144 Dirichlet-stride build proved in lemmas.md Lemma L1); centered 10-row independent error envelopes [-10,+10]/[-5,+5]/[-5,+5] including 2^52-row table-builder drift and exact 9-term TP_448 cross-word exclusion with single-instruction bfxil x0,x2,#14,#14 64-bit w0 packing and guard exclusion eta_guard <= 0.001239778; power-of-2 8 EiB HH_TABLE at 0x0 on dedicated H-nodes with single-instruction and x29,x4,#0x7fffffffffffffc0 indexing (home_block_p256 2,328 hot per 512 records, 7-bit L0_tag, #20/#40 wrap-safe Stage 2, PROBE_CAP = 47) and 37-bit d1 relay1_block_p256 (2,836 hot); self-contained branchless constant-time field primitives (fe_red_ct 15, fe_add_ct 23, borrow-saved fe_sub_ct 23) and complete Renes-Costello-Batina (2016) Algorithms 4 and 6 projective formulas (rcb_dbl_wc = 2,136, rcb_add_wc = 2,463); zero-heuristic branch expectations (exact sign-paired Theorem 1C, pointwise sigma_Q/sigma_2-pairing respecting gcd(3, p-1) = 3, Theorem 1B, and deterministic 3-line efold equivalence for lazy inputs); single-side/two-sided/pointwise Carry-Invariant Thickened-Box Dominating Process defined strictly on exact torus triples T(Q) together with the deterministic Fixed-Difference-Window + Degree-4 Pole-Divisor Fiber Lemma holding uniformly for every fixed affine hash; unconditional zero-Weil-sum Phase-0 Equal-Sum Hexad mining (M_tot = 5 * 2^108, P0_LOW_BITS = 113, fresh affine map f_0, K = 128 coarse blocks with closed-form Holder lower bound mu_hex_lb >= 91.26M, opposite-sign Efron-Stein count variance including shared-blocking-point Stage-B terms E_CB2_shared_z with zero 3-wise assumption, 6*P0_CHAIN_LEN receive reserve, unconditioned full-pool h=1..4 extended Sidon bound (including repeated-index 3-term progressions 2*X_a +- X_b +- X_c = O) with degree-4 h_W and degree-10 g_W pole-divisor fibers, delta_phase0 <= 4.0273e-07); strictly-ordered same-pool (j_1 < j_2) and cross-pool Chen-Stein survival with full-rank <= 4/r^2 and rank-1 Sidon elimination, Abel-summation L_LAG = 75 flush convolution (mu_fl_1 >= 9,026.4, mu_fl_2 >= 647.7), forward non-wrapping right-pinned probing at b_clip = min(b*+46, 2^57-1), and startup-conditioned actual-bucket classwise Poissonization across all N_POOLS = 1,024 independent pools (zero bucket overlap, Lemma-1 marginal domination, dominating i.i.d. Pois(2u) top-up), 2-slot Spitzer-Renewal probing, and thickened-window independent-copy resampling coupling (lemmas.md Lemmas L2-L5); monotonic CAND_CAP = 2^46 and REQ_CAP_NODE = 2^53 (delta_fail_det <= 7.6790e-07); and deadlock-free Rounds R1-R4 distributed candidate resolution transmitting 2-line (metadata + 64-byte (a, b)) replies directly into CAND_BUF via res_rx_row_p256 with Round R4 both-sign trial x = (a_A - eps * a_B)(eps * b_B - b_A)^{-1} mod r extraction and two charged Q = [x]P verifications. Peak cluster RAM is 87,585,543,736,598,932,265,971,823,462,322,458,853,376 bytes (<= 2^136.007817 B); preprocessing (zeroing, table build, Phase 0) is <= 2^116.868687 units (charged inside total work); nonuniform advice is 0 bytes (2^0 B). Exact pure-Fraction sensitivities in ledger.py: no-LS64 is 124.649042679871405 (+108.65 insts/inc); 256B DC ZVA is 124.352725058049276 (+3.95 insts/inc); sw8-13st scalar-switched butterfly fabric is 124.644414185027570 (+107.04 insts/inc). This is an analytical classical complexity bound, not a practical break of NIST P-256.",
+      "score": {
+        "numerator": "124340285850520501",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "README.md",
+        "proof.md",
+        "lemmas.md",
+        "phase0.md",
+        "machine.md",
+        "kernel_counts.py",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "fwd_hexad_p256.s",
+        "bwd_hexad_p256.s",
+        "relay1_p256.s",
+        "home_a_p256.s",
+        "home_b_p256.s",
+        "route_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-flat64-eqsum-v58",
+      "source": "experiment.py",
+      "purpose": "Independently verify SHA-256 assembly audit across all 7 ARMv8.7-A units (14,029 insns, 56,116 B .text, 0 SP64 violations), exact pure-Fraction certificate reproduction (124.340285850520501, exact 124340285850520501/1000000000000000, 100-digit Decimal enclosure, and exact no-LS64 / 256B-ZVA / sw8-13st sensitivities), live AArch64 emulation of branchless constant-time field primitives (fe_sub_ct including (p-1, 0) + 219 corners/randoms, fe_add_ct, fe_red_ct), Montgomery mul/sqr/sub/add/inv/frac256, live ychain_batch_p256, complete RCB-2016 Algorithms 4 and 6 across all 8 corner cases plus 4-bit fixed-window scalar multiplication, zero_zva_2048, constant-time 6-step gate_p256 across all 4 K_gate boundaries, all 4 table builders (tbld_u_p256, tbld_u_dual_p256, tbld_c1_p256, tbld_comb_p256) on both +64 and -64 strides, live 4-sign (sigma_Q, sigma_2) Equal-Sum Hexad batch_y_driver_p256 E2E using full 2^52-step drifted table-builder recurrences (96/96 exact NIST P-256 leaves within centered [-10,+10] envelope) with 2^58-aligned Window-0 slab layout, live 256-line ypipe_tx_pkt32_p256 -> y_pipe_step_p256, live home_block_p256 (power-of-2 8 EiB and, bit-63 collision, 7-bit L0_tag, #20/#40 wraparound boundaries, PROBE_CAP = 47 drop), live 37-bit d1 relay1_block_p256 (incl. bit 36 = 1), live 3x2 MeshClusterSim full end-to-end R1->R2->R3->R4 resolution via res_tx_col_sched_p256, res_relay_col_p256, and res_rx_row_p256 (SEED_ARCHIVE replay, 64-byte (a, b) reply into CAND_BUF, both-sign eps = +1 and eps = -1 trial recovery, wrong-sign rejection, and false-positive negative control), static + dynamic SP64 alignment tests (83/83 static ops + bar_quiesce/seed_recv L_r1_flA_c), live 96-core SwitchedAxisClusterSim 2-stage radix-8 adversarial-stall marker-wave quiescence test, exhaustive degree-4 pole-divisor fiber verification of g(Y) and h_W(Z) plus degree-10 pole-divisor fiber verification of g_W(Z) = x(Z) + x(W + 2Z) on non-singular prime-order E/F_101 (r = 109), exhaustive Lemma L2 2x2 rank-1/rank-2 and extended-Sidon negative-control checks, exhaustive 2,000-trial Lemma L4 forward non-wrapping linear-probing drop checks (including empty-left counterexample and boundary stresses), Lemma L5.1 heterogeneous-pool classwise Poissonization and monotone 2-slot probing coupling checks, exact torus difference identity eta in {-1, 0}, Lemma 1 TP_448 cross-word bounds, deterministic 3-line efold equivalence (m = 1, 6, 12), exact fixed-b and sign-paired Theorem 1C on F_509*, and FIFO negative controls. Finite kernel and mathematical-property verification only; full-scale bounds are established analytically by proof.md, lemmas.md, phase0.md, machine.md, and ledger.py.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261209
+        }
+      ]
+    }
+  ]
+}
