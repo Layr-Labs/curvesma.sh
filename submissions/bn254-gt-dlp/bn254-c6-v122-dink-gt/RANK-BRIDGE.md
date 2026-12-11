@@ -1,0 +1,1 @@
+# 1. Exact 1D-kernel rank bridge premises and live checks: `proof.md` §§1–3,6; `hx_z6.py`.
