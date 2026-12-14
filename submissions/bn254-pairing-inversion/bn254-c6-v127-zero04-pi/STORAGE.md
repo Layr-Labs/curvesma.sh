@@ -1,0 +1,23 @@
+# STORAGE.md: Exact-Rational C47 Storage (`R_A_MAX=414`, `<2^{94}` B Total), 3-Emitter `E_0`, 32-Chunk Stage-2 `F_0` & `1,088 KiB` `EMIT8` (`stor_bound.py`)
+
+## 1. Exact-Rational Storage Proof (`stor_bound.py`, `ok=True`)
+
+Exact `Fraction` proof: `DELTA=250/10000=EPS_OR_MAX` (`2.50%`), `R_a=404.12<R_a*sqrt(1+DELTA)<=409.14<R_A_MAX=414`, `Q_a,Q_b<=0.875`, `max_rows_per_Cs=1`, `N_sc=1+Ha_EXACT=28,160,026,865,268<=2^{44.6787}` (`C[0]` sink):
+- **Flat 64b RAM & `ROW_VBASE=2^{48}`:** Every node `<2^{64}` B (`1` Ir/ld/st); `C[a]` maps one Shell-1 row `[2^{48},2^{48}+CB1)` (`CB1<=2^{48.6757}` B `<2^{52}`). Live rows: `L=N_sc*CB1<=2^{93.3544}` B `<2^{94}` B.
+- **Score nodes `C[a]` (`N_sc`):** `CB1` + `1,088 KiB` (`17*64 KiB`) dual-mapped `P_a` + `1 MiB` outbox -> **`C[a]<=2^{48.6757}` B** (`<=1,636<2^{26}` `2^{38}`-B blocks).
+- **Emitters `E_0` (`N_EMIT=3` nodes partitioning `N_sc`):** `8 B` `a_tab` (`A6=(295,275,257,196,196,196)`) + `8*N_sc` `owner_head[]` + `0.25` EiB `DUMMY_ARENA` (`1<<58` B, `42*8*|E_b^+|<2^{58}`) + `2^{61}` B `EMIT9` slab + `8 B` `B_TAB` (`l=(392,365,341,260,260,260)`) + 64-shell `1,088 KiB` `P_a` (`ceil(N_sc/3)` owners/emitter, `139,255` slots/owner) + `32*|E_b^+|` + `1` TiB `isqrt` LUT + `2` GiB `WHEEL_TABS` + `2^{42}` B `PT_TABLES_CAP` -> **`E_0<=2^{63.5593}` B (`<16` EiB)**.
+- **List nodes `L[k]` (`N_L=2^{27}`):** `15` EiB pool cap (`4,244,672<=2^{27}` shards at `p_lat=40`, `lists_node_max<=2^{59.0045}` B) + `2^{57}` B scratch + `1072*SA` metadata -> **`L[k]<=2^{63.9189}` B (`<16` EiB)**.
+- **`B_coord` `B[j]` (`N_B=2^{16}`):** `16*|E_b^+|` + `32 MiB` `g`-SRT (`L_g=8`, `STAGEB_G_SP=1,909>=1,908`) + `1 GiB` queue -> **`B[j]<=2^{52.6757}` B**.
+- **2-Stage `F_0` (`1` node, `F2_STAGE_ON=True`):** Stage-1 (`p<=2^{62}`, `L_1=50`, `F_NODE_SP=8.32e15`) + **`F2_KS2=32`** Stage-2 chunks (`(2^{62},2^{69}]`, `L_2=51`, `F2_CAP=207`, `F_NODE_SP_S2=3.33e16>=ceil(pbits(62,69,0.3712)/(64*32))`) + `1 GiB` staging -> **`F_0<=2^{63.3793}` B (`<16` EiB)**.
+
+## 2. Data Movement, Broadcast & 2-Phase Distributed Drain
+
+- **Setup/broadcast (`FR` in `lists`):** `a_tab`+`B_TAB`+`bcast_ls64` (`1.03125<=1.035` Ir/16B) to `N_L+N_B` + `128*|E_a|` `b_init(a)` + `N_L*(4.4*|E_a|+8.4*CR)` + `128*N_L*N_sc` TTBR switches.
+- **Band-1 `[2^{19},2^{40})`:** 2-lane `list_p1` (`3.2695<=3.28`) + `32x list_b1_p2` (`2.5078`) = `5.7773<=5.78=C_LIST_B1` (`P_B1_SPLIT=31, p_cut=35`); sequential `k=0..2^{27}-1`, disjoint VA, `256x b1_apply`/`b1c_apply` (`1.251`).
+- **Band-2 `EMIT8` (`1,088 KiB` `P_a`, `p in [2^{40},2^{64}]`) & `EMIT9` (`64 KiB` Spill-List, `p in [2^{40},2^{69}]`, `verify_dist_handoff`, `hooks_used=0`, `e0_score_ram_mapped=False`):** `C[a]` maps `[2^{48},2^{48}+CB1)` privately and dual-maps `1,088 KiB` `P_a` with its emitter. Phase-1 (`E_0`): `T_s=floor((F_s-G+1)/M_s)` orbits (`p_overflow=0`, `G in {64..32760}`, DP `cap=69,627`); Phase-2 (`C[a]`): `e8_owner_drain` (`4.0` empty; `25.25<=26.0` WC). `D(O)=p*J_fix/V_lo+26/G` (`V_lo=2^{88.85}<V_reg=2^{88.9714}`, `>1.02` or `p>2^{64}` -> `EMIT9`). `EMIT9` `2^{61}` B slab (`4,089` hits/pg): `e9_flush_wrap`/`e9_spill_push` (`15`+`17`) + `e9_owner_drain` (`5,148` body + `21.01` conservative 1-slab amortized) -> **`1.27195<=1.272` Ir/hit** (`12,777` hits, `0` leaks). Barriers in `misc`; survivor forwarding `64*sf` in `cof`.
+
+## 3. Working Sets (`<2^{64}` B), Total Storage (`<2^{94}` B) & 3-Gate Boot
+
+- **LA (`bw=(768,32)` Gram):** `<=2^{59.8011}` B; **Descent:** DF root `<=2^{60.1538}` B, peak `<=2^{63.1538}` B `<2^{64}` B (`x_EA=62.625`), `6D+6D` `B_1` sieve (`_D1_ROW_IR=152`) `<=2^{79.99}` B at `R=117` (`<=2^{79.48}` B at max `plan59` `R=114`, `<=4,161,048<2^{27}` list nodes), Band-2 12D half-ball reuses `C[a]`/`E_0` with antipodal 2-queue `pos`/`neg` `EMIT9` (`1.135e13<N_sc=28.160e12` queues for `R<=114`, `<=2^{59.37}` B `<<2^{61}` B slab, `off(-b)=off(+b)^1`, `CB_desc(a)<=2^{43.45}` B `<<CB1`, base-`230` (`x+114`) `a_tab`/`b_tab` each `<=2^{50.0729}` B, init `+2^{54}` Ir in `misc`, `8.272<=8.30` Ir/hit WC), ECM `<=601.97 MiB`; **Stage-2 PT:** `<=2^{41.31}` B.
+- **`stor_bound.py`:** **`machine_total<=2^{93.5992}` B `<2^{94}` B `<2^{100}` B** (`storage_cap_abort=0`, max node `<=2^{63.9189}` B).
+- **Zero-Abort `B[0]`-Only 3-Gate Boot (`ADAPTIVE.md` §1):** Uncapped `11/40->9/10` Bareiss LLL (`P(Abort)===0`, `FIX_LLL=41B`, `C_LLL_EB=1.56B`) inspects exclusively `v=B[0]`, runs Gate-1 (`N_{>62.625}<=2^{1360}`), 2 interior ECM gates `(26,1140.0)` and `(61,680.0)` (`c_boot=96, BA=8.0, sc=2 KNAP-SG`), final ECM (`<=13` A-primes, `<=1` B-prime `<=2^{175}`), and deferred Step B (`<=2^{57.998}` Ir, charged `2^{59}` Ir) into the 1,046-node DAG (`_D1_ROW_IR=152`) to recover `x=(log_g(z_e)-e) mod r`.
