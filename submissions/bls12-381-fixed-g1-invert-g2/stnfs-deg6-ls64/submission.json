@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g1-invert-g2 self-contained (6,2)-STNFS with composite special-q lattice sieving & 1LP graph-cycle reduction",
+  "claims": [
+    {
+      "statement": "For the protected BLS12-381 fixed-G1 pairing-inversion target z in G_T, the self-contained (6, 2)-STNFS algorithm using h(y) = y^6 + y^2 + 1, g(x,y) = x^2 - u(y+1), f(x,y) = x^12 - 2(y+1)x^10 + 2(y+1)^3 x^6 + (y+1)^5 x^2 + (y+1)^6, (64, 64) factor bases with 1LP B2 = 2^65 graph-cycle elimination, composite 2-prime special-q lattice sieving on f, 64x 2-core/SGE filtering, true 2*w*N_mat^2 Block-Wiedemann LA with alpha^M-1 Schirokauer maps, and B_boot = 2^320 ECM boot + 3-level special-q descent recovers Q in G_2 with e(P_0, Q) = z at exploratory success probability >= 0.39 and expected total classical work <= 2^104.80 reference units (C = 20,000 scalar AArch64 instructions per unit).",
+      "score": {
+        "numerator": "10480",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-stnfs-deg6-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify BLS12-381 invariants, h(y) = y^6+y^2+1 irreducibility mod p, x^2 - u(y+1) irreducibility over F_{p^6}, actual sieve norm samples at A=492, and the first-principles AArch64 cost ledger and FIX-U gate.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
