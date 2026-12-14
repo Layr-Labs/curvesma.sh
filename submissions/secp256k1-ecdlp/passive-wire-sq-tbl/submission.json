@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp: Passive-Wire SQ_TBL Pollard Rho (Updated)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r), input Q=[x]P for the fixed standard secp256k1 generator P, recover x. The stored-leaf birthday search with passive-wire SQ_TBL table lookup and checked FDX_B in PAIR7C succeeds with probability at least 0.39 using at most 2^122.576482 total target-group-operation equivalents, including preprocessing and verification. Peak memory is at most 2^140.47 bytes; preprocessing is at most 2^124.79 target-group-operation equivalents and is included in total work; nonuniform advice is at most 2^0 bytes and is included in memory. This is a classical cold attack with no uncharged advice, quantum steps or heuristic assumptions beyond the supported Chen-Stein bounds.",
+      "score": {
+        "numerator": "122576482",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-collision",
+      "source": "experiment.py",
+      "purpose": "Test leaf generation and collision detection on small cyclic groups to verify correctness of algorithm structure. Does not establish production curve behavior or operation costs.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10000
+          },
+          "seeds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": ["order"],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {"order": 101, "seeds": 10}
+      ]
+    }
+  ]
+}
