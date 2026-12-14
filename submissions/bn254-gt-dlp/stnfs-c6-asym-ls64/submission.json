@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp asymmetric (63,64) C6 STNFS + ARMv8.7-A +ls64",
+  "claims": [
+    {
+      "statement": "For the protected BN254 GT-DLP target z = g^x, the asymmetric (63, 64) (6, 2)-STNFS algorithm with ARMv8.7-A +ls64 EMIT8/PT sieving, exact CRT Degree-2/1 Schirokauer maps, Cauchy-Binet Gram LA, and 3-gate progressive Boot ECM recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^78.587520 dense-Fp12 reference units (C = 20,000 scalar AArch64 instructions per unit).",
+      "score": {
+        "numerator": "78587520",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-invariants-and-asym-ledger",
+      "source": "experiment.py",
+      "purpose": "Verify BN254 target-profile invariants, CM discriminant identity, Dickman smoothness balance at (63, 64), and exact-rational FIX-U gate.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
