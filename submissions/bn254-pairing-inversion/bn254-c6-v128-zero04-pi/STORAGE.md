@@ -1,0 +1,17 @@
+# STORAGE.md: Exact-Rational C47 Storage (`R_A_MAX=506`, `<2^{97}` B Total), 10-Emitter `E_0`, 32-Chunk `F_0` & `EMIT8`
+
+## 1. Exact-Rational Storage Proof (`stor_bound.py`, `ok=True`)
+
+Exact `Fraction` proof: `DELTA=250/10000=EPS_OR_MAX` (`2.50%`), `Ra<=498.38<=499.00`, `(1+EPS_OR_MAX)*499^2<=(1+DELTA)*506^2` (`R_A_MAX=506`), `Q_a,Q_b<=0.875`, `max_rows_per_Cs=1`, `N_sc=1+Ha_EXACT=92,468,447,121,616<=2^{46.3941}` (`C[0]` sink):
+- **Flat 64b RAM & `ROW_VBASE=2^{48}`:** Every node `<2^{64}` B (`1` Ir/ld/st); `C[a]` maps one Shell-1 row `[2^{48},2^{48}+CB1)` (`CB1<=2^{50.3991}` B); live rows `N_sc*CB1<=2^{96.7931}` B `<2^{97}` B.
+- **Score `C[a]` (`N_sc`):** `CB1` + `1,088 KiB` dual-mapped `P_a` + `1 MiB` outbox -> `C[a]<=2^{50.3991}` B (`<=5,403<2^{26}` `2^{38}`-B blocks).
+- **Emitters `E_0` (`N_EMIT=10`):** `a_tab` (`A6=(362,337,315,240,240,240)`), `8*N_sc` `owner_head[]`, `A5=2^{60}` B `DUMMY_ARENA`, `2^{61}` B `EMIT9` slab, `B_TAB` (`l=(480,447,418,319,319,319)`), 64-shell `1,088 KiB` `P_a` (`139,255` slots/owner), `32*|E_b^+|`, `1` TiB `isqrt`, `2` GiB `WHEEL_TABS`, `2^{42}` B `PT_TABLES_CAP` -> `E_0<=2^{63.7570}` B.
+- **List `L[k]` (`N_L=2^{27}`):** `15` EiB pool (`14,409,997<=2^{27}` shards, `lists_node_max<=2^{60.7528}` B) + `2^{57}` B scratch + `1072*SA` metadata -> `L[k]<=2^{63.9191}` B.
+- **`B_coord` `B[j]` (`N_B=2^{16}`):** `16*|E_b^+|` + `32 MiB` `g`-SRT (`L_g=8`, `STAGEB_G_SP=1,909`) + `1 GiB` queue -> `B[j]<=2^{54.3991}` B.
+- **2-Stage `F_0` (`1` node):** Stage-1 (`p<=2^{62}`, `L_1=50`, `F_NODE_SP=8.32e15`) + `F2_KS2=32` Stage-2 chunks (`(2^{62},2^{69}]`, `L_2=51`, `F2_CAP=207`, `F_NODE_SP_S2=3.33e16`) + `1 GiB` -> `F_0<=2^{63.3793}` B.
+
+## 2. Data Movement, 2-Phase Drain & Working Sets (`<2^{64}` B)
+
+- **Setup (`FR` in `lists`):** `a_tab`+`B_TAB`+`bcast_ls64` (`1.03125<=1.035` Ir/16B) + `128*|E_a|` `b_init` + `N_L*(4.4*|E_a|+8.4*CR)` + `128*N_L*N_sc` TTBR switches. Band-1 `[2^{19},2^{40})`: `list_p1` (`3.2695`) + `32x list_b1_p2` (`2.5078`) = `5.7773<=5.78=C_LIST_B1`, disjoint VA, `256x b1_apply` (`1.251`).
+- **Band-2 `EMIT8`/`EMIT9` (`verify_dist_handoff`, `hooks_used=0`, `e0_score_ram_mapped=False`):** Phase-1 (`E_0`) fills dual-mapped `1,088 KiB` `P_a` (`p_overflow=0`, `cap=69,627`); Phase-2 (`C[a]`) runs `e8_owner_drain` (`4.0` empty, `25.25<=26.0` WC). `D(O)=p*J_fix/V_lo+26/G` (`V_lo=2^{92.45}<V_reg=2^{92.6007}`, `>1.02` or `p>2^{64}` -> `EMIT9`). `EMIT9` `2^{61}` B slab (`4,089` hits/pg): `e9_flush_wrap`/`e9_spill_push` (`15+17`) + `e9_owner_drain` (`5,148`+`68.99` amort.) -> `e9_ir_per_hit<=1.28369<=1.285` (`12,777` hits, `0` leaks).
+- **LA / Descent / Total:** LA (`bw=(1024,40)` Gram) `mem_1own<=2^{61.3024}` B; Descent DF root `boot_root_retained_bytes<=2^{60.1539}` B, peak `boot_root_bytes<=2^{63.1539}` B (`x_EA=62.625`), `6D+6D` `B_1` (`_D1_ROW_IR=152`) `<=2^{79.99}` B at `R=117` (`<=4,161,048` list nodes), Band-2 half-ball reuses `C[a]`/`E_0` via antipodal 2-queue `EMIT9` (`<=2^{59.37}` B `<<2^{61}` B slab, `CB_desc(a)<=2^{43.45}` B, base-`236` (`x+117`) `a_tab`/`b_tab` each `<=2^{50.2959}` B, init `+2^{54}` Ir in `misc`, `8.285<=8.30` Ir/hit), ECM `<=601.97 MiB`, Stage-2 PT `<=2^{41.31}` B. **Total (`stor_bound.py`):** **`machine_total<=2^{96.8175}` B `<2^{97}` B `<2^{100}` B** (`storage_cap_abort=0`). Zero-abort `B[0]`-only 3-gate boot (`FIX_LLL=41B`, `C_LLL_EB=1.56B`, `ea=[3,1360]`, `(26,1140)/(61,680)`, `BA=8.0`) feeds the 1,062-node DAG.
