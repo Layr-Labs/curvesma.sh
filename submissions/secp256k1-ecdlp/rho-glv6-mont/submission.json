@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "secp256k1 order-6 GLV+negation Pollard-rho with B=1024 Montgomery batch inversion (COST_MODEL 6M)",
+  "claims": [
+    {
+      "statement": "For secp256k1-ecdlp, secp256k1 order-6 GLV+negation Pollard-rho with B=1024 Montgomery batch inversion (COST_MODEL 6M) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.30 reference units (C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12630",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secp256k1-ecdlp-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify secp256k1-ecdlp invariants, equivalence-class parameters, FIX-U gate, and COST_MODEL ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
