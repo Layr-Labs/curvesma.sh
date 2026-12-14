@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp self-contained Phi_7 (6,2)-STNFS with asymmetric (58,60) 2LP",
+  "claims": [
+    {
+      "statement": "For the protected BN254 GT-DLP target z = g^x, the self-contained (6, 2)-STNFS algorithm using h(y) = Phi_7(y), g(x,y) = x^2 - u(y+2), f(x,y) = 36x^8 + 36(y+2)x^6 + 24(y+2)^2 x^4 + 6(y+2)^3 x^2 + (y+2)^4, asymmetric (58, 60) factor bases with 2-large-prime B2 = 2^68, 6-fold Galois orbits, 2-core filtering, Block-Wiedemann LA with CRT Schirokauer maps, and 3-gate boot/descent recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^77.01 dense-Fp12 reference units (C = 20,000 scalar AArch64 instructions per unit).",
+      "score": {
+        "numerator": "7701",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-stnfs-phi7-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify BN254 invariants, Phi_7(y) irreducibility mod p, x^2 - u(y+2) irreducibility over F_{p^6}, actual sieve norm samples at A=96, and the first-principles AArch64 cost ledger and FIX-U gate.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
