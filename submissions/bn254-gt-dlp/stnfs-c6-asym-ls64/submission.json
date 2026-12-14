@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp self-contained Phi_7 (6,2)-STNFS with composite special-q lattice sieving & 1LP graph-cycle reduction",
+  "claims": [
+    {
+      "statement": "For the protected BN254 GT-DLP target z = g^x, the self-contained (6, 2)-STNFS algorithm using h(y) = Phi_7(y), g(x,y) = x^2 - u(y+2), f(x,y) = 36x^8 + 36(y+2)x^6 + 24(y+2)^2 x^4 + 6(y+2)^3 x^2 + (y+2)^4, (53, 53) factor bases with 1LP B2 = 2^54 graph-cycle elimination, composite 2-prime special-q lattice sieving, 32x 2-core/SGE filtering, true 2*w*N_mat^2 Block-Wiedemann LA with alpha^M-1 Schirokauer maps, and B_boot = 2^250 ECM boot + 3-level special-q descent recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^84.50 dense-Fp12 reference units (C = 20,000 scalar AArch64 instructions per unit).",
+      "score": {
+        "numerator": "8450",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-stnfs-phi7-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify BN254 invariants, Phi_7(y) irreducibility mod p, x^2 - u(y+2) irreducibility over F_{p^6}, actual sieve norm samples at A=160, and the first-principles AArch64 cost ledger and FIX-U gate.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
