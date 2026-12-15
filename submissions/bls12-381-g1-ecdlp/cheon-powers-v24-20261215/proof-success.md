@@ -1,0 +1,332 @@
+# Success probability, key distribution and verification
+
+Part of the proof of the v24-cheon package, split from
+proof.md only to keep every package file under 60 KB.
+Claim, setting and algorithm steps 1-8 are in proof.md;
+routing mechanism routing.md, comb fabric comb-routing.md,
+collision table table-routing.md, stall/demand
+stall-demand.md, ledger ledger.md.
+
+## Success probability: cross-list derivation with independent step sets
+
+Classes: N_H=m/6 exactly (step 6). A baby leaf has exponent
+v=k_t+delta_u in Z_m (log_a of its scalar), class v mod N_H; a
+giant leaf has exponent v'=k-k'_{t'}-delta'_v, class v' mod N_H.
+A useful collision is a class equality between opposite sides:
+k_t + k'_{t'} + delta_u + delta'_v = k (mod N_H). Baby–baby and
+giant–giant class equalities give no equation and are ignored
+(they still occupy table slots, which the load/probing figures
+include). Only cross pairs count, which is where the coefficient
+1/4 below comes from; it is derived, not assumed, and it is not
+the generic paired-leaf 5/12 (which needs a single list where
+every pair is useful and four of six channels are unclustered).
+
+Difference/sumset analysis, per block pair (t,t'): the collision
+condition is k_t+k'_{t'} in k-D where
+D={delta_u+delta'_v mod N_H : u,v<M}. With **independent** step
+sets, |D| is about M^2: expected sum collisions are
+M^4/(2 N_H)=2^-153, so |D|=M^2 outside negligible degeneracy.
+With a **shared** step set (delta'=delta) the sumset would be
+symmetric, delta_u+delta_v=delta_v+delta_u, so
+|D| <= M(M+1)/2 and collisions would cluster in swapped pairs,
+halving the exponent — the same failure mode as the symmetric
+paired-leaf step set that rejected our first P-256 submission
+(cold success 0.383<0.39). The independent domains 0x01/0x02 in
+step 2 exist precisely to avoid this; experiment.py's block
+simulation uses independent sets and would show the halved
+exponent if they were shared. Per block pair, over uniform
+independent midpoints, the collision probability is therefore
+|D|/N_H = M^2/N_H outside negligible degeneracies (duplicate
+step coefficients, sumset collisions, within-block class
+collisions, each O(M^2/m) or smaller, conditioned away or
+redrawn in step 2). Pairs sharing a block share one midpoint;
+the standard Poisson heuristic for the number of colliding block
+pairs, with mean mu = (number of baby blocks)(number of giant
+blocks) M^2/N_H, is the model, and it is simulation-checked
+below at toy scale with the actual block structure, including
+the finite sumset size. At total leaves L split evenly between
+sides, mu=L^2/(4 N_H), giving
+
+  s(L) = 1 - exp(-L^2/(4 N_H))
+  E[min(T,L)] = sqrt(pi N_H) erf(L/(2 sqrt(N_H)))
+
+At cap L=6 sqrt(N_H): s_cap=1-exp(-9)=0.999877. Cold success =
+0.3908 x 0.999877 = 0.390752, minus probe-cap, regeneration-cap,
+fallback-cap, step-set-redraw and degeneracy losses, each
+budgeted below 10^-9 in steps 2,4,6,7 and Worst case (total
+below 10^-6 with wide margin), still >= 0.39075 > 0.39, margin
+7.5x10^-4 above 0.39 before losses (v2-cheon's gate 0.3902 left
+only 1.5x10^-4; the raised gate costs 0.0022 bits).
+experiment.py asserts cold success after subtracting the full
+10^-6 loss budget. Expected leaves cold =
+0.3908 x sqrt(pi) erf(3) sqrt(N_H) = 0.692658 sqrt(N_H)
+= 2^115.606; expected opened-run leaves 1.772415 sqrt(N_H)
+= 2^116.962. Deterministic BSGS in H would need about
+2 sqrt(m) leaves at success 1 with no gate/automorphism gain,
+score about 119.7 at this ledger; the gated cross-list birthday
+search with 6-fold classes is what reaches 117.099 recomputed.
+
+Simulation at the simulated parameters exactly (experiment.py,
+stdlib only): exponent-space block simulation with N_H=14400,
+m=86400, M=12, cap 720=6 sqrt(N_H), 4000 trials, independent
+step sets drawn from the input seed, secret and midpoints uniform,
+leaves inserted one by one in alternating blocks, first
+opposite-side class collision recorded. The model compared is
+1-exp(-B_side^2 |D|/N_H) with |D| the actual finite sumset size
+for the drawn step sets (142–144 of M^2=144) and B_side=L/(2M),
+i.e. the production formula evaluated at the simulated
+parameters, not at nominal L. At seed 20261215 empirical success
+at L=120/240/360/480/720 is 0.205/0.625/0.889/0.982/1.000 against
+model 0.220/0.630/0.893/0.981/1.000 (z=-2.2/-0.6/-0.9/+0.5/-0.7);
+the assertion is |empirical-model| <= 5 sigma + 0.005 at each L,
+closer to the 1/4-coefficient model than to the 5/12 or 1/2
+alternatives at L=240, and mean stopping leaves within
+5 sigma + 2 of sqrt(pi N_H M^2/|D|) erf(3). The experiment was
+tested on multiple seeds including the schema maximum
+2147483647 during package preparation. Toy recovery
+(experiment.py): order-r subgroup of F_Q^*, r about 2^27,
+d=2^13, 6|m; stage-1 BSGS in H plus stage-2 BSGS recovers s
+exactly from T and A_d only in 12 random trials plus edge cases
+s=1, s=r-1, and a class-collision equation check (independent
+step sets, six automorphism-offset candidates, stage-2
+verification) passes 6/6. The toy demonstrates the algebra,
+equation solving and success model; it does not validate
+production leaf-generation costs, comb routing, or
+key-distribution heuristics.
+
+## Key-distribution evidence
+
+The table index, shard and fingerprint are taken from the low
+bits of the canonical key min{xR,beta xR,beta^2 xR}. Shard
+balance, expected probing, the probe-cap tail and the expected
+collision shard balance all assume these low bits are close
+to uniform over classes. This is supported by
+production-representation measurement on the exact production
+marginal (key_distribution.py, key_distribution_results.json in
+this package; our own code, Python stdlib only, deterministic
+seed 2026121511), not disclosure alone. Sampled: n=65,536 values
+e=a^k with k uniform mod m (e uniform in H; baby marginal, and
+giant marginal too since sigma*s^d is uniform in H), points
+[e]P0, key material the exact production canonical key including
+the GLV minimum (which the generic package's evidence did not
+test). Results for the GLV-min key: chi-square of the low
+8/12/16 bits against uniform gives z=-0.07 (p 0.52) / -0.26
+(p 0.60) / +0.43 (p 0.33); worst per-bit bias over the low 64
+bits is z=-2.61 (bit 29), consistent with 64 fair bits; maximum
+load over 2^16 shards is 7 at mean 1.0 (Poisson-consistent);
+low-32-bit and low-40-bit truncated-key collision pairs are 0
+against 0.50 and 0.002 expected; scaled linear probing with the
+real keys (2^17 slots, index = low 17 bits) gives mean probes
+1.1667 at load 0.25 and 1.4955 at load 0.5, against theory
+1.1667/1.5000. The shard field itself is measured directly
+(measured for v3-cheon, carried forward unchanged): per-bit bias over shard bits 58..120 of the 121-bit
+index has worst |z|=2.43 (bit 99; expected maximum over 63 fair
+bits is about 2.5), the top index bit 120 has 32891/65536 ones,
+z=+0.96 (routing always goes through the root, so path
+length no longer rests on this marginal; shard balance does), and chi-square
+of the 16-bit windows starting at bits 58/74/90/105 (the last
+covering bits 105..120) gives z=-1.71/-0.54/+0.62/-0.68. The
+negation-invariant x key sampled alongside for comparison is
+likewise consistent (smallest chi-square p 0.020 at low 16
+bits, one of six tests).
+
+Limits, honestly: (1) Scale: samples test the low 16 bits
+jointly, 16-bit windows across the shard field, per-bit
+marginals to bit 120, and truncated collisions to 40 bits; they
+cannot test the joint distribution of the full 121-bit index or
+correlations between index and fingerprint bits beyond 40-bit
+truncation, and extrapolation from 2^16 measured shards to
+2^63 production shards remains heuristic — the shard-bit
+measurements above support the marginals and window joints, not
+the full 63-bit joint. A 1–2%
+shard-load imbalance, or finer-scale imbalance, is not excluded
+by samples of this size and would move expected probing only at
+second order. (2) Production leaves within a block share a
+midpoint (exponents k_block+delta_j); sampled keys are
+marginal-uniform but not block-correlated, so within-block key
+correlations affecting probing/load are not tested (collision
+clustering is modelled separately above). (3) Consequence
+asymmetry: key-distribution failure would not affect collision
+correctness or the success model (key equality is exact); it
+would affect shard balance, expected probing, the probe-cap
+abort tail and shard balance, which are bounded
+by the probe cap, the worst-case routing charges and claim
+margins, so the residual heuristic risk is to the expected-work
+figure at second order, not to success probability. Hashing the
+canonical key with a charged standard hash before taking index
+bits would make uniformity a property of the hash at the cost of
+slot redesign; the measured evidence, now including the GLV-min
+key on the H-restricted marginal, does not show it is necessary,
+and the raw-bit design keeps fingerprint false matches resting
+on the 216-bit prefix comparison of step 7 plus the 95-bit
+fingerprint bound.
+
+
+## Cost ledger, worst case, memory
+
+See ledger.md in full: per-leaf total 5630 instructions
+(comb assembly 4213, Fr multiplication 180, overhead 413, GLV
+153, key formation 11, probing 21.4, collision routing 164,
+comb routing 456, preprocessing/per-block amortised 18.6),
+recomputed expected work 2^117.099 against the 2^117.16 claim,
+sensitivity table, worst-case opened-run work at most
+2^123.95 units, peak memory at most 2^126.01 bytes, advice
+0 bytes, heuristics and leaderboard framing.
+
+## Verification
+
+experiment.py (stdlib only, seed-bounded schema, seed type
+strictly int): factorisation arithmetic, toy Cheon recovery from
+T and A_d only (12 random + edge cases including s^d=1 /
+s^d=1 (A_d=P0) direct stage-2 recovery and s=0) and class-collision
+equation checks, block-structure simulation (N_H=14400, M=12,
+cap 720, 4000 trials, independent step sets) against the
+finite-sumset model at the simulated parameters exactly, beta
+chunk-table and beta^2 x flag-safe checks including x=0, Jacobian
+comb-construction checks including the x=0/1/2 transition, packed
+slot/routing/priority/descriptor/doorbell/pending/handoff/
+outbox/demand/assembly byte-struct pack/extract (priority
+header source/destination/type/part/tag, descriptor word 5
+mailbox and word 6 wake-generation pointer, receiver fields,
+dirty links in packed descriptor word 7), a transliteration of the exact
+routing.md mechanism (single-producer channels, credit reserved
+at activation and returned only after processing, doorbell
+reservation/hole/out-of-order store, conditional park/wake,
+dirty-list age including record-epoch age under 1-record
+inbound chunks and head-only quiescence scan (no chunk below
+the scaled minimum; large bucket behind small head retained,
+cache-skipped repeat, age-flushed head then quiescence
+flush), valid-root map excluding table values 6-7, serialised
+stall-wave triggers counted during wave 1 at the pinned
+2^20 threshold (scaled), demand records end to end slot->outbox->channel->root counter
+(loss/duplication tested), tail trigger half-exhausted/
+adversarial (scaled G=4), 128-bit-version trigger seqlock
+torn/odd retry across counter and version-low 2^64 wraps,
+STLXP retry re-executing LDAXP, bounded reader spin/WFE,
+gated trigger ldadds with modelled dmb fences and
+waves_issued_low acquire-load, root-control Dekker
+check/park episode, generation-park load order asserted at
+every named park site, STOP/TERM abandonment at root/
+shard boundaries, trigger
+queued while the request forwarder is credit-parked mid-chunk
+(snapshot drain, phased root/shard/root-return flush, response
+forwarder consuming data while ack-counting, root ack), split credits,
+home priority check, outbox producer/drain wake with per-kind
+reservation limits, second demand blocked under backpressure
+with grant/reply before demand retry, third demand point
+skipped-pending (window frees/issue/window-full again/still
+blocked), rate-limited demand, demand publication-ordering
+interleaving, 96-bit demand payload field (94-bit count, counted/final
+bits), demand-slot reset and second demand cycle, 128-bit demand
+blocks field above 2^78, demand generation 2^64 wrap park,
+word-granular descriptor/demand store interleavings,
+retained record 136 bytes, ring-local channel IDs,
+final-demand loop mechanism-driven quota branches (outbox-full
+blocked retry, state=none, immediate return, EOF through
+channel), admission
+FIFO wake pairs and grant-before-parts with direct-index
+assembly slots end to end through admit/grant/part/reply
+channels and home outboxes into pending bytes 58..61
+(admission-space/slot-free parking modelled, grant payload
+slot index+generation, part echo, free-list reuse with
+generation increment and wrap, stale/duplicate/invalid part
+fail-stop abort without mutation, held-until-reply,
+service-FIFO capacity), pending pop-else-bump allocation
+(sentinel 1024, link bytes 62..63), regeneration mailbox
+consumer validation (exact tag incl. bits 49..63 zero vs
+expectation word stored before issuing all three digits,
+out-of-order bucket delivery, duplicate-digit/stale-
+expectation abort snapshots unchanged), mailbox contents
+deciding the reply match, packed arrival word 0->1795 park
+on the full-word snapshot, reset arrival then expectation
+only after reply append through the reply channel, admission-
+space park retaining the head record in the inbound chunk
+buffer with credit withheld and second-slot bound executed, outbox/admission/service FIFO
+and handoff head/tail/generation modulo-2^64 wrap
+across the boundary with occupancy/slot-index checks,
+regeneration pairing across homes with equal tags,
+regeneration comb fetch after bulk EOF, generator-path-only
+broadcast fanout inside the level-1 inbound consume with
+credit park mid-replication (retained slot header/cursor
+only, payload from the inbound source buffer outside the
+slot, source mailbox observably unincremented through the
+park, second slot occupied, upstream producer retained-
+parked on the next chunk, credit returned only after
+fanout completes), no counter reset
+and start barrier (five start park addresses, four extra words)
+(off-path channels receive no broadcast and start at sequence
+0), pending-table-full with real bulk/grant/reply channels and
+bulk pause/resume, done/stop/TERM, root stop dedup and comb
+root/shard STOP/TERM delivery, cap-drain
+EOF with real done aggregation (counts accumulated through
+aggregator records, not asserted as a sum), stop polling,
+chunk continuation, response draining while the request
+producer is parked, generator window-full park/demand/wake
+and pipeline slot reset, seeded random interleaving; chunk
+capacity scaled 1024 -> 8, priority 16 -> 4, quiescence minimum
+128 -> 4, pending table 1024 -> 2, outbox 64 -> 8, admission/
+service FIFO 1024 -> 2, trigger threshold 2^20 -> 3,
+tail-trigger generators 2^20 -> 4, demand rate limit 16
+and reader spin bound 4 unscaled,
+disclosed in routing.md, production
+capacity/record-epoch/publish arithmetic asserted separately;
+experiment.py embeds routing_check.py + routing_check_b.py +
+score_check.py compressed (LZMA), SHA-256 asserted, and runs
+standalone copied alone to an isolated directory) with
+publish cost assertions charged at Channel publish/consume
+execution sites (per chunk sender 56 + receiver 48 + other
+37 = 141 itemised, 160 budget; receiver park check executed
+and allowance charged in consume, quiescence/stall/window
+flush-scan examinations charged where examined, parsed
+itemisation cross-checked against sibling tables when
+present) and touch costs charged at execution sites with
+amounts stated/record-size-derived there against the parsed
+itemised tables (comb base
+128 charged 152 worst 772, collision base 145 charged 164
+worst 1109; a weighted operation model of the itemisations,
+not execution of every production record and not AArch64
+step execution, which is not claimed), flag-level carry-chain
+simulation, kernel verification, qualified exactly: embedded captured
+output digest and a manifest digest tying that output to the
+fp_mont.c/fr_mont.c source SHA-256 hashes are asserted
+unconditionally, including isolated (hash-tied captured
+output); when sources are present their SHA-256 is asserted,
+the exact C is compiled and run, and verify_fp.py/verify_fr.py
+stdout is compared exactly against the embedded captured
+output (exact-C executed); sources present but no compiler
+fails loudly, and score/
+zeroing/probing/Chernoff/worst-case/preprocessing/memory/queue/
+descriptor/regeneration recomputation (117.099 < 117.16, margin
+0.061; worst case 2^123.930 < 2^123.95; channels about 2^66.000 (grant/reply leaf-up only at
+generators, exact originator topology), descriptor objects
+about 2^67.000, initialisation including ring sequences and
+per-leaf state about 2^72.087 < 2^72.5 declared, doorbell plus
+descriptor bytes about 2^73.585; routing queues about
+2^79.861 bytes, under 2^80; width-8 table construction
+2,566,544 instructions itemised, declared under 2^21.5 per
+table; step-set construction/broadcast at the 8-attempt
+redraw maximum under 2^45.630 itemised, under 2^47 declared; age-regime publish 2.66/digit, publish bound
+recomputed about 11.13/digit including charged head-only
+scan, declared 13.96/digit retained inside the 16 allowance;
+combined fanout sensitivity
+117.171, disclosed over the claim; cold success after budgeted
+losses at least 0.39075).
+Kernel evidence files
+in this package: fp_mont.c/fp_mont.s and verify_fp.py (compiles
+and runs the exact supplied Fp C asserting exact equality and
+output < p on edge and random canonical inputs; simulates beta
+chunk tables, Q-table correction, beta^2 x and min sequences
+exactly); fr_mont.c/fr_mont.s and verify_fr.py (same for the
+Fr kernel, plus the comb-digit identity; fr_mont.c differs from
+v2-cheon only in a comment correcting A_j^-1 to B_j, assembly
+unchanged); kernel-analysis.md (pricing, count methods,
+canonicalisation points, ledger). Factorisation evidence:
+factor_r.py and factor_results.json. Toy evidence:
+toy_cheon.py and toy_results.txt (design-stage toy recovery,
+20/20 exact plus edge cases; experiment.py supersedes it with
+6|m parameters and the block simulation). Key-distribution
+evidence: key_distribution.py and key_distribution_results.json
+(GLV-min key on the H-restricted marginal, n=65536, including
+shard bits 58..120 and the top index bit). Experiments do not
+validate production heuristics or assembly counts beyond what
+is stated.
