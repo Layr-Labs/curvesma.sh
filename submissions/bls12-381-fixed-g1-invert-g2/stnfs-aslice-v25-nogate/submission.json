@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "title": "Gate-free bls12-381-fixed-g1-invert-g2 (6,2)-STNFS at 2^124.90 units (unpruned cell scan, global Markov >= 0.50)",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g1-invert-g2, gate-free (6,2)-STNFS over Q(zeta_12) with unpruned block scan (SEL_CELLS=1.0, SEL_YIELD=1.0), 3*SE pool sampling cushion, and global-meter Markov bound achieves worst-case total work <= 2^124.90 dense-Fp^12 units (C = 20,000 scalar AArch64 insns/unit) with success probability >= 0.50 (> 0.39) and no pre-walk gate.",
+      "score": {
+        "numerator": "12490",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "DESCENT.md",
+        "STORAGE.md",
+        "KERNELS.md",
+        "measurements16.txt",
+        "measurements12.txt",
+        "stats16.b85",
+        "dsieve16.c",
+        "retain16.py",
+        "ecm16.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "evidence16.py",
+      "purpose": "Recomputes the certificates, rho, pool, ledger, filtering, descent plan with retention model and ECM schedules, toys and audit; prints total_log2W_full_ledger and modelled_success.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 64
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "samples",
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "samples": 16,
+          "seed": 1
+        }
+      ]
+    }
+  ]
+}
