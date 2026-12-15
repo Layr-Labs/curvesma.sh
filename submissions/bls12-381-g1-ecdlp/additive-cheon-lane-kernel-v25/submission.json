@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp: additive Cheon with randomized run gate (<= 2^116.133543)",
+  "claims": [
+    {
+      "statement": "For full production bls12-381-g1-ecdlp (scored at n=2^20), additive Cheon with K=1.25 and randomized run gate K_GATE=10090484657831753918 (p_gate=0.547006269373, lo_run=0.71299, p_gate*lo_run>=0.39) recovers s with success >= 0.39 and expected work E[W] <= 2^116.133543 G1-op units (C_G1=2,000). Derived from additive-cheon-lane-kernel-v24 (63cce2c0).",
+      "score": {
+        "numerator": "116133543",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "evidence.py",
+      "purpose": "One run with five parts. (1) ledger: recomputes every cost term of proof.md section 6 from exact integers, the exact score with its boundary assert, the preprocessing and memory inequalities (every per-node total below 2^63 bytes), the success inequality with every failure term, and the production algebra identities; arithmetic only. (2) planner: the offline pairing planner of proof.md section 3 (depth and tree-size caps) on real chi-class lists of toy primes at the production degree parameter GMAX = 16 d^2; reports pair fraction, cycle and size rejections, dependency depth and tree size against the caps (evidence for H4). (3) ec: the whole algorithm on a toy j = 0 curve with 2 not in H: planned paired walk with the shared-inversion pair formula, ordered disjoint bases, truncated-key bucket matching with false matches counted, bounded re-walk, six-z resolution, d-th root and mu_d scan; success against prediction, every recovered scalar verified, every sampled collision event checked against the exact coverage of the independently reconstructed emitted sets. (4) proto: the section-4 synchronous wave transport at toy scale: per-link receive buffers with caps and double buffering, relays, owners, a fan-in barrier tree with worst-case wakes and sweeps, candidate and reply rounds; asserts exact delivery, the buffer discipline (read exactly in the wave after the write), candidate resolution, cap overflow as a run failure, and that the simulated instruction total (the listing applied to counted events) equals the ledger's closed form; three key patterns. (5) census: the exact coverage |R|/m of the construction on a toy prime at the production scaling rule, with the exact multiplicity diagnostic (evidence for H1 and H5). Toy parts are evidence at toy/simulation scope only; the kernel price is measured separately (measure/).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
+          },
+          "planner": {
+            "type": "object",
+            "properties": {
+              "specs": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "d": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 256
+                    },
+                    "logX2": {
+                      "type": "integer",
+                      "minimum": 10,
+                      "maximum": 21
+                    },
+                    "seed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000
+                    },
+                    "classes": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 32
+                    },
+                    "max_tree": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1048576
+                    }
+                  },
+                  "required": [
+                    "d",
+                    "logX2",
+                    "seed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "specs"
+            ],
+            "additionalProperties": false
+          },
+          "ec": {
+            "type": "object",
+            "properties": {
+              "bits": {
+                "type": "integer",
+                "minimum": 18,
+                "maximum": 28
+              },
+              "logd": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 8
+              },
+              "K": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "trials": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2000
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "keybits": {
+                "type": "integer",
+                "minimum": 8,
+                "maximum": 32
+              },
+              "nodebits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8
+              },
+              "headbits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8
+              },
+              "head_cap": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              },
+              "cand_cap": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1048576
+              },
+              "logX2": {
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 20
+              },
+              "logG": {
+                "type": "integer",
+                "minimum": 8,
+                "maximum": 22
+              },
+              "spotchecks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "bits",
+              "logd",
+              "K",
+              "trials",
+              "seed",
+              "keybits",
+              "nodebits",
+              "headbits",
+              "head_cap",
+              "cand_cap",
+              "logX2",
+              "logG",
+              "spotchecks"
+            ],
+            "additionalProperties": false
+          },
+          "census": {
+            "type": "object",
+            "properties": {
+              "m_bits": {
+                "type": "integer",
+                "minimum": 12,
+                "maximum": 24
+              },
+              "k": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 16
+              },
+              "K": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "window": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4
+              },
+              "multiplicity": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "m_bits",
+              "k",
+              "K",
+              "seed"
+            ],
+            "additionalProperties": false
+          },
+          "proto": {
+            "type": "object",
+            "properties": {
+              "gen_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "s_bits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "t_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "u_bits": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "lanes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16
+              },
+              "waves": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8
+              },
+              "steps": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 32
+              },
+              "cap1": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              },
+              "cap2": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65536
+              },
+              "capc": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              },
+              "fanin": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 64
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "mode",
+          "planner",
+          "ec",
+          "census"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "mode": "all",
+          "planner": {
+            "specs": [
+              {
+                "d": 16,
+                "logX2": 15,
+                "seed": 0,
+                "classes": 8
+              },
+              {
+                "d": 8,
+                "logX2": 13,
+                "seed": 0,
+                "classes": 2,
+                "max_tree": 8
+              },
+              {
+                "d": 8,
+                "logX2": 13,
+                "seed": 0,
+                "classes": 2,
+                "max_tree": 1048576
+              },
+              {
+                "d": 16,
+                "logX2": 15,
+                "seed": 0,
+                "classes": 2,
+                "max_tree": 16
+              },
+              {
+                "d": 16,
+                "logX2": 15,
+                "seed": 0,
+                "classes": 2,
+                "max_tree": 1048576
+              }
+            ]
+          },
+          "ec": {
+            "bits": 23,
+            "logd": 5,
+            "K": "0.50",
+            "trials": 60,
+            "seed": 2026,
+            "keybits": 18,
+            "nodebits": 5,
+            "headbits": 6,
+            "head_cap": 64,
+            "cand_cap": 4096,
+            "logX2": 13,
+            "logG": 12,
+            "spotchecks": 6
+          },
+          "census": {
+            "m_bits": 21,
+            "k": 4,
+            "K": "0.50",
+            "seed": 0,
+            "multiplicity": true
+          },
+          "proto": {
+            "gen_bits": 3,
+            "s_bits": 1,
+            "t_bits": 2,
+            "u_bits": 2,
+            "lanes": 4,
+            "waves": 3,
+            "steps": 6,
+            "cap1": 96,
+            "cap2": 96,
+            "fanin": 4,
+            "seed": 2026
+          }
+        }
+      ]
+    }
+  ]
+}
