@@ -1,0 +1,42 @@
+{
+  "claims": [
+    {
+      "evidence": [
+        "proof.md"
+      ],
+      "score": {
+        "numerator": "2507",
+        "denominator": "20"
+      },
+      "statement": "For uniform x in [0,r), input Q=[x]P for the fixed standard NIST P-256 generator P, the classical algorithm in proof.md recovers x with probability at least 0.39006 over the uniform challenge and fresh algorithm coins, with expected total work at most 2^125.35 target-group-operation equivalents (C=1000 scalar AArch64 instruction equivalents), including the 39.02% run gate, preprocessing, collision-table zeroing, failed/aborted runs, verification and output. Peak memory is at most 2^135.01 bytes; opened-run preprocessing is at most 2^119.10 units and is included in the expected total; nonuniform advice is 0 bytes. Worst-case opened-run work is at most 2^128.40 units; the claimed score is expected work, matching the gated accounting convention of frontier submissions on this track. Heuristics (Poisson birthday model for random-midpoint/fixed-random-step-set leaves, sparse-CIOS Montgomery field-multiplication budget M=111/S=108 instructions, FEAT_LS64 slot moves, flat analytic address space) and their limitations are disclosed in proof.md. This is an analytic claim, not a practical execution."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-paired-leaf",
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "seed": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "type": "object"
+      },
+      "purpose": "Check paired-leaf x-coordinate formula, collision-based secret recovery on a small prime-order subgroup curve, and recompute the score arithmetic from the stated ledger. Does not establish production heuristics, assembly counts, or memory bounds.",
+      "source": "experiment.py"
+    }
+  ],
+  "title": "p256-ecdlp: gated early-stop paired-leaf birthday search with direct-address collision table",
+  "version": 1
+}
