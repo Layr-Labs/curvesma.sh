@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: gated early-stop paired-leaf birthday search v13 (orbit-canonical SHAKE256 key, hypercube routing, generous pricing)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r), input Q=[x]P for the fixed standard BLS12-381 G1 (plain, no powers) generator P, the algorithm in proof.md recovers x with probability at least 0.39015, expected total work at most 2^128.70 equivalents (C=2000; recomputed 2^128.540 at 19760.0 instructions/leaf), including gate, preprocessing, sharded-table zeroing/routing, aborted runs, verification. Peak memory at most 2^136.01 bytes including bounded routing queues; preprocessing at most 2^120.35 units included (table zeroing at 2.25 instructions per 64-byte chunk including address advancement); advice 0 bytes; worst-case opened-run work at most 2^134.10 units with probe cap 4096 at 16 instructions/probe itemised scalar-by-scalar, total-generated-leaf cap including redraw waste, capped regenerations. Collision key is the exact canonical orbit representative hashed with SHAKE256 at generous scalar pricing (8192 instructions/permutation, no SIMD); distinct orbits have distinct representatives exactly, false collisions are only hash collisions. Routing is a concrete 73-dimensional hypercube with bounded credit queues charged 7392 instructions/leaf at worst-case hops (96/hop: 40 forwarding/enqueue + 10 credit park + 18 dispatcher/resume + 12 link transport + 12 partial-credit flush + 4 dispatcher loop return worst case, per-link waiter lists, credit reserved and debited exactly once at dispatch, outbound tail reloaded on resume). Kernel priced M=S=768 at or above the executed count including the call of the supplied implementation, canonical output verified on the exact supplied C code with captured output and source SHA256 in kernel-verification.txt. in proof.md. Analytic claim, not practical execution.",
+      "score": {
+        "numerator": "1287",
+        "denominator": "10"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py",
+        "verify_kernel.py",
+        "kernel-verification.txt",
+        "fp_mont.c",
+        "fp_mont.s",
+        "kernel-analysis.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-paired-leaf-block-simulation",
+      "source": "experiment.py",
+      "purpose": "Kernel algorithm vs big integers, canonical-representative invariance/distinctness at full size, dangerous-set ratios, block simulation vs clustering model, SHAKE256 hashed-table statistics, dimension-order forwarding simulation incl. bit-64/flags/arrival edge cases, exact-mechanism queue/credit transport simulation incl. stale-tail scenario and exactly-one-debit assertion, packed-descriptor round-trip, kernel source SHA256 tie-in to captured exact-C verification, score recomputation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ]
+    }
+  ]
+}
