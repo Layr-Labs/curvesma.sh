@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp: gated early-stop paired-leaf birthday search v2 (corrected clustering model, sharded table)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r), input Q=[x]P for the fixed standard BLS12-381 G1 generator P, with powers at n=2^20 unused, the algorithm in proof.md recovers x with probability at least 0.39015, expected total work at most 2^124.96 equivalents (C=2000), including gate, preprocessing, sharded-table zeroing/routing, aborted runs, verification. Peak memory at most 2^136.01 bytes (2^73 home nodes x 2^63 bytes); preprocessing at most 2^119.10 units included; advice 0 bytes; worst-case opened-run work at most 2^132.20 units with probe cap 4096 and capped redraws. Success model: per-channel 6-fold model s(L)=1-exp(-5L^2/(12N)), cap 5sqrt(N), derived per automorphism channel in proof.md. Kernel pricing is at reference counts (M=S=383, canonicalisation 150) with evidence files in the package; no hand-assembly budget is claimed. Heuristics and limitations disclosed in proof.md. Analytic claim, not practical execution.",
+      "score": {
+        "numerator": "3124",
+        "denominator": "25"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py",
+        "fp_mont.c",
+        "fp_mont.s",
+        "verify_fp.py",
+        "kernel-analysis.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-paired-leaf-block-simulation",
+      "source": "experiment.py",
+      "purpose": "Toy paired-leaf recovery, block-structure simulation vs corrected clustering model, score recomputation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed"
+        ]
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ]
+    }
+  ]
+}
