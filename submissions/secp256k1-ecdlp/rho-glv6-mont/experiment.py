@@ -1,0 +1,207 @@
+import json
+import math
+import random
+import sys
+from fractions import Fraction
+
+P = int("fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f", 16)
+R = int("fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141", 16)
+C = 1000.0
+EQ_ORDER = 6
+BETA = int("7ae96a2b657c07106e64479eac3434e99cf0497512f58995c1396c28719501ee", 16)
+LAM = int("5363ad4cc05c30e0a5261c028812645a122e22ea20816678df02967c1b23bd72", 16)
+H_PER_STEP = 1.1875
+FP_MUL_INSNS = 179
+FR_MUL_INSNS = 180
+EXTRA_FP_MULS = 2.3
+EXTRA_FR_MULS = 1.3333
+CTRL_BREAKDOWN = [24, 4, 24, 12, 3, 72, 32]
+CLAIMED_BOUND = 127.05
+
+
+def ec_add(pt1, pt2, a_curve: int, p: int):
+    if pt1 is None:
+        return pt2
+    if pt2 is None:
+        return pt1
+    x1, y1 = pt1
+    x2, y2 = pt2
+    if x1 == x2:
+        if (y1 + y2) % p == 0:
+            return None
+        lam = ((3 * x1 * x1 + a_curve) * pow(2 * y1, -1, p)) % p
+    else:
+        lam = ((y2 - y1) * pow(x2 - x1, -1, p)) % p
+    x3 = (lam * lam - x1 - x2) % p
+    y3 = (lam * (x1 - x3) - y1) % p
+    return (x3, y3)
+
+
+def ec_mul(k: int, pt, a_curve: int, p: int):
+    res = None
+    cur = pt
+    while k > 0:
+        if k & 1:
+            res = ec_add(res, cur, a_curve, p)
+        cur = ec_add(cur, cur, a_curve, p)
+        k >>= 1
+    return res
+
+
+def run_toy_dp_rho_experiment(seed: int, n_trials: int = 30) -> dict:
+    if EQ_ORDER == 6:
+        p_t, a_t, r_t, g_t, beta_t, lam_t = 199, 0, 211, (1, 2), 92, 196
+        assert (beta_t**2 + beta_t + 1) % p_t == 0 and (lam_t**2 + lam_t + 1) % r_t == 0
+        assert ec_mul(lam_t, g_t, a_t, p_t) == ((beta_t * g_t[0]) % p_t, g_t[1])
+    else:
+        # Prime-order a=-3 toy curve for NIST P-256 (|E|=2 negation equivalence)
+        p_t, a_t, r_t, g_t, beta_t, lam_t = 181, -3, 199, (3, 74), 1, 1
+
+    def canon(pt):
+        if pt is None:
+            return None, 1
+        x, y = pt
+        if EQ_ORDER == 6:
+            cands = []
+            for idx, bx in enumerate([x, (beta_t * x) % p_t, (beta_t * beta_t * x) % p_t]):
+                u_lam = [1, lam_t, (lam_t * lam_t) % r_t][idx]
+                if y <= p_t // 2:
+                    cands.append(((bx, y), u_lam))
+                else:
+                    cands.append(((bx, (p_t - y) % p_t), (-u_lam) % r_t))
+            return min(cands, key=lambda item: item[0])
+        if y <= p_t // 2:
+            return (x, y), 1
+        return (x, (p_t - y) % p_t), (-1) % r_t
+
+    rng = random.Random(seed)
+    transitions_list = []
+    recovered = 0
+    for _ in range(n_trials):
+        x_true = rng.randrange(1, r_t)
+        q_t = ec_mul(x_true, g_t, a_t, p_t)
+        # 32 primary offsets + 32 u==1 fallback offsets
+        mults = []
+        for _ in range(64):
+            aj = rng.randrange(1, r_t)
+            bj = rng.randrange(1, r_t)
+            mj = ec_add(ec_mul(aj, g_t, a_t, p_t), ec_mul(bj, q_t, a_t, p_t), a_t, p_t)
+            mults.append((aj, bj, mj))
+
+        def step(pt, a, b):
+            if pt is None:
+                a32, b32, m32 = mults[32]
+                c_nxt, u = canon(m32)
+                return c_nxt, (u * (a + a32)) % r_t, (u * (b + b32)) % r_t
+            j = pt[0] & 31
+            aj, bj, mj = mults[j]
+            c_nxt, u = canon(ec_add(pt, mj, a_t, p_t))
+            if c_nxt == pt or c_nxt is None or (u != 1 and (c_nxt[0] & 31) == j):
+                for t in range(32, 64):
+                    at, bt, mt = mults[t]
+                    c_fb, u_fb = canon(ec_add(pt, mt, a_t, p_t))
+                    if c_fb is not None and c_fb != pt and u_fb == 1:
+                        return c_fb, (a + at) % r_t, (b + bt) % r_t
+                a32, b32, m32 = mults[32]
+                c_fb, u_fb = canon(ec_add(pt, m32, a_t, p_t))
+                return c_fb, (u_fb * (a + a32)) % r_t, (u_fb * (b + b32)) % r_t
+            return c_nxt, (u * (a + aj)) % r_t, (u * (b + bj)) % r_t
+
+        dp_table = {}
+        total_trans = 0
+        solved = False
+        while not solved and total_trans < 40 * r_t:
+            while True:
+                a_cur = rng.randrange(1, r_t)
+                b_cur = rng.randrange(1, r_t)
+                r_cur, u0 = canon(ec_add(ec_mul(a_cur, g_t, a_t, p_t), ec_mul(b_cur, q_t, a_t, p_t), a_t, p_t))
+                if r_cur is not None:
+                    a_cur, b_cur = (u0 * a_cur) % r_t, (u0 * b_cur) % r_t
+                    break
+            for _ in range(20):  # trail cap L_cap = 20 * 2^d (d=2 -> 20*4 = 80)
+                r_cur, a_cur, b_cur = step(r_cur, a_cur, b_cur)
+                total_trans += 1
+                if r_cur is not None and (r_cur[0] & 1) == 0:  # d=1 DP on tiny 35-class toy group
+                    if r_cur in dp_table:
+                        a_old, b_old = dp_table[r_cur]
+                        if (b_cur - b_old) % r_t != 0:
+                            x_rec = ((a_old - a_cur) * pow((b_cur - b_old) % r_t, -1, r_t)) % r_t
+                            if x_rec == x_true:
+                                recovered += 1
+                                solved = True
+                        dp_table[r_cur] = (a_cur, b_cur)
+                        break
+                    dp_table[r_cur] = (a_cur, b_cur)
+                    break
+        transitions_list.append(total_trans)
+
+    return {
+        "toy_p": p_t,
+        "toy_a": a_t,
+        "toy_r": r_t,
+        "eq_order": EQ_ORDER,
+        "n_trials": n_trials,
+        "recovered": recovered,
+        "mean_transitions": sum(transitions_list) / len(transitions_list),
+        "theory_sqrt_pi_r_2E": math.sqrt(math.pi * r_t / (2.0 * EQ_ORDER)),
+    }
+
+
+def verify_invariants() -> dict:
+    assert P > 3 and R > 3
+    if EQ_ORDER == 6:
+        assert BETA is not None and LAM is not None
+        assert (BETA**2 + BETA + 1) % P == 0
+        assert (LAM**2 + LAM + 1) % R == 0
+    return {
+        "p_bits": P.bit_length(),
+        "r_bits": R.bit_length(),
+        "eq_order": EQ_ORDER,
+    }
+
+
+def compute_ledger() -> dict:
+    e_steps = math.sqrt(math.pi * R / (2.0 * EQ_ORDER))
+    extra_ctrl_insns = sum(CTRL_BREAKDOWN)
+    r_insns_per_step = EXTRA_FP_MULS * FP_MUL_INSNS + EXTRA_FR_MULS * FR_MUL_INSNS + extra_ctrl_insns
+    units_per_step = H_PER_STEP + (r_insns_per_step / C)
+    w_walk = e_steps * units_per_step
+    w_pre_post = 64.0 * 384.0 + (2.0**39) * 32.0 / C + 384.0
+    e_run = w_walk + w_pre_post
+
+    lo_run = Fraction(99, 100)
+    target = Fraction(39, 100)
+    k_gate = (target * (1 << 64) * lo_run.denominator + lo_run.numerator - 1) // lo_run.numerator
+    p_gate = Fraction(k_gate, 1 << 64)
+    assert p_gate * lo_run >= target
+    assert Fraction(k_gate - 1, 1 << 64) * lo_run < target
+
+    e_total = 1.0 + float(p_gate) * e_run
+    score_log2 = math.log2(e_total)
+    assert score_log2 <= CLAIMED_BOUND, f"{score_log2:.4f} > {CLAIMED_BOUND}"
+    return {
+        "e_steps_log2": math.log2(e_steps),
+        "extra_ctrl_insns": extra_ctrl_insns,
+        "units_per_step": units_per_step,
+        "e_run_log2": math.log2(e_run),
+        "k_gate": str(k_gate),
+        "p_gate": float(p_gate),
+        "lo_run": float(lo_run),
+        "e_total_log2": score_log2,
+        "claimed_bound": CLAIMED_BOUND,
+    }
+
+
+def main() -> None:
+    raw = sys.stdin.read().strip()
+    params = json.loads(raw) if raw else {"seed": 20261214}
+    seed = int(params.get("seed", 20261214))
+    inv = verify_invariants()
+    toy = run_toy_dp_rho_experiment(seed)
+    assert toy["recovered"] == toy["n_trials"], f"Toy DP rho failed: {toy}"
+    led = compute_ledger()
+    print(json.dumps({"ok": True, "invariants": inv, "toy_experiment": toy, "ledger": led}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
