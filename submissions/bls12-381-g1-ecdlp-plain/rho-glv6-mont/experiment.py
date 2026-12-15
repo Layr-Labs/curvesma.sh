@@ -1,0 +1,196 @@
+import json
+import math
+import random
+import sys
+from fractions import Fraction
+
+P = int("1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab", 16)
+R = int("73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001", 16)
+C = 2000.0
+EQ_ORDER = 6
+BETA = int("5f19672fdf76ce51ba69c6076a0f77eaddb3a93be6f89688de17d813620a00022e01fffffffefffe", 16)
+LAM = int("73eda753299d7d483339d80809a1d804a7780001fffcb7fcfffffffe00000001", 16)
+H_PER_STEP = 1.0
+FP_MUL_INSNS = 383
+EXTRA_FP_MULS = 3.6333
+CTRL_BREAKDOWN = [28, 4, 24, 8, 3]
+CLAIMED_BOUND = 126.15
+
+
+def ec_add(pt1, pt2, a_curve: int, p: int):
+    if pt1 is None:
+        return pt2
+    if pt2 is None:
+        return pt1
+    x1, y1 = pt1
+    x2, y2 = pt2
+    if x1 == x2:
+        if (y1 + y2) % p == 0:
+            return None
+        lam = ((3 * x1 * x1 + a_curve) * pow(2 * y1, -1, p)) % p
+    else:
+        lam = ((y2 - y1) * pow(x2 - x1, -1, p)) % p
+    x3 = (lam * lam - x1 - x2) % p
+    y3 = (lam * (x1 - x3) - y1) % p
+    return (x3, y3)
+
+
+def ec_mul(k: int, pt, a_curve: int, p: int):
+    res = None
+    cur = pt
+    while k > 0:
+        if k & 1:
+            res = ec_add(res, cur, a_curve, p)
+        cur = ec_add(cur, cur, a_curve, p)
+        k >>= 1
+    return res
+
+
+def run_toy_rho_experiment(seed: int, n_trials: int = 30) -> dict:
+    p_t, r_t, g_t, beta_t, lam_t = 199, 211, (1, 2), 92, 196
+    assert (beta_t**2 + beta_t + 1) % p_t == 0 and (lam_t**2 + lam_t + 1) % r_t == 0
+    assert ec_mul(lam_t, g_t, 0, p_t) == ((beta_t * g_t[0]) % p_t, g_t[1])
+
+    def canon(pt):
+        if pt is None:
+            return None, 1
+        x, y = pt
+        cands = []
+        for idx, bx in enumerate([x, (beta_t * x) % p_t, (beta_t * beta_t * x) % p_t]):
+            u_lam = [1, lam_t, (lam_t * lam_t) % r_t][idx]
+            if y <= p_t // 2:
+                cands.append(((bx, y), u_lam))
+            else:
+                cands.append(((bx, (p_t - y) % p_t), (-u_lam) % r_t))
+        best_pt, best_u = min(cands, key=lambda item: item[0])
+        return best_pt, best_u
+
+    rng = random.Random(seed)
+    steps_list = []
+    recovered = 0
+    for _ in range(n_trials):
+        x_true = rng.randrange(1, r_t)
+        q_t = ec_mul(x_true, g_t, 0, p_t)
+        mults = []
+        for _ in range(17):
+            aj = rng.randrange(1, r_t)
+            bj = rng.randrange(1, r_t)
+            mj = ec_add(ec_mul(aj, g_t, 0, p_t), ec_mul(bj, q_t, 0, p_t), 0, p_t)
+            mults.append((aj, bj, mj))
+
+        def step(pt, a, b):
+            if pt is None:
+                a16, b16, m16 = mults[16]
+                c_nxt, u = canon(m16)
+                return c_nxt, (u * (a + a16)) % r_t, (u * (b + b16)) % r_t
+            j = pt[0] & 15
+            aj, bj, mj = mults[j]
+            nxt = ec_add(pt, mj, 0, p_t)
+            c_nxt, u = canon(nxt)
+            if c_nxt == pt or c_nxt is None or (u != 1 and (c_nxt[0] & 15) == j):
+                # Pure Markovian 2-cycle escape via 17th offset
+                a16, b16, m16 = mults[16]
+                nxt2 = ec_add(pt, m16, 0, p_t)
+                c_nxt, u = canon(nxt2)
+                return c_nxt, (u * (a + a16)) % r_t, (u * (b + b16)) % r_t
+            return c_nxt, (u * (a + aj)) % r_t, (u * (b + bj)) % r_t
+
+        while True:
+            a1 = rng.randrange(1, r_t)
+            b1 = rng.randrange(1, r_t)
+            r1, u0 = canon(ec_add(ec_mul(a1, g_t, 0, p_t), ec_mul(b1, q_t, 0, p_t), 0, p_t))
+            if r1 is not None:
+                a1, b1 = (u0 * a1) % r_t, (u0 * b1) % r_t
+                break
+        r2, a2, b2 = r1, a1, b1
+        steps = 0
+        for _ in range(20 * r_t):
+            r1, a1, b1 = step(r1, a1, b1)
+            r2, a2, b2 = step(r2, a2, b2)
+            r2, a2, b2 = step(r2, a2, b2)
+            steps += 3
+            if r1 == r2:
+                if (b2 - b1) % r_t != 0:
+                    x_rec = ((a1 - a2) * pow((b2 - b1) % r_t, -1, r_t)) % r_t
+                    if x_rec == x_true:
+                        recovered += 1
+                    break
+                while True:
+                    a1 = rng.randrange(1, r_t)
+                    b1 = rng.randrange(1, r_t)
+                    r1, u0 = canon(ec_add(ec_mul(a1, g_t, 0, p_t), ec_mul(b1, q_t, 0, p_t), 0, p_t))
+                    if r1 is not None:
+                        a1, b1 = (u0 * a1) % r_t, (u0 * b1) % r_t
+                        break
+                r2, a2, b2 = r1, a1, b1
+        steps_list.append(steps // 3)
+
+    expected_toy = math.sqrt(math.pi * r_t / 12.0)
+    return {
+        "toy_p": p_t,
+        "toy_r": r_t,
+        "n_trials": n_trials,
+        "recovered": recovered,
+        "mean_steps": sum(steps_list) / len(steps_list),
+        "theory_sqrt_pi_r_12": expected_toy,
+    }
+
+
+def verify_invariants() -> dict:
+    assert P > 3 and R > 3
+    if EQ_ORDER == 6:
+        assert BETA is not None and LAM is not None
+        assert (BETA**2 + BETA + 1) % P == 0
+        assert (LAM**2 + LAM + 1) % R == 0
+    return {
+        "p_bits": P.bit_length(),
+        "r_bits": R.bit_length(),
+        "eq_order": EQ_ORDER,
+    }
+
+
+def compute_ledger() -> dict:
+    e_steps = math.sqrt(math.pi * R / (2.0 * EQ_ORDER))
+    extra_ctrl_insns = sum(CTRL_BREAKDOWN)
+    r_insns_per_step = EXTRA_FP_MULS * FP_MUL_INSNS + extra_ctrl_insns
+    units_per_step = H_PER_STEP + (r_insns_per_step / C)
+    w_walk = e_steps * units_per_step
+    w_pre_post = 33.0 * 384.0 + (2.0**39) * 32.0 / C + 384.0
+    e_run = w_walk + w_pre_post
+
+    lo_run = Fraction(999997, 1000000)
+    target = Fraction(39, 100)
+    k_gate = (target * (1 << 64) * lo_run.denominator + lo_run.numerator - 1) // lo_run.numerator
+    p_gate = Fraction(k_gate, 1 << 64)
+    assert p_gate * lo_run >= target
+    assert Fraction(k_gate - 1, 1 << 64) * lo_run < target
+
+    e_total = 1.0 + float(p_gate) * e_run
+    score_log2 = math.log2(e_total)
+    assert score_log2 <= CLAIMED_BOUND, f"{score_log2:.4f} > {CLAIMED_BOUND}"
+    return {
+        "e_steps_log2": math.log2(e_steps),
+        "extra_ctrl_insns": extra_ctrl_insns,
+        "units_per_step": units_per_step,
+        "e_run_log2": math.log2(e_run),
+        "k_gate": str(k_gate),
+        "p_gate": float(p_gate),
+        "lo_run": float(lo_run),
+        "e_total_log2": score_log2,
+        "claimed_bound": CLAIMED_BOUND,
+    }
+
+
+def main() -> None:
+    raw = sys.stdin.read().strip()
+    params = json.loads(raw) if raw else {"seed": 20261214}
+    seed = int(params.get("seed", 20261214))
+    inv = verify_invariants()
+    toy = run_toy_rho_experiment(seed)
+    assert toy["recovered"] == toy["n_trials"], f"Toy rho failed: {toy}"
+    led = compute_ledger()
+    print(json.dumps({"ok": True, "invariants": inv, "toy_experiment": toy, "ledger": led}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
