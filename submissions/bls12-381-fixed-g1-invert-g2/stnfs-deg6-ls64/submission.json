@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g1-invert-g2 self-contained 0LP (6,2)-STNFS",
+  "claims": [
+    {
+      "statement": "Given supplied non-identity `P in G_1` and target `z in G_T`, solve `z = e(P, Q_0)^x` for `x in {0, ..., r-1}` and return `Q = [x]Q_0 in G_2` (`O` if `x = 0`) with exploratory success probability >= 0.39 and expected total classical work <= 2^110.35 reference units (C = 20,000).",
+      "score": {
+        "numerator": "11035",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-fixed-g1-invert-g2-0lp-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify BLS12-381 invariants, exact Bareiss norm samples, finite-size ECM Boot, and FIX-U gate.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
