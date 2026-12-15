@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion: gated early-stop GT birthday search with trace-invariant Frobenius folding (v2 generic baseline)",
+  "claims": [
+    {
+      "statement": "For uniform `z` in BN254 GT, the classical algorithm in proof.md succeeds with probability at least 0.39019 over the uniform challenge and fresh algorithm coins, with expected total work at most 2^123.25 target-group-operation equivalents (C=20000 scalar AArch64 instruction equivalents), including the 39.02% run gate, preprocessing, sharded collision-table zeroing and routing, failed/aborted runs, verification and output. Peak memory is at most 2^136.01 bytes; opened-run preprocessing is at most 2^115.80 units and is included in the expected total; nonuniform advice is 0 bytes. Worst-case opened-run work is at most 2^128.50 units under explicit probe/redraw caps; the claimed score is expected work, matching the gated accounting convention of frontier submissions. Design: generic gated early-stop birthday search in GT with 12-fold Frobenius folding via the trace invariant coeff0 and a derived 11/12 collision-clustering factor (channels k=0,6 clustered by step-set symmetry, ten channels unclustered), simulated in experiment.py. Heuristics (birthday model with clustering derivation, trace-key collision behaviour, Fp12 multiplication budget reproduced by tower_count.py, sharded home-node table with charged routing, FEAT_LS64 slot moves) and limitations, including that STNFS frontier scores are far below this claim, are disclosed in proof.md. Analytic claim, not a practical execution.",
+      "score": {
+        "numerator": "493",
+        "denominator": "4"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py",
+        "tower_count.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-gt-trace-collision-v2",
+      "source": "experiment.py",
+      "purpose": "Toy Fp12 tower checks, dangerous-set measurement per Frobenius channel, abstract block simulation vs 11/12 clustering model, score recomputation; does not validate production heuristics or assembly counts.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed"
+        ]
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ]
+    }
+  ]
+}
