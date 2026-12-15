@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion self-contained 0LP (6,2)-STNFS",
+  "claims": [
+    {
+      "statement": "Recover `(P, Q) in G_1 x G_2` satisfying `e(P, Q) = z` for a uniform BN254 target `z in G_T` by solving `z = e(P_0, Q_0)^x` and returning `(O, O)` if `x = 0` or `(P_0, [x]Q_0)` otherwise with exploratory success probability >= 0.39 and expected total classical work <= 2^100.50 reference units (C = 20,000).",
+      "score": {
+        "numerator": "10050",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-0lp-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify BN254 invariants, 12-dim LLL, ideal-congruent special-q Bareiss norms, toy matrix rank, and FIX-U gate.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
