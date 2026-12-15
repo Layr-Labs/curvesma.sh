@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain 6-class GLV + checkpoint-only DP Pollard-rho with B=2048 Montgomery batch inversion",
+  "claims": [
+    {
+      "statement": "For bls12-381-g1-ecdlp-plain, 6-class GLV (|Gamma|=6) + R=2^20 checkpoint-only Teske 64-offset DP Pollard-rho with B=2048 Montgomery batch inversion recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^125.38 reference units (C = 2,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12538",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-g1-ecdlp-plain-glv6-cp",
+      "source": "experiment.py",
+      "purpose": "Verify BLS12-381 GLV BETA/LAMBDA invariants, 6-class canonical low-bit uniformity, B=2048 batch inversion, 100-trial 6-class GLV checkpoint-only DP rho toy recovery, FIX-U gate, and ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
