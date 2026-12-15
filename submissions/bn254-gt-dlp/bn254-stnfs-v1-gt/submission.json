@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "BN254 G_T DLP (bn254-stnfs-v1-gt): Zero-Filtering Textbook C_6/MONIC_M1 STNFS with Live-Emulated Base ARMv8-A Kernels (<= 2^96.50)",
+  "claims": [
+    {
+      "statement": "For the full protected BN254 G_T target and uniform z = g^x (x in 0..r-1, identity included), the concrete FIX-U gated zero-filtering textbook C_6/MONIC_M1 STNFS algorithm in proof.md recovers x with g^x = z with exploratory algorithmic success probability at least 0.39 (lo_run = 80/100, K_GATE = 8,992,787,735,933,406,413, exact rational (K_GATE/2^64)*lo_run >= 39/100, identity z = 1 short-circuited pre-gate to x = 0) at expected total classical computation E[W] = 1 + (K_GATE/2^64)*E_run = 2^95.929361 <= 2^96.50 target-group-operation equivalents (+0.570639 bits / +48.5% headroom; C = 20,000 scalar base ARMv8-A instructions per unit under classical-group-work-v2; peak memory <= 2^63.7998 bytes < 2^64 B with 100% of zero-initialization and per-sub-slab bucket resets charged; unamortized Stage-1..3 work = 2^96.9487 u; nonuniform advice = 0). Stage-2 strictly caps every 8D sub-slab at <= 2^59 cells (tiny <=2^8 1D line sieve + ALL (2^8, 2^54] primes/powers/deg>=2 via pure-integer zigzag 8D Fincke-Pohst bucket sieve, 425 Ir/cell), eliminates H3 filtering heuristics (using only unconditional Rule-A/Rule-B singleton peeling guaranteeing |R_core| - |C_core| >= 1.5*N_FB > 0 and full unpruned sparse-X/Y Z_6 Coppersmith Block Wiedemann m=512, n=128, 1.30*N matvecs on M_core^T D M_core with 63-bit u64 column indices), eliminates Stage-3.5 complete-table 10^-12 tail gates, and eliminates pointwise H4-FB/Cantelli bounds by budgeting 64 independent randomized Stage-4 descent trees (32 for g + 32 for z, exact Stage-1 Montgomery ECM + Buchstab-Dickman convolution) down to B_bot = 2^50 (raw Stage-2 Z_6-orbit multiplicity 46.75 f / 55.39 g). All 13 Stage-2/3/5 kernels are live-emulated bit-exact from pure -march=armv8-a -mgeneral-regs-only assembly kernels_stnfs.s (zero SIMD/LSE/LS64/x18). Standard textbook STNFS smoothness, class-group/rank, and modest constant single-tree descent heuristics (p_1 >= 0.25) are explicitly disclosed, with E[W] < 2^96.50 preserved under 1.5x sieve, 2x LA, or 10x Stage-4 stress.",
+      "score": {
+        "numerator": "9650",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "kernels_stnfs.s",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-stnfs-v1-gt-verify",
+      "source": "experiment.py",
+      "purpose": "Verify pinned BN254 parameters and optimal Ate pairing e(P0,Q0)==g bit-exact, prove C_6/MONIC_M1 maximal order O_h via live Zassenhaus Round-2 at p=2,19 and construct explicit F_{p^12} isomorphism Phi(W)=S(y)*x, live-emulate all 13 pure base ARMv8-A kernels in kernels_stnfs.s bit-exact (including u64 col_idx spmv_fr_row_z6), benchmark pure-integer zigzag 8D affine Fincke-Pohst (54b prime), real 254b Boot 12D LLL, and miniature unconditional peeling + Z_6 Gram kernel recovery, and recompute the complete C=20,000 ledger, sensitivity tests, and exact FIX-U gate (supporting custom seed via stdin).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
