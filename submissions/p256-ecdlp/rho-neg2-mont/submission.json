@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp NIST P-256 order-2 negation Pollard-rho with B=1024 Montgomery batch inversion (4x64 CIOS)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp, NIST P-256 order-2 negation Pollard-rho with B=1024 Montgomery batch inversion (4x64 CIOS) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^127.15 reference units (C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12715",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-ecdlp-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify p256-ecdlp invariants, 30-trial toy-curve Pollard-rho recovery, FIX-U gate, and COST_MODEL ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
