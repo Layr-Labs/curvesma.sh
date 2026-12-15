@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp self-contained 0LP (6,2)-STNFS",
+  "claims": [
+    {
+      "statement": "Given BLS12-381 `G_1` challenge `(P_0, Q = [x]P_0)` (bypassing `n = 2^20` auxiliary powers so `W(n)` holds uniformly for all `n >= 0`), map to `G_T` via MOV pairing `g = e(P_0, Q_0)`, `z = e(Q, Q_0) = g^x` and recover `x in {0, ..., r-1}` with exploratory success probability >= 0.39 and expected total classical work <= 2^128.00 reference units (C = 2,000).",
+      "score": {
+        "numerator": "12800",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-g1-ecdlp-0lp-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify BLS12-381 invariants, 12-dim LLL, ideal-congruent special-q Bareiss norms, toy matrix rank, and FIX-U gate.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
