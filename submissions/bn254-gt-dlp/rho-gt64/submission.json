@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp pure-additive G_T Teske 64-offset DP Pollard-rho",
+  "claims": [
+    {
+      "statement": "For bn254-gt-dlp, pure-additive G_T Teske 64-offset DP Pollard-rho recovers the target with exploratory success >= 0.39 and expected total classical work <= 2^125.90 reference units (C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12590",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-dlp-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify bn254-gt-dlp 100-trial d=2 DP toy-group G_T Pollard-rho recovery, FIX-U gate, and C=20,000 ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
