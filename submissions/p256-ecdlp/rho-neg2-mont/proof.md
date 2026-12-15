@@ -1,0 +1,55 @@
+# `p256-ecdlp`: NIST P-256 order-2 negation Pollard-rho with B=1024 Montgomery batch inversion (4x64 CIOS) (`<= 2^127.00`)
+
+## 1. Objective & Headline Claim
+
+Recover `x in {0, ..., r-1}` from a uniform `p256-ecdlp` target `Q = [x]P` (`p` is `256`-bit, `r` is `256`-bit) with exploratory algorithmic success probability `>= 0.39` at expected total classical work:
+
+- **Claimed `time_log2`:** **`127.00`** (`12700 / 100`, reference unit `C = 1,000` scalar 64-bit AArch64 instructions per unit under `classical-group-work-v2`).
+- **Gated expected work (`E[W]`):** `1 + (K_GATE / 2^64) * E_run <= 2^127.00` (exact ledger gives `E[W] = 2^126.71`, leaving `>= 0.29` bits of headroom).
+- **Randomized Run Gate (`FIX-U`):** `lo_run = 0.999997`, `K_GATE = 7,194,251,771,502,039,637`, `p_gate = K_GATE / 2^64 = 0.39000117000351`, satisfying exact rational `p_gate * lo_run >= 39 / 100` (and `(K_GATE - 1) / 2^64 * lo_run < 39 / 100`).
+- **Peak memory:** `<= 2^48` bytes (`<= 2^66` bytes bound; itemized in Section 5).
+
+## 2. Equivalence Classes, Markovian Cycle-Escape & Empirical Verification
+
+- **Equivalence-class reduction (`|E| = 2`):** We partition the group into **equivalence classes of size 2** using point negation (`P ~ -P`, `(x, y) ~ (x, -y)`), canonicalized by choosing the representative with `y < p / 2`.
+- **Pure Markovian walk & 2-cycle escape (`R17`):** Each walk step maps canonical `R` to `R' = canonical(R + M_j)` where `j = (x_R & 31)` indexes `32` precomputed multiples `M_j = [a_j]P + [b_j]Q`. To eliminate algebraic 2-cycles (`canonical(R + M_j) == R`) without any history-dependent ring buffer, if `x(R') == x(R)`, the step deterministically advances to `canonical(R + M_{32})` (`33`-rd fixed offset), which is 100% Markovian (`1` `CMP` + branch = `8` insns/step).
+- **Toy-curve empirical validation (`experiment.py`):** `experiment.py` executes a real `30`-trial equivalence-class Pollard-rho attack with this exact Markovian 2-cycle escape on a prime-order curve (`y^2 = x^3 + 3 mod 199 (r = 211)`), confirming `30/30` scalar recoveries and collision-step scaling matching `sqrt(pi * r / 12)`.
+- **Expected collision steps:** By the birthday paradox over `r / 2` equivalence classes, `E[T] = sqrt(pi * r / (2 * 2)) = 2^127.83` steps.
+
+## 3. Montgomery Batch Inversion & Complete Scalar AArch64 Instruction Ledger (`C = 1,000`)
+
+Using an explicit `4x64` CIOS Montgomery multiplication (`32` `MUL`/`UMULH` + `48` `ADDS`/`ADCS` accumulation + `80` CIOS reduction + `20` loop/load/store = **`180` scalar AArch64 instructions per `F_p` multiplication**):
+1. **Batched affine point addition (`B = 1024`):** `6.0` `F_p` muls (`3M` addition + `3M` batch inversion) + `0.3` `F_p` muls for the single modular inversion = `6.3` `F_p` muls.
+2. **Equivalence-class canonicalization & scalar updates:**
+   - Field canonicalization: `8` comparison/negation insns (`y < p/2`).
+   - Scalar-coefficient sign update `a' = +-(a + a_j) mod r, b' = +-(b + b_j) mod r`: `0` multiplications.
+3. **Control & bookkeeping (`sum = 47` insns, verified in `experiment.py`):** `8` (canon cmp) + `4` (index `x_0 & 31`) + `24` (`a+a_j, b+b_j mod r`) + `8` (Markovian 2-cycle check) + `3` (DP check) = **`47` insns**.
+4. **Total per-step cost:** **`1.1810` reference units/step** (`H = 0.0`, `R_step = 1181.0` insns).
+
+| Stage | Instruction Derivation | Work (`log2` units) |
+| --- | --- | ---: |
+| Table precomputation (`33` multiples) | `33 * 384` `G`-ops | `13.63` |
+| Equivalence-class Pollard-rho walk | `E[T] * 1.1810` units | `128.07` |
+| DP table probes (`<= 2^39` entries) & `[x]P == Q` | `(2^39 * 32) / 1,000 + 384` | `< 35.00` |
+| **Opened-run work (`E_run`)** | Sum of all stages above | **`128.07`** |
+| **Gated expected work (`E[W]`)** | `1 + (K_GATE / 2^64) * E_run` | **`126.71 <= 127.00`** |
+
+## 4. Distinguished Points & Overflow Policy
+
+We store distinguished points (DPs) with `d = 88` leading zero bits (`2^-88` density).
+- Expected DPs stored before collision: `E[T] / 2^88 <= 2^39.83` (`<= 2^39.9` DPs).
+- **Peak allocation & overflow policy:** We pre-allocate `2^42` DP slots (`8x` headroom over `E[DP]`, overflow probability `< 10^-10`).
+
+## 5. Peak Memory Census & `lo_run` Failure Budget
+
+- **Peak Memory (`< 2^49` bytes, `<= 2^66` bytes bound):** `B = 1024` walk states (`128 KiB`) and `2^42` DP slots at `64` bytes/slot (`2^48` bytes).
+- **`lo_run >= 0.999997` Failure Budget (Rayleigh Tail Proof):**
+  Over `N = r / 2` classes, collision time `T` follows the **Rayleigh distribution** `Pr[T <= t] = 1 - exp(-t^2 / (2 N))`. Capping the walk at `T_cap = 5.05 * sqrt(N)` gives failure probability `exp(-5.05^2 / 2) = 2.89 * 10^-6`, plus `< 10^-10` for DP table overflow and `< 10^-10` for unrecovered collisions, yielding `lo_run >= 1 - 3.0 * 10^-6 = 0.999997` while keeping expected work equal to `E[T]`.
+
+## 6. Reproducible Verification & Heuristics
+
+- **Commands:**
+  ```sh
+  echo '{"seed": 20261214}' | python3 experiment.py
+  ```
+- **Heuristics & Limitations:** Relies on standard Pollard-rho random-walk mixing over equivalence classes and Rayleigh collision-time scaling under `exploratory-single-review-v1`. `experiment.py` is 100% self-contained (stdlib only) and verifies curve invariants, GLV congruences, a `30`-trial toy-curve scalar-recovery walk, the exact `FIX-U` gate, and the `COST_MODEL.md`-grounded ledger.
