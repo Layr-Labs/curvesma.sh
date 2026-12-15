@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: gated early-stop paired-leaf birthday search v2 (corrected clustering model, sharded table)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r), input Q=[x]P for the fixed standard NIST P-256 generator P, the algorithm in proof.md recovers x with probability at least 0.39015, expected total work at most 2^126.20 equivalents (C=1000), including gate, preprocessing, sharded-table zeroing/routing, aborted runs, verification. Peak memory at most 2^136.01 bytes (2^73 home nodes x 2^63 bytes); preprocessing at most 2^120.10 units included; advice 0 bytes; worst-case opened-run work at most 2^134.80 units with probe cap 4096 and capped redraws. Success model: s(L)=1-exp(-L^2/(4N)), cap 6sqrt(N), derived per automorphism channel in proof.md. Kernel pricing is at compiled counts (M=S=139) with evidence files in the package; no hand-assembly budget is claimed. Heuristics and limitations disclosed in proof.md. Analytic claim, not practical execution.",
+      "score": {
+        "numerator": "631",
+        "denominator": "5"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py",
+        "mont_sparse.c",
+        "mont_sparse.s",
+        "verify_cios.py",
+        "count_asm.py",
+        "kernel-analysis.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-paired-leaf-block-simulation",
+      "source": "experiment.py",
+      "purpose": "Toy paired-leaf recovery, block-structure simulation vs corrected clustering model, score recomputation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ]
+    }
+  ]
+}
