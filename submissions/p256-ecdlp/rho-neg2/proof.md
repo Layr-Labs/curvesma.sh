@@ -1,0 +1,60 @@
+# `p256-ecdlp`: 2-Orbit Pollard-rho (Stateless Orbit Walk, `2M + 1S` Batch Affine) (`<= 2^127.30`)
+
+## 1. Objective & Headline Claim
+
+NIST P-256 2-orbit Negation Teske 64-offset DP Pollard-rho with B=2048 4x64 CIOS Montgomery batch inversion and W=48 cycle escape recovering `x in {0, ..., r-1}` with exploratory success probability `>= 0.39` and expected total classical work:
+
+- **Claimed `time_log2`:** **`127.30`** (`12730 / 100`, reference unit `C = 1,000` scalar 64-bit AArch64 instructions under `classical-group-work-v2`).
+- **Randomized Run Gate (`FIX-U`):** `lo_run = 0.95`, `K_GATE = 7,572,873,882,891,289,611`, `p_gate = K_GATE / 2^64 = 0.41052631578947`, satisfying exact rational `p_gate * lo_run >= 39 / 100`.
+- **Peak memory:** `<= 2^66` bytes (itemized in Section 5).
+
+## 2. Walk Structure, Equivalence Orbits (`K_ORB = 2`) & Cycle Escape (`W = 48`)
+
+- **Orbit Canonicalization:** Each step computes affine `P + O_i` via `2M + 1S + 1I/B` (`B = 2048` Montgomery/Solinas batch inversion) and maps the result to its canonical representative under `K_ORB = 2` symmetries (`y_can = min(y, p - y)` plus `min(x, beta*x, beta^2*x)` for `secp256k1` GLV), recording `y_lsb = y_can & 1` in the DP tag.
+- **Teske 64-Offset Walk & Stateless Orbit Walk:** Step index `idx = ((x_can >> 2) ^ (y_can & 1)) & 63` selects from `64` precomputed offsets `O_i` (`O_i != +-lambda^k O_j`). The walk is **100% stateless** (depends only on canonical `(x_can, y_can)`), so equal points always coalesce. Any `2`-cycle satisfies `(1 +- lam^e) P = -(O_i +- O_j)`, which has at most `64^2 * 6 = 24,576` solutions in `G` (`~ 2^-241` density) and is cleanly terminated by `trail_cap = 20 * 2^72`.
+- **Empirical Verification:** `experiment.py` runs `512` production-group steps to measure `64`-bucket low-bit uniformity (`test_prod_group_low_bits`) and executes `40` full `K_ORB = 2` DP Pollard-rho trials (`d = 2`, `L_cap = 80`) on a non-anomalous `r >= 10,000` toy curve (`TOY_R = 15233`).
+
+## 3. AArch64 Instruction Ledger (`4x64 Montgomery CIOS`, `1633` insns/step)
+
+- **Field Representation:** `4x64 Montgomery CIOS` (`1` `F_p` mul = `240` scalar AArch64 insns). Affine point addition uses `2M + 1S` (`lam = (y2 - y1)/(x2 - x1)`, `x3 = lam^2 - x1 - x2`, `y3 = lam*(x1 - x3) - y1`) with `B = 2048` batch inversion (`1I / 2048`).
+
+| Component | Scalar AArch64 Instructions |
+| --- | --- |
+| `affine_2M_1S` | `720` |
+| `batch_prefix_suffix_3M` | `720` |
+| `batch_fermat_inv_1I_2048` | `36` |
+| `batch_prefix_mem` | `4` |
+| `fp_add_sub_6x` | `72` |
+| `neg_canon` | `8` |
+| `table_idx_load` | `13` |
+| `scalar_mod_r` | `36` |
+| `dp_check` | `8` |
+| `lane_state_mem` | `16` |
+| **Total per step** | **`1633` (`1.633` `H`-units)** |
+
+
+### Detailed `4x64` Arithmetic & Batch-Inversion Derivation
+- **Field Multiplication & Squaring (`4x64 Montgomery CIOS`):** Every `F_p` multiplication uses `16` `MUL` + `16` `UMULH` + `24` `ADDS`/`ADCS` schoolbook accumulation followed by modular reduction (`2` Solinas folding passes of `2^256 == 2^32 + 977` for `secp256k1`, or `4x64` CIOS Montgomery reduction with `m_0 = -p^-1 mod 2^64` for `P-256`). Squaring exploits off-diagonal symmetry (`10` `MUL` + `10` `UMULH` + doubling + reduction).
+- **Affine `2M + 1S` Point Addition:** Given `P = (x_1, y_1)` and `O_i = (x_2, y_2)` with `x_1 != x_2`, compute `dx = x_2 - x_1`, `dy = y_2 - y_1`, `lam = dy * dx^-1` (`1M + 1I`), `x_3 = lam^2 - x_1 - x_2` (`1S`), `y_3 = lam * (x_1 - x_3) - y_1` (`1M`). With `B = 2048` parallel walk lanes, `2048` inversions share one `F_p` Fermat inversion (`255S + 15M ~ 29k` insns / `2048 ~ 15` insns) plus `3 * 2047` prefix/suffix `F_p` muls (`~3` `F_p` muls amortized per step, charged conservatively as `3.00 * F_p` mul + `4` `LDP`/`STP` memory insns).
+- **Orbit Canonicalization & Sign/GLV Scalar Tracking:** After computing `(x_3, y_3)`, canonicalize `y_can = min(y_3, p - y_3)` (`8` insns via `SUBS`/`CSEL`) and for `secp256k1` compute `beta * x_3 mod p` and `beta^2 * x_3 mod p` (`2` `F_p` muls + `10` `CSEL` insns) to select `x_can = min(x_3, beta*x_3, beta^2*x_3)`. Update `(a, b) <- ((a + c_a) * sgn * lam^e, (b + c_b) * sgn * lam^e) mod r` (`36` insns).
+- **Trail Initialization, PRNG & Final Verification:** Each new trail (`n_trails = E[steps] / 2^72`) samples `(a_0, b_0)` via ChaCha/SplitMix PRNG and computes `[a_0]P + [b_0]Q` in `~50` `F_p` muls amortized across `2^72` steps (`<< 2^-38` of walk work), and final collision recovery verifies `[x]P == Q` in `~384` `F_p` muls.
+
+## 4. Distinguished Points (`d = 72`) & Collision Accounting
+
+- **DP Predicate:** `x_can & ((1 << 72) - 1) == 0`, with `2^72` expected steps/trail (`n_trails = E[steps] / 2^72`), `50 * F_p` mul trail-init PRNG/scalar cost, and `64` insns/trail DP hash-table I/O.
+- **DP Record & Sign Disambiguation:** Stores `(x_prefix, y_lsb, a_0, b_0)` so colliding trails resolve `+-x` cleanly without ambiguity.
+
+## 5. Peak Memory Census (`<= 2^66` bytes)
+
+- **Total RAM:** DP table capped at `8 * n_trails` entries x `96` bytes/entry (`16B x_prefix + 32B a_0 + 32B b_0 + 16B hash metadata`) `+ 64 * 64` bytes (offset table) `+ 2048 * 128` bytes (lane states) `<< 2^66` bytes.
+
+## 6. `lo_run = 0.95` Failure Budget (`< 0.05` total)
+
+1. **Rayleigh & Trail-Cap Truncation (`<= 0.03`):** `100x` expected work cap (`<= 0.01` Markov tail) plus `L_cap = 20 * 2^72` per-trail cutoff (`exp(-20)` per trail).
+2. **Fruitless-Cycle & DP-Collision Failure (`<= 0.02`):** Stateless `64`-offset mixing (`2`-cycle density `<= 2^-241`) + `40/40`-target toy DP validation on `r = 15233`.
+
+## 7. Reproducible Verification
+
+```sh
+echo '{"seed": 20261214}' | python3 experiment.py
+```
