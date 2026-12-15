@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp STNFS LF=58 1LP-Boot",
+  "claims": [
+    {
+      "statement": "For bn254-gt-dlp, STNFS (LF=LG=58, 1LP-Boot) recovers the target with exploratory success >= 0.39 and expected total classical work <= 2^126.75 reference units (C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12675",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-dlp-stnfs-1lp-boot",
+      "source": "experiment.py",
+      "purpose": "Verify bn254-gt-dlp STNFS invariants, 16 real tower prime-ideal 12D LLL bounds, 24-coord Fp12 u/v split, 40/40 special-q divisibility, nonzero kernel 100x120 mod-1009 LA check, and ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
