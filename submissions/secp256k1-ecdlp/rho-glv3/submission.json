@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp rho-glv3",
+  "claims": [
+    {
+      "statement": "Stateless 3-orbit GLV-only (no negation) Teske 64-offset DP Pollard-rho on secp256k1 with exploratory success >= 0.39 and expected total classical work <= 2^126.40 reference units (C = 1,000).",
+      "score": {
+        "numerator": "12640",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secp256k1-ecdlp-rho-glv3",
+      "source": "experiment.py",
+      "purpose": "Verify secp256k1 3-orbit GLV invariants, batch inversion, 512-pt production uniformity, and r=10093 toy DP rho.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
