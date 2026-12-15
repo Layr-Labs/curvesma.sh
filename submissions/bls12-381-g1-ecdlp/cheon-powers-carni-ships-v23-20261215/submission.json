@@ -1,0 +1,67 @@
+{
+ "version": 1,
+ "title": "bls12-381-g1-ecdlp: Cheon powers-of-tau attack v23-cheon, claim 117.16, success >=0.39075, 5630 instructions/leaf, every file under 60000 bytes",
+ "claims": [
+  {
+   "statement": "For uniform s in [0,r), input P0, T=[s]P0 and powers A_i=[s^i]P0 at n=2^20, using only T and A_d with d=2^20 (permitted subset; remaining powers ignored), the algorithm specified in proof.md, proof-success.md, routing.md, comb-routing.md, table-routing.md, stall-demand.md and ledger.md (independent Cheon auxiliary-input attack; lineage Brown-Gallant 2004 / Cheon 2006 / Kozaki-Kutsuma-Matsuo 2007 credited; all constants, ledgers, mechanisms and code our own; no competitor material copied or executed) recovers s with probability at least 0.39075 and expected total work at most 2^117.16 equivalents (C=2000; recomputed 117.099 at 5630 instructions/leaf, 2^115.606 expected cold leaves, margin 0.061 bits), including preprocessing, sharded-table zeroing/construction/routing, comb-table construction/fetch routing, aborted runs and verification. Gate 0.3908; cold success 0.390752 before budgeted losses below 1e-6. Peak memory at most 2^126.01 bytes (2^121 slots x 32 B collision table; comb tables 2^94.585 B; bounded routing queues under 2^80 bytes, about 2^79.861; comb pipeline arenas at most 8 GiB/generator; 64-byte sender/32-byte receiver descriptors about 2^72.585 B and doorbell rings about 2^72.585 B, together about 2^73.585 B, included). Preprocessing at most 2^110.15 units, deterministic, included (table zeroing 2.125 instructions/64-byte store incl. traversal; comb construction 8000 instructions/entry, itemised 7756; width-8 comb construction 2,566,544 instructions, under 2^21.5/table and 2^53.1 total, evaluation under 2^20/multiplication separately; routing channel initialisation about 2^72.087, declared under 2^72.5, for about 2^67.000 descriptor objects, exact grant/reply leaf-up topology at 2^20 generators with channels about 2^66.000, sender 32/receiver 16 plus ring sequences 3.5/entry and ring zeroing; per-leaf pending/outbox/demand state 24/leaf, no record-array zeroing; step-set construction/broadcast under 2^47, itemised under 2^45.630 at the 8-attempt/side redraw maximum, generator-path replication only, five start park addresses; s=0 and s^d=1 branches before preprocessing). Advice 0 bytes. Worst-case opened-run work at most 2^123.95 units (recomputed 2^123.930), probe cap 4096 at 16 instructions/probe plus insert, worst routing collision 1109/leaf and comb 772/digit incl. 160-equivalent publish budget (itemised 141)/chunk/link, capped fallbacks/regenerations and EOF cap drain under 2^74; probe-cap Chernoff union tail below 2^-4500. Model: gated cross-list birthday search in H=(F_r^*)^d, 6-fold automorphism classes N_H=m/6, m=(r-1)/2^20, s(L)=1-exp(-L^2/(4 N_H)), cap 6 sqrt(N_H), independent baby/giant step sets, simulation-checked. Leaf: Fr Montgomery multiplication 180 (compiled scalarised 147), 3-digit comb assembly 9M+2S at M=S=383, two batch inversions, canonical sequences 180/leaf, GLV 153, overhead 413, key formation 11, expected probing 21.4/leaf; slot sentinel 1 + 95-bit fingerprint + 160-bit ID = 256 bits. Routing: R=49152 valid comb roots (table 0..5 only), S=2^16 shards/root, single-producer chunk channels, 1024-record bulk/16-record priority chunks, 64-byte header, 2-chunk credits reserved at activation, MPSC doorbell rings, conditional park 8/wake 16, record-epoch age flush, head-only quiescence scan, serialised stall waves with pinned 2^20 demand threshold and tail trigger, demand backpressure under per-kind limits, mailbox full-word-snapshot park with counted expectation stored before issuing all three digits, admission-space park retaining head record with credit withheld, pending pop-else-bump sentinel 1024, leaf-local generator 621664 B/non-generator 76280 B; collision routing 164/leaf expected, comb 152/digit, 456/leaf (detail routing.md/comb-routing.md/table-routing.md/stall-demand.md). Experiment standalone: routing_check.py+routing_check_b.py+score_check.py embedded compressed, SHA-256 asserted, sibling digests must match; transliterates mechanism/failing scenarios, seeded interleavings incl. schema maximum; kernel verification hash-tied captured output isolated, exact C when sources present. Sensitivity disclosed in ledger.md (combined depth-2 comb+fanout 2^24: 117.171; worst routing in expected: 117.683). Improves our generic powers package 125.08 by about 8.0 bits; does not beat accepted 116.335493; far from awaiting STNFS 107.961664. Analytic claim, not practical execution. Files: RESULTS.md, comb-routing.md, experiment.py, factor_r.py, factor_results.json, fp_mont.c, fp_mont.s, fr_mont.c, fr_mont.s, kernel-analysis.md, key_distribution.py, key_distribution_results.json, ledger.md, proof-success.md, proof.md, routing.md, routing_check.py, routing_check_b.py, score_check.py, stall-demand.md, submission.json, table-routing.md, toy_cheon.py, toy_results.txt, verify_fp.py, verify_fr.py. v23-cheon: intake trims only (shortened title/statement/purpose; proof.md/routing.md/experiment.py prose/comment-trimmed, every file under 60000 bytes; archive entries only inside editable paths), design/numbers unchanged; prepared for independent adversarial re-review, no submission/sign-off claimed here.",
+   "score": {
+    "numerator": "11716",
+    "denominator": "100"
+   },
+   "evidence": [
+    "RESULTS.md",
+    "comb-routing.md",
+    "experiment.py",
+    "factor_r.py",
+    "factor_results.json",
+    "fp_mont.c",
+    "fp_mont.s",
+    "fr_mont.c",
+    "fr_mont.s",
+    "kernel-analysis.md",
+    "key_distribution.py",
+    "key_distribution_results.json",
+    "ledger.md",
+    "proof-success.md",
+    "proof.md",
+    "routing.md",
+    "routing_check.py",
+    "routing_check_b.py",
+    "score_check.py",
+    "stall-demand.md",
+    "submission.json",
+    "table-routing.md",
+    "toy_cheon.py",
+    "toy_results.txt",
+    "verify_fp.py",
+    "verify_fr.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "toy-cheon-block-simulation",
+   "source": "experiment.py",
+   "purpose": "Factorisation, toy Cheon recovery from T and A_d only, block simulation vs s(L) model, beta/flag sequences, Jacobian comb construction, packed records, and standalone routing/stall/mailbox/admission/demand transliteration (routing_check.py+routing_check_b.py+score_check.py embedded LZMA, SHA-256 asserted, siblings must match) with seeded interleavings incl. schema maximum, publish/touch costs charged at execution sites, hash-tied kernel verification (exact C when sources present), and score/ledger/worst-case/preprocessing/memory recomputation (5630/leaf, recomputed 117.099, claim 117.16).",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261215
+    }
+   ]
+  }
+ ]
+}

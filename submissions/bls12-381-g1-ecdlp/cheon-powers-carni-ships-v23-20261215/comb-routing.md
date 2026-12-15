@@ -1,0 +1,129 @@
+# Comb fetch fabric (step 5 of proof.md)
+
+Part of the proof of the v23-cheon package, split from
+routing.md only to keep every package file under 60 KB.
+Channel/credit/doorbell mechanism, deadlock freedom and
+priority layout are in routing.md; stall waves/demand in
+stall-demand.md; collision table/routing in
+table-routing.md; ledger totals in ledger.md.
+
+5. **Comb fetch fabric.** Fabric: **R = 49,152 valid root aggregators** partitioned by table (3 bits, values 0..5 only;
+6-7 invalid, no root/shard/channel/EOF/ack/STOP/TERM exists for them, stall-demand.md) and digit bits 72..84 (13 bits).
+Each active generator (at most 2^20) has one bulk and one regeneration channel to every valid root; each root has one
+bulk and one regeneration channel to each of the S = 2^16 shards in its partition and to each of the 2^20 generators for
+return traffic. Path per fetch: generator -> root -> shard (request), shard -> root -> generator (response): 2 link
+traversals and 1 intermediate aggregator touch per direction. Logical adjacency is disclosed: a root has 2^16 shard links
+and 2^20 generator return channels per class, a generator has 49,152 root links per class; memory is accounted below and a deeper fabric is priced in
+Sensitivity. Request record, fixed 24 bytes: word 0 = digit bits 0..63; word 1 = digit bits 64..84 (bits 0..20) || table (bits
+21..23) || generator id (bits 24..43) || pipeline slot (bits 44..48) || digit index (bits 49..50) || side (bit 51) ||
+regeneration flag (bit 52), bits 53..63 zero; word 2 = leaf offset (bits 0..19), rest zero. The header is never stripped and payload bits are never modified in transit: the root is selected by table
+|| digit bits 72..84 (shift/mask from word 1, 3 instructions in
+the root touch), the shard within the root partition by digit bits 56..71 (shift/or/mask across words 0-1), and the shard extracts
+the local entry index from the low 56 digit bits (word 0 masked, 2 instructions). Response record, fixed 104 bytes: words 0..5 =
+affine x, words 6..11 = affine y, word 12 = return tag (generator id bits 0..19 || pipeline slot bits 20..24 || digit index bits
+25..26 || side bit 27 || leaf offset bits 28..47 || regeneration flag bit 48; pipeline slots 0..15 bulk blocks, 16 the reserved
+regeneration mailbox; tag bits 49..63 zero, validated exactly
+by the mailbox consumer for slot 16 -- routing.md). The shard assembles the tag from the request header in 3 instructions (UBFX of request word-1 bits
+24..51, load of request word 2, BFI of offset into tag bits 28..47; the tag store is one of the 7 append stores), charged as
+tag assembly 3 in the shard-response line. Expected chunk sizes, derived with R = 49,152 valid roots: a generator issues 3M requests per block spread over R roots, 64 per root per block; age-4-blocks flush gives about
+**256-record** generator->root chunks. A root receives 2^20 x 64 = 2^26 records per generator-block interval, i.e.
+524288 record-epochs (epoch = records/128); its S shard buckets each receive 1024 records per interval, and the
+65537-epoch age threshold is crossed after 65536*128 root records = 0.125 intervals, giving about **128-record**
+root->shard chunks. A shard receives 1024 records per interval; its 9-epoch (1024-record) age threshold and the 1024-record full flush give about **1024-record** shard->root chunks. A root receives 2^26 responses per
+interval; generator-return buckets accumulate 64 responses per generator per interval, and the 2097153-epoch threshold
+is crossed after 2097152*128 response records = 4 intervals, giving about **256-record** root->generator chunks. Flush
+delay is about 4 + 0.125 + 1 + 4 = 9.125 block intervals, inside the 16-block pipeline window. Age-regime publish cost
+is 160 x (1/256 + 1/128 + 1/1024 + 1/256) = **2.66/digit**; the ledger allows **16/digit**, bounding every regime by
+work-counter amortisation with **no bounded-delay scheduler assumption** and **no inbound-chunk-size assumption** (each
+chunk charged to exactly one cause; age separations are in records consumed, rule (2), so small inbound chunks --
+window-full 64-record generator chunks, quiescence 128-record chunks, or adversarial 1-record chunks -- cannot advance age faster):
+- **full** (1024): 4 x 160/1024 = 0.625/digit.
+- **quiescence** (at least 128, three forwarder links):
+  3 x 160/128 = 3.75/digit; no smaller quiescence chunk exists.
+- **age** (record separations, rule (2); intervals for one
+  bucket are disjoint, so age flushes of a bucket are at most
+  records consumed by its forwarder divided by the
+  separation, with no +1 term): generator link
+  160 x R/(4 x 3x2^20) = 0.625; root->shard: S buckets per
+  root, separation 65536*128 records, records partition over
+  roots, so flushes/digit <= S/(65536*128) = 1/128, cost
+  1.25; shard->root: one bulk bucket per shard, separation
+  1024 records, flushes/digit <= 1/1024, cost 0.156;
+  root->generator: 2^20 buckets per root, separation
+  2097152*128 records, flushes/digit <= 2^20/(2097152*128)
+  = 1/256, cost 0.625. Age total 2.656/digit, invariant
+  under inbound chunk size (experiment.py score_check
+  recomputes it and the v10 chunk-epoch counterfactual:
+  64-record inbound chunks would give 32-record age chunks
+  and 5/digit on root->shard alone).
+- **generator window-full flush-all**: at most R chunks per
+  block issued, 160 x R/(3x2^20) = 2.50/digit.
+- **stall wave** (serialised, stall-demand.md): publish
+  chunks per wave at most root return flush R x 2^20, root
+  shard flush R x S, root->shard stall R x S, shard response
+  flush R x S, shard acks R x S, comb-root control R and root
+  acks R, plus local handoff operations. One wave per 2^20
+  blocks would cost 3.13/digit; demand waves (at most total
+  blocks/(16 x 2^20)+1 by the 16-block demand rate limit)
+  contribute 0.20/digit and tail waves (distinct demanders
+  plus exhausted generators = 2^20, full R x 2^20 return
+  flush per wave) at most 0.391/digit by the charging in
+  stall-demand.md: stall total at most **0.60/digit**
+  (recomputed 0.586), inside the previous 3.13/digit bound.
+  Demand records route at worst-case priority cost at most
+  once per 16 blocks: 1109/(48x2^20), under 0.001/digit.
+- **EOF**: at most one EOF chunk per comb bulk channel, under
+  2^74 instructions total with done/TERM, negligible per digit
+  and included in the worst case; early stop drops buckets.
+- **dirty-list scan examinations** (6 each, rule (3);
+  arithmetic in ledger.md): successful quiescence
+  examinations 6 x 3/128 = 0.141/digit; terminal examinations
+  at most inbound chunks + credit returns + handoffs, at
+  most 2 x (10.12/160) per digit by the chunk bound above,
+  0.759/digit; window-full flush-all scan 6R/(3 x 2^20) =
+  0.094/digit; stall flush-all scan 6 x 0.586/160 =
+  0.022/digit; EOF scan negligible in the EOF term; age-tick
+  terminal checks at most 0.48/digit in the priority/dirty/
+  epoch line. Scan total at most **1.02/digit**; no
+  all-bucket quiescence scan exists. Summing per-cause maxima (overcounting): 0.625 + 3.75 + 2.656 + 2.50 + 0.586 + 1.015 = at most **11.13 per digit**
+recomputed; the declared bound **13.96 per digit** is retained conservatively, inside the 16 allowance, age regime 2.66. No idle-timeout flush
+exists; adversarial delay and small inbound chunks only move chunks between bounded causes. experiment.py recomputes this bound, tests record-epoch age under
+1-record inbound chunks and head-only quiescence scan (large bucket behind small head retained, age-flushed head,
+then quiescence flush; cache-skipped repeat), and asserts no quiescence chunk below the scaled 128 minimum. Comb pipeline storage: a generator
+retains per-leaf state (digits/eR_r, digit points, denominators/numerators, x01/y01, flags; at most 384 bytes per
+leaf) for at most 16 in-flight blocks, at most 16 x 2^20 x 384 bytes = 6 GiB, plus buffers below; an arena of at most 8 GiB per
+generator is stated and counted in peak memory (2^53 bytes system-wide). When the window is full the generator flushes dirty
+buckets (rule 3) and stalls; waiting executes no instructions. Queue storage, hard-bounded (bulk and regeneration, both
+directions, headers included in experiment.py recomputation): a generator holds outbound request double buffers (2 classes x
+R roots x 2 x 24 KiB, about 2^32.17 B), response doorbell rings (2 x 2^18 entries x 24 B; ring capacity exceeds 3R), descriptors
+(under 2^18 channels x 96 B) and its dirty list: under 2^33 B plus the 8 GiB arena, local. A root holds shard request buckets
+(2 x S x 2 x 24 KiB), generator return buckets (2 x 2^20 x 2 x 104 KiB = 2^38.7 B), doorbell rings (request capacity 2^22,
+response 2^18, per class), handoff queues and stall state (under 2^10 B) and descriptors (about 2^22.09 channels x 96 B);
+control and root-ack bucket buffers are at root control (R channels each x 2 x 832 B, under 2^27.7 B together): root
+total under 2^38.8 B local. A shard holds return buckets (2 classes x 2 x 104 KiB), rings and descriptors under 2^20 B,
+plus its comb table (2^63 B) and construction buffers. System-wide comb queue memory is under 2^56 B (roots about
+2^54.3, generators 2^53, arenas 2^53 separately), inside the peak bound. Per-digit accounting (aggregator CPU copy and link DMA at 1
+equivalent per 8 bytes both charged; inbound loop control 2/record and bucket-base formation at every touch; bucket selection at the generator additionally itemised in overhead, ledger item (d), not counted twice):
+
+   | Touch | Itemisation | Instr |
+   |---|---|---:|
+   | Generator request | header/tag packing 4; append 24-byte record (stp+str) 2; cursor advance + full-check + loop 2 | 8 |
+   | Root aggregator (request) | load record 2; store to bucket 2; descriptor 1; cursor advance + store-back 2; full-check 2; prefix/chunk extraction 3; inbound loop control 2; bucket-base formation 2 | 16 |
+   | Link DMA (request, 2 traversals) | 24 bytes at 1 equiv/8 bytes, x2 | 6 |
+   | Shard | load record 2; extract local index 2; stream cursor/credit 2; inbound loop control 2; bucket-base formation 1 | 9 |
+   | Shard response | address composition 2; load entry 6 ldp; append 104-byte record 7 stores; tag assembly 3; cursor/full/loop 3; bucket-base formation 1 | 22 |
+   | Root aggregator (response) | load 7; store 7; descriptor 1; cursor advance + store-back 2; full-check 2; prefix extraction 3; inbound loop control 2; bucket-base formation 2 | 26 |
+   | Link DMA (response, 2 traversals) | 104 bytes at 1 equiv/8 bytes, x2 | 26 |
+   | Generator response | load record 7; extract tag 3; cursor advance 1; per-digit arrival-flag store 1; inbound loop control 2; bucket-base formation 1 | 15 |
+   | Publish/doorbell/credit/park-wake allowance | 160/chunk/link over 4 links; age regime 2.66, bound 13.96 incl. scan above | 16 |
+   | Priority-flag, dirty-list and epoch checks | regeneration bit test at root touches, dirty link/unlink and tick head check amortised per chunk | 4 |
+   | Slack | stop polling, EOF/done amortised | 4 |
+
+Base touches sum to 128; total charged **152 instructions per digit**, 456 per leaf. Worst case per digit: base 128 + priority/dirty/epoch 4 + full publish budget 160 on each of 4 links charged to one digit
+(single-record chunks on every link, park and wake on every chunk) = **772 per digit**. The expected-regime slack line (4) is explicitly dropped from the worst derivation, not omitted silently: its items (stop polling,
+EOF/done amortisation) are already inside the publish budget itemised 141 (control polling 8/chunk/link, ordering/recheck slack 16) charged at the full 160 on every link, so adding slack again would double-count.
+The generator response line charges dequeue only; storing the point into its batch-array slot and later loading it for assembly are in overhead.
+
+Step 6 (canonical key, sharded collision table and collision routing) is in table-routing.md.
+
+**Experiment coverage** is stated in full in ledger.md (appendix) and proof-success.md Verification; scaling and cost-charging rules there are part of this specification.
