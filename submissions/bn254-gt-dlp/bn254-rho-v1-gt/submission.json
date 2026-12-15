@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": "BN254 G_T DLP (bn254-rho-v1-gt): Cycle-Free Z_12 Frobenius Pollard-Rho in Live-Emulated Base ARMv8-A (<= 2^123.30)",
+  "claims": [
+    {
+      "statement": "For the full protected BN254 G_T target and uniform z = g^x (x in 0..r-1, identity included), the concrete FIX-U gated cycle-free Z_12 Frobenius DP Pollard-rho algorithm in proof.md recovers x with g^x = z with exploratory algorithmic success probability at least 0.39 (lo_run = 9999/10000, K_GATE = 7,194,949,683,715,096,640, exact rational (K_GATE/2^64)*lo_run >= 39/100) at expected total classical computation E[W] = 1 + (K_GATE/2^64)*E_run = 2^123.209562 <= 2^123.30 target-group-operation equivalents (C = 20,000 scalar base ARMv8-A instructions per unit under classical-group-work-v2; peak memory <= 2^51.01 bytes; preprocessing <= 2^34.72 units including full 2^51-byte DP table zero-initialization charged in full; nonuniform advice = 0). Every step squares in-place (50% pure Granger-Scott cyclotomic squaring R -> R^2; 50% squaring-add R -> R^2 * M[e(R^2)][j] with S = 64 and Montgomery Z_12 phase extractor e), guaranteeing unconditionally zero fruitless cycles up to 2^243.726 from the exact complete prime factorization of r - 1 (ord_r(2)/gcd(ord_r(2),12) = 2^243.726327), exact Z_12 DP coalescence, and exact 1/r degeneracy. All inner-loop instructions (4,850 Ir pure-sq; 14,909 / 15,148 Ir add2 even/odd; worst-case 15,148 charged on 100% of add2 steps => 9,999.0 Ir = 0.49995 u/step) are live-emulated bit-exact from pure -march=armv8-a -mgeneral-regs-only assembly kernels_gt.s (zero SIMD/LSE/LS64/x18; 128-bit trail/step counters). The collision-time bound relies on the explicitly disclosed Pollard-rho Rayleigh random-walk heuristic with a +2% mixing buffer (c_eff = 1.02 * c_theo = 1.178050).",
+      "score": {
+        "numerator": "12330",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "kernels_gt.s",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-z12-rho-verify",
+      "source": "experiment.py",
+      "purpose": "Verify pinned BN254 parameters, optimal Ate pairing e(P0,Q0)==g, complete r-1 prime factorization & exact ord_r(2), live-emulate pure base ARMv8-A kernels_gt.s bit-exact across all paths and 128-bit counters, run 600 toy Z_12 Pollard-rho trials, and recompute the complete C=20,000 ledger and exact FIX-U gate.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
