@@ -1,0 +1,28 @@
+Exact-C kernel verification: p256-ecdlp (v14)
+
+Command (run in the candidate directory): python3 verify_kernel.py
+Compiler: cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python: Python 3.12.3
+Source: mont_sparse_fixed.c (function fe_montmul_sparse)
+Assembly: mont_sparse_fixed.s
+SHA256(mont_sparse_fixed.c): 43c6bd1b1e7f5d5d4f34ff07c23e9b0fbe232050641df9a2f33f241cdbace52e
+SHA256(mont_sparse_fixed.s): f516063688282c8dbe9571c6c2c92197b473326a5beb1da6293cd194f00dfd98
+Captured output: exact C kernel ok: 22036 cases, exact equality, output < p
+Exit status: 0
+
+Scope, stated precisely: verify_kernel.py compiles the exact
+supplied C source above (host compilation) and runs it on edge
+cases (0, 1, 2, p-1, p-2, p//2 pairs, including a = p-1,
+b = p-2), 20000 random canonical inputs, and 2000 near-p canonical
+inputs, asserting exact equality with the mathematical result and
+canonical output in [0, p) on every case. This validates the C
+semantics and canonical output of the exact source whose SHA256
+is recorded above; experiment.py locates that source from its own directory
+(with robust fallbacks) and, when present, recomputes that
+SHA256 and asserts it matches; if extracted alone it reports
+the source as not present instead of crashing.
+The AArch64 instruction count rests on the supplied assembly
+(SHA256 above) and the count method in kernel-analysis.md, not on
+this host run. Re-running verify_kernel.py in the candidate
+directory reproduces the captured output line (case count is
+deterministic; the random seed inside verify_kernel.py is fixed).
