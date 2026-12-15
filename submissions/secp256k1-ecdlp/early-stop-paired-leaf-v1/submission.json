@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp: gated early-stop paired-leaf birthday search with GLV canonicalisation and direct-address collision table",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r), input Q=[x]P for the fixed standard secp256k1 generator P, the classical algorithm in proof.md recovers x with probability at least 0.39006 over the uniform challenge and fresh algorithm coins, with expected total work at most 2^124.68 target-group-operation equivalents (C=1000 scalar AArch64 instruction equivalents), including the 39.02% run gate, preprocessing, collision-table zeroing, failed/aborted runs, verification and output. Peak memory is at most 2^135.01 bytes; opened-run preprocessing is at most 2^119.10 units and is included in the expected total; nonuniform advice is 0 bytes. Worst-case opened-run work is at most 2^127.75 units; the claimed score is expected work, matching the gated accounting convention of frontier submissions on this track. Heuristics (Poisson birthday model for random-midpoint/fixed-random-step-set leaves, normal-form special-reduction field-multiplication budget M=103/S=90 instructions, GLV canonicalisation 76 instructions/leaf via charged fixed-multiplier chunk tables, FEAT_LS64 slot moves, flat analytic address space) and their limitations are disclosed in proof.md. This is an analytic claim, not a practical execution.",
+      "score": {
+        "numerator": "3117",
+        "denominator": "25"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-paired-leaf-glv-collision",
+      "source": "experiment.py",
+      "purpose": "Toy-scale check of paired-leaf formula, automorphism scalar action, canonical-key collision secret recovery, and score arithmetic; does not validate production heuristics or assembly counts.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seed"
+        ]
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ]
+    }
+  ]
+}
