@@ -1,0 +1,48 @@
+{
+ "version": 1,
+ "title": "bls12-381-g1-ecdlp: Cheon powers-of-tau attack v27-cheon, claim 117.20, success >=0.39075, 5834 instructions/leaf, wave-credit gated birthday search",
+ "claims": [
+  {
+   "statement": "For uniform s in [0,r), given P0, T=[s]P0 and powers A_i=[s^i]P0 at n=2^20, using only T and A_d with d=2^20 (permitted subset; remaining powers ignored), the algorithm in proof.md, proof-success.md, routing.md, comb-routing.md, table-routing.md, stall-demand.md, wave-backpressure.md, ledger.md and kernel-analysis.md recovers s with probability at least 0.39075 and expected total work at most 2^117.20 equivalents (C=2000; recomputed 117.150769 at 5834 instructions/leaf, margin 0.049231 bits), including preprocessing, table/comb construction, routing, wave barrier, aborted runs and verification. Gate 0.3908; cold success 0.390752 before budgeted losses below 1e-6. Peak memory at most 2^126.01 bytes, preprocessing at most 2^110.15 units (deterministic, included), advice 0 bytes, worst-case opened-run work at most 2^123.95 units. Model: gated cross-list birthday search in H=(F_r^*)^d, 6-fold classes N_H=m/6, m=(r-1)/2^20, s(L)=1-exp(-L^2/(4 N_H)), cap 6 sqrt(N_H), independent baby/giant step sets. Independent Cheon attack; Brown-Gallant 2004 / Cheon 2006 / Kozaki-Kutsuma-Matsuo 2007 credited; constants, ledgers, mechanisms and code our own, no competitor material copied or executed. Analytic claim; does not beat accepted 116.335493. v27 fixes v26 rejection (early-stop overshoot unbounded under verification delay): generation is wave-credit limited, 2^48 blocks/generator/wave (W=2^88 leaves), release only after type-13 counting, wave-end comb drain, marker cascade and home resolved acks totalling W with no STOP latched; overshoot at most one wave, barrier at most 2^81 instructions/wave, added under 2e-6 bits. Alias continuation retained: prefix match never stops, full-key equality only.",
+   "score": {
+    "numerator": "11720",
+    "denominator": "100"
+   },
+   "evidence": [
+    "proof.md",
+    "proof-success.md",
+    "routing.md",
+    "wave-backpressure.md",
+    "ledger.md",
+    "experiment.py",
+    "kernel-analysis.md"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "toy-cheon-block-simulation",
+   "source": "experiment.py",
+   "purpose": "Toy Cheon recovery (stage-2 from delivered both-ID payloads), factorisation, block sim vs s(L), alias scenario, beta/flag/comb/packed checks, routing/stall transliteration incl. genuine pair, STOP dedup, duplicate STOP idempotent, scaled wave simulation, adversarial verification delay (quota gate, marker/ack counters, overshoot at most one wave, genuine wave w blocks wave w+1, duplicate type-13/release idempotent), kernel verification, score recomputation (5834/leaf, 117.150769, claim 117.20, W=2^88, barrier 2^81/wave). Embedded SHA-256 asserted, siblings must match, seeds incl. maximum.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261215
+    }
+   ]
+  }
+ ]
+}
