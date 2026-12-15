@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion STNFS LF=58 1LP-Boot",
+  "claims": [
+    {
+      "statement": "For bn254-pairing-inversion, R28-compliant STNFS (LF=LG=58, 1LP-Boot) recovers the target with exploratory success >= 0.39 and expected total classical work <= 2^106.50 reference units (C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "10650",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-stnfs-1lp-boot",
+      "source": "experiment.py",
+      "purpose": "Verify bn254-pairing-inversion STNFS invariants, 40/40 special-q divisibility, two-sided descent LLL, 20-trial 120x100 NFS matrix rank, and R28 ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
