@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp rho-glv6",
+  "claims": [
+    {
+      "statement": "secp256k1 6-orbit GLV+Negation Teske 64-offset DP Pollard-rho with B=2048 Solinas batch inversion and W=48 cycle escape with exploratory success >= 0.39 and expected total classical work <= 2^125.30 reference units (C = 1,000).",
+      "score": {
+        "numerator": "12530",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secp256k1-ecdlp-rho-glv6",
+      "source": "experiment.py",
+      "purpose": "Verify secp256k1-ecdlp 6-orbit invariants, batch inversion, 512-pt production uniformity, and r>=10093 toy DP rho.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}

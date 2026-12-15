@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp secp256k1 order-6 GLV+negation DP Pollard-rho with B=2048 Montgomery batch inversion, W=48 cycle window & u=1 fallback",
+  "claims": [
+    {
+      "statement": "For secp256k1-ecdlp, secp256k1 order-6 GLV+negation DP Pollard-rho with B=2048 Montgomery batch inversion, W=48 cycle window & u=1 fallback recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^127.05 reference units (C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12705",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secp256k1-ecdlp-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify secp256k1-ecdlp invariants, 30-trial d=4 DP toy-curve Pollard-rho recovery (r>=15233, W=48 window), FIX-U gate, and COST_MODEL ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
