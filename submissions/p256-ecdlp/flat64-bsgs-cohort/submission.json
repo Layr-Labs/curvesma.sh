@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp gate-free deterministic BSGS cohort MITM + bfxil 64b w0",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp, gate-free deterministic BSGS cohort MITM covering 0.3902 * N_CLASSES via random shift s0, bfxil 64-bit w0 packing, 9-line YPIPE, and exact-u 1-step R2 resolution recovers x with success probability >= 0.3901 and worst-case total classical work W_max <= 2^125.843772 reference units (C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "31460943",
+        "denominator": "250000"
+      },
+      "evidence": [
+        "proof.md",
+        "accounting.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-ecdlp-flat64-bsgs-cohort",
+      "source": "experiment.py",
+      "purpose": "Verify NIST P-256 invariants, bfxil 64-bit w0 centered rounding, toy random-offset 0.3902 BSGS cohort recovery, and exact pure-Fraction gate-free worst-case ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ]
+    }
+  ]
+}
