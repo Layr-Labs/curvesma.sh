@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "title": "bls12-381-g1-ecdlp: Cheon powers-of-tau attack v25-cheon, claim 117.16, success >=0.39075, 5630 instructions/leaf, gated birthday search",
+ "claims": [
+  {
+   "statement": "For uniform s in [0,r), given P0, T=[s]P0 and powers A_i=[s^i]P0 at n=2^20, using only T and A_d with d=2^20 (permitted subset; remaining powers ignored), the algorithm specified in proof.md, proof-success.md, routing.md, comb-routing.md, table-routing.md, stall-demand.md, ledger.md and kernel-analysis.md recovers s with probability at least 0.39075 and expected total work at most 2^117.16 equivalents (C=2000; recomputed 117.099 at 5630 instructions/leaf, margin 0.061 bits), including preprocessing, table/comb construction and routing, aborted runs and verification. Gate 0.3908; cold success 0.390752 before budgeted losses below 1e-6. Peak memory at most 2^126.01 bytes, preprocessing at most 2^110.15 units (deterministic, included), advice 0 bytes, and worst-case opened-run work at most 2^123.95 units. Model: gated cross-list birthday search in H=(F_r^*)^d with 6-fold automorphism classes N_H=m/6, m=(r-1)/2^20, s(L)=1-exp(-L^2/(4 N_H)), cap 6 sqrt(N_H), independent baby/giant step sets. Independent Cheon attack; Brown-Gallant 2004 / Cheon 2006 / Kozaki-Kutsuma-Matsuo 2007 credited; constants, ledgers, mechanisms and code our own, no competitor material copied or executed. Full mechanism, leaf/routing ledgers, sensitivity and experiment detail are in the proof files listed above and experiment.py (standalone, embedded checks SHA-256 asserted). Analytic claim, not practical execution; does not beat accepted 116.335493. v25-cheon: fixes the v24 truncated-prefix alias blocker: a 216-bit prefix match never stops/aborts; candidate leaf is regenerated, full canonical keys compared, only full-key equality stops, aliases (expected 2^16.272 encountered opened, 2^19.442 pairs at cap) continue probing after the matched slot with zero success loss and at most 2^21 extra instructions each (expected extra under 2^40.442 opened), so claim/recomputed/per-leaf unchanged.",
+   "score": {
+    "numerator": "11716",
+    "denominator": "100"
+   },
+   "evidence": [
+    "proof.md",
+    "proof-success.md",
+    "routing.md",
+    "ledger.md",
+    "experiment.py",
+    "kernel-analysis.md"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "toy-cheon-block-simulation",
+   "source": "experiment.py",
+   "purpose": "Toy Cheon recovery from T and A_d only, factorisation, block simulation vs the s(L) model, truncated-prefix alias scenario (alias before genuine collision, continuation, no re-trigger, alias count vs model), beta/flag sequences, comb construction and packed records, routing/stall/mailbox transliteration incl. candidate-ID part payload and second-assembly full-key bit (embedded checks, SHA-256 asserted, siblings must match, seeded interleavings incl. schema maximum), hash-tied kernel verification, and score/memory/worst-case/alias recomputation (5630/leaf, recomputed 117.099, claim 117.16).",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+     }
+    },
+    "required": [
+     "seed"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261215
+    }
+   ]
+  }
+ ]
+}
