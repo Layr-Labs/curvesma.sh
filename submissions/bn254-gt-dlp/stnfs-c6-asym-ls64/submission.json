@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp self-contained 0LP (6,2)-STNFS",
+  "claims": [
+    {
+      "statement": "Recover `x in {0, ..., r-1}` from a uniform BN254 target `z = g^x in G_T` (`g = e(P_0, Q_0)`) with exploratory success probability >= 0.39 and expected total classical work <= 2^91.50 reference units (C = 20,000).",
+      "score": {
+        "numerator": "9150",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-dlp-0lp-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify BN254 invariants, 12-dim LLL, ideal-congruent special-q Bareiss norms, toy matrix rank, and FIX-U gate.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
