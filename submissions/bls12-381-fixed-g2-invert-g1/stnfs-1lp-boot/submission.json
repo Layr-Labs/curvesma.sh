@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g2-invert-g1 STNFS LF=54 1LP-Boot",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g2-invert-g1, R28-compliant STNFS (LF=LG=54, 1LP-Boot) recovers the target with exploratory success >= 0.39 and expected total classical work <= 2^106.00 reference units (C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "10600",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-fixed-g2-invert-g1-stnfs-1lp-boot",
+      "source": "experiment.py",
+      "purpose": "Verify bls12-381-fixed-g2-invert-g1 STNFS invariants, 40/40 special-q divisibility, two-sided descent LLL, 20-trial 120x100 NFS matrix rank, and R28 ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
