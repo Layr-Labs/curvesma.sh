@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g1-invert-g2: gated early-stop GT birthday search with trace-invariant Frobenius folding (v6 generic baseline)",
+  "claims": [
+    {
+      "statement": "For nonidentity `P` in G1 fixed by the challenge and uniform `z` in GT, the classical algorithm in proof.md succeeds with probability at least 0.39019 over the uniform challenge and fresh algorithm coins, with expected total work at most 2^125.10 target-group-operation equivalents (C=20000 scalar AArch64 instruction equivalents), including the 39.02% run gate, preprocessing, sharded collision-table zeroing and routing, failed/aborted runs, verification and output. Peak memory is at most 2^136.01 bytes; opened-run preprocessing is at most 2^117.00 units and is included in the expected total; nonuniform advice is 0 bytes. Worst-case opened-run work is at most 2^130.45 units under explicit probe caps, a total-generated-leaf cap including redraw waste (attempt counters restricted so redraws count toward the cap, success loss negligible), regeneration and bounded-queue/coordination caps; the claimed score is expected work, matching the gated accounting convention of frontier submissions. Design: generic gated early-stop birthday search in GT with 12-fold Frobenius folding via the trace invariant coeff0, canonicalised by charged conditional subtractions and passed through a specified charged ARX mixer (index/fingerprint/extended-key bits are mixer output; no raw coeff0 low-bit assumption), a derived 11/12 collision-clustering factor (channels k=0,6 clustered by step-set symmetry, ten channels unclustered) simulated in experiment.py, and concrete hypercube routing over 2^73 nodes (dimension-order store-and-forward, credit-based flow control, fixed bounded queues counted in peak memory, 1060 instructions/leaf itemised at worst-case hop count). Heuristics (birthday model with clustering derivation, hash heuristic for the specified mixer plus coeff0 fiber behaviour, Fp12 multiplication budget reproduced by tower_count.py, hypercube routing mechanism with bounded queues and charged per-hop work, FEAT_LS64 slot moves) and limitations, including that STNFS frontier scores are far below this claim, are disclosed in proof.md. Analytic claim, not a practical execution.",
+      "score": {
+        "numerator": "1251",
+        "denominator": "10"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py",
+        "tower_count.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-gt-trace-collision-v6",
+      "source": "experiment.py",
+      "purpose": "Toy Fp12 tower checks, dangerous-set measurement per Frobenius channel, abstract block simulation vs 11/12 clustering model, exact wide-state (320-bit) ARX mixer orbit/lazy invariance, mixer entropy/avalanche checks, hashed-key linear-probing table probe/shard statistics, score recomputation; does not validate production heuristics or assembly counts.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ]
+    }
+  ]
+}
