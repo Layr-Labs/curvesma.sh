@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: gated early-stop paired-leaf birthday search v7 (orbit-canonical SHAKE256 key, hypercube routing, generous pricing)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r), input Q=[x]P for the fixed standard BLS12-381 G1 (plain, no powers) generator P, the algorithm in proof.md recovers x with probability at least 0.39015, expected total work at most 2^127.90 equivalents (C=2000; recomputed 2^127.784 at 11696.5 instructions/leaf), including gate, preprocessing, sharded-table zeroing/routing, aborted runs, verification. Peak memory at most 2^136.01 bytes including bounded routing queues; preprocessing at most 2^120.35 units included (table zeroing at 2.25 instructions per 64-byte chunk including address advancement); advice 0 bytes; worst-case opened-run work at most 2^133.85 units with probe cap 4096 at 16 instructions/probe itemised scalar-by-scalar, total-generated-leaf cap including redraw waste, capped regenerations. Collision key is the exact canonical orbit representative hashed with SHAKE256 at generous scalar pricing (8192 instructions/permutation, no SIMD); distinct orbits have distinct representatives exactly, false collisions are only hash collisions. Routing is a concrete 73-dimensional hypercube with bounded credit queues charged 1060 instructions/leaf at worst-case hops. Kernel priced at compiled/reference count M=S=383 with canonical output verified on the exact supplied C code. Heuristics and limitations disclosed in proof.md. Analytic claim, not practical execution.",
+      "score": {
+        "numerator": "1279",
+        "denominator": "10"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py",
+        "verify_kernel.py",
+        "fp_mont.c",
+        "fp_mont.s",
+        "kernel-analysis.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-paired-leaf-block-simulation",
+      "source": "experiment.py",
+      "purpose": "Kernel algorithm vs big integers, canonical-representative invariance/distinctness at full size, dangerous-set ratios, block simulation vs clustering model, SHAKE256 hashed-table statistics, score recomputation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ]
+    }
+  ]
+}
