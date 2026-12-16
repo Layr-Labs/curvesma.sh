@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "title": "Witness-local lossy routing and 341-leaf packing for BLS12-381 fixed-Q inversion",
+  "claims": [{
+    "statement": "For bls12-381-fixed-g2-invert-g1, given the supplied nonidentity Q and z, return P with e(P,Q)=z. One cold bounded classical trial with L=35, d=34501456565136939024384, M=756*2^80, 2^22 queries per node and ideal fresh bits succeeds with probability >=0.397 over the stated production distribution, without a random-period heuristic. Under the detailed synchronous scalar AArch64 instruction-equivalent schedule in proof.md, total work is bounded by 2^92.45 dense Fp12 reference units (C=20000), including preprocessing <=2^86 units. Aggregate memory <=2^97.9 bytes, nonuniform advice 0 bytes. This is an analytical model on 2^50 processors, not a production run or feasible hardware claim.",
+    "score": {"numerator": "1849", "denominator": "20"},
+    "evidence": ["proof.md"]
+  }],
+  "experiments": [{
+    "id": "witness35",
+    "source": "verify.py",
+    "purpose": "Check exact production inequalities and cost arithmetic; test lost records, capped joins, degree-12 tree packing, Montgomery/CRT, and overlap-add on small inputs. Not a measurement of production work.",
+    "input_schema": {"type":"object", "properties":{"seed":{"type":"integer","minimum":0,"maximum":65535}}, "required":["seed"], "additionalProperties":false},
+    "initial_inputs": [{"seed": 7801}]
+  }]
+}
