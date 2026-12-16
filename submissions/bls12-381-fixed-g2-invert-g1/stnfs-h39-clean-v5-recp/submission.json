@@ -1,0 +1,35 @@
+{
+ "version": 1,
+ "title": "BLS12-381 fixed-G2 invert-G1 (FAPI-2): 2^104.220600 U STNFS over H_39 (Dense-X BW + W5a-Easy + Zero-BKZ 48D L_24 + D_Vor Complete-Ball R<=88 + H5-PZ)",
+ "claims": [
+  {
+   "statement": "For nonidentity Q in G_2 and z in G_T on BLS12-381, FAPI-2 reduces to G_T logs of g_0 = e(P_0, Q) and z over H_39 (4,3) STNFS, returning O if z = 1 or P = [a]P_0 in G_1. Conditioned on Mode-A premises H1, H3, H4, H3-Rank, H-R, H-SM-Class, H-SM-Unit, H-EB1, H-Node-Work, H-ECM4, and H5-PZ in proof.md Part B, cold success >= 0.39. Expected work is <= 2^(521103/5000) = 2^104.220600 U (C=20000; peak RAM < 2^90 B, < 2^64 B/owner, 0-prep).",
+   "score": {"numerator": "521103", "denominator": "5000"},
+   "evidence": [
+    "proof.md", "ADAPTIVE.md", "RANK-BRIDGE.md", "KERNELS.md", "KERNELS_LA.md",
+    "cm_data.json", "empirical_tables.b85", "verify_algebra_and_kernels.py",
+    "verify_global_sm.py", "verify_stages123.py", "verify_stage4.py", "verify_stage4_cohorts.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "cm_audit",
+   "source": "audit_cm.py",
+   "purpose": "Pure-stdlib Docker audit for bls12-381-fixed-g2-invert-g1 (C=20000 Ir): core {} verifies FAPI-2 reduction, H_39 (4,3) algebra (h_{K_0}=1, unit index 1, 255b R_BLS Witt-Frobenius SM, oracle-free common-rel SGE+BW on H_39 (L_24,K_0) and 2 two-sided 4-SM fields), 33/33 ARMv8.7-A +ls64 kernels, Stage-1/2 (D_ECM=0), Stage-3 (U20..U33 SGE, 255b F_r unselected U27 post-SGE rank, unconditional Dense-X BW, 3D PFA, Pre-Stage-4 Gate), Stage-4 (W5a-Easy + Zero-BKZ 48D LLL + H-EB1, D_Vor O_{K_0}-primitive complete-ball R<=88, live deg-(72,24) descent, 150-tree 3-rung deg-(72,24) stopped ladder + 64-ball 381b Hurwitz + 20-slice bootstrap), and 80d 14-row ledger <= 2^104.220600 U; plus diagnostics, sensitivity, seed_check.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "part": {"type": "string", "enum": ["core", "diagnostics", "sensitivity", "seed_check"]},
+     "m_0": {"type": "number", "minimum": 0.30, "maximum": 1.00},
+     "c_tilde": {"type": "number", "minimum": 0.0, "maximum": 0.12},
+     "dy_jensen": {"type": "number", "minimum": 0.0, "maximum": 0.02},
+     "seed": {"type": "integer", "minimum": 1, "maximum": 2147483647}
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "initial_inputs": [{}]
+  }
+ ]
+}
