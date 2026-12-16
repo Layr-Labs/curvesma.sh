@@ -1,0 +1,36 @@
+{
+ "version": 1,
+ "title": "BLS12-381 fixed-G2 invert-G1 (FAPI-2): 2^102.796400 U STNFS over H_39 (Dense-X BW + W5a-Easy + Zero-BKZ 48D L_24 + D_Vor Complete-Ball R<=88 + K=5 H5-Block5)",
+ "claims": [
+  {
+   "statement": "For nonidentity Q in G_2 and z in G_T on BLS12-381, FAPI-2 reduces to G_T logs of g_0 = e(P_0, Q) and z over H_39 (4,3) STNFS, returning O if z = 1 or P = [a]P_0 in G_1. Conditioned on Mode-A premises H1, H3, H4, H3-Rank, H-R, H-SM-Class, H-SM-Unit, H-EB1, H-Node-Work, H-ECM4, H5-Block5 in proof.md Part B (no run gate), cold success >= 0.39 and expected work <= 2^(256991/2500) = 2^102.796400 U (C=20000; RAM < 2^90 B, < 2^64 B/owner, 0-prep).",
+   "score": {"numerator": "256991", "denominator": "2500"},
+   "evidence": [
+    "proof.md", "METHODS.md", "KERNELS.md", "KERNELS_LA.md",
+    "cm_data.json", "empirical_tables.b85", "verify_algebra_and_kernels.py",
+    "verify_global_sm.py", "verify_stages123.py", "verify_stage4.py",
+    "verify_stage4_cohorts.py", "verify_stage4_v7.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "cm_audit",
+   "source": "audit_cm.py",
+   "purpose": "Pure-stdlib Docker audit for bls12-381-fixed-g2-invert-g1 (C=20000 Ir): core {} verifies FAPI-2 reduction, H_39 (4,3) algebra (h_{K_0}=1, unit index 1, 255b R_BLS Witt-Frobenius SM, oracle-free common-rel SGE+BW), 33/33 ARMv8.7-A +ls64 kernels, Stage-1/2 (D_ECM=0), Stage-3 (U20..U33 SGE, 25-run U20..U28 H4 1/16b-mesh 2-core ladder + live U28 holdout gate, 255b F_r U27 rank, unconditional Dense-X BW, 3D PFA), Stage-4 (W5a-Easy + Zero-BKZ 48D LLL + H-EB1, D_Vor O_{K_0}-primitive complete-ball R<=88, K=5 fully charged attempts/log with zero run gate, H5-Block5 0/49 disjoint 5-attempt block failures across Boot80/L_2core_120/A_bfs48 + CP95 + 381b diagnostics), and 80d 14-row ledger <= 2^102.796400 U; plus diagnostics, sensitivity, seed_check.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "part": {"type": "string", "enum": ["core", "diagnostics", "sensitivity", "seed_check"]},
+     "K_attempts": {"type": "integer", "minimum": 1, "maximum": 20},
+     "p_attempt": {"type": "number", "minimum": 0.0, "maximum": 0.99},
+     "dy_jensen": {"type": "number", "minimum": 0.0, "maximum": 0.02},
+     "seed": {"type": "integer", "minimum": 1, "maximum": 2147483647}
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "initial_inputs": [{}]
+  }
+ ]
+}
