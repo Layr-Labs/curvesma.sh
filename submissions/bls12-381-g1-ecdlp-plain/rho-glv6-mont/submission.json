@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain BLS12-381 G_1 order-6 GLV+negation DP Pollard-rho with B=2048 Montgomery batch inversion, W=48 cycle window & u=1 fallback",
+  "claims": [
+    {
+      "statement": "For bls12-381-g1-ecdlp-plain, BLS12-381 G_1 order-6 GLV+negation DP Pollard-rho with B=2048 Montgomery batch inversion, W=48 cycle window & u=1 fallback recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.40 reference units (C = 2,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12640",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-g1-ecdlp-plain-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify bls12-381-g1-ecdlp-plain invariants, 30-trial d=4 DP toy-curve Pollard-rho recovery (r>=15233, W=48 window), FIX-U gate, and COST_MODEL ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
