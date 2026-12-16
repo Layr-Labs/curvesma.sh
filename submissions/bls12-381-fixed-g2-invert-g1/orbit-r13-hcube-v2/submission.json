@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "Unconditional Cube-Root-Scale Batched Multiplicative-Orbit Collisions on a 50D ARMv8.0-A Hypercube for recover-P: 96.500000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g2-invert-g1 target, given any nonidentity Q in G2 and target z in GT, the unconditional algorithm of proof.md—executed on a literal P=2^50-processor 50D binary hypercube of standard scalar ARMv8.0-A 64-bit processors with strictly < 2^48 bytes (256 TiB, native 48-bit user VA) per processor and zero non-native instructions—returns P in G1 satisfying e(P,Q)=z for that exact Q with success probability at least 0.450029 over uniform (Q,z) and fresh independent algorithm coins under bounded exact rejection sampling, using zero heuristics, with total classical computation (summed across all processors, including all hypercube transfers, bitonic merge-split sorting, and synchronization barriers) bounded by 2^96.500000 dense-Fp12 reference units (C=20,000) and supplementary peak memory at most 2^96.880483 bytes total (at most 2^46.880483 bytes per processor < 2^48 bytes). Analytic proof and exact-arithmetic ledger, not a full-size run.",
+      "score": {
+        "numerator": "96500000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_recp",
+      "source": "evidence_recp.py",
+      "purpose": "Recomputes the exact BLS12-381 divisor/generator certificates, pure-integer probability lower bound (>= 0.450029 including bounded-sampler abort loss), 15x61-bit Proth/Montgomery CRT verification, executable 4-factor Bailey 2D linear/cyclic NTT, executable 4D (P=16) hypercube distributed 2D DIF/DIT CRT15 NTT + congestion-free cyclic shift/reflection + Batcher Bitonic Merge-Split + boundary-crossing tagged merge + E-cube 608B binary search, literal P=2^50 ARMv8.0-A 48-bit-VA hypercube ledger, exact-integer per-node (< 2^48 B) and total 6-phase RAM schedule, production py_ecc v8.0.0 FAPI-2 interop, toy BLS12 recover-P end-to-end solver, and 24/288-pass radix sort + word-71..0 binary search alignment. quick=true runs the core suite; quick=false adds the BLS12_u-5 multi-block and L=56 E2E cases, extra pairing cross-check, 8x4 Bailey grid, and 8x8 4D hypercube grid.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "quick"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true
+        }
+      ]
+    }
+  ]
+}

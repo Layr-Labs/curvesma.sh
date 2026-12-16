@@ -1,0 +1,817 @@
+"""Analytical scalar AArch64 ledger, pure-integer probability certifier, and
+exact arbitrary-precision integer RAM model for bls12-381-fixed-g2-invert-g1 (recover-P)
+on a literal P = 2^50-processor ARMv8.0-A 48-bit-VA 50D Binary Hypercube.
+
+All probability certificates use exact integer / Fraction binary-squaring bounds
+(zero floating-point logarithms), including the explicit abort probability of the
+bounded exact rejection sampler (R_max = 64 retries per sample).
+
+Machine model strictly within classical-group-work-v2.json ("Sum all processors' work,
+including coordination; elapsed time does not define the score"):
+  - P = 2^50 identical standard scalar ARMv8.0-A 64-bit processors indexed u in {0,1}^50.
+  - Every processor uses strictly < 2^48 bytes (256 TiB, standard ARMv8.0-A 48-bit user VA):
+    ZERO invented instructions, ZERO bank-select, ZERO pointer aliasing; every local
+    load/store is a literal native ARMv8.0-A ldr/str.
+  - Each hypercube edge (u, u ^ 2^k) (k = 0..49) is a 64 KiB shared-RAM double-buffered
+    window (two 32 KiB directional halves; each half has two 16 KiB slots of 2,040 data
+    words + 8 control words for per-slot tx_seq and rx_ack flags) mapped into both
+    endpoints' 48-bit VA spaces (3.125 MiB/processor, included in RAM). Executed in
+    synchronous instruction lockstep across identical constant-instruction-count branchless
+    ARMv8.0-A kernels (ldr/str/stlr/ldar/dmb ish, no reliance on WFE/SEV hints),
+    conservatively charged at 25 Ir/word hop (200 Ir per 64B hop, 1,900 Ir per 608B hop).
+  - Distributed 2D polynomial-ring NTT: Axis 1 (length 2^50) runs via direct 50-stage
+    hypercube DIF/DIT across direct edges (50 hops + 2 unpack/align hops = 52 hops/word);
+    Axis 2 (length <= 2^35 words = 256 GiB) runs 100% locally in native 48-bit VA (0 hops!).
+  - Distributed sorting: 100% deterministic local 16-bit LSD radix sort + 1,275-stage
+    50D hypercube Batcher Bitonic Merge-Split (zero skew, zero congestion, zero dynamic queues).
+  - Phase 6 merge: 50-hop List-B block reversal + Stage-0 local split + 50-stage Batcher
+    Bitonic Merge + adjacent-node boundary transfer + 50-stage min-reduction tree + top-down
+    50-probe E-cube binary search into the globally sorted 608B {g^h} table.
+  - Explicit global synchronization barriers (20,000 x 50D butterfly barriers), 50-stage
+    setup broadcast, and 15-prime local twiddle precomputation charged in full.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+from functools import lru_cache
+import math
+from typing import Dict, List, Tuple
+
+# =============================================================================
+# 1. Production BLS12-381 Constants & Factorization of r - 1
+# =============================================================================
+BLS_P = 0x1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab
+BLS_R = 0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001
+BLS_U = -0xd201000000010000
+BLS_U_ABS = 0xd201000000010000
+C_REF_FP12 = 20000  # Fixed dense Fp12 normalization unit from classical-group-work-v2.json
+
+BLS_R_MINUS_1_FACS: Dict[int, int] = {
+    2: 32,
+    3: 1,
+    11: 1,
+    19: 1,
+    10177: 1,
+    125527: 1,
+    859267: 1,
+    906349: 2,
+    2508409: 1,
+    2529403: 1,
+    52437899: 1,
+    254760293: 2,
+}
+
+# Headline unconditional single-check operating point (L=56, indep4, verify_cap=1)
+HEADLINE_L = 56
+HEADLINE_D = 119353644363605221676832  # 2^5 * 3 * 11 * 859267 * 2508409 * 52437899
+HEADLINE_M = 560668485724669434082099200
+HEADLINE_VERIFY_CAP = 1
+SAMPLER_R_MAX = 64  # Bounded exact rejection retries per field sample
+
+CLAIM_SCORE_NUM = 96500000
+CLAIM_SCORE_DEN = 1000000
+CLAIM_SCORE = CLAIM_SCORE_NUM / CLAIM_SCORE_DEN  # 96.500000
+
+# 15 Certified 61-bit Proth NTT primes: q_j = c_j * 2^50 + 1 < 2^61
+CERTIFIED_CRT15_PRIMES: List[Tuple[int, int, int]] = [
+    (2032, 0x1fc0000000000001, 3),
+    (2022, 0x1f98000000000001, 11),
+    (2002, 0x1f48000000000001, 3),
+    (1947, 0x1e6c000000000001, 13),
+    (1929, 0x1e24000000000001, 5),
+    (1917, 0x1df4000000000001, 19),
+    (1864, 0x1d20000000000001, 3),
+    (1824, 0x1c80000000000001, 7),
+    (1813, 0x1c54000000000001, 3),
+    (1795, 0x1c0c000000000001, 6),
+    (1788, 0x1bf0000000000001, 5),
+    (1780, 0x1bd0000000000001, 3),
+    (1777, 0x1bc4000000000001, 3),
+    (1774, 0x1bb8000000000001, 3),
+    (1767, 0x1b9c000000000001, 7),
+]
+
+
+def is_prime_det64(n: int) -> bool:
+    if n < 2:
+        return False
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n == p:
+            return True
+        if n % p == 0:
+            return False
+    d, s = n - 1, 0
+    while (d & 1) == 0:
+        d >>= 1
+        s += 1
+    for a in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        x = pow(a, d, n)
+        if x == 1 or x == n - 1:
+            continue
+        for _ in range(s - 1):
+            x = (x * x) % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def verify_crt15_primes() -> Dict:
+    prod = 1
+    seen = set()
+    max_mont_bits = 0
+    for c, q, g in CERTIFIED_CRT15_PRIMES:
+        if not (q == (c << 50) + 1 and q < (1 << 61)):
+            raise ValueError("CRT prime out of range")
+        c_odd, k_pow = c, 50
+        while (c_odd & 1) == 0:
+            c_odd >>= 1
+            k_pow += 1
+        if not (c_odd < (1 << k_pow) and (c_odd << k_pow) + 1 == q):
+            raise ValueError("Proth condition failed")
+        if q in seen or not is_prime_det64(q):
+            raise ValueError("Duplicate or composite CRT modulus")
+        seen.add(q)
+        if pow(g, (q - 1) // 2, q) != q - 1:
+            raise ValueError("Proth witness failed")
+        w50 = pow(g, c, q)
+        if not (pow(w50, 1 << 49, q) == q - 1 and pow(w50, 1 << 50, q) == 1):
+            raise ValueError("Order-2^50 root check failed")
+        max_inter = (4 * q - 1) ** 2 + ((1 << 64) - 1) * q
+        if not (max_inter < (1 << 127) < (1 << 128) and (max_inter >> 64) < 3 * q):
+            raise ValueError("Montgomery overflow bound failed")
+        max_mont_bits = max(max_mont_bits, max_inter.bit_length())
+        prod *= q
+    return {
+        "n_primes": len(CERTIFIED_CRT15_PRIMES),
+        "prod": prod,
+        "capacity_bits": math.log2(prod),
+        "max_mont_inter_bits": max_mont_bits,
+    }
+
+
+def verify_r_minus_1_and_headline() -> Dict:
+    r_prod = 1
+    for p, e in BLS_R_MINUS_1_FACS.items():
+        if not is_prime_det64(p):
+            raise ValueError("Non-prime factor in r-1")
+        r_prod *= p ** e
+    if r_prod != BLS_R - 1:
+        raise ValueError("Factorization product != r-1")
+    if not (pow(BLS_P % BLS_R, 12, BLS_R) == 1 and pow(BLS_P % BLS_R, 6, BLS_R) != 1 and pow(BLS_P % BLS_R, 4, BLS_R) != 1):
+        raise ValueError("ord_r(p) != 12")
+
+    divs = [1]
+    for p, e in BLS_R_MINUS_1_FACS.items():
+        lo = 2 if p == 2 else (1 if p == 3 else 0)
+        pows = [p ** k for k in range(lo, e + 1)]
+        divs = [d * pw for d in divs for pw in pows]
+    divs.sort()
+    if len(divs) != 71424:
+        raise ValueError("Divisor count mismatch")
+
+    d = HEADLINE_D
+    if not ((BLS_R - 1) % d == 0 and d % 12 == 0):
+        raise ValueError("Headline divisor invalid")
+    omega_d = pow(7, (BLS_R - 1) // d, BLS_R)
+    if pow(omega_d, d, BLS_R) != 1:
+        raise ValueError("omega_d^d != 1")
+    for q in BLS_R_MINUS_1_FACS:
+        if d % q == 0 and pow(omega_d, d // q, BLS_R) == 1:
+            raise ValueError("omega_d order < d")
+    if pow(BLS_P % BLS_R, d, BLS_R) != 1:
+        raise ValueError("p mod r not in H")
+    return {
+        "eligible_divisors_12": len(divs),
+        "d": d,
+        "d_log2": round(math.log2(d), 6),
+        "omega_d_hex": f"0x{omega_d:064x}",
+        "p_mod_r_order": 12,
+    }
+
+
+def ceil_pow2(x: int) -> int:
+    return 1 if x <= 1 else (1 << (x - 1).bit_length())
+
+
+def ceil_div(a: int, b: int) -> int:
+    return (a + b - 1) // b
+
+
+# =============================================================================
+# 2. Pure-Integer Binary-Squaring log2 & Unconditional Probability Certifier
+# =============================================================================
+def log2_upper_frac(num: int, den: int, prec_bits: int = 40, scale_bits: int = 128) -> Fraction:
+    """Guaranteed rational upper bound on log2(num / den) using pure integer squaring."""
+    if not (num > 0 and den > 0):
+        raise ValueError("Positive arguments required")
+    k = num.bit_length() - den.bit_length()
+    n_s, d_s = (num, den << k) if k >= 0 else (num << (-k), den)
+    while n_s < d_s:
+        n_s <<= 1
+        k -= 1
+    while n_s >= (d_s << 1):
+        d_s <<= 1
+        k += 1
+    one = 1 << scale_bits
+    two = one << 1
+    y_hi = (n_s * one + d_s - 1) // d_s
+    frac_int = 0
+    for _ in range(prec_bits):
+        frac_int <<= 1
+        y_hi = (y_hi * y_hi + one - 1) // one
+        if y_hi >= two:
+            frac_int |= 1
+            y_hi = (y_hi + 1) >> 1
+    return Fraction(k) + Fraction(frac_int + 1, 1 << prec_bits)
+
+
+def log2_lower_frac(num: int, den: int, prec_bits: int = 40, scale_bits: int = 128) -> Fraction:
+    """Guaranteed rational lower bound on log2(num / den) using pure integer squaring."""
+    if not (num > 0 and den > 0):
+        raise ValueError("Positive arguments required")
+    k = num.bit_length() - den.bit_length()
+    n_s, d_s = (num, den << k) if k >= 0 else (num << (-k), den)
+    while n_s < d_s:
+        n_s <<= 1
+        k -= 1
+    while n_s >= (d_s << 1):
+        d_s <<= 1
+        k += 1
+    one = 1 << scale_bits
+    two = one << 1
+    y_lo = (n_s * one) // d_s
+    frac_int = 0
+    for _ in range(prec_bits):
+        frac_int <<= 1
+        y_lo = (y_lo * y_lo) // one
+        if y_lo >= two:
+            frac_int |= 1
+            y_lo >>= 1
+    return Fraction(k) + Fraction(frac_int, 1 << prec_bits)
+
+
+def certify_unconditional_probability(d: int, M: int, L: int, r_max: int = SAMPLER_R_MAX) -> Dict:
+    """Exact rational proof of Pr[success] >= 0.450029 > 0.39 under ideal independent coins
+    and bounded exact rejection sampling (R_max retries per sample -> strict worst-case time)."""
+    log2_p_lo = log2_lower_frac(BLS_P, 1, prec_bits=40)
+    eps_cert = log2_upper_frac(2 * d * BLS_R, BLS_R - 1, prec_bits=40) / (2 * log2_p_lo)
+
+    lam = Fraction(d * M * M, BLS_R)
+    r_f = Fraction(BLS_R)
+    p_bonf = lam - (lam * lam) / 2 + lam / (2 * r_f)
+    p_pz = lam / (1 + lam - Fraction(1, BLS_R))
+    p_gen = p_bonf if p_bonf >= p_pz else p_pz
+
+    fp_pair_ub = (eps_cert ** L) + Fraction(1, BLS_P)
+    exp_fp_ub = Fraction(M * M) * fp_pair_ub
+    zero_loss_ub = Fraction(2 * M + 2, BLS_R)
+
+    rej_u = Fraction((1 << 255) - (BLS_R - 1), 1 << 255)
+    rej_r = Fraction((1 << 255) - BLS_R, 1 << 255)
+    rej_p = Fraction((1 << 381) - BLS_P, 1 << 381)
+    if not (rej_u < Fraction(1, 2) and rej_r < Fraction(1, 2) and rej_p < Fraction(1, 2)):
+        raise ValueError("Rejection probability >= 1/2")
+    sampler_abort_ub = (
+        L * (rej_u ** r_max)
+        + 4 * (rej_r ** r_max)
+        + L * (rej_p ** r_max)
+        + Fraction(1, BLS_P ** L)
+    )
+
+    p_succ_lb = p_gen - exp_fp_ub - zero_loss_ub - sampler_abort_ub
+    if not (p_succ_lb >= Fraction(450029, 1000000) > Fraction(39, 100)):
+        raise ValueError("Certified probability below 0.450029")
+    return {
+        "lam_float": float(lam),
+        "eps_cert_ub_float": float(eps_cert),
+        "p_gen_lb_float": float(p_gen),
+        "exp_fp_ub_float": float(exp_fp_ub),
+        "zero_loss_ub_float": float(zero_loss_ub),
+        "sampler_abort_ub_float": float(sampler_abort_ub),
+        "p_succ_lb_float": float(p_succ_lb),
+        "p_succ_lb_floor6": (p_succ_lb.numerator * 1000000 // p_succ_lb.denominator) / 1000000.0,
+        "exceeds_0_39": p_succ_lb >= Fraction(39, 100),
+    }
+
+
+# =============================================================================
+# 3. Literal P = 2^50-Processor ARMv8.0-A 48-Bit-VA 50D Hypercube Profile
+# =============================================================================
+@dataclass(frozen=True)
+class HypercubeAArch64Profile:
+    hypercube_dim: int = 50             # P = 2^50 standard ARMv8.0-A processors
+    va_limit_bits: int = 48             # Standard ARMv8.0-A 48-bit user VA (256 TiB/node)
+    local_ntt_log2_words: int = 34      # 1D NTTs <= 2^34 words (128 GiB) fit 100% locally on 1 node
+    edge_ring_bytes: int = 65536        # 64 KiB shared-RAM double-buffered window per hypercube edge
+    k_primes: int = 15                  # 15 certified 61-bit Proth primes
+    two_adicity: int = 50               # 2^50 | q_j - 1
+    rec_bytes: int = 64                 # 48B Fp key + 16B tagged signed index (bit 127 = list_id)
+    fp_bytes: int = 64                  # Padded 8-word (64B) Fp element in native 48-bit VA
+    gt_rec_bytes: int = 608             # 576B uncompressed canonical Fp12 + 32B h_canon
+    radix_passes_fp: int = 24           # 24 x 16b = 384 >= 381 bits
+    radix_passes_gt: int = 288          # 288 x 16b = 4,608 >= 4,572 bits
+    n_global_barriers: int = 20000      # Explicit 50D butterfly barriers across all 6 phases
+
+    # Native ARMv8.0-A 48-bit-VA local & 1-hop synchronous lockstep hypercube instruction bounds:
+    ir_hop_word: int = 25               # 1-hop neighbor exchange of 1 64-bit word (ldr+str+stlr/ldar/dmb ~10 -> 25 Ir)
+    ir_hop_64b: int = 200               # 8 words * 25 Ir/word = 200 Ir per 64B record hop
+    ir_hop_608b: int = 1900             # 76 words * 25 Ir/word = 1,900 Ir per 608B record hop
+    ir_bfly_r2: int = 36                # 21 scalar insns + 15 Ir outer loop / addr margin
+    ir_ntt_elem_oh: int = 120           # Per-element mont-in + local bitrev + inv-scale + mont-out + zero-pad
+    ir_2d_carry: int = 100              # 1-hop dim-49 carry xfer (25) + local mod-q add/csel + 1-hop re-stripe (25) + ctrl
+    ir_pw_mul: int = 40                 # Native 48b VA: 2 ldr + mont61 (20) + 1 str + loop (~28 -> 40 Ir)
+    ir_pw_ratmerge: int = 100           # Native 48b VA: 4 ldr + 3x mont61 (60) + 2 adds + 2 str + loop (~75 -> 100 Ir)
+    ir_fwd_modq: int = 1800             # Native 48b VA: 6-limb ldr + 15x Horner (1650) + 15 str + ctrl
+    ir_crt_modp: int = 4200             # Native 48b VA: 15 ldr + 15 inv-muls + 15x14 MAC + mod Q + mod p + str
+    ir_fp_addsub: int = 60              # Native 48b VA: 12 ldr + 6-limb add/sub/csel + 6 str + loop
+    ir_pack_rec64: int = 80             # Native 48b VA: pack 6-limb Fp + 128b tagged idx + incremental b_j mod r filter
+    ir_fp_mul: int = 750                # 6-limb Fp mul (~2x pinned blst_fp_mul = 383 Ir)
+    ir_scalar_mul_r: int = 350          # 4-limb modular mul mod r
+    ir_scalar_inv_r: int = 180000       # Fermat b^(r-2) mod r (<= 510 * 350 = 178,500 Ir)
+    ir_gt_mul: int = 23000              # Pinned blst_fp12_mul = 22,996 Ir rounded up
+    ir_frob: int = 15000                # Fp12 Frobenius endomorphism (10 Fp muls + cached constants)
+    ir_gt_exp: int = 510 * 23000 + 20000            # 11,750,000 Ir: plain 255-bit binary sq-and-mul + loop ctrl
+    ir_orbit_leaf: int = 22 * 15000 + 360 * 23000 + 500 * 600  # 8,910,000 Ir: all 354 literal muls + 500 Fp12 adds
+    ir_radix64_local: int = 120         # Native 48b VA 16-bit LSD radix pass over 64B records
+    ir_radix608_local: int = 800        # Native 48b VA 16-bit LSD radix pass over 608B records
+    ir_bitonic_merge64: int = 150       # Native 48b VA local two-pointer merge-split of 64B records
+    ir_bitonic_merge608: int = 800      # Native 48b VA local two-pointer merge-split of 608B records
+    ir_merge_scan64: int = 80           # Native 48b VA adjacent equal-key (list_id 0->1) transition scan
+    ir_bsearch_608b: int = 600          # Native 48b VA worst-case 72-word comparison probe (word 71..0)
+    ir_tbl_rec_build: int = 500         # Native 48b VA 608B record write + h_c = h_0 * p^{s*} bookkeeping
+    # Explicitly itemized cold-start setup + online param construction + validation + pairings + output:
+    ir_setup_val_final: int = 350000000
+
+
+PROF_RECP = HypercubeAArch64Profile()
+
+
+# =============================================================================
+# 4. Exact Full-Stage Distributed Hypercube DIF/DIT NTT Cost Functions
+# =============================================================================
+@lru_cache(maxsize=None)
+def ntt_linear_cost(op_len: int, prof: HypercubeAArch64Profile) -> Tuple[int, int, int, bool]:
+    """Exact integer Ir cost of ONE linear NTT (full log2 stages + hypercube DIF/DIT hops)."""
+    m = ceil_pow2(op_len)
+    out_len = 2 * m
+    log_out = out_len.bit_length() - 1
+    if log_out <= prof.two_adicity:
+        bfly_ir = (out_len // 2) * log_out * prof.ir_bfly_r2 + out_len * prof.ir_ntt_elem_oh
+        if log_out <= prof.local_ntt_log2_words:
+            return bfly_ir, 0, out_len, False
+        # Conservative strict upper bound covering both 1-elem/node Newton and subcube tree merges:
+        # all log_out stages across hypercube dims + 1 sibling-align hop
+        route_ir = out_len * (log_out + 1) * prof.ir_hop_word
+        return bfly_ir, route_ir, out_len, False
+
+    log_N1 = prof.two_adicity - 1
+    log_N2 = (m.bit_length() - 1) - log_N1
+    if log_N2 < 1:
+        log_N2 = 1
+        log_N1 = (m.bit_length() - 1) - 1
+    if not (log_N1 + 1 <= prof.two_adicity and log_N2 + 1 <= prof.two_adicity):
+        raise ValueError("2D linear NTT dimensions exceed two-adicity")
+    grid = 4 * m
+    bfly_ir = (grid // 2) * (log_N1 + log_N2 + 2) * prof.ir_bfly_r2 + grid * (2 * prof.ir_ntt_elem_oh)
+    # Axis 1 (length 2^50): 50 direct hypercube DIF/DIT stages + 2 unpack/bit-shift align hops = 52 hops/word
+    # Axis 2 (length <= 2^35): 100% local in native 48-bit VA (0 hops!)
+    route_ir = grid * (prof.hypercube_dim + 2) * prof.ir_hop_word
+    return bfly_ir, route_ir, grid, True
+
+
+@lru_cache(maxsize=None)
+def ntt_cyclic_cost(B: int, prof: HypercubeAArch64Profile) -> Tuple[int, int, int, bool]:
+    """Exact integer Ir cost of ONE cyclic NTT mod (X^B - 1) (full stages + hypercube DIF/DIT hops)."""
+    if not (B >= 2 and (B & (B - 1)) == 0):
+        raise ValueError("Cyclic NTT size must be power of two >= 2")
+    log_B = B.bit_length() - 1
+    if log_B <= prof.two_adicity:
+        bfly_ir = (B // 2) * log_B * prof.ir_bfly_r2 + B * prof.ir_ntt_elem_oh
+        if log_B <= prof.local_ntt_log2_words:
+            return bfly_ir, 0, B, False
+        route_ir = B * (log_B + 1) * prof.ir_hop_word
+        return bfly_ir, route_ir, B, False
+
+    log_N1 = prof.two_adicity - 1
+    log_N2 = log_B - log_N1
+    if log_N2 < 1:
+        log_N2 = 1
+        log_N1 = log_B - 1
+    if not (log_N1 + 1 <= prof.two_adicity and log_N2 <= prof.two_adicity):
+        raise ValueError("2D cyclic NTT dimensions exceed two-adicity")
+    grid = 2 * B
+    bfly_ir = (grid // 2) * (log_N1 + 1 + log_N2) * prof.ir_bfly_r2 + grid * (2 * prof.ir_ntt_elem_oh)
+    route_ir = grid * (prof.hypercube_dim + 2) * prof.ir_hop_word
+    return bfly_ir, route_ir, grid, True
+
+
+@lru_cache(maxsize=None)
+def poly_merge_cost(op_len: int, prof: HypercubeAArch64Profile) -> Tuple[int, int]:
+    """Cost of merging two constant-1 split nodes (N1, Dt1) and (N2, Dt2) of degree op_len."""
+    cf, rf, grid, is_2d = ntt_linear_cost(op_len, prof)
+    carry = (4 * op_len * prof.ir_2d_carry) if is_2d else 0
+    comp_ntt = prof.k_primes * (6 * cf + grid * prof.ir_pw_ratmerge + carry)
+    route_ntt = prof.k_primes * (6 * rf)
+    conv = 4 * op_len * prof.ir_fwd_modq + 4 * op_len * prof.ir_crt_modp
+    shift_adds = 4 * op_len * prof.ir_fp_addsub
+    return comp_ntt + conv + shift_adds, route_ntt
+
+
+def subproduct_tree_cost_exact(D_eff: int, prof: HypercubeAArch64Profile) -> Tuple[int, int]:
+    """Exact binary subproduct tree cost over D_eff/12 degree-12 leaves."""
+    if not (D_eff % 12 == 0 and D_eff >= 12):
+        raise ValueError("D_eff must be a positive multiple of 12")
+    full_count, full_deg, rem_deg = D_eff // 12, 12, 0
+    tot_c, tot_r = 0, 0
+    while (full_count + (1 if rem_deg > 0 else 0)) > 1:
+        pairs = full_count // 2
+        if pairs > 0:
+            c, r = poly_merge_cost(full_deg, prof)
+            tot_c += pairs * c
+            tot_r += pairs * r
+        if full_count & 1:
+            if rem_deg > 0:
+                c, r = poly_merge_cost(max(full_deg, rem_deg), prof)
+                tot_c += c
+                tot_r += r
+                rem_deg += full_deg
+            else:
+                rem_deg = full_deg
+        full_count = pairs
+        full_deg *= 2
+    return tot_c, tot_r
+
+
+def newton_inv_cost_B(B: int, prof: HypercubeAArch64Profile) -> Tuple[int, int]:
+    """Exact integer Ir cost of Newton inversion D(X)^(-1) mod X^B."""
+    tot_c, tot_r = 0, 0
+    # Explicit gather/scatter of first 2^34 coeffs onto/from node 0 for initial local Newton steps
+    tot_r += 2 * prof.hypercube_dim * (1 << prof.local_ntt_log2_words) * prof.ir_hop_64b
+    n = 1
+    while n < B:
+        cf1, rf1, g1, is2d_1 = ntt_cyclic_cost(2 * n, prof)
+        carry1 = (2 * n * prof.ir_2d_carry) if is2d_1 else 0
+        s1_c = (
+            prof.k_primes * (3 * cf1 + g1 * prof.ir_pw_mul + carry1)
+            + 3 * n * prof.ir_fwd_modq
+            + n * prof.ir_crt_modp
+            + n * prof.ir_fp_addsub
+        )
+        s1_r = prof.k_primes * (3 * rf1)
+
+        cf2, rf2, g2, is2d_2 = ntt_linear_cost(n, prof)
+        carry2 = (2 * n * prof.ir_2d_carry) if is2d_2 else 0
+        s2_c = (
+            prof.k_primes * (3 * cf2 + g2 * prof.ir_pw_mul + carry2)
+            + 2 * n * prof.ir_fwd_modq
+            + n * prof.ir_crt_modp
+        )
+        s2_r = prof.k_primes * (3 * rf2)
+
+        tot_c += s1_c + s2_c
+        tot_r += s1_r + s2_r
+        n *= 2
+    return tot_c, tot_r
+
+
+def series_expansion_cost(D_eff: int, M: int, prof: HypercubeAArch64Profile) -> Tuple[int, int, int, int]:
+    """Two-sided palindromic streaming cost for Lists A & B (indep4, independent D_A and D_B)."""
+    B = ceil_pow2(D_eff)
+    if not (D_eff + 1 < B):
+        raise ValueError("Require D_eff + 1 < B")
+    M_pos = (M + 1) // 2
+    M_neg = M // 2
+    K_pos = ceil_div(M_pos, B)
+    K_neg = ceil_div(M_neg, B)
+    K_per_list = K_pos + K_neg
+    s2_per_list = max(0, K_pos - 1) + max(0, K_neg - 1)
+
+    cf_lin, rf_lin, g_lin, is2d_lin = ntt_linear_cost(B, prof)
+    carry_lin = (2 * B * prof.ir_2d_carry) if is2d_lin else 0
+
+    cf_cyc, rf_cyc, g_cyc, is2d_cyc = ntt_cyclic_cost(B, prof)
+    carry_cyc = (B * prof.ir_2d_carry) if is2d_cyc else 0
+
+    tot_c, tot_r = 0, 0
+    tot_c += 2 * (B * prof.ir_fwd_modq + prof.k_primes * cf_lin)
+    tot_r += 2 * (prof.k_primes * rf_lin)
+    if s2_per_list > 0:
+        tot_c += 2 * ((D_eff + 1) * prof.ir_fwd_modq + prof.k_primes * cf_cyc)
+        tot_r += 2 * (prof.k_primes * rf_cyc)
+
+    K_tot = 2 * K_per_list
+    tot_c += K_tot * (
+        D_eff * prof.ir_fwd_modq
+        + prof.k_primes * (2 * cf_lin + g_lin * prof.ir_pw_mul + carry_lin)
+        + B * prof.ir_crt_modp
+    )
+    tot_r += K_tot * (prof.k_primes * 2 * rf_lin)
+
+    # Palindromic -rev(N): local negation + 2*50 = 100-hop congestion-free hypercube reflection (64B coeffs)
+    tot_c += 2 * D_eff * prof.ir_fp_addsub
+    tot_r += 2 * D_eff * (2 * prof.hypercube_dim * prof.ir_hop_64b)
+
+    s2_tot = 2 * s2_per_list
+    if s2_tot > 0:
+        tot_c += s2_tot * (
+            B * prof.ir_fwd_modq
+            + prof.k_primes * (2 * cf_cyc + g_cyc * prof.ir_pw_mul + carry_cyc)
+            + D_eff * prof.ir_crt_modp
+            + D_eff * prof.ir_fp_addsub
+        )
+        tot_r += s2_tot * (prof.k_primes * 2 * rf_cyc)
+    return tot_c, tot_r, K_pos, K_neg
+
+
+# =============================================================================
+# 5. Exact Arbitrary-Precision Integer Per-Node (< 2^48 B) & Total RAM Schedule
+# =============================================================================
+def compute_ram_schedule_exact(d: int, M: int, B: int, prof: HypercubeAArch64Profile) -> Dict[str, int]:
+    """Complete 6-phase concurrent live-buffer RAM schedule in exact Python integers
+    for BOTH per-processor RAM (strictly < 2^48 B = 256 TiB native ARMv8.0-A VA)
+    and total RAM across all P = 2^50 processors."""
+    P = 1 << prof.hypercube_dim
+    va_limit = 1 << prof.va_limit_bits
+    if B % P != 0:
+        raise ValueError("B must be divisible by P")
+    B_loc = B // P  # 2^33 coefficients per processor
+    # Each streaming half (M_pos, M_neg) starts at node 0, so node 0 receives
+    # ceil(M_pos/P) + ceil(M_neg/P) records -> allocate exact sum so zero overflow/redistribution!
+    M_pos = (M + 1) // 2
+    M_neg = M // 2
+    m_pad = ceil_div(M_pos, P) + ceil_div(M_neg, P)
+    tbl_pad = ceil_div(d // 12, P)  # Uniform padded local {g^h} table length
+
+    # Per-processor fixed allocations (resident across all 6 phases):
+    #   - 15 primes x 2^34 local Axis-2 twiddle words (1.875 TiB)
+    #   - 50 hypercube edge 64 KiB shared-RAM windows (3.125 MiB)
+    #   - 4 MiB code, radix histogram (65,536 x 8B = 512 KiB), and stack
+    twid_local = prof.k_primes * (1 << 34) * 8
+    edges_local = prof.hypercube_dim * prof.edge_ring_bytes
+    fixed_local = twid_local + edges_local + (4 << 20)
+
+    tbl_node = tbl_pad * prof.gt_rec_bytes
+    list_node = m_pad * prof.rec_bytes
+
+    # Phase 1: Build & sort 608B canonical {g^h} table (3 local buffers: cur, peer_rx, out)
+    p1_node = 3 * tbl_node + fixed_local
+
+    # Phase 2: Subproduct tree DFS (2nd tree while List A retained):
+    #   6*B_loc 64B Fp polys + NTT scratch (2 linear grids 64*B_loc + 2*15*8*B_loc + 32*B_loc)
+    tree_node = 6 * B_loc * prof.fp_bytes + (64 + 2 * prof.k_primes * 8 + 32) * B_loc
+    p2_node = tbl_node + list_node + tree_node + fixed_local
+
+    # Phase 3: Newton inversion D^(-1) mod X^B while List A retained
+    newt_node = 3 * B_loc * prof.fp_bytes + (64 + prof.k_primes * 8 + 32) * B_loc
+    p3_node = tbl_node + list_node + newt_node + fixed_local
+
+    # Phase 4: Two-sided cyclic streaming + cached 15-prime NTTs of I_B (4*B_loc*8) & D (2*B_loc*8)
+    cache_I_node = prof.k_primes * 4 * B_loc * 8
+    cache_D_node = prof.k_primes * 2 * B_loc * 8
+    stream_node = 5 * B_loc * prof.fp_bytes + cache_I_node + cache_D_node + (64 + prof.k_primes * 8) * B_loc
+    p4_node = tbl_node + 2 * list_node + stream_node + fixed_local
+
+    # Phase 5: Local 24-pass LSD radix + 1,275-stage Bitonic merge-split of Lists A & B
+    #   1 finished list + 3 active buffers (cur, peer_rx, merged_out) = 4 * list_node
+    p5_node = tbl_node + 4 * list_node + fixed_local
+
+    # Phase 6: Distributed Bitonic merge of Lists A & B (Stage-0 split A,B->L,H; merge L then H = 4 * list_node)
+    p6_node = tbl_node + 4 * list_node + fixed_local
+
+    per_node_peak = max(p1_node, p2_node, p3_node, p4_node, p5_node, p6_node)
+    if not (per_node_peak < va_limit):
+        raise ValueError("Per-processor peak RAM exceeds 48-bit ARMv8.0-A VA limit (2^48 B)")
+
+    return {
+        "phase1_tbl_sort": p1_node * P,
+        "phase2_tree_dfs": p2_node * P,
+        "phase3_newton": p3_node * P,
+        "phase4_streaming": p4_node * P,
+        "phase5_list_sort": p5_node * P,
+        "phase6_verify": p6_node * P,
+        "peak_bytes": per_node_peak * P,
+        "per_node_phase1": p1_node,
+        "per_node_phase2": p2_node,
+        "per_node_phase3": p3_node,
+        "per_node_phase4": p4_node,
+        "per_node_phase5": p5_node,
+        "per_node_phase6": p6_node,
+        "per_node_peak_bytes": per_node_peak,
+        "per_node_fits_48bit_va": int(per_node_peak < va_limit),
+    }
+
+
+# =============================================================================
+# 6. Complete recp Hypercube Ledger Evaluator
+# =============================================================================
+def evaluate_recp_headline(
+    d: int = HEADLINE_D,
+    M: int = HEADLINE_M,
+    L: int = HEADLINE_L,
+    prof: HypercubeAArch64Profile = PROF_RECP,
+) -> Dict:
+    crt = verify_crt15_primes()
+    div_info = verify_r_minus_1_and_headline()
+    prob = certify_unconditional_probability(d, M, L)
+
+    P = 1 << prof.hypercube_dim
+    dim = prof.hypercube_dim
+    D_eff = L * d
+    B = ceil_pow2(D_eff)
+    max_2d_B = 1 << (2 * (prof.two_adicity - 1))
+    if B > max_2d_B:
+        raise ValueError("B exceeds 2D NTT capacity")
+    crt_need = 2 * B * (BLS_P - 1) * (BLS_P - 1)
+    if crt_need >= crt["prod"]:
+        raise ValueError("CRT capacity exceeded")
+    crt_need_bits = math.log2(crt_need)
+    crt_headroom_bits = crt["capacity_bits"] - crt_need_bits
+
+    # 1. Orbit leaves for Lists A and B (100% node-local, zero hops)
+    n_orb_tot = D_eff // 12
+    w_scale = 12 * prof.ir_fp_mul
+    ir_leaves = n_orb_tot * (
+        4 * prof.ir_gt_exp
+        + 2 * (prof.ir_orbit_leaf + w_scale)
+        + 4 * prof.ir_scalar_mul_r
+    )
+
+    # 2. Subproduct trees (2 independent full trees)
+    c_tree, r_tree = subproduct_tree_cost_exact(D_eff, prof)
+    c_tree *= 2
+    r_tree *= 2
+
+    # 3. Newton inversions (2 independent inversions mod X^B)
+    c_newt, r_newt = newton_inv_cost_B(B, prof)
+    c_newt *= 2
+    r_newt *= 2
+
+    # 4. Two-sided half-size cyclic series expansion
+    c_ser, r_ser, K_pos, K_neg = series_expansion_cost(D_eff, M, prof)
+
+    # 5. Phase 5 & 6: Local 24-pass LSD radix + 1,275-stage Batcher Bitonic Merge-Split + 50-stage Tagged Merge
+    M_pos = (M + 1) // 2
+    M_neg = M // 2
+    m_pad = ceil_div(M_pos, P) + ceil_div(M_neg, P)
+    M_pad_tot = m_pad * P
+    n_bitonic_stages = dim * (dim + 1) // 2  # 1,275
+    ir_sort_radix = (2 * M_pad_tot) * (
+        prof.ir_pack_rec64 + prof.radix_passes_fp * prof.ir_radix64_local
+    )
+    ir_sort_bitonic = (2 * M_pad_tot) * n_bitonic_stages * (
+        prof.ir_hop_64b + prof.ir_bitonic_merge64
+    )
+    # Phase 6: 50-hop List-B block reversal + local Stage-0 split + 50-stage Bitonic merge on L & H
+    #   + local transition scan + 50-hop boundary transfer + 50-stage min-reduction tree
+    ir_merge_p6 = (
+        M_pad_tot * (dim * prof.ir_hop_64b)
+        + (2 * M_pad_tot) * (
+            prof.ir_bitonic_merge64
+            + dim * (prof.ir_hop_64b + prof.ir_bitonic_merge64)
+            + prof.ir_merge_scan64
+        )
+        + P * (dim * prof.ir_hop_64b + dim * 2 * prof.ir_hop_64b)
+    )
+    ir_sort = ir_sort_radix + ir_sort_bitonic + ir_merge_p6
+
+    # 6. Phase 1: 608B canonical {g^h} table + 288-pass local radix + 1,275-stage Bitonic Merge-Split
+    tbl_pad = ceil_div(d // 12, P)
+    tbl_tot = tbl_pad * P
+    ir_verify_tbl = tbl_tot * (
+        prof.ir_gt_exp
+        + 11 * prof.ir_frob
+        + 11 * prof.ir_bsearch_608b
+        + 3 * prof.ir_scalar_mul_r
+        + prof.ir_tbl_rec_build
+        + prof.radix_passes_gt * prof.ir_radix608_local
+        + n_bitonic_stages * (prof.ir_hop_608b + prof.ir_bitonic_merge608)
+    ) + P * (255 * prof.ir_scalar_mul_r)
+
+    # 7. Candidate verification (verify_cap = 1): <= (dim+1)=51-probe top-down E-cube bsearch (2 cmps/probe) + local bsearch
+    local_bsearch_probes = tbl_pad.bit_length()
+    ir_verify_cands = HEADLINE_VERIFY_CAP * (
+        2 * prof.ir_gt_exp
+        + prof.ir_gt_mul
+        + 11 * prof.ir_frob
+        + 11 * prof.ir_bsearch_608b
+        + prof.ir_scalar_inv_r
+        + 4 * prof.ir_scalar_mul_r
+        + (dim + 1) * (2 * dim * prof.ir_hop_608b + 2 * prof.ir_bsearch_608b)
+        + local_bsearch_probes * prof.ir_bsearch_608b
+    )
+
+    # 8. Explicit global hypercube barriers, 50-stage setup broadcast, and 15-prime local twiddle build
+    ir_coord = (
+        prof.n_global_barriers * P * dim * prof.ir_hop_word
+        + P * dim * 512 * prof.ir_hop_word
+        + P * prof.k_primes * (1 << 34) * 30
+    )
+
+    # 9. Explicit itemized cold-start setup, online param construction, validation, pairings, and output
+    ir_setup_final = prof.ir_setup_val_final
+
+    ir_route = r_tree + r_newt + r_ser
+    total_ir = (
+        ir_leaves + c_tree + c_newt + c_ser + ir_route
+        + ir_sort + ir_verify_tbl + ir_verify_cands + ir_coord + ir_setup_final
+    )
+    ram = compute_ram_schedule_exact(d, M, B, prof)
+
+    # Exact integer claim checks (zero floating-point logarithms!)
+    # total_ir / 20000 <= 2^(96.5) <=> total_ir^2 <= 20000^2 * 2^193
+    within_claim_exact = (total_ir * total_ir) <= (C_REF_FP12 * C_REF_FP12) * (1 << 193)
+    preproc_ir = ir_verify_tbl + ir_coord + ir_setup_final
+    ram_log2_ub = log2_upper_frac(ram["peak_bytes"], 1, prec_bits=40)
+    preproc_log2_ub = log2_upper_frac(preproc_ir, C_REF_FP12, prec_bits=40)
+    ram_ceil6_num = (ram_log2_ub.numerator * 1000000 + ram_log2_ub.denominator - 1) // ram_log2_ub.denominator
+    preproc_ceil6_num = (preproc_log2_ub.numerator * 1000000 + preproc_log2_ub.denominator - 1) // preproc_log2_ub.denominator
+    per_node_log2_ub = log2_upper_frac(ram["per_node_peak_bytes"], 1, prec_bits=40)
+    per_node_ceil6_num = (per_node_log2_ub.numerator * 1000000 + per_node_log2_ub.denominator - 1) // per_node_log2_ub.denominator
+
+    ram_within_claim_exact = (
+        ram_log2_ub <= Fraction(96880483, 1000000)
+        and per_node_log2_ub <= Fraction(46880483, 1000000)
+    )
+    preproc_within_claim_exact = preproc_log2_ub <= Fraction(82760356, 1000000)
+
+    log2_ir = math.log2(total_ir)
+    score_recp = math.log2(total_ir / float(C_REF_FP12))
+    preproc_log2_ceil6 = preproc_ceil6_num / 1000000.0
+    ram_log2_ceil6 = ram_ceil6_num / 1000000.0
+    per_node_ram_log2_ceil6 = per_node_ceil6_num / 1000000.0
+
+    return {
+        "d": d,
+        "d_log2": div_info["d_log2"],
+        "M": M,
+        "M_log2": round(math.log2(M), 6),
+        "L": L,
+        "D_eff": D_eff,
+        "D_eff_log2": round(math.log2(D_eff), 6),
+        "B": B,
+        "B_log2": B.bit_length() - 1,
+        "K_pos": K_pos,
+        "K_neg": K_neg,
+        "K_per_list": K_pos + K_neg,
+        "verify_cap": HEADLINE_VERIFY_CAP,
+        "sampler_r_max": SAMPLER_R_MAX,
+        "n_processors_log2": dim,
+        "va_limit_bits": prof.va_limit_bits,
+        "n_bitonic_stages": n_bitonic_stages,
+        "crt_capacity_bits": round(crt["capacity_bits"], 6),
+        "crt_need_bits_ceil6": math.ceil(crt_need_bits * 1000000) / 1000000.0,
+        "crt_headroom_bits_floor6": math.floor(crt_headroom_bits * 1000000) / 1000000.0,
+        "max_mont_inter_bits": crt["max_mont_inter_bits"],
+        "eligible_divisors_12": div_info["eligible_divisors_12"],
+        "omega_d_hex": div_info["omega_d_hex"],
+        "probability": prob,
+        "total_ir_str": str(total_ir),
+        "log2_ir_float": round(log2_ir, 6),
+        "time_log2_float": round(score_recp, 6),
+        "claimed_time_log2": CLAIM_SCORE,
+        "reserve_bits_float": round(CLAIM_SCORE - score_recp, 6),
+        "within_claim_exact": within_claim_exact,
+        "per_node_fits_48bit_va": bool(ram["per_node_fits_48bit_va"]),
+        "ram_preproc_within_claim_exact": ram_within_claim_exact and preproc_within_claim_exact,
+        "preprocessing_log2_ceil6": preproc_log2_ceil6,
+        "memory_log2_bytes_ceil6": ram_log2_ceil6,
+        "per_node_peak_bytes_str": str(ram["per_node_peak_bytes"]),
+        "per_node_peak_log2_ceil6": per_node_ram_log2_ceil6,
+        "nonuniform_advice_log2_bytes": 0.0,
+        "ram_peak_bytes_str": str(ram["peak_bytes"]),
+        "ram_phases_log2_ceil4": {
+            k: math.ceil(math.log2(v) * 10000) / 10000.0
+            for k, v in ram.items()
+            if k.startswith("phase") or k == "peak_bytes"
+        },
+        "per_node_phases_log2_ceil4": {
+            k: math.ceil(math.log2(v) * 10000) / 10000.0
+            for k, v in ram.items()
+            if k.startswith("per_node_phase") or k == "per_node_peak_bytes"
+        },
+        "breakdown_log2_ir": {
+            "leaves_orbit": round(math.log2(ir_leaves), 4),
+            "subprod_tree": round(math.log2(c_tree), 4),
+            "newton_inv": round(math.log2(c_newt), 4),
+            "series_exp": round(math.log2(c_ser), 4),
+            "hcube_ntt_route": round(math.log2(ir_route), 4),
+            "bitonic_sort_merge": round(math.log2(ir_sort), 4),
+            "verify_tbl": round(math.log2(ir_verify_tbl), 4),
+            "coord_barriers_twid": round(math.log2(ir_coord), 4),
+            "verify_cands": round(math.log2(ir_verify_cands), 4),
+            "setup_final": round(math.log2(ir_setup_final), 4),
+        },
+        "breakdown_pct": {
+            "leaves_orbit": round(100.0 * ir_leaves / total_ir, 3),
+            "subprod_tree": round(100.0 * c_tree / total_ir, 3),
+            "newton_inv": round(100.0 * c_newt / total_ir, 3),
+            "series_exp": round(100.0 * c_ser / total_ir, 3),
+            "hcube_ntt_route": round(100.0 * ir_route / total_ir, 3),
+            "bitonic_sort_merge": round(100.0 * ir_sort / total_ir, 3),
+            "verify_tbl": round(100.0 * ir_verify_tbl / total_ir, 3),
+            "coord_barriers_twid": round(100.0 * ir_coord / total_ir, 3),
+        },
+    }
