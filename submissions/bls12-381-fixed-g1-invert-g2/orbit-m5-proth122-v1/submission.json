@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Fixed-G1 Pairing Inversion via Direct-1D 7x122-Bit Proth-2^85 BPC Hypercube and 12-Wise Polynomial Hash-Routing: 91.600000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g1-invert-g2 challenge, the exploratory-v1 single-period batched multiplicative-orbit collision algorithm of proof.md (operating point (a1): L=1, indep4, verify_cap=16, d=1205997188787162441862896, M=152249365449994689539211264, B=2^80, 99.76% fill, 40B Carter-Wegman 2-universal 192-bit hashed-key list records) recovers Q in G2 satisfying e(P,Q)=z for the exact supplied nonidentity P (returning Q=infinity iff z=1) with success probability at least 0.391010 >= 0.39 over uniform challenges and fresh independent coins under: (i) the unconditional indep4 genuine-collision lower bound (P_gen >= 0.391013), (ii) the single explicitly disclosed averaged cross-list Heuristic H-GP (for independent uniform distinct nonzero H-cosets (C_A, C_B), Pr[T(C_A)=T(C_B)] <= 10^30 / p, empirically supported by an exact 1,833-pair all-cosets toy-BLS12 census with 1 observed vs 0.566 expected collisions, z=+0.58), (iii) the exact unconditional Carter-Wegman 2-universal hash h_{s,t}(x)=((s*x+t) mod p) mod 2^192 collision theorem (Pr_{s,t}[h_{s,t}(x)=h_{s,t}(y)] <= floor((p-1)/2^192)/(p-1) < 2^-192 for every x != y in F_p, with independent s uniform in F_p^* and t uniform in F_p), (iv) the exact 12th-moment plus Markov bucket-overflow abort bound for 12-wise degree-11 F_p polynomial hash-routing at 25% slack (<= 2^-35.8840 < 2^-34), and (v) concrete T=64 bounded uniform-bit rejection sampling loss (<= 2^-150.8193 < 2^-150). Executed purely within the protected classical-group-work-v2 scalar ARMv8.0-A parallel model under the standard synchronous fixed-clock parallel word-RAM model on a 48-dimensional binary hypercube of P=2^48 ordinary 64-bit scalar ARMv8.0-A processors (standard binary node IDs, identical branchless basic blocks executing in lockstep on a shared clock; each processor holds <= 98.59 TiB << 256 TiB = 2^48 B native 48-bit VA RAM; ZERO abstract bank-select instructions; ZERO 2D bivariate doubling or 2d_carry; Direct-1D 7x122-bit Proth-2^85 CRT NTT with q_lo64==1, exact Garner CRT7 on [0, Q_7) with 11.598b headroom at B=2^80, 2-Swap 3-Pass deterministic half-array BPC 1D hypercube routing at 6 Ir/word bulk ldp/stp with explicit tx_seq/rx_ack edge-slot headers and 48-dim global butterfly barriers plus explicitly charged on-the-fly inter-pass BPC diagonal twiddles, local 2-level Bailey Radix-4 Proth-122 butterflies, pruned zero-padded forward 1D NTT, explicitly charged cold local NTT twiddle construction across all 7 primes and all P nodes, and O(log P) 48-stage lockstep radix-bucket routing via 12-wise degree-11 F_p polynomial hash H_12 with 100% local collision scan and ZERO boundary shift), summing all computation and coordination instructions across all P processors with exact arbitrary-precision integer arithmetic and conservative line-by-line analytical scalar ARMv8.0-A instruction upper bounds derived in KERNELS.md and machine-verified by evidence_recq.py (0 SIMD, 2,000,000,000 Ir input validation + setup e(P,Q0) + HW=254 [x]Q0 + final e(P,Q)==z check), total classical work normalized by C=20,000 dense Fp12 multiplications is strictly below 2^91.600000 units (computed (a1) <= 91.286293 with +0.3137b reserve; zero-table R2 (a3) <= 91.540090; total cluster RAM <= 2^94.6234 bytes). Nothing is amortized across challenges; no external advice or auxiliary powers are used. Analytic claim, not a production-size run.",
+      "score": {
+        "numerator": "91600000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "KERNELS.md",
+        "evidence_recq.py",
+        "ledger_recq.py",
+        "solver_e2e_recq.py",
+        "curves_recq.py",
+        "crt7_proth122.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_recq",
+      "source": "evidence_recq.py",
+      "purpose": "Full verification (initial_inputs quick=false, <=10s): verifies target-profile.json constants and headline divisors/generators, pure-integer binary-squaring probability certificate (Pr >= 0.391010 > 0.39 with unconditional indep4 bound, averaged cross-list Heuristic H-GP at C_gp=10^30, exact unconditional Carter-Wegman 2-universal 192-bit hash h_{s,t} collision bound < 2^-192, exact 12th-moment hash-routing overflow abort bound <= 2^-35.8840 < 2^-34, and concrete T=64 bounded rejection sampler loss <= 2^-150.8193 < 2^-150), 1,833-pair all-cosets toy-BLS12 Gaussian-period empirical census and L=1 verify_cap=16 E2E recovery, 7x122-bit Proth-2^85 primes (unconditional Proth primality, q_lo64==1, 854.000b product, 11.598b headroom at B=2^80) + literal 64-bit register-level ARMv8.0-A simulators (32-insn mont122_mul, 6-insn mod122_add, 7-insn mod122_sub on all 343 boundary + 1,000 random pairs) + 1,016-vector exact full-domain Garner CRT7 + deg-127 Direct-1D 7-prime polynomial convolution + cold 112-entry local Proth-122 Montgomery twiddle build + pruned zero-padded forward 1D NTT (N=16,64,256) + bit-exact 2-level Bailey 16x16 NTT (N=256), exhaustive 71,424-divisor sweeps & exact-int P=2^48 Direct-1D Proth-2^85 BPC + 12-wise degree-11 F_p polynomial hash-routing ledger + 12 analytical local NTT UB checks + 48-bit VA per-node RAM check (98.59 TiB << 256 TiB), 16-node algorithmic/topological simulation under synchronous fixed-clock phase stepping (256-pt 2-Swap 3-Pass Direct-1D BPC deg-127 poly mul + 4-stage lockstep radix-bucket routing + 100% local collision scan + forced overflow abort test + 4-level spanning-tree T_H lookup + 10,000-pair Carter-Wegman 2-universal hash test), pinned py_ecc v8.0.0 golden vector + bilinearity + direct hard_exp check, BLS12_u4 and BLS12_u-5 FAPI-1 E2E solver/regression tests, and machine-parsed KERNELS.md schedule-to-ledger verification across all 15 tagged scalar ARMv8.0-A schedules and 32 budget checks. quick=true runs a fast subset (<=3s).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "quick",
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": false,
+          "seed": 1
+        }
+      ]
+    }
+  ]
+}
