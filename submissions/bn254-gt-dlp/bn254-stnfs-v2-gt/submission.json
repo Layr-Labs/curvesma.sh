@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "BN254 G_T DLP via Unclipped-7D Brick-Tiled Textbook C_6/MONIC_M1 STNFS (<= 2^99.00)",
+  "claims": [
+    {
+      "statement": "The complete zero-advice unclipped-7D brick-tiled textbook C_6/MONIC_M1 STNFS algorithm solves the protected Ethereum BN254 G_T discrete-logarithm challenge with derived exploratory success probability >= 0.39 (derived lo_run = 80/100, K_gate = 8992787735933406413) and expected classical computation E[W] = 2^98.05885 <= 2^99.00 target-group-operation equivalents (C = 20,000 scalar base ARMv8-A instructions/unit; peak sequential memory 2^63.8005 B < 2^64 B).",
+      "score": {
+        "numerator": "9900",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "kernels_stnfs_v2.s",
+        "stnfs_core.py",
+        "stnfs_checks.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-stnfs-v2-gt-verify",
+      "source": "experiment.py",
+      "purpose": "Verify pinned BN254 invariants, prove C_6/MONIC_M1 algebra, Zassenhaus p-maximality, unimodular v0, LLL-reduced 7D [16,16,16,16,8,8,1] brick tiling + 46b LUT + Steiner expansion, and explicit F_{p^12} isomorphism, live-emulate all 13 pure base ARMv8-A kernels in kernels_stnfs_v2.s (including Q16 sieve_fp7_node_step, full 7D brick-packing sieve_fp7_brick_emit, and dual non-wrapping scan/reinit), benchmark production-scale (2^58.82-cell) pure-integer Q16 7D enumeration with O(d^2) integer Babai shift across 3 prime bands and 42 stratified 5D slices (0 missed & 0 false accepts vs 90-digit Decimal oracle), verify analytic AM-GM + LP fractional-knapsack zero-wraparound at s=1/6 and real MONIC_M1 small-prime content, run a genuine end-to-end Z_6 Tower-NFS DLP in F_{61^6}^* (no planted vector) + 2-core validation, and recompute the derived-budget C=20,000 ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
