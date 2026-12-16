@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "title": "P-256: Zhang elliptic-net sphere search (exact evaluator prototype)",
+  "claims": [
+    "Unscored implementation prototype. Implements Sections 3 and 4 of Kaiyi Zhang's Elliptic Curve Discrete Logarithms in L[1/2] Time for the known-order P-256 target, using exact enumerated sphere sums. The declared experiment checks an OpenSSL known-answer P-256 case, toy cases, and arithmetic and input boundaries. There is no finite production score or production success claim."
+  ],
+  "experiments": [
+    {
+      "id": "zhang-sphere-controls",
+      "source": "experiment.py",
+      "purpose": "Check rank-two net support, regularized weights, and witness extraction on a small prime-order curve. Exercise canonical inputs, budget exhaustion, and a nontrivial known-answer vector on the full protected P-256 curve.",
+      "input_schema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+      "initial_inputs": [{}]
+    }
+  ]
+}
