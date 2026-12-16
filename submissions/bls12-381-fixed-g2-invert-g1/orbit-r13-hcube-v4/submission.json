@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "Unconditional Cube-Root-Scale Batched Multiplicative-Orbit Collisions with Direct 1D 7x122-Bit Proth-2^85 BPC Hypercube NTT for recover-P: 94.250000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g2-invert-g1 target, given any nonidentity Q in G2 and target z in GT, the unconditional algorithm of proof.md—executed on a literal P=2^50-processor 50D binary hypercube of standard scalar ARMv8.0-A 64-bit processors with strictly < 2^48 bytes (256 TiB, native 48-bit user VA) per processor and zero non-native instructions—returns P in G1 satisfying e(P,Q)=z for that exact Q with success probability at least 0.449978 over uniform (Q,z) and fresh independent algorithm coins under bounded exact rejection sampling, using zero heuristics (combining 7 certified 122-bit Proth-2^85 primes with q_lo64==1 for direct 1D zero-2D-padding NTTs via 2-swap 3-pass deterministic half-array BPC hypercube bit-swaps and bulk ldp/stp lockstep transfers, plus 50-stage fixed-length lockstep hypercube radix-bucket routing over 40B 12-wise F_p-hashed records), with total classical computation (summed across all processors, including all hypercube transfers, sorting/merging, and synchronization barriers) bounded by 2^94.250000 dense-Fp12 reference units (C=20,000) and supplementary peak memory at most 2^96.231229 bytes total (at most 2^46.231229 bytes per processor < 2^48 bytes). Analytic proof and exact-arithmetic ledger, not a full-size run.",
+      "score": {
+        "numerator": "94250000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_recp",
+      "source": "evidence_recp.py",
+      "purpose": "Recomputes the exact BLS12-381 divisor/generator certificates, pure-integer probability lower bound (>= 0.449978 including bounded-sampler abort loss, 192-bit hash truncation FP bound, Markov duplicate-pair guard, and exact 12th-moment 2-associated Stirling bucket/send-cap overflow bound), deterministic Proth primality & order-2^85 root certification for all 7x122-bit primes (q_lo64==1, 2-limb Montgomery zero-overflow bound <= 251 < 256 bits, 854.0-bit CRT capacity), executable 1D linear/cyclic CRT7 NTT & Garner CRT7 mod p_BLS12, executable 4D (P=16) hypercube 2-swap 3-pass BPC half-hop direct 1D CRT7 linear/cyclic NTT (exact 0.5*dim*N element-hops) + congestion-free cyclic shift/reflection + fixed-capacity padded 4-stage lockstep radix-bucket routing (with forced overflow abort test) & strictly linear local min-pair merge + 608B Batcher Bitonic Merge-Split & E-cube binary search, literal P=2^50 ARMv8.0-A 48-bit-VA hypercube ledger, exact-integer per-node (< 2^48 B) and total 6-phase RAM schedule, production py_ecc v8.0.0 FAPI-2 interop, toy BLS12 recover-P end-to-end solver, and 12/288-pass radix sort + word-71..0 binary search alignment. quick=true runs the core suite; quick=false adds the BLS12_u-5 multi-block and L=56 E2E cases, extra pairing cross-check, degree-32 1D CRT7 test, and degree-128 4D BPC 1D hypercube NTT.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "quick"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true
+        }
+      ]
+    }
+  ]
+}
