@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion gate-free 0LP (6,2) C6-STNFS (<= 2^111.50)",
+  "claims": [
+    {
+      "statement": "For bn254-pairing-inversion (Recover (P, Q) in G1 x G2 with e(P, Q) = z via x = log_g(z) and return (P0, [x]Q0)), gate-free 0LP (6,2) C6-STNFS (LF=LG=58, B_BOOT=180, descent=[110,78,58], exact Mertens dyadic-shell DP ln((k+1)/k) at B_SIEVE=2^48, Tf=300, Tg=170 with 16-bit halfword sieve accumulators ldrh/strh (zero wraparound), conservative 0.75x ret_sieve and 1.25x p_surv safety margins, full k_ecm_58 ECM on 100% of n_surv using verified 8-limb CIOS Montgomery mul at 1,787 insns/mul and 4-limb 256-bit CIOS at 499 insns/mul, plus planted-virtual-log mod-R_VAL rank=143/144 nullity-1 check) achieves worst-case total work <= 2^111.50 reference units (11150/100, C=20,000 scalar AArch64 insns/unit, e_run=2^109.4895) with derived Chebyshev/Markov success lo_run=0.6983 >= 0.45 (> 0.39).",
+      "score": {
+        "numerator": "11150",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "la_mac.s",
+        "sieve_cofac.s",
+        "sieve_model.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-stnfs-0lp-c6",
+      "source": "experiment.py",
+      "purpose": "Verify BN254 (6,2) C6-STNFS polynomials, Bareiss boot LLL, 40 special-q norm divisibilities, 2-sided descent LLL, genuine (4,2) mod-61 1-D kernel + 10/10 GT DL recovery, counted AArch64 assembly kernels, and exact 0LP ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
