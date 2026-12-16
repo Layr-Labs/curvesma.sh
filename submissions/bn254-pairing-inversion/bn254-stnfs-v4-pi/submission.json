@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "BN254 Pairing Inversion via Zero-Gating Zero-Drop Flushable Unified-7D C_6/MONIC_M1 STNFS (<= 2^100.75)",
+  "claims": [
+    {
+      "statement": "The complete zero-gating (p_gate = 1.0), zero-advice, unified-7D zero-drop flushable textbook C_6/MONIC_M1 STNFS algorithm with live-verified production 254-bit BN254 Schirokauer maps and exceptional/denominator ideal classification, exact O_h^* unit-orbit deduplication, deterministic static-arena memory allocation across all stages, unified-7D Stage-4 descent, and 100%-instrumented (P_0, [x]Q_0) pairing-inversion verification solves the protected Ethereum BN254 pairing-inversion challenge with exploratory success probability >= 0.39 under standard NFS heuristics and expected classical computation E[W] = E_run = 2^99.91321 <= 2^100.75 target-group-operation equivalents (C = 20,000 scalar base ARMv8-A instructions/unit; deterministic static-arena peak sequential memory 2^63.2526 B < 2^64 B).",
+      "score": {
+        "numerator": "10075",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "kernels_stnfs_v4.s",
+        "stnfs_core.py",
+        "stnfs_prod_sm.py",
+        "stnfs_checks.py",
+        "stnfs_z6_e2e.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-stnfs-v4-pi-verify",
+      "source": "experiment.py",
+      "purpose": "Verify pinned BN254 invariants and 100%-instrumented OpCounter (P_0, [x]Q_0) PI reduction (99,883,250 Ir, zero bare pow), prove C_6/MONIC_M1 algebra, [K_f:Q]=48 irreducibility, Zassenhaus p-maximality, unconditional O_h^* unit group (mu={+-1}, unit_index1) + 50-orbit canonical dedup, prove production 254-bit BN254 chi-isotypic unit ranks (4+1=5) via character theory, construct and verify live production 254-bit SM_f/SM_g mod r^2 and exact exceptional/J_g ideals, live-emulate all 13 pure base ARMv8-A kernels in kernels_stnfs_v4.s (incl. full zero-drop flush-and-resume cycle), benchmark all 8 Mertens bands across (2^8, 2^56] on f+g and d_h=1,2,3 ideals (0 missed & 0 false accepts vs 90-digit Decimal oracle), verify biased s=1/7 byte-sieve on 100 real completely-factored MONIC_M1 f-side norms + universal weak LP duality zero-wraparound, calibrate 12 real 254-bit BN254 integer-lattice special-q lattices + real collected-and-factored MONIC_M1 special-q branching, run unplanted Z_6 Tower-NFS DLP with recursive 2-level descent, and compute the complete static-arena C=20,000 ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
