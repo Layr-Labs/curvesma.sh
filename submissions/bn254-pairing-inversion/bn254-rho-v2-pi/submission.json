@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": "BN254 Pairing Inversion (bn254-rho-v2-pi): Pure-Additive Teske 64-Offset DP Pollard-Rho + (P_0, [x]Q_0) in Live-Emulated Base ARMv8-A (<= 2^125.10)",
+  "claims": [
+    {
+      "statement": "For the full protected BN254 pairing-inversion target and uniform z = g^x (x in 0..r-1, identity included), the concrete FIX-U gated pure-additive Teske 64-offset DP Pollard-rho algorithm and bilinearity reduction (P = P_0, Q = [x]Q_0; P = P_0, Q = null when z = 1) in proof.md returns canonical (P, Q) in G_1 x G_2 with e(P, Q) = z with exploratory algorithmic success probability at least 0.39 (lo_run = 98/100, K_GATE = 7,341,051,213,006,862,378, exact rational (K_GATE/2^64)*lo_run >= 39/100, identity z = 1 short-circuited to (P_0, null) before gating) at expected total classical computation E[W] = 1 + (K_GATE/2^64)*E_run = 2^124.773611 <= 2^125.10 target-group-operation equivalents (0.326389 bits / +25.4% headroom; C = 20,000 scalar base ARMv8-A instructions per unit under classical-group-work-v2; peak memory <= 2^52.01 bytes; preprocessing <= 2^35.72 units including full 2^52-byte DP table zero-initialization charged in full; nonuniform advice = 0; full G_2 scalar mul [x]Q_0, on-curve/[r]Q=O subgroup check, reduced optimal Ate pairing verification e(P_0, Q) = z at 10,000,000 Ir, and canonical JSON encoding charged in full). The walk uses u = 1 pure-additive steps R -> R * M_j with 64 non-identity pre-expanded offsets (unconditionally zero 1-step fixed points; no equivalence classes or squaring steps), a 256-bit salted 128-bit SplitMix/ARX partition on c_{0,0} Montgomery limbs with disjoint 88-bit DP predicate and 6-bit offset selector, a 128-bit per-trail cap L_cap = 20*2^88, and a 192-bit global cap T_cap = ceil(5*sqrt(r)) + L_cap. All inner-loop instructions (9,777 Ir/step = 0.48885 u/step constant-time via 9,687-Ir pre-expanded lazy 2-3-2 Karatsuba F_p12 multiplication) are live-emulated bit-exact from pure -march=armv8-a -mgeneral-regs-only assembly kernels_add.s (zero SIMD/NEON/LSE/LS64/x18). Collision scaling relies on the explicitly disclosed Teske (2001) S=64 pure-additive Pollard-rho Rayleigh/DP heuristic (with E[W] < 2^125.10 preserved even under up to +25% additional walk slowdown).",
+      "score": {
+        "numerator": "12510",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "kernels_add.s",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-add-rho-v2-pi-verify",
+      "source": "experiment.py",
+      "purpose": "Verify pinned BN254 parameters, G_2 subgroup checks, and optimal Ate pairing e(P0,Q0)==g, e(P0,[x]Q0)==g^x, and e(P0,O)==1 bit-exact, live-emulate pure base ARMv8-A kernels_add.s (self-contained SHA-256-verified embedding) bit-exact across arithmetic kernels, 128-bit counter carry, 88-bit DP hit, and constant-time 9,777-Ir step loop, run a 2,048-step production BN254 G_T walk check, run 600 toy 254-bit subgroup trials using the exact production mix_128 hash, and recompute the complete C=20,000 PI ledger, slowdown sensitivity, and exact rational FIX-U gate.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
