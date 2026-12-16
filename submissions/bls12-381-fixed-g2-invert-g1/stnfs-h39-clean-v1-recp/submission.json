@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "title": "BLS12-381 fixed-G2 invert-G1 (FAPI-2): 2^102.597200 U STNFS over H_39 (W5a-Easy + Zero-BKZ 48D L_24 + Unified D_Vor Complete-Ball R<=88 + H5-PZ)",
+  "claims": [
+    {
+      "statement": "For nonidentity Q in G_2 and z in G_T on BLS12-381, FAPI-2 reduces to G_T logs of g_0 = e(P_0, Q) and z over H_39 (4,3) STNFS, returning O if z = 1 or P = [a]P_0 in G_1. Conditioned on Mode-A premises H1, H3, H4, H3-Rank, H-R, H3-Obs, H-SM-Class, H-SM-Unit, H-EB1, H-Node-Work, H-ECM4, and H5-PZ in proof.md Part B, cold success >= 0.39. Expected work is <= 2^(256493/2500) = 2^102.597200 U (C=20,000; peak RAM < 2^90 B, < 2^64 B/owner, 0 prep).",
+      "score": {
+        "numerator": "256493",
+        "denominator": "2500"
+      },
+      "evidence": [
+        "proof.md",
+        "ADAPTIVE.md",
+        "RANK-BRIDGE.md",
+        "KERNELS.md",
+        "KERNELS_LA.md",
+        "cm_data.json",
+        "empirical_tables.b85",
+        "verify_algebra_and_kernels.py",
+        "verify_stages123.py",
+        "verify_stage4.py",
+        "verify_stage4_cohorts.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "cm_audit",
+      "source": "audit_cm.py",
+      "purpose": "Self-contained pure-stdlib Docker audit for bls12-381-fixed-g2-invert-g1 (C = 20,000 Ir): initial {} (part='core') verifies FAPI-2 pairing-inversion reduction, H_39 CM-split (4,3) algebra (h_{K_0}=1, unit index 1, Global 4-col Witt-Frobenius SM, toy E2E DLP), 33/33 live ARMv8.7-A +ls64 kernels, Stage-1/2 (80.25, 79.75, exc=0.11, V_kept=112.70 100M T4 grid, deterministic Arch-A D_ECM=0), Stage-3 (U20..U33 W24 SGE, live real-algebraic deg-(4,4)/(3,3) SGE, 1-SpMV Direct-Fold BW, Native PFA 2^31*10177, Pre-Stage-4 Validation Gate), Stage-4 (W5a-Easy bijection + 512 Zero-BKZ 48D L_24 holdout + 4 raw 381b witnesses, G8_T2_S32 16D Bareiss LLL, Unified D_Vor 120/120 5x5 Bareiss PD, 140-bin eager complete-ball R<=88<=90 Lam_min=300.29, live raw-row q^(80-s) moment & telescoping reconstruction across 204 BFS trees / 485 visits + hm400 + hm95), and 80-digit 14-row ledger <= 2^102.597200 U. Follow-ups: diagnostics, sensitivity (inverted cushions: empirical 100.476600, 95% CI 101.583300 < 102.597200), seed_check.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": ["core", "diagnostics", "sensitivity", "seed_check"]
+          },
+          "m_0": {
+            "type": "number",
+            "minimum": 0.30,
+            "maximum": 1.00
+          },
+          "c_tilde": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 0.12
+          },
+          "dy_jensen": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 0.02
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [{}]
+    }
+  ]
+}
