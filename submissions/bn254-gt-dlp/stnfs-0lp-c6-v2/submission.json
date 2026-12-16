@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp gate-free 0LP (6,2) C6-STNFS (<= 2^109.75)",
+  "claims": [
+    {
+      "statement": "For bn254-gt-dlp, gate-free 0LP (6,2) C6-STNFS (LF=LG=58, B_BOOT=180, descent=[110,78,58], joint exact-DP small-prime sieve threshold B_SIEVE=2^46, Tf=360, Tg=220 giving p_surv=6.674e-10 and ret_sieve=0.2181 simultaneously, full k_ecm_58 ECM on 100% of n_surv using flag-safe unrolled 8-limb 512-bit CIOS Montgomery mul at 1,787 insns/mul and 4-limb 256-bit CIOS at 499 insns/mul in F_r BM synthesis verified 53/53 under an AArch64 interpreter, plus 144/144 mod-R_VAL sparse+Schirokauer full-rank check) achieves worst-case total work <= 2^109.75 reference units (10975/100, C=20,000 scalar AArch64 insns/unit, e_run=2^107.9497) with global-meter Markov success lo_run=0.6593 >= 0.45 (> 0.39).",
+      "score": {
+        "numerator": "10975",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "la_mac.s",
+        "sieve_cofac.s",
+        "sieve_model.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-dlp-stnfs-0lp-c6",
+      "source": "experiment.py",
+      "purpose": "Verify BN254 (6,2) C6-STNFS polynomials, Bareiss boot LLL, 40 special-q norm divisibilities, 2-sided descent LLL, genuine (4,2) mod-61 1-D kernel + 10/10 GT DL recovery, counted AArch64 assembly kernels, and exact 0LP ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
