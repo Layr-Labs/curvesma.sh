@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Fixed-G1 Pairing Inversion via VM-Verified 11-Mul Harvey-Lazy Radix-8 Chunked Multi-Block Proth-2^85 BPC Hypercube, Explicit CRT7, and Crandall q_192 Hash-Routing: 89.950000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g1-invert-g2 challenge, the exploratory-v1 single-period batched multiplicative-orbit collision algorithm of proof.md (operating point (a1): L=1, indep4, verify_cap=16, d=301499297196790610465724, M=304505520873481726658084864, B_0=2^78, 99.76% fill, chunked multi-block k_ch=7, m_chunks=8, c=56 blocks per step, chunk NTT length L_ch=8*B_0=2^81, K_A=K_B=18 multi-blocks, self-contained 48B 6xuint64_t records carrying the 192-bit Carter-Wegman key, index+list bit, and 49-bit routing destination with ZERO separate tag array and 3 disjoint routing buffers cur/next/send_buf with ZERO aliasing) recovers Q in G2 satisfying e(P,Q)=z for the exact supplied nonidentity P (returning Q=infinity iff z=1) with success probability at least 0.391010 >= 0.39 over uniform challenges and fresh independent coins under: (i) the unconditional indep4 genuine-collision lower bound (P_gen >= 0.391024), (ii) the single explicitly disclosed averaged cross-list Heuristic H-GP (for independent uniform distinct nonzero H-cosets (C_A, C_B), Pr[T(C_A)=T(C_B)] <= 10^30 / p, empirically supported across 3 regimes: 10 birthday-regime Phi_12(p) subgroups with 42 observed vs 38.9537 expected collisions, ratio=1.0782, z=+0.4881; exhaustive BLS12_u4/BLS12_u-5 1,833 pairs + 34-bit BLS12_u-56 d in {12,60,240}; and 381-bit production BLS12-381 additive progressions d in {12,24,48} with 0 collisions and chi^2_15=10.6667), (iii) the exact unconditional Carter-Wegman 2-universal hash h_{s,t}(x)=((s*x+t) mod p) mod q_192 collision theorem modulo the 3-limb Crandall prime q_192=2^192-237 (Pr_{s,t}[h_{s,t}(x)=h_{s,t}(y)] <= floor((p-1)/q_192)/(p-1) < 1/q_192 for every x != y in F_p), (iv) the exact 12th-moment 2-associated Stirling S_2(12,r) plus Markov bucket-overflow abort bound across all 49*2^49 intermediate (stage, node) buckets at 25% slack with conservative effective half-slack 1/9 absorbing the < 2^-184 q_192 mod 2^49 bias (<= 2^-35.7140), and (v) concrete T=64 bounded uniform-bit rejection sampling loss (<= 2^-153.6267 < 2^-153). Executed purely within the protected classical-group-work-v2 scalar ARMv8.0-A parallel model under the standard synchronous fixed-clock parallel word-RAM model on a 49-dimensional binary hypercube of P=2^49 ordinary 64-bit scalar ARMv8.0-A processors (standard binary node IDs; each processor holds <= 177.13 TiB << 256 TiB = 2^48 B native 48-bit VA RAM even with 3 disjoint 48B routing buffers; ZERO abstract bank-select instructions; ZERO 2D bivariate doubling or 2d_carry; Direct-1D 7x122-bit Proth-2^85 CRT NTT with q_lo64==1, Direct Explicit CRT7 (Bajard-Imbert) + single-shot 506-bit Barrett reduction mod BLS_P at 900 Ir/coeff (0 `% p`, 13.598b headroom at B_0=2^78), VM-verified 27-insn Harvey-Lazy mont122_mul_lazy ([0,4q)->[0,2q)) and 489-insn 100%-inlined 11-mul Harvey-Lazy Radix-8 DIT butterflies at 41 Ir/r2-bfly (VM 40.75 Ir) with explicit 3-pass lazy running-twiddle Bailey overhead (30 / 118 / 264 Ir/elem, ZERO R*C twiddle table); Chunked Multi-Block Overlap-Add Cyclic-Folded Series Expansion with reused pruned 3-stage coset forward NTT DFT_{L_ch}(R_k), residue-domain overlap-add before Explicit CRT7, and length-B_0 cyclic remainder updates; u_hi-first 2-Swap 3-Pass deterministic half-array BPC 1D hypercube routing (49 word-hops at 4 Ir/word = 196 Ir/elem bulk ldp/stp, VM 3.0039/word-hop, with explicit tx_seq/rx_ack headers, 49-dim global butterfly barriers at 2,000 Ir/phase, VM 980, and VM-verified on-the-fly BPC diagonal twiddles at 124 Ir/elem); explicitly charged cold local twiddle construction across all 7 primes and all P nodes; and O(log P) 49-stage lockstep radix-bucket routing via 12-wise degree-11 Crandall q_192 polynomial hash H_12 on self-contained 48B records across 3 disjoint buffers with 100% local collision scan and ZERO boundary shift), summing all computation and coordination instructions across all P processors with exact arbitrary-precision integer arithmetic and ALL 19 literal scalar ARMv8.0-A schedules parsed directly from KERNELS.md and executed bit-exact in arm64_vm_recq.py (0 SIMD, 2,000,000,000 Ir input validation + setup e(P,Q0) + HW=254 [x]Q0 + final e(P,Q)==z check), total classical work normalized by C=20,000 dense Fp12 multiplications is strictly below 2^89.950000 units (computed (a1) <= 89.885282 with +0.064718b global reserve; separate zero-table Harvey-Lazy R2 sensitivity (a3) <= 90.062758; total cluster RAM <= 2^96.4687 bytes). Nothing is amortized across challenges; no external advice or auxiliary powers are used. Analytic claim, not a production-size run.",
+      "score": {
+        "numerator": "89950000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "KERNELS.md",
+        "evidence_recq.py",
+        "ledger_recq.py",
+        "arm64_vm_recq.py",
+        "solver_e2e_recq.py",
+        "curves_recq.py",
+        "crt7_proth122.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_recq",
+      "source": "evidence_recq.py",
+      "purpose": "Full verification (initial_inputs quick=false, <=9s): verifies target-profile.json constants and headline divisors/generators, pure-integer probability certificate (Pr >= 0.391010 > 0.39 with unconditional indep4 bound, averaged cross-list Heuristic H-GP at C_gp=10^30, exact unconditional Carter-Wegman 2-universal hash h_{s,t} mod Crandall q_192=2^192-237 collision bound < 1/q_192, exact 2-associated Stirling S_2(12,r) DP and 12th-moment hash-routing overflow abort bound <= 2^-35.7140, and concrete T=64 bounded rejection sampler loss <= 2^-153.6267), 3-Tier Multi-Regime H-GP calibration (10 birthday-regime Phi_12(p) subgroups with 42 obs vs 38.9537 exp, exhaustive BLS12_u4/BLS12_u-5 1,833 pairs + 34-bit BLS12_u-56 d in {12,60,240} + 381-bit production BLS12-381 additive progressions d in {12,24,48} + L=1 verify_cap=16 E2E recovery), live pure-Python scalar ARMv8.0-A VM execution (arm64_vm_recq.py) of ALL 19 tagged schedules parsed directly from KERNELS.md (0 SIMD, 0 wrapper gluing, incl. 489-insn 11-mul rad8_harvey_lazy_dit at 40.75 <= 41 Ir/r2-bfly, verifying ALL 36 ledger_recq.py budgets >= measured dynamic Ir), bit-exact Chunked Multi-Block Overlap-Add & Cyclic-Folded Series Expansion checks, 7x122-bit Proth-2^85 primes + Direct Explicit CRT7 (Bajard-Imbert) & Garner CRT7 with single-shot 506-bit Barrett reduction mod BLS_P (0 `% p` shortcut) + deg-127 Direct-1D 7-prime poly conv + cold 112-entry twiddle build + local 2-level Bailey N=256 NTT, exhaustive 71,424-divisor sweeps & exact-int P=2^49 ledger (a1 <= 89.885282 < 89.950000, a3 <= 90.062758, <= 177.13 TiB << 256 TiB per node), 16-node algorithmic/topological simulation under synchronous fixed-clock phase stepping, pinned py_ecc v8.0.0 golden vector + bilinearity, and BLS12_u4/BLS12_u-5 FAPI-1 E2E solver/regression tests. quick=true runs a fast subset (<=4s).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "quick",
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": false,
+          "seed": 1
+        }
+      ]
+    }
+  ]
+}
