@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "Exploratory Mode A Single-Period (L=1) Cube-Root-Scale Multiplicative-Orbit Collisions on a 48D ARMv8.0-A Hypercube for recover-P: 90.400000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g2-invert-g1 target, given any nonidentity Q in G2 and target z in GT, the self-contained Exploratory Mode A single-period (L=1, pure indep4, verify_cap=1) algorithm of proof.md—executed on a literal P=2^48-processor 48D binary hypercube of standard scalar ARMv8.0-A 64-bit processors with strictly < 2^48 bytes (173.528 TiB < 256 TiB, native 48-bit user VA) per processor and zero non-native instructions—returns P in G1 satisfying e(P,Q)=z for that exact Q with success probability at least 0.427765 conditional on the single disclosed H-FP coset-collision cap (K_coll <= 2^150 colliding unordered coset pairs of the fixed map T: F_r*/H -> F_p, vs random-map expectation C(n,2)/p ~ 2^-27.96 << 1), while retaining exact unconditional rational bounds for pairwise-independent witness collisions Phi(0.62)=0.427800 (zero Poisson heuristic), bounded exact rejection sampling (R_max=64), 2-stage 8-wise P192 hash collisions, and the 8th-moment 48D radix-bucket overflow proof, with total classical computation (summed across all processors, with every scalar AArch64 kernel derived line-by-line in proof.md) bounded by 2^90.400000 dense-Fp12 reference units (C=20,000) and supplementary peak memory at most 2^95.439029 bytes total (at most 2^47.439029 bytes per processor < 2^48 bytes). Analytic proof with disclosed Mode A H-FP heuristic and exact-arithmetic ledger, not a full-size run.",
+      "score": {
+        "numerator": "90400000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_recp",
+      "source": "evidence_recp.py",
+      "purpose": "Recomputes the exact BLS12-381 divisor/generator certificates, Mode A rational probability bound (>= 0.427765 under disclosed H-FP with unconditional Bonferroni/Paley-Zygmund witness bound, bounded-sampler abort loss, 2-stage P192 hash FP bound, Markov duplicate-h guard, and exact 8th-moment 2-associated Stirling 48D overflow bound), deterministic Proth certification for all 7x122-bit primes + P192, exact & lazy Proth-122 Montgomery boundary checks, executable Radix-4 lazy 1D NTT, Direct Explicit CRT7, Multi-Chunk Overlap-Add 1D CRT7 streaming, executable 4D hypercube BPC 1D linear/cyclic/fused-X-shift NTT + 0-hop overlap-add alignment + 2-stage P192 fixed-capacity lockstep radix-bucket routing + 608B Bitonic & E-cube bsearch, literal P=2^48 ARMv8.0-A 48-bit-VA hypercube ledger, exact-integer per-node (< 2^48 B) and total 6-phase RAM schedule, production py_ecc v8.0.0 FAPI-2 interop, toy BLS12 recover-P E2E solver (with Fixed-Base Win8 bit-255 & Trace-Newton leaf cross-checks), and the Mode A H-FP empirical support suite (8-row exhaustive all-cosets Gaussian period census + 6-trial L=1 verify_cap=1 E2E recovery).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "quick"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true
+        }
+      ]
+    }
+  ]
+}
