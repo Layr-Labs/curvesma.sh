@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "title": "Gate-free bls12-381-fixed-g1-invert-g2 (6,2)-STNFS at 2^124.95 units (unpruned cell scan, global Markov >= 0.39)",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g1-invert-g2, under standard exploratory NFS smoothness, filtering, and ECM heuristics, gate-free (6,2)-STNFS over the sextic base field K_h = Q[y]/(y^6+y^3+y^2-y-1) (disc=58673) with unpruned block scan (SEL_CELLS=1.0, SEL_YIELD=1.0), 3*SE pool sampling cushion propagated into descent (LOG2_RELS=63.865), overlap/correlation margin (0.90/1.10), and global-meter Markov caps (MAIN_CAP=124.45, DESCENT_CAP=123.15) achieves worst-case total work <= 2^124.95 dense-Fp^12 units (C = 20,000 scalar AArch64 insns/unit) with exploratory success probability >= 0.39 (modelled 0.4118) and no pre-walk gate.",
+      "score": {
+        "numerator": 2499,
+        "denominator": 20
+      },
+      "evidence": [
+        "proof.md",
+        "DESCENT.md",
+        "STORAGE.md",
+        "KERNELS.md",
+        "measurements16.txt",
+        "measurements12.txt",
+        "stats16.b85",
+        "dsieve16.c",
+        "retain16.py",
+        "ecm16.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "evidence16.py",
+      "purpose": "Recomputes the certificates, rho, pool, ledger, filtering, descent plan with retention model and ECM schedules, toys and audit; prints total_log2W_full_ledger and modelled_success.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 64
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "samples",
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "samples": 16,
+          "seed": 1
+        }
+      ]
+    }
+  ],
+  "id": "stnfs-aslice-v26-nogate"
+}
