@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Fixed-G1 Pairing Inversion on an Axis-1 25-D 4-ary Radix-4 Scalar AArch64 Hypercube: 95.750000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g1-invert-g2 challenge, the weighted single-series batched multiplicative-orbit collision algorithm of proof.md (operating point (a1): Single-Check verify_cap=1, L=56, indep4, d=119353644363605221676832, M=560668485724669434082099200) recovers Q in G2 satisfying e(P,Q)=z for the exact supplied nonidentity P (returning Q=infinity iff z=1) with unconditional ideal-model success probability at least 0.450029 >= 0.39 over uniform challenges and fresh independent coins (including concrete T=64 bounded uniform-bit rejection sampling union-bound loss < 2^-148). Analyzed purely within the protected classical-group-work-v2 scalar AArch64 parallel model (using line-by-line derived analytical ARMv8.0-A instruction-equivalent upper bounds; machine code and a production-size run are not required) on an Axis-1 25-dimensional 4-ary Radix-4 synchronous instruction-lockstep hypercube of P=4^25=2^50 ordinary 64-bit scalar AArch64 processors (node_id=x along Axis 1, Axis 2 <= 2^35 100% local, each with <= 174 TiB << 256 TiB = 2^48 B native ARMv8.0-A 48-bit RAM, ZERO abstract bank-select instructions, ZERO Gray code, ZERO spin-loops or timeout/abort failure paths, 25 double-buffered 4-lane shared-RAM tile windows totaling 12.5 MiB/node, 100% branchless equal-work Radix-4 DIF/DIT and Bitonic schedules, explicit 2,080 Ir/node/chunk 25-step 4-ary stlr/dmb ish/ldar lockstep barriers, cold local NTT twiddle-table construction explicitly charged via precomp_local_twiddles across all P nodes and 15 primes, direct 1-hop x^(1<<49) 2d_carry in tile dim 24, and deterministic 1,275-round Batcher Bitonic Sort with 50-hop binary carry-ripple boundary shift), summing all processors' computation and coordination instructions with exact arbitrary-precision integer arithmetic and >=1.15x worst-case analytical scalar ARMv8.0-A upper bounds (0 SIMD, 0 libc, 2,000,000,000 Ir input validation + setup e(P,Q0) + HW=254 [x]Q0 + final e(P,Q)==z check), total classical work normalized by C=20,000 dense Fp12 multiplications is strictly below 2^95.750000 units (computed 95.350201, +0.399799b / +32% reserve; total cluster RAM <= 2^97.45 bytes). Nothing is amortized across challenges; no external advice or auxiliary powers are used. Analytic claim, not a production-size run.",
+      "score": {
+        "numerator": "95750000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "KERNELS.md",
+        "evidence_recq.py",
+        "ledger_recq.py",
+        "solver_e2e_recq.py",
+        "curves_recq.py",
+        "crt15_verify.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_recq",
+      "source": "evidence_recq.py",
+      "purpose": "Full pure-Python stdlib verification (initial_inputs quick=false, <=10s): verifies target-profile.json constants and headline divisors/generators, pure-integer binary-squaring probability certificate (Pr >= 0.450029 > 0.39 with concrete T=64 bounded rejection sampler loss < 2^-148), 15x61-bit Proth CRT primes + bit-exact Barrett simulation (1,016 vectors) + deg-127 15-prime polynomial convolution, exhaustive 71,424-divisor sweeps & exact-int P=4^25=2^50 Axis-1 25-D 4-ary Radix-4 Hypercube + 1,275-round Batcher Bitonic Sort ledger (including cold precomp_local_twiddles) + 12 full-NTT 1.15x UB checks + 48-bit VA per-node RAM check, cold zero-division Shoup twiddle construction (945 entries across 15 primes), 16-node Axis-1 synchronous phase-stepped algorithmic/topological simulation (168 phase-step epoch checks + 1-hop x^8 2d_carry + 4-hop carry-ripple boundary shift), pinned py_ecc v8.0.0 golden vector + bilinearity + direct hard_exp check, BLS12_u4 and BLS12_u-5 FAPI-1 E2E solver/regression tests, and analytical ARMv8.0-A instruction-schedule consistency audit across all 31 kernel charges. quick=true runs a fast subset (<=3s).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "quick",
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": false,
+          "seed": 1
+        }
+      ]
+    }
+  ]
+}
