@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "Unconditional Cube-Root-Scale Batched Multiplicative-Orbit Collisions for recover-P: 95.500000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g2-invert-g1 target, given any nonidentity Q in G2 and target z in GT, the unconditional algorithm of proof.md returns P in G1 satisfying e(P,Q)=z for that exact Q with success probability at least 0.450029 over uniform (Q,z) and fresh independent algorithm coins under bounded exact rejection sampling, using zero heuristics, with total classical computation bounded by 2^95.500000 dense-Fp12 reference units (C=20,000) and supplementary peak memory at most 2^96.857340 bytes. Analytic proof and exact-arithmetic ledger, not a full-size run.",
+      "score": {
+        "numerator": "95500000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_recp",
+      "source": "evidence_recp.py",
+      "purpose": "Recomputes the exact BLS12-381 divisor/generator certificates, pure-integer probability lower bound (>= 0.450029 including bounded-sampler abort loss), 15x61-bit Proth/Montgomery CRT verification, executable 4-factor Bailey 2D linear/cyclic NTT, analytical scalar AArch64 ledger, exact-integer 6-phase RAM schedule, production py_ecc v8.0.0 FAPI-2 interop, toy BLS12 recover-P end-to-end solver (including L=56 verify_cap=1, zero-denom skip, F(0)-alias regression, and cap-exhaustion tests), and 24/288-pass radix sort + word-71..0 binary search + lazy Cartesian merge alignment. quick=true runs the core suite; quick=false adds the BLS12_u-5 multi-block and L=16 E2E cases, extra pairing cross-check, and 8x4 Bailey grid.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "quick"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true
+        }
+      ]
+    }
+  ]
+}
