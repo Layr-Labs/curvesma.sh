@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "Exploratory Mode A Single-Period (L=1, Pure indep4) Cube-Root-Scale Multiplicative-Orbit Collisions on a 48D ARMv8.0-A Hypercube for bls12-381-g1-ecdlp-plain: 93.350000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-g1-ecdlp-plain target, given only T = [x]P0 in G1 (no auxiliary powers, including T = infinity -> x = 0), the self-contained Exploratory Mode A single-period (L=1, pure indep4, verify_cap=1) algorithm of proof.md—executed on a literal P=2^48-processor 48D binary hypercube of standard scalar ARMv8.0-A 64-bit processors with strictly < 2^48 bytes (164.752 TiB < 256 TiB, native 48-bit user VA) per processor and zero non-native instructions—transfers the discrete logarithm to GT via two cold-start Optimal Ate pairings g = e(P0, Q0) and z = e(T, Q0) = g^x (handling T = infinity -> x = 0 immediately) and returns the exact canonical 32-byte scalar x in 0..r-1 satisfying [x]P0 = T with success probability at least 0.398718 conditional on the single disclosed H-FP coset-collision cap (K_coll <= 2^150 colliding unordered coset pairs of the fixed map T: F_r*/H -> F_p, vs random-map expectation C(n,2)/p ~ 2^-27.91 << 1), while retaining exact unconditional rational bounds for pairwise-independent witness collisions Phi(0.55)=0.398750 (zero Poisson heuristic, zero shared-step heuristic), bounded exact rejection sampling (R_max=64), 2-stage 8-wise P192 hash collisions, and the 8th-moment 48D radix-bucket overflow proof, with total classical computation (summed across all processors, including both pairings, all hypercube transfers, sorting/merging, cold-start table/twiddle builds, final [x]P0 = T verification, synchronization barriers, and every scalar AArch64 kernel derived line-by-line in proof.md) bounded by 2^93.350000 BLS12-381 G1 reference units (C=2,000) and supplementary peak memory at most 2^95.364154 bytes total (at most 2^47.364154 bytes per processor < 2^48 bytes). Analytic proof with single disclosed Mode A H-FP heuristic and exact-arithmetic ledger, not a full-size run.",
+      "score": {
+        "numerator": "93350000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_plain",
+      "source": "evidence_plain.py",
+      "purpose": "Recomputes the exact BLS12-381 divisor/generator certificates, Mode A rational probability bound (>= 0.398718 conditional on disclosed H-FP with unconditional pairwise-independent Bonferroni/second-moment witness bound Phi(0.55)=0.398750, bounded-sampler abort loss, 2-stage P192 hash FP bound, Markov duplicate-h guard, and exact 8th-moment 2-associated Stirling 48D overflow bound), deterministic Proth certification for all 7x122-bit primes + P192, exact & lazy Proth-122 Montgomery boundary checks, executable Radix-4 lazy 1D NTT, 64-bit-limb 2-step CIOS Montgomery Explicit CRT7 (ZERO % BLS_P), 64-bit-limb fused fwd_modq7 (ZERO % q_j), Multi-Chunk Overlap-Add 1D CRT7 streaming, 8-pass 18-bit LSD radix sort on 144-bit keys, executable 4D hypercube BPC 1D linear/cyclic/fused-X-shift NTT + 0-hop overlap-add alignment + 2-stage P192 fixed-capacity lockstep radix-bucket routing + 608B Bitonic & E-cube bsearch, literal P=2^48 ARMv8.0-A 48-bit-VA hypercube ledger normalized by C=2,000 (< 2^93.35), exact-integer per-node (< 2^48 B) and total 6-phase RAM schedule, production py_ecc v8.0.0 G1-to-GT pairing interop, toy BLS12 G1-ECDLP plain E2E scalar recovery solver (including T=infinity -> x=0, Fixed-Base Win8 bit-255, and Trace-Newton leaf cross-checks), and the 3-tier Mode A H-FP empirical calibration suite (12-row birthday-regime calibration + BLS12_u4/u-5/u-56 scaling ladder + actual production BLS12-381 d in {12,24,48,132} progression suite + 6-trial L=1 verify_cap=1 E2E G1-ECDLP recovery).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "quick"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true
+        }
+      ]
+    }
+  ]
+}
