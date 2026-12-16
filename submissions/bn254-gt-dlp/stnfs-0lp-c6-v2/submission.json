@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp gate-free 0LP (6,2) C6-STNFS (2^108.60)",
+  "claims": [
+    {
+      "statement": "For bn254-gt-dlp, gate-free 0LP (6,2) C6-STNFS (LF=LG=58, B_BOOT=180, descent=[110,78,58], production 254-bit boot LLL + 58b/78b/110b/180b descent LLL, counted AArch64 kernels la_mac.s + sieve_cofac.s, valid (4,2) toy tower mod-61 1-D kernel + 10/10 GT DL recovery, 2-sided union bound) achieves worst-case total work <= 2^108.60 reference units (C = 20,000 scalar AArch64 insns/unit) with global-meter Markov success = 0.5446 >= 0.50 (> 0.39).",
+      "score": {
+        "numerator": "10860",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "la_mac.s",
+        "sieve_cofac.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-dlp-stnfs-0lp-c6",
+      "source": "experiment.py",
+      "purpose": "Verify BN254 (6,2) C6-STNFS polynomials, Bareiss boot LLL, 40 special-q norm divisibilities, 2-sided descent LLL, genuine (4,2) mod-61 1-D kernel + 10/10 GT DL recovery, counted AArch64 assembly kernels, and exact 0LP ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ],
+  "claimed_score": 109.0
+}
