@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "Unconditional Cube-Root-Scale Batched Multiplicative-Orbit Collisions with Multi-Chunk Overlap-Add 1D Radix-4 Proth-122 NTT & Explicit CRT7 for bls12-381-g1-ecdlp-plain: 95.900000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-g1-ecdlp-plain target, given only T = [x]P0 in G1 (no auxiliary powers, including T = infinity -> x = 0), the unconditional algorithm of proof.md—executed on a literal P=2^50-processor 50D binary hypercube of standard scalar ARMv8.0-A 64-bit processors with strictly < 2^48 bytes (256 TiB, native 48-bit user VA) per processor and zero non-native instructions—transfers the discrete logarithm to GT via two cold-start Optimal Ate pairings g = e(P0, Q0) and z = e(T, Q0) = g^x (handling T = infinity -> x = 0 immediately) and returns the exact canonical 32-byte scalar x in 0..r-1 satisfying [x]P0 = T with success probability at least 0.450221 over uniform T in G1 and fresh independent algorithm coins under bounded exact rejection sampling, using zero heuristics (combining multi-chunk overlap-add 1D streaming at os=8, c=4 over 7 certified 122-bit Proth-2^85 primes with Radix-4 lazy [0,2q) butterflies, 2-swap 3-pass BPC half-hop routing, Direct Explicit CRT7, Fixed-Base Win8 GT exponentiation, Algebraic Trace-Newton deg-12 orbit leaves, and 2-stage 8-wise P192 Proth-2^128 hashing with 50-stage lockstep hypercube radix-bucket routing), with total classical computation (summed across all processors, including both pairings, all hypercube transfers, sorting/merging, cold-start table/twiddle builds, final [x]P0 = T verification, and synchronization barriers) bounded by 2^95.900000 BLS12-381 G1 reference units (C=2,000) and supplementary peak memory at most 2^96.951988 bytes total (at most 2^46.951988 bytes per processor < 2^48 bytes). Analytic proof and exact-arithmetic ledger, not a full-size run.",
+      "score": {
+        "numerator": "95900000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_plain",
+      "source": "evidence_plain.py",
+      "purpose": "Recomputes the exact BLS12-381 divisor/generator certificates, pure-integer probability lower bound (>= 0.450221 including bounded-sampler abort loss, 2-stage P192 hash FP bound, Markov duplicate-h guard, and exact 8th-moment 2-associated Stirling bucket/send-cap overflow bound), deterministic Proth primality & order-2^85 root certification for all 7x122-bit primes + 192-bit Proth-2^128 hash prime P192, 2-limb exact & lazy [0,8q)x[0,q) Proth-122 Montgomery boundary checks, executable Radix-4 lazy 1D NTT, Direct Explicit CRT7 mod BLS_P, Multi-Chunk Overlap-Add 1D CRT7 streaming (os=8, c=4), executable 4D (P=16) hypercube BPC 1D linear/cyclic/fused-X-shift NTT + 0-hop overlap-add alignment + 2-stage P192 fixed-capacity 4-stage lockstep radix-bucket routing (with forced overflow abort) & linear local merge + 608B Bitonic Merge-Split & E-cube bsearch, literal P=2^50 ARMv8.0-A 48-bit-VA hypercube ledger (normalized by C=2,000), exact-integer per-node (< 2^48 B) and total 6-phase RAM schedule, production py_ecc v8.0.0 G1-to-GT pairing interop, toy BLS12 G1-ECDLP plain end-to-end scalar recovery solver (including T=infinity -> x=0, Fixed-Base Win8 bit-255, and Algebraic Trace-Newton deg-12 leaf cross-checks), and 12/288-pass radix sort + word-71..0 bsearch alignment.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "quick"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true
+        }
+      ]
+    }
+  ]
+}
