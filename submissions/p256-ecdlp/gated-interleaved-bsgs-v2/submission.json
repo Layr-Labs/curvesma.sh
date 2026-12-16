@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: zero-heuristic interleaved dual-table dual-pair BSGS with lazy P-256 Montgomery arithmetic, 8-chunk tabulation hash, and pure ARMv8.0 scalar kernels",
+  "claims": [
+    {
+      "statement": "For uniform x in [0, r) and input Q = [x]P on NIST P-256 (secp256r1, SEC 2 v2.0 Section 2.4.2, including Q = infinity -> x = 0) with fresh independent coins, the Zero-Heuristic Interleaved Dual-Table Dual-Pair BSGS algorithm in proof.md recovers x with unconditional probability at least 0.39001 (>= 0.39) using at most 2^125.822487 (exact reduced rational 125822487/1000000; pure-Fraction enclosure [125.82248694656664, 125.82248694656755]) expected target-group-operation equivalents (total pure ARMv8.0 scalar AArch64 instructions divided by C = 1,000 under classical-group-work-v2). All 11 kernels in p256_arith.s and p256_kernels.s use pure 64-bit scalar ARMv8.0 instructions (no SIMD/NEON, no LS64, no x18) with 64-byte aligned stack frames and explicit routing/arena capacity checks. Peak cluster storage is at most 2^134.8667 bytes across 2^72 nodes (at most 2^62.8667 bytes < 2^64 bytes flat-addressed RAM per node); preprocessing is at most 2^117.675811 units and is included in total work; nonuniform advice is 0 bytes (2^0 bytes). No heuristic assumptions, Weil sums, Fourier approximations, uncharged advice, amortization, or production-scale execution are claimed.",
+      "score": {
+        "numerator": "125822487",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "claim.json",
+        "ledger.py",
+        "p256_arith.s",
+        "p256_kernels.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-interleaved-dual-pair-bsgs-v2",
+      "source": "experiment.py",
+      "purpose": "Verify full-width NIST P-256 lazy [0, 2^256-1] Montgomery and dual-pair batch-inversion arithmetic, exact 3-wise independent 8-chunk 32-bit simple tabulation hashing, exact 2D dual-pair covering bijection and interleaved dual-table BSGS recovery on small prime curves (including identity, dx=0, and wave early-stopping), and reproduce the exact pure-Fraction ledger from p256_arith.s and p256_kernels.s. Small-scale tests do not prove production execution.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "arith_cases": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 1024
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 256
+          }
+        },
+        "required": [
+          "seed",
+          "arith_cases",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261204,
+          "arith_cases": 128,
+          "small_trials": 32
+        }
+      ]
+    }
+  ]
+}
