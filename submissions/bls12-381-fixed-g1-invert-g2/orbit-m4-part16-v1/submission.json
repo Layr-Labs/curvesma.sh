@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Fixed-G1 Pairing Inversion on an Axis-1 12-D 16-ary Partitioned Radix-16 Scalar AArch64 Hypercube: 92.750000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g1-invert-g2 challenge, the exploratory-v1 single-period batched multiplicative-orbit collision algorithm of proof.md (operating point (a1): L=1, indep4, verify_cap=16, d=1205997188787162441862896, M=152249365449994689539211264, B=2^80, 99.76% fill, 40B Carter-Wegman 2-universal 192-bit hashed-key list records) recovers Q in G2 satisfying e(P,Q)=z for the exact supplied nonidentity P (returning Q=infinity iff z=1) with success probability at least 0.391010 >= 0.39 over uniform challenges and fresh independent coins under: (i) the unconditional indep4 genuine-collision lower bound, (ii) the single explicitly disclosed averaged cross-list Heuristic H-GP (for independent uniform distinct nonzero H-cosets (C_A, C_B), Pr[T(C_A)=T(C_B)] <= 10^30 / p, empirically supported by an exact 1,833-pair all-cosets toy-BLS12 census with 1 observed vs 0.566 expected collisions, z=+0.58), (iii) the exact unconditional Carter-Wegman 2-universal hash h_{s,t}(x)=((s*x + t) mod p) mod 2^192 collision theorem (Pr_{s,t}[h_{s,t}(x)=h_{s,t}(y)] <= floor((p-1)/2^192)/(p-1) < 2^-192 for every x != y in F_p, with s uniform in F_p^* and t uniform in F_p), and (iv) concrete T=64 bounded uniform-bit rejection sampling loss < 2^-153. Executed purely within the protected classical-group-work-v2 scalar AArch64 parallel model on an Axis-1 12-dimensional 16-ary Partitioned Radix-16 lockstep shared-tile hypercube of P=16^12=2^48 ordinary 64-bit scalar AArch64 processors (node_id=x along Axis 1, Axis 2 <= 2^37 100% local, each with <= 119 TiB << 256 TiB = 2^48 B native ARMv8.0-A 48-bit RAM, ZERO abstract bank-select instructions, ZERO Gray code, 12 double-buffered 16-lane lockstep shared-tile slabs totaling 24 MiB/node, 14 certified 61-bit Proth CRT primes with 8.80b headroom < Q_14/2, pruned zero-padded forward local NTT, explicitly charged cold local NTT twiddle construction, 100% branchless equal-work Partitioned Radix-16 DIF/DIT and 40B 3-limb Bitonic loops, standard synchronous fixed-clock parallel word-RAM phase windows with explicit tx_seq/rx_ack edge-slot handshakes and global butterfly barriers, direct 1-hop x^(1<<47) 2d_carry in tile dim 11, explicit fp381_mul + fp381_add Carter-Wegman 2-universal hashing per record, and deterministic 1,176-round Batcher Bitonic Sort with 48-hop binary carry-ripple boundary shift), summing all computation and coordination instructions across all P processors with exact arbitrary-precision integer arithmetic and >=1.15x worst-case recalibrated analytical scalar ARMv8.0-A upper bounds (0 SIMD, 2,000,000,000 Ir input validation + setup e(P,Q0) + HW=254 [x]Q0 + final e(P,Q)==z check), total classical work normalized by C=20,000 dense Fp12 multiplications is strictly below 2^92.750000 units (total cluster RAM <= 2^94.89 bytes). Nothing is amortized across challenges; no external advice or auxiliary powers are used. Analytic claim, not a production-size run.",
+      "score": {
+        "numerator": "92750000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "KERNELS.md",
+        "evidence_recq.py",
+        "ledger_recq.py",
+        "solver_e2e_recq.py",
+        "curves_recq.py",
+        "crt15_verify.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_recq",
+      "source": "evidence_recq.py",
+      "purpose": "Full verification (initial_inputs quick=false, <=10s): verifies target-profile.json constants and headline divisors/generators, pure-integer binary-squaring probability certificate (Pr >= 0.391010 > 0.39 with unconditional indep4 bound, averaged cross-list Heuristic H-GP at C_gp=10^30, exact unconditional Carter-Wegman 2-universal 192-bit hash h_{s,t} collision bound < 2^-192, and concrete T=64 bounded rejection sampler loss < 2^-153), 1,833-pair all-cosets toy-BLS12 Gaussian-period empirical census and L=1 verify_cap=16 E2E recovery, 14x61-bit Proth CRT primes (852.20b product, 8.80b headroom < Q_14/2) + bit-exact C Barrett simulation (1,016 vectors) + deg-127 14-prime polynomial convolution + cold 224-entry local Shoup twiddle construction check + pruned zero-padded forward NTT bit-exact check (N=16,64,256), exhaustive 71,424-divisor sweeps & exact-int P=16^12=2^48 Axis-1 12-D 16-ary Partitioned Radix-16 Hypercube + 1,176-round 40B Batcher Bitonic Sort ledger + 12 full-NTT 1.15x UB checks + 48-bit VA per-node RAM check, 16-node Partitioned Radix-16 Axis-1 algorithmic/topological simulation (16x16 deg-63 poly mul + 1-hop x^8 2d_carry + 4-hop carry-ripple boundary shift + exact p=11,m=4 and 10,000-pair Carter-Wegman 2-universal hash test), pinned py_ecc v8.0.0 golden vector + bilinearity + direct hard_exp check, BLS12_u4 and BLS12_u-5 FAPI-1 E2E solver/regression tests, and analytical scalar ARMv8.0-A kernel budget audit. quick=true runs a fast subset (<=3s).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "quick",
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": false,
+          "seed": 1
+        }
+      ]
+    }
+  ]
+}
