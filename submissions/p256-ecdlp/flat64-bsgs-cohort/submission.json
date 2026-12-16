@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp gate-free full-256b BSGS + 4x64 Solinas",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp, gate-free random-offset 0.3901*N full-coordinate BSGS with 256-bit x exact matching and 4x64 Solinas full affine batch addition recovers x with success probability >= 0.3901 and worst-case total classical work W_max <= 2^127.098222 reference units (C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "63549111",
+        "denominator": "500000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-ecdlp-flat64-bsgs-cohort",
+      "source": "experiment.py",
+      "purpose": "Self-contained verification of NIST P-256 invariants, B=2048 full (x3, y3) Solinas batch addition, toy random-offset 0.3901 BSGS recovery, and pure-Fraction gate-free worst-case ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ]
+    }
+  ]
+}
