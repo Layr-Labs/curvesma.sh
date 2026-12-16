@@ -1,0 +1,13 @@
+# bn254-gt-dlp: Gate-Free 0LP (6,2) C6-STNFS (`<= 2^111.50`)
+
+## 1. Claim & Parameters
+- **Target:** Recover x in [0, r-1] from z = g^x in GT on BN254.
+- **Cost Unit:** `C = 20,000` scalar AArch64 integer instructions/unit (`exploratory-v1`).
+- **Claimed Bound:** Gate-free global-meter cap `W_cap = 2^111.50` (`11150 / 100`, `e_run = 2^109.4895 <= 2^111.50`) with `p_gate = 1.0` and derived union-bound Markov success `lo_run = 0.6983 >= 0.45 (> 0.39)`.
+
+## 2. Mertens Sieve-Threshold Model (`sieve_model.py`), 16-Bit Accumulators & Mod-`r` Rank
+- **Mertens Exact-DP Sieve Threshold (`B_SIEVE = 2^48`, `Tf = 300`, `Tg = 170`):** `sieve_model.exact_s_dist` uses exact Mertens dyadic-shell intensity `ln((k+1)/k)` for `[2^k, 2^(k+1))` unconditionally (`p_surv_dp = 5.691e-9`) and under the Dickman saddle-point tilt for `2^58`-smooth `519`-bit `f`-norms and `305`-bit `g`-norms (`ret_sieve_dp = 0.2002`). We apply conservative safety factors `ret_sieve = 0.75 * ret_sieve_dp = 0.1502` and `p_surv = 1.25 * p_surv_dp = 7.114e-9`. Required volume `v_req = (1.5 * raw_rels_req) / (p_rel_smooth * ret_sieve) = 2^107.6860` leaves `3.28x` margin inside `v_box = 2^109.4010`.
+- **16-Bit Halfword Sieve Accumulator (`sieve_cofac.s`):** `_sieve_line` and `_sieve_scan` use `uint16_t` (`ldrh`/`strh`, max `65,535`) so `Tf = 300` and `Tg = 170` never wrap modulo 256, at exact loop counts `(6, 8)` insns/hit/pt.
+- **Unfiltered Full ECM on 100% of Survivors:** Full `k_ecm_58` ECM (`B1 = 2^16`) runs on 100% of `n_surv = v_req * p_surv` survivors using the verified flag-safe unrolled **8-limb CIOS kernel `_cofac_mont_mul_8` (`1,787` insns/mul)** (`w_cofac = 2^109.0563`). Bucket-sieve routing (`+32` insns/hit) and `2^48` prime-table setup/memory are fully charged (`w_sieve = 2^100.3052`, `peak_mem_log2 = 64.8705 <= 66.0`).
+- **Block Wiedemann & Planted-Kernel Mod-`r` Rank Check:** `la_mac.s` (`33` insns), `_bw_vec_axpy` (`11` insns/limb), and verified 4-limb `_la_mont_mul_4` (`499` insns/mul) give `w_la = 2^107.5240`. `sieve_model.check_mod_r_rank` verifies exact `rank = 143` (`nullity = 1`) mod `R_VAL` on `256 x (128 + 16)` `1/p`-degree + Schirokauer rows orthogonal to a planted virtual-log vector, alongside the genuine mod-61 `(4,2)` 10/10 GT DL recovery and `scale = 2048` `2`-core audit.
+- **Derived Failure Budget:** Chebyshev bound for `1.5 * raw_rels_req` expected vs `raw_rels_req` needed gives `p_rel_fail = 30.0 / fb = 2.09e-15`; sparse random-matrix rank loss gives `p_rank_fail = (fb + S_SCHIROKAUER)/R_VAL + 1.0/fb = 6.97e-17`; `p_fac_fail = 0.0321`; `2*(p_boot_fail + p_desc_fail) = 0.0214`; Markov timeout `e_run / 2^111.50 = 0.2482`, giving `lo_run = 0.6983`.
