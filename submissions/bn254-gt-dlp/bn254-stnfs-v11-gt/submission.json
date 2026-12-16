@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": "BN254 G_T DLP via Zero-Gating Unified-7D C_6/MONIC_M1 STNFS with Complete Two-Sided Stage-4 ECM Schedules, Exact Burnside & Live 1-Sparse Left-BW (<= 2^100.75)",
+  "claims": [
+    {
+      "statement": "The complete zero-gating (p_gate = 1.0), zero-advice, zero-rescue-branch unified-7D zero-drop flushable textbook C_6/MONIC_M1 STNFS algorithm with live-verified production 254-bit BN254 Schirokauer maps and prime-ideal density, exact O_h^* unit-orbit deduplication in both Stage-2 and Stage-4, norm-ordered deterministic static-arena memory across all stages, 1-sparse coordinate-projection left Block Wiedemann, and unified-7D Stage-4 descent with two-sided per-cell norm caps on L0/L1, explicit hard per-node ECM survivor caps on L2/L3, complete two-sided multi-piece ECM schedules on all four levels, hard per-tree work cutoffs, per-ideal-normalized parent calibration, finite-sample EB99/Clopper-Pearson calibration diagnostics and 1-hop canonical backtracking solves the protected Ethereum BN254 G_T discrete-logarithm challenge with exploratory success probability >= 0.39 under disclosed standard NFS, smoothness, ECM, Block-Wiedemann, and descent-transfer heuristics (modeled exploratory estimate ~0.86 across 8+8 blinded trees) and expected classical computation E[W] = E_run <= 2^100.75 target-group-operation equivalents (C = 20,000 scalar base ARMv8-A instructions/unit under the disclosed analytical ECM pricing model; deterministic static-arena peak sequential total storage < 2^64 B including code and processor state).",
+      "score": {
+        "numerator": "10075",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "kernels_stnfs_v11.s",
+        "stnfs_core.py",
+        "stnfs_prod_sm.py",
+        "stnfs_checks.py",
+        "stnfs_descent_cal.py",
+        "stnfs_z6_e2e.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-stnfs-v11-gt-verify",
+      "source": "experiment.py",
+      "purpose": "Verify pinned BN254 invariants, prove C_6/MONIC_M1 algebra, [K_f:Q]=48 irreducibility, Zassenhaus p-maximality, unconditional O_h^* unit group + provably exhaustive Burnside dedup, prove 254-bit chi-isotypic unit ranks (4+1=5), verify live mod-r^2 SM_f/SM_g, exceptional/J_g ideals, and actual K_f/K_g prime-ideal density up to X=10000, live-emulate all 13 pure base ARMv8-A kernels in kernels_stnfs_v11.s (incl. zero-drop flush-and-resume), benchmark 8-band (2^8, 2^56] Q16 (0 missed), verify s=1/7 universal weak LP duality & 100 real factored MONIC_M1 norms, calibrate 320 per-ideal-normalized + 28 separate top-of-band real 254-bit BN254 special-q lattices (44,544 exact uniform discrete-ball vectors) with exact per-vector Stage-4 Burnside 1/M_U^q, complete two-sided multi-piece ECM schedules, hard per-node ECM survivor caps S_cap, live multi-piece XZ Montgomery Stage-1 ECM on 12 real MONIC_M1 norms, Maurer-Pontil EB99, Bonferroni-95% FWER, and Galton-Watson backtracking, solve unplanted Z_6 Tower-NFS DLP LIVE via symmetric transposed left-lingen Block Wiedemann & 2-level descent, and compute the complete C=20,000 ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
