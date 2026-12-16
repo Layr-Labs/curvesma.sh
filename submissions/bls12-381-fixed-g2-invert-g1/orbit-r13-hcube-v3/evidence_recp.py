@@ -1,0 +1,130 @@
+"""Declared experiment entrypoint for bls12-381-fixed-g2-invert-g1 (recover-P).
+
+Reads JSON inputs from stdin, executes all 8 verification suites using pure
+Python 3 stdlib (plus optional live py_ecc check if available), prints zero
+stderr, and emits one canonical JSON object on stdout with checks_ok=true.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_DIR = os.path.join(_HERE, "files") if os.path.isdir(os.path.join(_HERE, "files")) else _HERE
+if _DIR not in sys.path:
+    sys.path.insert(0, _DIR)
+
+from crt15_bailey import verify_crt15_and_4factor_bailey, verify_radix_bsearch_and_merge
+from hypercube_verify import verify_hypercube_4d_suite
+from ledger_recp import evaluate_recp_headline
+from solver_e2e_recp import verify_production_pyecc_interop_recp, verify_recp_e2e_suite
+
+
+def main() -> None:
+    t0 = time.perf_counter()
+    raw = sys.stdin.read().strip()
+    inp = json.loads(raw) if raw else {}
+    quick = bool(inp.get("quick", True))
+
+    ledger = evaluate_recp_headline()
+    crt_bailey = verify_crt15_and_4factor_bailey(quick=quick)
+    hcube_4d = verify_hypercube_4d_suite(quick=quick)
+    pyecc_interop = verify_production_pyecc_interop_recp(quick=quick)
+    e2e = verify_recp_e2e_suite(quick=quick)
+    radix_merge = verify_radix_bsearch_and_merge()
+
+    checks = {
+        "within_claim_exact": bool(ledger["within_claim_exact"]),
+        "per_node_fits_48bit_va": bool(ledger["per_node_fits_48bit_va"]),
+        "ram_preproc_within_claim_exact": bool(ledger["ram_preproc_within_claim_exact"]),
+        "prob_exceeds_0_39": bool(ledger["probability"]["exceeds_0_39"]),
+        "crt15_zero_overflow": ledger["max_mont_inter_bits"] <= 127 and ledger["crt_headroom_bits_floor6"] > 67.0,
+        "bailey_4factor_exact": bool(
+            crt_bailey["linear_crt15_exact"]
+            and crt_bailey["cyclic_crt15_exact"]
+            and crt_bailey["newton_cyclic_wrap_exact"]
+        ),
+        "hypercube_4d_exact": bool(hcube_4d["hypercube_4d_exact"] and hcube_4d["radix_bucket_4d_exact"]),
+        "pyecc_fapi2_interop": bool(
+            pyecc_interop["ring_isomorphism_ok"]
+            and pyecc_interop["pyecc_v8_pairing_exact"]
+            and pyecc_interop["fapi2_reduction_exact"]
+        ),
+        "recp_e2e_all_passed": bool(
+            e2e["negative_control_alias_separated"]
+            and e2e["edge_cases_passed"]
+            and e2e["f0_alias_regression_cap1_passed"]
+            and e2e["cap_exhaustion_and_recovery_passed"]
+        ),
+        "radix_bsearch_merge_exact": bool(radix_merge["sort_bsearch_aligned_word71_msb"]),
+    }
+
+    out = {
+        "checks_ok": all(checks.values()),
+        "quick": quick,
+        "wall_s": round(time.perf_counter() - t0, 3),
+        "checks": checks,
+        "claim_fields": {
+            "time_log2": ledger["claimed_time_log2"],
+            "time_unit": "target-group-operations",
+            "memory_log2_bytes": ledger["memory_log2_bytes_ceil6"],
+            "preprocessing_log2": ledger["preprocessing_log2_ceil6"],
+            "success_probability": ledger["probability"]["p_succ_lb_floor6"],
+            "nonuniform_advice_log2_bytes": ledger["nonuniform_advice_log2_bytes"],
+        },
+        "ledger": {
+            "d": ledger["d"],
+            "d_log2": ledger["d_log2"],
+            "M": ledger["M"],
+            "M_log2": ledger["M_log2"],
+            "L": ledger["L"],
+            "D_eff": ledger["D_eff"],
+            "D_eff_log2": ledger["D_eff_log2"],
+            "B_log2": ledger["B_log2"],
+            "K_pos": ledger["K_pos"],
+            "K_neg": ledger["K_neg"],
+            "K_per_list": ledger["K_per_list"],
+            "verify_cap": ledger["verify_cap"],
+            "sampler_r_max": ledger["sampler_r_max"],
+            "n_processors_log2": ledger["n_processors_log2"],
+            "va_limit_bits": ledger["va_limit_bits"],
+            "n_bitonic_stages": ledger["n_bitonic_stages"],
+            "n_radix_route_stages": ledger["n_radix_route_stages"],
+            "radix_cap_node": ledger["radix_cap_node"],
+            "radix_cap_send": ledger["radix_cap_send"],
+            "hash_k_wise": ledger["hash_k_wise"],
+            "trunc_key_bits": ledger["trunc_key_bits"],
+            "eligible_divisors_12": ledger["eligible_divisors_12"],
+            "omega_d_hex": ledger["omega_d_hex"],
+            "crt_capacity_bits": ledger["crt_capacity_bits"],
+            "crt_need_bits_ceil6": ledger["crt_need_bits_ceil6"],
+            "crt_headroom_bits_floor6": ledger["crt_headroom_bits_floor6"],
+            "max_mont_inter_bits": ledger["max_mont_inter_bits"],
+            "total_ir": ledger["total_ir_str"],
+            "log2_ir_float": ledger["log2_ir_float"],
+            "time_log2_float": ledger["time_log2_float"],
+            "claimed_time_log2": ledger["claimed_time_log2"],
+            "reserve_bits_float": ledger["reserve_bits_float"],
+            "ram_peak_bytes": ledger["ram_peak_bytes_str"],
+            "per_node_peak_bytes": ledger["per_node_peak_bytes_str"],
+            "per_node_peak_log2_ceil6": ledger["per_node_peak_log2_ceil6"],
+            "ram_phases_log2_ceil4": ledger["ram_phases_log2_ceil4"],
+            "per_node_phases_log2_ceil4": ledger["per_node_phases_log2_ceil4"],
+            "breakdown_log2_ir": ledger["breakdown_log2_ir"],
+            "breakdown_pct": ledger["breakdown_pct"],
+        },
+        "probability": ledger["probability"],
+        "crt_bailey": crt_bailey,
+        "hypercube_4d": hcube_4d,
+        "pyecc_interop": pyecc_interop,
+        "e2e": e2e,
+        "radix_merge": radix_merge,
+    }
+    sys.stdout.write(json.dumps(out, sort_keys=True) + "\n")
+    sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()
