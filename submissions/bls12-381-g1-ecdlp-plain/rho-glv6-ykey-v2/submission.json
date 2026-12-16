@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain 6-class Y-key (K = y if even else p-y) + R = 2^20 twisted table Pollard-rho (gate-free, <= 2^126.222)",
+  "claims": [
+    {
+      "statement": "For bls12-381-g1-ecdlp-plain, gate-free 6-class Y-key (K = y if y is even else p - y) + R = 2^20 quotient-compatible twisted table (T_{h,s,j} = (-1)^s lam^{-j} T_0[h]) + theta = 2^-65 DP (2^63-slot table) + 128-bit fixed-point twist index + period-64 checkpoint + replay-only scalar recovery with B = 2^19 Montgomery batch inversion recovers x with exploratory success probability >= 0.3904 >= 0.39 and worst-case total classical work <= 2^126.222 reference units (63111/500, W_total = 2^126.218316 at C = 2,000 scalar AArch64 insns/unit, peak memory 2^68.0 B <= 2^69 B, preprocessing 2^33.59 <= 2^57.2 units included).",
+      "score": {
+        "numerator": "63111",
+        "denominator": "500"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-g1-ecdlp-plain-glv6-ykey",
+      "source": "experiment.py",
+      "purpose": "Verify 128-bit fixed-point GLV6 argmin dot product (10,000 trials, 0 mismatches), 192-bit Y-key and 2^20 twisted table indexing (5,000 trials, 0 mismatches), toy j=0 6-class Y-key rho recovery, and exact gate-free ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ]
+    }
+  ]
+}
