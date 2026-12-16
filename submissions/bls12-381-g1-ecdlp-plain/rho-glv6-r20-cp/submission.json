@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: Memoryless 6-class GLV+negation DP Pollard-rho with R=2^20 twisted table, B=2048 two-pass batching, checkpoint-only escape & FIX-U gate (<= 2^126.70)",
+  "claims": [
+    {
+      "statement": "For bls12-381-g1-ecdlp-plain, a memoryless 6-class GLV+negation DP Pollard-rho walk with R=2^20 precomputed twisted offsets, B=2048 two-pass Montgomery batch inversion, checkpoint-only doubling escape, and FIX-U pre-walk gate recovers x with unconditional exploratory success >= 0.39 and expected total classical work <= 2^126.70 reference units (C = 2,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12670",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-g1-ecdlp-plain-r20-cp",
+      "source": "experiment.py",
+      "purpose": "Verify BLS12-381 G1 and GLV invariants, 100-trial two-pass batched memoryless 6-class twisted-table DP Pollard-rho with checkpoint-only doubling escape on a toy j=0 curve (r=15349), exact FIX-U gate arithmetic, and COST_MODEL.md ledger (<= 126.70).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261216
+        }
+      ]
+    }
+  ]
+}
