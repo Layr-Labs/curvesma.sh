@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g2-invert-g1 gate-free 0LP (3,4) Conjugation exTNFS (2^117.00)",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g2-invert-g1, gate-free 0LP (3,4) Conjugation exTNFS (h(t)=t^3+t+1, g(y)=y^8+2y^4+2y^2+1, f(y)=v_c(y^4+1)-u_c y, LF=LG=59, B_BOOT=400, descent=[250,150,92,59], 381-bit F_{p^12} boot LLL + 6D deg-1 special-q/descent LLL, counted AArch64 kernels la_mac.s + sieve_cofac.s, valid (4,2) toy tower mod-61 1-D kernel + 10/10 GT DL recovery, 2-sided union bound) achieves worst-case total work <= 2^117.00 reference units (C = 20,000 scalar AArch64 insns/unit) with global-meter Markov success = 0.5578 >= 0.50 (> 0.39).",
+      "score": {
+        "numerator": "11700",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "la_mac.s",
+        "sieve_cofac.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-fixed-g2-invert-g1-extnfs-conj-0lp",
+      "source": "experiment.py",
+      "purpose": "Verify BLS12-381 (3,4) Conjugation exTNFS polynomials, 381-bit F_{p^12} boot identity & 12D LLL, 40 deg-1 6D special-q norm divisibilities, 6D descent LLL, genuine (4,2) mod-61 1-D kernel + 10/10 GT DL recovery, counted AArch64 assembly kernels, and exact 0LP ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}

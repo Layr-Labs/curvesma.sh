@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g2-invert-g1 pure-additive G_T Teske 64-offset DP Pollard-rho",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g2-invert-g1, pure-additive G_T Teske 64-offset DP Pollard-rho recovers the target with exploratory success >= 0.39 and expected total classical work <= 2^127.50 reference units (C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12750",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-fixed-g2-invert-g1-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify bls12-381-fixed-g2-invert-g1 100-trial d=2 DP toy-group G_T Pollard-rho recovery, gate-free truncated-Rayleigh ledger, and C=20,000 ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
