@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "title": "Gate-free (6,2)-STNFS for bn254-pairing-inversion with bounded K=3 prime-disjoint descent (<= 2^118.80)",
+  "claims": [
+    {
+      "statement": "For bn254-pairing-inversion, gate-free (6,2)-STNFS with bounded K=3 prime-disjoint descent and table-uniform boot concentration recovers (P, Q) with e(P, Q) = z with exploratory success >= 0.39 (modelled 0.4372) and total classical work <= 2^118.80 reference units (C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "11880",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "DESCENT.md",
+        "KERNELS.md",
+        "STORAGE.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-stnfs-v27",
+      "source": "evidence16.py",
+      "purpose": "Recompute all polynomial, region, pool, filtering, bounded K=3 prime-disjoint descent, toy retry audit, nbar, audit, retention, ECM, and number-field checks (<= 118.80).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "samples": 16,
+          "seed": 1
+        }
+      ]
+    }
+  ]
+}
