@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "Secant Digit: two-limb Shoup transforms and byte routing for shifted Cheon verification",
+  "claims": [
+    {
+      "statement": "Recover s on bls12-381-g1-ecdlp via signed Gaussian periods and shifted Cheon recovery using A_1,...,A_906349. For 906349<=n<r, including n=1048576, W(n)<=2^92.65 G1 reference units (C=2000) including preprocessing <=2^87; one cold trial on a synchronous 256-ary six-dimensional Hamming network of 2^48 scalar processors, aggregate peak RAM <2^96 bytes, no nonuniform advice. Success >=0.393 conditional on >=0.395 fixed secant coverage at M=504*2^79 and <=2^160 unordered aliases of distinct nonzero period cosets. Exploratory instruction model, not a practical run.",
+      "score": {
+        "numerator": "1853",
+        "denominator": "20"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "digit",
+      "source": "verify.py",
+      "purpose": "Recompute conditional losses and work. Check two-word multipliers, digit-transposed convolutions, the binomial recurrence, quotient splits and lifts; execute truncated toy recovery for all normalized shifts, enumerate coverage and test reciprocal, CRT and packed series. No native code, production search or physical network.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 7801
+        }
+      ]
+    }
+  ]
+}
