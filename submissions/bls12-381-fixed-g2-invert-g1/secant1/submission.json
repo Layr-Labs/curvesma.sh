@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "title": "Secant1: single-progression internal orbit collisions with delayed exact recovery",
+  "claims": [{
+    "statement": "On bls12-381-fixed-g2-invert-g1, return P for the supplied Q and z with e(P,Q)=z, in one cold classical trial. Exploratory conditional claim: assuming fixed normalized shift coverage >=0.40 and <=2^160 colliding unordered pairs of distinct nonzero cosets for the single Gaussian period (both defined and calibrated in proof.md), success >=0.3999. Total modeled scalar AArch64 work <=2^89.90 dense Fp12 reference units at C=20000, including preprocessing <=2^80 units. Aggregate peak memory <2^96 bytes; 2^48 processors; no nonuniform advice. No production-size execution, no practicality claim, no assumption of independent collision events in the probability calculation.",
+    "score": {"numerator": "899", "denominator": "10"},
+    "evidence": ["proof.md"]
+  }],
+  "experiments": [{
+    "id": "secant1",
+    "source": "verify.py",
+    "purpose": "Recompute conditional probability and instruction ledger. Enumerate exact coverage including small-d counter-regimes, sample larger BLS12 instances and the production subgroup, count period aliases, evaluate small periods in the actual target field, exercise recovery, CRT, packed merges and streaming. Not a production success measurement.",
+    "input_schema": {"type":"object", "properties":{"seed":{"type":"integer","minimum":0,"maximum":65535}}, "required":["seed"], "additionalProperties":false},
+    "initial_inputs": [{"seed": 7801}]
+  }]
+}
