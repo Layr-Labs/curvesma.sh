@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "Exploratory Mode A Single-Period (L=1) Cube-Root-Scale Multiplicative-Orbit Collisions with 11-Mul red6_pm Proth-Shoup Radix-8 1D NTT, H(6, 256) Hamming Routing, 32B P167_Proth Records, and Unbalanced BSGS for bls12-381-g1-ecdlp: 92.160000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-g1-ecdlp target (given (n, A, T) with 1 <= n < r, A_i = [s^i mod r]P0, T = A_1 = [s]P0, s uniform in 1..r-1), the self-contained Exploratory Mode A single-period (L=1, pure indep4, verify_cap=2^22) algorithm of proof.md, executed on a literal P=2^48-processor 6-dimensional 256-ary Hamming graph H(6, 256) of standard scalar ARMv8.0-A 64-bit processors with strictly < 2^48 bytes (114.431 TiB < 256 TiB, native 48-bit user VA, including 22.818 TiB disjoint per-regime twiddle tables and 95.625 MiB/node shared-RAM edge windows) per processor and zero non-native instructions, decodes (n, T, A_1) and stream-counts A_2..A_n in a single pass with O(1) working memory (requiring no Cheon precondition on n and never materializing A in RAM), transfers the discrete logarithm to GT via two cold-start Optimal Ate pairings g = e(P0, Q0) and z = e(T, Q0) = g^s, and returns the exact canonical 32-byte scalar s in 1..r-1 satisfying [s]P0 = T with success probability at least 0.391953 conditional on the single disclosed H-FP coset-collision cap (K_coll <= 2^150 colliding unordered coset pairs of T: F_r*/H -> F_p, vs random-map expectation C(n,2)/p ~ 2^-29.98 << 1), while retaining exact unconditional rational bounds for pairwise-independent witness collisions Phi(0.535505) = 0.392122 (zero Poisson heuristic), bounded exact rejection sampling (R_max = 64), 2-stage 8-wise P167_Proth hash collisions with Markov total-candidate cap C_tot = W + F <= 2^22, Markov duplicate-h guard, and the 8th-moment 6-stage H(6, 256) radix-bucket node and edge overflow proof (and zero Phase-1 probability loss via deterministic m_baby = 2^56 Bitonic Unbalanced BSGS), with total classical computation W(n) = (T_core + 20,000*n)/2,000 = 11008677004177760884950939105154/2,000 + 10*n for every integer 1 <= n < r (summed across all processors, including single-pass O(1)-RAM UTF-8 JSON streaming of A at 20,000 Ir/entry, 11-mul Proth-Shoup + 6-insn red6_pm bias-eliminated Lazy Radix-8 DIF/DIT 1D NTTs, pruned zero-padded forward DIF and INTT m=1 unit-twiddle skip, 433-insn fwd_modq7_asm.s, 514-insn [0,7q)^7 explicit_crt7_asm.s, and 57-insn Barrett-129 _shoup_twid_build_loop_asm audited and executed bit-exact in arm64_kernel_audit.py, full disjoint cold-start and online per-regime distributed twiddle construction across all local, subtree, and global (B, 2B, 4B, 8B) transforms, 341-leaf super-leaves with subtree-localized H(6, 256) BPC routing, Step-2-reuse Newton inversion + B->2B->4B->7B doubling and length-B cyclic Step-2 wrap, Multi-Chunk Overlap-Add os=8 c=5 streaming, 32B P167_Proth Histogram/Pointer-Scatter routing, deterministic m_baby = 2^56 Unbalanced Frobenius-Canonicalized BSGS, both pairings, cold-start table builds, final [s]P0 = T verification, and synchronization barriers) bounded at the scoring parameter n = 2^20 = 1,048,576 by log2(W(2^20)) <= 92.160000 BLS12-381 G1 reference units (C = 2,000; computed 92.152628) and supplementary peak memory at most 2^94.838339 bytes total (at most 2^46.838339 bytes per processor < 2^48 bytes, strictly O(1) in n). Analytic proof with disclosed Mode A H-FP heuristic and exact-arithmetic ledger, not a full-size run.",
+      "score": {
+        "numerator": "92160000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_ecdlp",
+      "source": "evidence.py",
+      "purpose": "Recomputes exact BLS12-381 divisor/generator certificates, Mode A rational probability bound (>= 0.391953 under disclosed H-FP), deterministic Proth certification for all 7x122-bit special-Proth primes + P167_Proth, exact 15-insn shoup15, 6-insn red6_pm, 25-insn Barrett-129 shoup_wp, and extremal [0,4q)^2 mont122 boundary checks, executable 11-mul Lazy Radix-8 DIF/DIT 1D NTTs & fused X-shift ratmerge, optimized Newton Step-2 reuse + B->2B->4B->7B doubling + length-B cyclic Step-2 wrap + Multi-Chunk Overlap-Add (os=8, c=5) streaming, 433-insn fwd_modq7_asm.s, 514-insn [0,7q)^7 explicit_crt7_asm.s, and r8_kernels.s (incl. 57-insn _shoup_twid_build_loop_asm) audited and dynamically executed bit-exact in arm64_kernel_audit.py, end-to-end distributed BPC production twiddle schedule verification across 10 changing-length/subcube regimes with native ARMv8.0-A kernel execution and length-transition non-reuse confirmation, executable H(2,4)/H(3,4)/H(1,4) Hamming BPC + H(2,4) Lockstep Histogram/Pointer-Scatter packed 32B 8-pass radix routing + embedded 4D 608B Bitonic & E-cube bsearch, literal P=2^48 ARMv8.0-A H(6, 256) ledger (C=2,000, W(n) = (T_core + 20,000*n)/2,000 for 1 <= n < r, evaluated at n = 2^20 and checked at extremal n = 2^128), exact-integer per-node (< 2^48 B) and total 6-phase disjoint RAM schedule, production py_ecc v8.0.0 G1-to-GT interop + strict canonical UTF-8 JSON wire codec (O(1)-RAM streaming, lazy n=4096, 19 malformed rejections, s=0/r rejections) + 4-divisor 381-bit BLS12-381 Gaussian periods, toy BLS12 wire-codec E2E solver, and the 3-tier Mode A H-FP calibration suite.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "quick"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true
+        }
+      ]
+    }
+  ]
+}
