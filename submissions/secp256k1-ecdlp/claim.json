@@ -7,22 +7,24 @@
   "cost_model_sha256": "28e49e2edbc41fa4dfa6c05fa1a66cfeb8b28579a5b59af88d9bf672b7dcd987",
   "submission_state": "ready",
   "review_status": "pending",
-  "baseline_kind": "generic-accounting-control",
-  "algorithm": "deterministic-bsgs-v1",
+  "baseline_kind": "heuristic-generic-rho",
+  "algorithm": "six-automorphism-pollard-rho-v1",
   "proof": "proof.md",
   "claim": {
-    "time_log2": 129.000802,
+    "time_log2": 127.72,
     "time_unit": "target-group-operations",
-    "memory_log2_bytes": 136.000001,
-    "preprocessing_log2": 128.001176,
-    "success_probability": 1,
+    "memory_log2_bytes": 109,
+    "preprocessing_log2": 30,
+    "success_probability": 0.39,
     "nonuniform_advice_log2_bytes": 0
   },
-  "heuristics": [],
+  "heuristics": [
+    "The 16-way partition walk on canonical six-automorphism orbits follows the standard Pollard-rho random-mapping model."
+  ],
   "limitations": [
-    "Analytic construction; no full-size execution or independent qualification.",
-    "Conservative generic control, not a best-known attack estimate or security bound.",
-    "The declared exponential memory is required; beating this control alone does not establish novel cryptanalysis."
+    "Analytic construction; no full-size execution, machine-code measurement, or independent qualification.",
+    "Success relies on the disclosed random-mapping heuristic for the fixed public partition.",
+    "This is a generic classical attack estimate, not a practical break or security bound."
   ],
   "lane": "exploratory"
 }

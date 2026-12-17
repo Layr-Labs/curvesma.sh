@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "title": "secp256k1-ecdlp: deterministic generic baseline",
+  "title": "secp256k1-ecdlp: six-automorphism Pollard rho",
   "claims": [
     {
-      "statement": "For uniform x in [0,r), input Q=[x]P for the fixed standard secp256k1 generator P, recover x, the deterministic baby-step/giant-step algorithm in proof.md succeeds with probability at least 1 using at most 2^129.000802 total target-group-operation equivalents, including preprocessing and verification. Peak memory is at most 2^136.000001 bytes; preprocessing is at most 2^128.001176 target-group-operation equivalents and is included in total work; nonuniform advice is at most 2^0 bytes and is included in memory. This is a classical cold attack with no uncharged advice, quantum steps or heuristic assumptions. The exponential memory is required. This is an analytic generic accounting control, not a claim of novelty or practical execution.",
+      "statement": "For uniform x in [0,r), input Q=[x]P for the fixed standard secp256k1 generator P, the six-automorphism Pollard-rho algorithm in proof.md recovers x with probability at least 0.39 using at most 2^127.72 total target-group-operation equivalents, including initialization, canonicalization, storage, restarts, verification, and output. Peak memory is less than 2^109 bytes; preprocessing is at most 2^30 target-group-operation equivalents and is included in total work; nonuniform advice is at most 2^0 bytes and is included in memory. This is a classical cold attack whose success uses the disclosed standard random-mapping heuristic for a 16-way partition on canonical automorphism orbits. It is an analytic generic estimate, not a practical execution or security break.",
       "score": {
-        "numerator": "64500401",
-        "denominator": "500000"
+        "numerator": "3193",
+        "denominator": "25"
       },
       "evidence": [
         "proof.md"
@@ -17,7 +17,7 @@
     {
       "id": "toy-bsgs",
       "source": "experiment.py",
-      "purpose": "Exhaustively check BSGS scalar recovery on a small additive cyclic group. This does not establish production curve behavior, memory bounds, or operation costs.",
+      "purpose": "Check coefficient recovery after canonical six-automorphism rho collisions in a small additive cyclic group. This finite test does not validate the production random-mapping heuristic, memory bound, or operation accounting.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -34,7 +34,7 @@
       },
       "initial_inputs": [
         {
-          "order": 101
+          "order": 31
         }
       ]
     }

@@ -1,8 +1,8 @@
 # secp256k1-ecdlp
 
-Deterministic baby-step/giant-step accounting control, submitted for exploratory review. Success probability is 1 on the specified full target.
+Analytic six-automorphism Pollard-rho candidate for exploratory review. It claims 0.39 success under the disclosed random-mapping heuristic, not deterministic recovery or a production-scale run.
 
 - [Algorithm and cost argument](proof.md)
 - [Submission claim](claim.json)
 
-The authenticated workflow dossier determines qualification. This is not a practical break, best-known attack estimate or cryptanalytic advance.
+The authenticated workflow dossier determines qualification. This is not a practical break, best-known attack estimate, or cryptanalytic advance.
