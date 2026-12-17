@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "Secant1: BLS12-381 fixed-P inversion into G2 by one signed series",
+  "claims": [
+    {
+      "statement": "bls12-381-fixed-g1-invert-g2. Given nonidentity P and z, return Q in G2 with e(P,Q)=z for that exact P. One cold classical trial, exploratory conditional success >=0.3999 under fixed normalized shift coverage >=0.40 and <=2^160 colliding unordered nonzero distinct cosets (A1 and A2). Total modeled work <=2^89.90 dense Fp12 reference units at C=20000, including preprocessing <=2^80. Peak aggregate RAM <2^96 bytes on 2^48 nodes, no nonuniform advice. Not a physical attack or a production execution.",
+      "score": {
+        "numerator": "899",
+        "denominator": "10"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secant1",
+      "source": "verify.py",
+      "purpose": "Recompute conditional probability and instruction ledger. Enumerate exact coverage including small-d counter-regimes, sample larger BLS12 instances and the production subgroup, count period aliases, evaluate small periods in the actual target field, exercise recovery, CRT, packed merges and streaming. Not a production success measurement.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 7801
+        }
+      ]
+    }
+  ]
+}
