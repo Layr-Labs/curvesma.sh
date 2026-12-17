@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: zero-heuristic gated dual-pair BSGS with exact 3-wise F_p hash and scalar AArch64 kernels",
+  "claims": [
+    {
+      "statement": "For uniform x in [0, r) and input Q = [x]P on NIST P-256 (secp256r1, SEC 2 v2.0 Section 2.4.2, including Q = infinity -> x = 0) with fresh independent coins, the Zero-Heuristic Single-Table Gated Dual-Pair BSGS algorithm in proof.md recovers x with unconditional probability at least 0.39001 (>= 0.39) using at most 2^126.728495 (exact reduced rational 25345699/200000; pure-Fraction enclosure [126.72849441084782, 126.72849441084873]) expected target-group-operation equivalents (total scalar AArch64 instructions divided by C = 1,000 under classical-group-work-v2). All 12 hot-loop kernels in p256_arith.s and p256_kernels.s use pure 64-bit scalar AArch64 instructions with 64-byte aligned stack frames and explicit routing/arena capacity checks. Peak cluster storage is at most 2^133.221484 bytes across 2^72 nodes (at most 2^61.221484 bytes < 2^64 bytes flat-addressed RAM per node); preprocessing is at most 2^116.675799 units and is included in total work; nonuniform advice is 0 bytes (2^0 bytes). No heuristic assumptions, Weil sums, Fourier approximations, uncharged advice, amortization, or production-scale execution are claimed.",
+      "score": {
+        "numerator": "25345699",
+        "denominator": "200000"
+      },
+      "evidence": [
+        "proof.md",
+        "claim.json",
+        "ledger.py",
+        "p256_arith.s",
+        "p256_kernels.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-dual-pair-bsgs-verification",
+      "source": "experiment.py",
+      "purpose": "Verify full-width NIST P-256 Montgomery and dual-pair batch-inversion arithmetic, exact 3-wise independent F_p quadratic hashing, exact 2D dual-pair covering bijection and BSGS recovery on small prime curves (including identity and dx=0 branches), and reproduce the exact pure-Fraction ledger from p256_arith.s and p256_kernels.s. Small-scale tests do not prove production execution.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "arith_cases": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 1024
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 256
+          }
+        },
+        "required": [
+          "seed",
+          "arith_cases",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261203,
+          "arith_cases": 128,
+          "small_trials": 32
+        }
+      ]
+    }
+  ]
+}

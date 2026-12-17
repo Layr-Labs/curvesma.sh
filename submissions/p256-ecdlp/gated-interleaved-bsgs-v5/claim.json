@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "target_profile": "p256-ecdlp",
+  "target_id": "p256-ecdlp",
+  "cost_model": "classical-group-work-v2",
+  "target_profile_sha256": "802d2350d1804b19fcf0e1f6d80d816862e966625710abfa2b4244ca764aa605",
+  "cost_model_sha256": "246c0dcdd29687f7200ee63eb78bc4501fb60b3caf3fb8d7aedda8b940182b86",
+  "submission_state": "ready",
+  "review_status": "pending",
+  "algorithm": "gated-interleaved-bsgs-v5",
+  "proof": "proof.md",
+  "claim": {
+    "time_log2": 125.956242,
+    "time_log2_rational": "62978121/500000",
+    "time_unit": "target-group-operations",
+    "memory_log2_bytes": 134.769863,
+    "memory_node_log2_bytes": 63.769863,
+    "preprocessing_log2": 117.629996,
+    "success_probability": 0.39001,
+    "nonuniform_advice_log2_bytes": 0
+  },
+  "heuristics": [],
+  "limitations": [
+    "Analytic classical construction; no full-size 256-bit execution or hosted verifier qualification has run.",
+    "Requires exponential cluster memory (2^134.769863 bytes total across 2^71 nodes, with <= 2^63.769863 bytes < 2^64 bytes flat-addressed RAM per node including all 7 butterfly stages' dedicated TX+RX link FIFOs).",
+    "Small-scale experiments verify full-width P-256 lazy Montgomery, 255-squaring/13-multiplication F_p inversion, canonical affine EC addition/doubling, dual-pair batch inversion, exact 3-wise independent 5-chunk (52+51+51+51+51) simple tabulation hashing with 7-stage (11+11+11+11+10+10+7) butterfly bit extraction and 16-node end-to-end butterfly routing + spanning-tree broadcast simulation, small-order interleaved dual-table BSGS recovery with deterministic L_MAX=8192 chain-cap semantics, and pure-Fraction ledger parsing; they do not execute a production-scale attack."
+  ],
+  "lane": "exploratory"
+}

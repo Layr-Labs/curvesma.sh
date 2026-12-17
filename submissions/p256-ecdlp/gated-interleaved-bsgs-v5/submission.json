@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: zero-heuristic interleaved dual-table dual-pair BSGS (v5) with explicit ARMv8.0 F_p inversion and affine EC kernels, switch-free 7-stage point-to-point butterfly routing, 71-round spanning-tree tabulation broadcast, and deterministic L_MAX=8192 chain cap",
+  "claims": [
+    {
+      "statement": "For uniform x in [0, r) and input Q = [x]P on NIST P-256 (secp256r1, SEC 2 v2.0 Section 2.4.2, including Q = infinity -> x = 0) with fresh independent coins, the Zero-Heuristic Interleaved Dual-Table Dual-Pair BSGS (v5) algorithm in proof.md recovers x with unconditional probability at least 0.39001 (>= 0.39) using at most 2^125.956242 (exact reduced rational 62978121/500000; pure-Fraction enclosure [125.95624133469119, 125.95624133469210]) expected target-group-operation equivalents (total pure ARMv8.0 scalar AArch64 instructions divided by C = 1,000 under classical-group-work-v2). Every arithmetic, communication, and broadcast cost is derived directly from assembled pure ARMv8.0 scalar AArch64 kernels (16 functions across p256_arith.s and p256_kernels.s, all 18 SP ops 64-byte aligned, no SIMD/NEON, no LS64, no x18): explicit 255-squaring/13-multiplication F_p inversion (p256_fp_inv, 27,048 dynamic insns), canonical affine addition/doubling (p256_affine_add = 27,612 insns; p256_affine_dbl = 27,830 insns) for all X-row advances, Y-tables, and scalar multiplications, a switch-free 7-stage point-to-point butterfly network (11+11+11+11+10+10+7 = 71 bits, 10,361 dedicated peer links/node, p256_link_tx_flush = 10 insns/64B, p256_route_stage_rx_scatter = 19 insns/pkt, 184 insns/pkt total end-to-end), a 71-round binary spanning-tree broadcast of the 5-chunk tabulation tables (36 insns per 64B chunk per tree edge), and a deterministic L_MAX = 8192 chain-traversal cap in p256_home_insert_and_probe_batch for an unconditional joint wave/chain expectation bound. Peak cluster storage is at most 2^134.769863 bytes across 2^71 nodes (at most 2^63.769863 bytes < 2^64 bytes flat-addressed RAM per node including all 7 stages' dedicated TX+RX link FIFOs); preprocessing is at most 2^117.629996 units and is included in total work; nonuniform advice is 0 bytes (2^0 bytes). No heuristic assumptions, Weil sums, Fourier approximations, uncharged advice, amortization, or production-scale execution are claimed.",
+      "score": {
+        "numerator": "62978121",
+        "denominator": "500000"
+      },
+      "evidence": [
+        "proof.md",
+        "claim.json",
+        "ledger.py",
+        "p256_arith.s",
+        "p256_kernels.s"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-interleaved-dual-pair-bsgs-v5",
+      "source": "experiment.py",
+      "purpose": "Verify full-width NIST P-256 lazy [0, 2^256-1] Montgomery arithmetic, 255-squaring/13-multiplication F_p inversion, canonical affine EC addition/doubling, dual-pair batch inversion, exact 3-wise independent 5-chunk (52+51+51+51+51) simple tabulation hashing with 7-stage butterfly (11+11+11+11+10+10+7) + 57-bit bucket partition, end-to-end 16-node butterfly routing and spanning-tree broadcast simulation, exact 2D dual-pair covering bijection and interleaved dual-table BSGS recovery with deterministic L_MAX=8192 chain-cap semantics on small prime curves, and exact pure-Fraction ledger parsing from p256_arith.s and p256_kernels.s. Small-scale tests do not prove production execution.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "arith_cases": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 1024
+          },
+          "small_trials": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 256
+          }
+        },
+        "required": [
+          "seed",
+          "arith_cases",
+          "small_trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217,
+          "arith_cases": 128,
+          "small_trials": 32
+        }
+      ]
+    }
+  ]
+}
