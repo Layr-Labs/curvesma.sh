@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain BLS12-381 G_1 6-class GLV+negation deterministic-escape checkpoint DP Pollard-rho with 1-mul canon & B=16384 batch inversion (<= 2^125.56)",
+  "claims": [
+    {
+      "statement": "For bls12-381-g1-ecdlp-plain, BLS12-381 G_1 six-class (GLV + negation) checkpoint DP Pollard-rho with deterministic min-cycle-member doubling escape preserving merged paths (R=2^20, 1-mul canonicalization via beta^2*x = -(x + beta*x), zero (a,b) updates on hot path, B=16384 two-pass Montgomery batch inversion) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^125.56 reference units (C = 2,000 scalar AArch64 insns/unit). Derived from rho-add64-mont-12660 (f91c6044).",
+      "score": {
+        "numerator": "12556",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-g1-ecdlp-plain-glv6-cp",
+      "source": "experiment.py",
+      "purpose": "Verify BLS12-381 GLV invariants and 1-mul beta^2 identity, B=16384 batch inversion, 100-trial 6-class checkpoint-only DP Pollard-rho with replay-only scalar recovery, merger factor sqrt(R/(R-1)), FIX-U gate, and itemized ledger (<= 125.56).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
