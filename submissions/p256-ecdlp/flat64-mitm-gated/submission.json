@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp deterministic BSGS cohort MITM + bfxil 64b w0 + K_GATE",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp, deterministic BSGS cohort MITM with bfxil 64-bit w0 packing, 9-line YPIPE, exact-u 1-step R2 resolution, and K_GATE = 7195152618193355271 recovers x with exploratory success probability >= 0.39 and expected total classical work E[W] <= 2^125.16436 reference units (C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "3129109",
+        "denominator": "25000"
+      },
+      "evidence": [
+        "proof.md",
+        "accounting.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-ecdlp-flat64-mitm-gated",
+      "source": "experiment.py",
+      "purpose": "Verify NIST P-256 invariants, bfxil 64-bit w0 centered rounding, toy deterministic BSGS cohort recovery, and exact pure-Fraction gated ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261215
+        }
+      ]
+    }
+  ]
+}
