@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: zero-MUL 64-bit REDC + symmetric sqr + M=4096 batch inv + DP-only H(6) routing (<= 2^126.62)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp (C=1,000 scalar AArch64 insns/unit), combining +-y negation, native 64-bit zero-MUL Montgomery REDC (56 insns, -p^-1 mod 2^64 = 1, 160-insn mul, 132-insn symmetric sqr), honest M=4096 Montgomery batch inversion (488 insns/leaf incl. all 3*(M-1) muls + inv_256/M), and DP-only 6-hop 32B pack_rec32 H(6) routing (144 * 2^-88 insns/leaf; total 1,060 insns/leaf = 1.060 units/leaf, derived lo_run=0.9973) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.62 reference units (computed 2^126.554492).",
+      "score": {
+        "numerator": "12662",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-zeromul-dp-12662",
+      "source": "experiment.py",
+      "purpose": "Verify native 64-bit zero-MUL P-256 Montgomery REDC (56 insns) + symmetric 4x4 squaring (132 insns) across 304 pairs, M=4096 batch inversion, H(6, 2) pack_rec32 routing (128 valid / 16 invalid), 200-trial toy DP Pollard-rho enforcing t_cap=428, derived lo_run=0.9973, exact FIX-U gate, and itemized ledger (<= 126.62).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261218
+        }
+      ]
+    }
+  ]
+}

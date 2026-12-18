@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp rho-add64-solinas",
+  "claims": [
+    {
+      "statement": "NIST P-256 pure-additive (k_orb=1) Teske 64-offset DP Pollard-rho with B=2048 4x64 Solinas 5M+1S batch inversion with exploratory success >= 0.39 and expected total classical work <= 2^126.85 reference units (C = 1,000).",
+      "score": {
+        "numerator": "12685",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-ecdlp-rho-add64-solinas",
+      "source": "experiment.py",
+      "purpose": "Verify p256-ecdlp pure-additive 4x64 Solinas 5M+1S batch inversion, 512-pt uniformity, and r>=10000 toy DP rho.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
