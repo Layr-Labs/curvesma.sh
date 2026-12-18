@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: gated early-stop paired-leaf birthday search v17 (orbit-canonical TurboSHAKE256 key, hypercube routing)",
+  "claims": [
+    {
+      "statement": "For uniform x in [0,r), input Q=[x]P for the fixed standard BLS12-381 G1 (plain, no powers) generator P, the algorithm in proof.md recovers x with probability at least 0.39015, expected total work at most 2^128.50 equivalents (C=2000; recomputed 2^128.387 at 17771.0 instructions/leaf), including gate, preprocessing, sharded-table zeroing/routing, aborted runs, verification. Peak memory at most 2^136.01 bytes including bounded routing queues; preprocessing at most 2^120.35 units included (table zeroing at 2.25 instructions per 64-byte chunk including address advancement); advice 0 bytes; worst-case opened-run work at most 2^133.95 units with probe cap 4096 at 16 instructions/probe itemised scalar-by-scalar, total-generated-leaf cap including redraw waste, capped regenerations. Collision key is the exact canonical orbit representative hashed with TurboSHAKE256 (RFC 9861, Keccak-p[1600,12], rate 136, capacity 512, D=0x1F; Informational CFRG/IRTF, not FIPS/NIST) at the accepted scalar itemisation with round term halved (4352 instructions/permutation + 256 absorb/squeeze = 4608/leaf, no SIMD; step-2 coefficient PRF remains SHAKE256 in preprocessing); distinct orbits have distinct representatives exactly, false collisions are only hash collisions. Routing is a concrete 73-dimensional hypercube with bounded credit queues charged 9243 instructions/leaf at worst-case hops (121/hop: 41 forwarding/enqueue + 11 credit park + 19 dispatcher/resume + 15 link transport + 22 cumulative-mailbox credit return + 4 dispatcher entry/loop guard + 9 entry guards (occupancy ldadds inline at enqueue/drain/publish) worst case, plus source 67 + destination 87 + coordination 128 + margin 128; per-link waiter lists, blocked-ring flag set on park and cleared on dispatch, credit reserved and debited exactly once at dispatch, outbound tail reloaded on resume; guard invocation frequency bounded by mechanism: doorbell suppression while blocked (arrival publishes only, no service/guard), dispatcher continuation directly services next head without a second entry guard, batch_remaining=0 exit without final dispatcher-guard re-test, so entry-guard executions at most one per descriptor-hop and dispatcher-guard executions at most the returned batch size). Kernel priced M=S=768 at or above the executed count including the call of the supplied implementation, canonical output verified on the exact supplied C code with captured output and source SHA256 in kernel-verification.txt; full mechanism and accounting in proof.md. Analytic claim, not practical execution.",
+      "score": {
+        "numerator": "257",
+        "denominator": "2"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py",
+        "verify_kernel.py",
+        "kernel-verification.txt",
+        "fp_mont.c",
+        "fp_mont.s",
+        "kernel-analysis.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-paired-leaf-block-simulation",
+      "source": "experiment.py",
+      "purpose": "Kernel algorithm vs big integers, TurboSHAKE256 vs RFC 9861 test vectors, canonical-representative invariance/distinctness at full size, dangerous-set ratios, block simulation vs clustering model, TurboSHAKE256 hashed-table statistics incl. shard-balance chi-square, dimension-order forwarding simulation incl. bit-64/flags/arrival edge cases, exact-mechanism queue/credit transport simulation modelling guard invocation counts explicitly (blocked-arrival doorbell suppression, direct next-head service, batch-size-1 dispatcher guard bound, stale-tail scenario, exactly-one-debit assertion), packed-descriptor round-trip, kernel source SHA256 tie-in to captured exact-C verification, score recomputation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261218
+        }
+      ]
+    }
+  ]
+}
