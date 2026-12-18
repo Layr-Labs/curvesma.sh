@@ -1,129 +1,131 @@
-# secp256k1-ecdlp: deterministic generic baseline
+# secp256k1-ecdlp: deterministic centered signed BSGS
 
-Status: ready for independent review; no qualification or emitted score.
-This is a conservative accounting control, not a best-known attack claim.
-The normative inputs/outputs are those of `production-v2`; `claim.json`
-binds that profile and `classical-group-work-v2` by SHA-256. No restricted
-challenge distribution, advice, random-oracle premise or quantum operation is used.
+## Claim and scope
 
-## Construction and success
+This submission is a deterministic generic accounting control for the protected
+`production-v2` secp256k1 target.  It receives only the public generator `P` and
+one valid subgroup point `Q=[x]P`, and returns the unique integer `x` in
+`[0,r)`.  It makes no random-oracle, random-mapping, automorphism, restricted-
+distribution, advice, or quantum assumption.  Its success probability is one.
 
-Let p and r be the protected field modulus and subgroup order. Set
-b=bit_length(r)=256, L=floor(b/2)=128, m=2^L and h=ceil(r/m).
-All table indices/addresses and i*m+j fit 256 bits for these fixed targets.
+The construction is intentionally impractical: it reports the full cold-attack
+work and peak storage for one target.  In particular, the table is built after
+receiving `Q`; it is not reusable free preprocessing or nonuniform advice.
 
-```text
-Use P from the protected profile; input Q. Starting at infinity, store (jP,j)
-for j=0..m-1 by repeated affine addition, retaining mP after the final update.
-Set D=-(mP) and gamma=Q. Sort the table by (infinity_tag,x,y), tag 1 for infinity and 0 otherwise; use zero
-coordinate words for infinity. For i=0..h-1, binary-search gamma; on a match
-with j, set a=(i*m+j) mod r, verify [a]P=Q, and return a. Otherwise set
-gamma=gamma+D. Reject malformed inputs; exhaust the fixed loops with failure.
+## Centered signed decomposition
+
+Let `r` be the protected subgroup order and set
+
+```
+M = ceil(sqrt(r/2))
+H = ceil(r/(2M)) + 2.
 ```
 
-For every valid Q there is a unique x in [0,r) with Q=[x]P. Write
-x=i*m+j with 0<=j<m and 0<=i<h. At giant step i, gamma=[j]P;
-the complete table therefore contains a match. Any match yields
-[a]P=Q after reduction modulo r. The independent attack-side equality
-check accepts it. Infinity gives x=0 and is represented explicitly.
+Store affine points `[j]P` for every integer `j` with `0 <= j <= M`.  The table
+key is the canonical representative of the unordered pair `{R,-R}`: compare the
+standard encodings of `R` and `-R` lexicographically and use the smaller one,
+while retaining `j` and the sign needed to reconstruct the represented point.
+Infinity has an explicit distinct key.  This is only a deterministic table
+representation; it does not alter a walk or invoke a rho heuristic.
 
-The algorithm succeeds for every valid input: probability 1, hence >=0.39
-over the uniform challenge distribution. No randomness, retries or
-amplification are needed. A finite worst-case work budget is used; it is
-not an expected-runtime or group-operation exponent standing in for total work.
+For every `x` in `[0,r)`, choose the nearest multiple `2Mi`, breaking the two
+possible ties toward the smaller `i`.  Then for some `0 <= i < H` there is a
+`j` in `[-M,M]` such that
 
-## Word-operation ledger
+```
+x = 2Mi + j.
+```
 
-Integers are little-endian arrays of s=ceil(k/256) limbs, where
-k=bit_length(p)=256 and s=1. Each listed cost-model primitive costs one.
-Operands of a field operation are canonical integers in [0,p).
+The attack starts `gamma=Q` and `D=-[2M]P`.  For `i=0,...,H-1`, it looks up the
+canonical signed key of `gamma`.  A hit yields either `gamma=[j]P` or
+`gamma=-[j]P`; the retained sign selects the corresponding signed residue and
+forms `a=(2Mi+j) mod r`.  It independently checks `[a]P=Q` before returning
+`a`.  On a miss it replaces `gamma` by `gamma+D`.  The decomposition proves a
+hit occurs in the stated finite loop for every valid input.  The final equality
+check prevents an encoding or signed-key ambiguity from producing output.
 
-| Kernel | Upper bound in word operations |
-| --- | ---: |
-| Modular addition/subtraction | A=128*(s+1)=256 |
-| Base-field multiplication | M=k*(2*A+64)+128*(s+1)=147712 |
-| Nonzero base-field inverse | I=2*k*(M+64)+128*(s+1)=75661568 |
-| Affine point addition/doubling | C=I+16*M+32*A+4096=78037248 |
+Negation costs one field subtraction and is charged below.  The method does not
+identify `R` and `-R` as algorithm states: both sign cases are retained in the
+recovery equation.  Thus it has none of the fruitless-cycle issue associated
+with canonicalized Pollard-rho walks.
 
-For A, zero-extend to s+1 limbs, add/subtract with carry/borrow, compare
-against p, and make one conditional correction. Each limb pass needs at
-most 16 operations for loads/stores, arithmetic and carry/borrow handling;
-allow six passes plus 32*(s+1) for comparison, selection and control.
-This accommodates the 257th carry bit even for the 256-bit field.
+## Implementation and charged work
 
-For M, scan the k bits of the multiplier; conditionally add the running
-multiplicand to the accumulator and double it modulo p each iteration.
-Two A calls and 64 bit-extraction/loop operations per bit suffice; reserve
-128*(s+1) for initialization/output. Inversion uses binary powering by p-2:
-at most 2*k multiplications plus 64 operations per bit. All instructions,
-including memory transfers, are counted; multiplication/inversion are not
-unit-cost primitives.
+All scalar work is measured in the protected scalar AArch64 instruction-
+equivalent model and divided by its fixed secp256k1 reference price `C=1000`.
+No candidate-selected normalization is used.
 
-Point addition uses affine formulas: return the other operand for infinity;
-return infinity for opposite points; use slope (v-y)/(u-x) for distinct
-x-coordinates or 3*x^2/(2*y) for doubling, with y=0 handled as infinity.
-Compute x'=slope^2-x-u and y'=slope*(x-x')-y modulo p. Negation is
-(x,-y mod p). A scalar multiplication uses at most 2*b such operations.
-C covers every case. Keys have K=3 words and records W=4 words.
+The finite arithmetic implementation represents field elements as four 64-bit
+little-endian words.  A modular add/subtract costs at most 256 instructions;
+shift-and-add multiplication costs at most 147712; binary powering for a
+nonzero inverse costs at most 75661568.  The complete exceptional-case affine
+addition routine (infinity, opposite points, doubling, zero ordinate, and
+ordinary addition) costs at most
 
-Setup reserves 2^24 operations for decoding/constants and the step negation.
-Verification/output reserves 4*b*C+2^24: this covers [r]Q and [a]P checks,
-curve/encoding checks, scalar reconstruction by shift/add and serialization.
+```
+Apoint = 78037248
+```
 
-Use bottom-up merge sort with two m-record buffers and exactly L passes.
-A lexicographic key comparison costs B=16*K+64; moving a record costs
-D=16*W+64. These bounds allow all operand loads, stores, index arithmetic,
-comparisons and branches, up to 16 operations per word plus 64 fixed work.
-Each merge pass has at most m comparisons and 2*m record moves, with
-128*m additional loop work. Thus sorting costs
-S=m*L*(B+2*D+128)+4096*L. Binary search performs at most L+1 key
-comparisons; V=(L+1)*(B+64)+D+256 covers lookup and the returned record.
-No constant-time hashing/table oracle is assumed.
+instructions: one inversion, sixteen field multiplications, thirty-two modular
+adds/subtracts, and 4096 instructions for selection, loads, stores and control.
+This intentionally uses a self-contained unbatched bound, rather than assuming
+that dependent successive additions can share a free batch inversion.
 
-For group-step cost G=C, charge m*(G+D) to build the
-baby table, S to sort it, and h*(G+V) for the full giant search. Setup and
-verification/output are added in full. The accounting below gives these exact
-integer components and their sum T. The reported logarithms are rounded
-up to six decimal places; exact integers remain the audit authority.
-Preprocessing includes the whole baby table and sorting, with no reuse credit.
+Building the `M+1` baby points, forming the `2M+1` signed entries, forming `D`,
+and scanning the at-most-`H` giant points charge this bound for every required
+point addition and charge all key formation and negations.  Two arrays of fixed 64-byte records are used for a bottom-up mergesort.  Each
+record has eight 64-bit words: four words for the 256-bit canonical affine
+x-coordinate, two words for the at-most-128-bit baby index, one word holding
+the y-parity/sign and validity tags, and one reserved/padding word.  The
+canonical key is the lexicographically smaller of the standard encodings of
+R and -R; its x-coordinate together with the retained parity/tag information
+therefore distinguishes the needed signed recovery case.  Infinity uses a
+distinct tagged record.  Comparisons, movement of all eight words, indexing,
+branches, and binary-search probes are charged as scalar instructions in the
+ledger; the stated total bound conservatively includes this sorting and
+transfer work in addition to the dominant unbatched point-arithmetic work.  The
+ledger also charges validation of `Q`, scalar reconstruction, an independent
+`[a]P=Q` check, serialization, and fixed setup.  It never charges a group
+operation and its arithmetic implementation twice: all point work appears only
+as scalar instructions in the ledger.
 
-Peak memory is 2*m*W*32+2^20 bytes. The two arrays include all keys and
-indices. The 1 MiB reserve includes code, public constants, fixed field/point
-scratch, loop state and stacks; these use bounded kernels on at most 12
-coefficients and 4572-bit exponents. The finite instruction bodies and
-scratch fit the reserve; table storage is separate. No table is uncharged
-advice. Input/output and all record lifetimes are included. This memory is
-astronomical and mandatory for this construction; it is not a practical attack.
+For the protected exact order, the integer evaluation of these loop bounds is:
 
-## Evidence and comparison
+```
+M = 240615969168004511545033772477625056927
+H = 240615969168004511545033772477625056929
+raw scalar-instruction bound =
+75108032234895686930234654684848004094073389312
+preprocessing target-operation bound <=
+75108032234895686930234654684848004094073390
+total target-operation bound =
+75108032234895686930234654684848004094073390
+```
 
-The correctness argument and cost calculation are analytic; no full-size execution is
-claimed. Organizer arithmetic fixtures check the exact point/GT convention;
-organizer exhaustive finite-group checks exercise table coverage, last-block
-handling and modular output recovery. They do not certify production cost,
-scientific approval or an executed production break. Heuristic premises: none.
+The total is the charged scalar work divided by `1000`, with the separately
+charged fixed checks included and rounded upward to an integer target-operation
+bound.  Preprocessing includes every baby-table operation and sort; it is
+included in total and is conservatively bounded by the displayed total because
+the unbatched point-arithmetic charge dominates both phases.  Exact integer
+bounds, rather than floating point, are the accounting authority.  Taking the
+base-two logarithm and rounding upward to six decimals gives total and the
+conservative preprocessing bound `145.751876`.
 
-Pollard rho and automorphism-aware methods must be compared under this same cost model before selecting a best-known ECDLP starting score. This package does not implement those optimizations.
-Beating this deliberately conservative control alone does not establish
-novel cryptanalysis or a weakened hardness assumption.
+## Storage and evidence
 
-References: [generic DLP algorithms, HAC section 3.6](https://cacr.uwaterloo.ca/hac/about/chap3.pdf);
-[automorphism-aware Pollard rho](https://www.iacr.org/archive/pkc2014/83830154/83830154.pdf).
-The needed construction and accounting are given above; review need not
-fetch citations to reconstruct them.
+The two merge arrays contain every signed-table record.  Including the endpoint
+record and one MiB of bounded code, constants, field temporaries, stack, input,
+and output state gives a peak strictly below `2^135.500001` bytes.  No stored
+answer or parameter-dependent table is supplied before the cold attack, so
+nonuniform advice is zero bytes.
 
-## Submitted computation bound
+`experiment.py` is only a finite additive-group sanity check for ordinary BSGS;
+it demonstrates exhaustive recovery at its declared toy order and is not offered
+as production-scale cost evidence.  Separately, the centered signed decomposition
+was exhaustively checked for cyclic orders 2 through 999 before this accounting
+change.  The production correctness and finite bounds above are analytic.
 
-The following integer word-operation bounds follow from the implementation formulas above. They are ordinary proof evidence, not a required submission format.
-
-| Component | Word operations |
-| --- | ---: |
-| setup | 16777216 |
-| baby table | 26554743013579237146153626469005290262239379456 |
-| merge sort | 21603846911076541168362727076628100209442816 |
-| giant search | 26562555896723741893274745549991923660296348880 |
-| verification and output | 79926919168 |
-
-Total word operations: **53138902757214055580596734746073842102688867536**. Preprocessing word operations: **26576346860490313687321989196081918362465599488**. Peak bytes: **87112285931760246646623899502532663181312**; nonuniform advice bytes: 0.
-
-The organizer reference price for this target is 78037248 word operations. Dividing total and preprocessing work by that fixed price gives submitted time_log2 **129.000802** and preprocessing_log2 **128.001176**, rounded upward. Memory_log2_bytes remains **136.000001**. All table access, sorting, failure paths, verification and output costs are included; reference-operation normalization changes units, not the work or algorithm.
+This submission is not a practical secp256k1 break and does not claim to improve
+on the promoted frontier.  Its purpose is to provide a fully specified,
+probability-one generic control that avoids the prior unsupported
+canonicalized-rho probability and batching assumptions.
