@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "title": "Gate-free bls12-381-fixed-g1-invert-g2 (6,2)-STNFS at 2^125.30 units (unpruned cell scan, global Markov >= 0.39)",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g1-invert-g2, under standard exploratory NFS smoothness, filtering, and ECM heuristics, gate-free (6,2)-STNFS over the sextic base field K_h = Q[y]/(y^6+y^3+y^2-y-1) (disc=58673) with unpruned block scan (SEL_CELLS=1.0, SEL_YIELD=1.0), 3*SE pool sampling cushion propagated into descent (LOG2_RELS=63.865), exploratory H-DESCENT-NB node recurrence (q >= 2^69, certified pairwise/grandchild collision bound (10*mu)^2*2^-69 < 2^-40) with conservative 0.70/1.30 thinning/retry margins calibrated by an 18-root 14-bit->9-bit recursive toy audit (roots_ok 13/18, retry_successes 2, overlap_frac 0.5383, mean_retries 2.667), and global-meter Markov caps (MAIN_CAP=124.60, DESCENT_CAP=123.90) achieves worst-case total work <= 2^125.30 dense-Fp^12 units (12530/100, C=20,000 scalar AArch64 insns/unit) with exploratory success probability >= 0.39 (modelled 0.4118) and no pre-walk gate.",
+      "score": {
+        "numerator": "12530",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "DESCENT.md",
+        "STORAGE.md",
+        "KERNELS.md",
+        "measurements16.txt",
+        "measurements12.txt",
+        "stats16.b85",
+        "dsieve16.c",
+        "retain16.py",
+        "ecm16.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "evidence16.py",
+      "purpose": "Recomputes the certificates, rho, pool, ledger, filtering, descent plan with retention model and ECM schedules, toys and audit; prints total_log2W_full_ledger and modelled_success.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 64
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "samples",
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "samples": 16,
+          "seed": 1
+        }
+      ]
+    }
+  ]
+}
