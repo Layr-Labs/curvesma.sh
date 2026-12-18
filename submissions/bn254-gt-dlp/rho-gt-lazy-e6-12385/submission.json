@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp: lazy |E|=6 (conj x frob^4) G_T DP Pollard-rho with counted 4x4 CIOS 54M Karatsuba F_{p^12} (<= 2^123.85)",
+  "claims": [
+    {
+      "statement": "For bn254-gt-dlp, solving g^x = z in BN254 G_T via lazy |E|=6 (cyclotomic conjugation x phi_p^4) replay-only DP Pollard-rho (R=2^20, zero inversions, zero STNFS descent steps, counted 4x4 CIOS Montgomery F_p mul at 157 insns/mul, exact 54-mul Karatsuba F_{p^12} multiply, conjugation-invariant 1-mul fingerprint canon_lazy_e6 priced conservatively at worst-case 1477 insns, total 12141 insns/step, derived lo_run=0.9974 under TAU_CAP=6.0 and DP_CAP=2^54) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^123.85 reference units (computed 2^123.756035, C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12385",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-dlp-rho-lazy-e6-12385",
+      "source": "experiment.py",
+      "purpose": "Verify counted 4x4 CIOS Montgomery F_p mul (157 insns, asserting spare-2-bit carries), exact 54M Karatsuba F_{p^12} tower multiply, exact phi_p^4 identity and 6-orbit canonical invariance, 200-trial |E|=6 DP Pollard-rho on real cyclotomic field p=13, r=Phi_12(13)=28393 enforcing t_cap=239, derived lo_run=0.9974, FIX-U gate, and itemized ledger (<= 123.85).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
