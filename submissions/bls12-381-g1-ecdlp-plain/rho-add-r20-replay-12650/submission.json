@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain: pure-additive (|E|=1) replay-only DP Pollard-rho (R=2^20, B=65536, <= 2^126.50)",
+  "claims": [
+    {
+      "statement": "For bls12-381-g1-ecdlp-plain, pure-additive (|E|=1) replay-only DP Pollard-rho (R=2^20, B=65536 two-pass Montgomery batch inversion, zero scalar_mod_r on hot path, no negation canonicalization, no escape mechanism, no H-MIX-ESC, derived lo_run=0.9969 under TAU_CAP=6.0 and DP_CAP=2^52) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.50 reference units (C = 2,000 scalar AArch64 insns/unit). Derived from rho-add64-mont-12660 (f91c6044).",
+      "score": {
+        "numerator": "12650",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-plain-rho-add-r20-12650",
+      "source": "experiment.py",
+      "purpose": "Verify BLS12-381 G_1 invariants, B=65536 batch inversion, 200-trial pure-additive replay-only DP Pollard-rho enforcing t_cap=430, merger factor sqrt(R/(R-1)), derived lo_run=0.9969, FIX-U gate, and itemized ledger (<= 126.50).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
