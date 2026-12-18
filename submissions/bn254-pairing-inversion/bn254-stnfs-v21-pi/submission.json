@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "title": "BN254 Pairing Inversion via Zero-Gating Zero-Merge Q24-Integer C_6/MONIC_M1 STNFS & 64-Bit-Count M^T D M Block Wiedemann (<= 2^97.50)",
+  "claims": [
+    {
+      "statement": "The zero-gating (p_gate = 1.0), zero-advice, zero-rescue-branch, zero-Cavallar-merge C_6/MONIC_M1 STNFS algorithm (B = 2^55, alpha = 1.15, B_bot = 2^52) on the product domain B_6^+(Ra) x (C_fund cap B_6(Rb)) with numerical packing/covering cardinality enclosure (pricing heuristic relation yield at the lower bound V_can_yield_lb and Stage-2 work/Arena A at the upper bound V_can_work_ub), live-verified production 254-bit BN254 Schirokauer maps and prime-ideal density, proved coprime density 1/zeta_{K_h}(2) >= 0.680, Q24 pure-integer 1D/6D/8D Fincke-Pohst and O(1) chord-clipping Stage-2 sieve with modular affine-shift setup (768-byte Arena-D FbIdeal records) and integrated 32-byte Arena-C ball_off_tbl a-ball filtering inside both bucket/tile emitters, norm-ordered deterministic static-arena memory across all stages, strict Z[zeta_6] unit-pivot Phase-1 singleton peeling only, full rectangular normal-equations Block Wiedemann A = M^T D M (m=128, n=16, zero dropped rows, 64-bit u64 bit-plane counts for M and M^T with exact integer fr_red_5to4 worst-case fold accounting plus explicit 5 dense SM rows of M^T), unified-2^51 4-level Stage-4 descent with complete two-sided multi-piece ECM schedules, deterministic two-sided norm cap on L0, hard per-node ECM survivor caps on L1/L2/L3, hard 5x per-tree work cutoffs, per-ideal-normalized parent calibration, numerical Burnside unit-orbit deduplication, EB99/Clopper-Pearson diagnostics, 1-hop backtracking, and 100%-instrumented (P_0, [x]Q_0) pairing-inversion verification solves the protected Ethereum BN254 pairing-inversion challenge with exploratory success probability >= 0.39 under disclosed standard NFS, Dickman/Buchstab smoothness, ECM, Block-Wiedemann, and descent-transfer heuristics (conditional Dickman-based exploratory model estimate ~0.59 across 5+5 blinded trees) and expected classical computation E[W] = E_run <= 2^97.50 target-group-operation equivalents (C = 20,000 scalar base ARMv8-A instructions/unit under the disclosed analytical ECM pricing model; deterministic static-arena peak sequential total storage < 2^64 B including code and processor state).",
+      "score": {
+        "numerator": "9750",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "kernels_stnfs_v21.s",
+        "stnfs_core.py",
+        "stnfs_prod_sm.py",
+        "stnfs_checks.py",
+        "stnfs_filt_check.py",
+        "stnfs_descent_cal.py",
+        "stnfs_z6_e2e.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-stnfs-v21-pi-verify",
+      "source": "experiment.py",
+      "purpose": "Verify pinned BN254 invariants and 100%-instrumented OpCounter (P_0, [x]Q_0) PI reduction (99,883,250 Ir), prove C_6/MONIC_M1 algebra, [K_f:Q]=48 irreducibility, Zassenhaus p-maximality, O_h^* unit group, and coprime density 1/zeta_{K_h}(2) >= 0.680 via F_p-Frobenius on O_h/pO_h, verify full-double M_lll = U_lll @ m_oh (|det err| < 1e-11), prove 254-bit chi-isotypic unit ranks (4+1=5), and verify live mod-r^2 SM_f/SM_g, exceptional/J_g ideals, and actual K_f/K_g prime-ideal density up to X=10000, compute the numerical packing/covering polar-simplex cardinality enclosure V_can_yield_lb <= |D_can| <= V_can_work_ub with explicit 1e-6 embedding guard, live-emulate all 26 base ARMv8-A kernels in kernels_stnfs_v21.s incl. Montgomery-REDC sieve_window_shift_setup on a real p~2^54 8D LLL lattice (<=2^-24 error), 32B-ball_off_tbl a-ball-filtering emitters, and 64-bit u64-count spmv_z6_full_row with exhaustive fr_red_5to4 fold bound Ir(row)<=2444+14*bp plus adversarial v=r-1, coeff=128 checks, run the Q24 pure-integer 1D/6D/8D enumerator (enum_fp_q24) across exhaustive oracles and all 8 production Band-2/3 ideals, bit-exact cross-checking 50 production outer nodes (all lvls 1..7), 32 production sieve_fp_child_step transitions, and 25 production 8D chords (all 5 Band-3 ideals) live on AArch64ScalarCPU with complete per-level leaf/sibling/clip pricing, and verifying 8,356 production in-ball hits (0 missed) vs unquantized exact-rational-shift float reference, verify s=1/7 weak LP duality & 100 real factored MONIC_M1 norms, calibrate 384 per-ideal-normalized + 28 top-of-band real 254-bit BN254 special-q lattices (26,368 discrete-ball vectors) with complete 2-sided ECM & hard S_cap, solve unplanted Z_6 Tower-NFS DLP LIVE via strict Z[zeta_6] unit-pivot Phase-1 peeling, full rectangular M^T D M Block Wiedemann, reconstructlog & 1-level descent, and compute the complete C=20,000 ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
