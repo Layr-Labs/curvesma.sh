@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "title": "Gate-free bn254-pairing-inversion (6,2)-STNFS at 2^116.20 units (unpruned cell scan, global Markov >= 0.39)",
+  "claims": [
+    {
+      "statement": "For bn254-pairing-inversion, under standard exploratory NFS smoothness, filtering, and ECM heuristics, gate-free (6,2)-STNFS over the sextic cyclotomic base field K_h = Q[y]/Phi_7(y) (disc=-16807) with c_shift=2, unpruned block scan (SEL_CELLS=1.0, SEL_YIELD=1.0), 3*SE pool sampling cushion, certified radius-384 lattice-count bounds, and global-meter Markov bounds (MAIN_CAP=102.88, DESCENT_CAP=116.0) achieves worst-case total work <= 2^116.20 dense-Fp^12 units (C = 20,000 scalar AArch64 insns/unit) with exploratory success probability >= 0.39 and no pre-walk gate.",
+      "score": {
+        "numerator": "11620",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "DESCENT.md",
+        "STORAGE.md",
+        "KERNELS.md",
+        "measurements16.txt",
+        "measurements12.txt",
+        "stats16.b85",
+        "dsieve16.c",
+        "retain16.py",
+        "ecm16.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "evidence16.py",
+      "purpose": "Recomputes the certificates, rho, pool, ledger, filtering, descent plan with retention model and ECM schedules, toys and audit; prints total_log2W_full_ledger and modelled_success.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "samples": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 100
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "samples",
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "samples": 16,
+          "seed": 1
+        }
+      ]
+    }
+  ]
+}
