@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "title": "Single-List Self-Collision (L=1) Cube-Root-Scale Multiplicative-Orbit Collisions with Exact-Pass 11-Mul red6_pm Proth-Shoup Radix-8 1D NTT, H(6, 256) Routing, 32B P167_Proth Records, and Per-Candidate Node-0 BSGS for bls12-381-g1-ecdlp: 91.380000",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-g1-ecdlp target (given (n, A, T) with 1 <= n < r, A_i = [s^i mod r]P0, T = A_1 = [s]P0, s uniform in 1..r-1), the self-contained Single-List Self-Collision (L=1, signed window M = 504 * 2^79, verify_cap = 2^22) algorithm of proof.md, executed on a literal P=2^48-processor 6-dimensional 256-ary Hamming graph H(6, 256) of standard scalar ARMv8.0-A 64-bit processors with strictly < 2^48 bytes (120.024 TiB < 256 TiB, native 48-bit user VA, including 22.818 TiB disjoint per-regime twiddle tables and 95.625 MiB/node shared-RAM edge windows) per processor and zero non-native instructions, decodes (n, T, A_1) and stream-counts A_2..A_n in a single pass with O(1) working memory (requiring no Cheon precondition on n and never materializing A in RAM), transfers the discrete logarithm to GT via two cold-start Optimal Ate pairings g = e(P0, Q0) and z = e(T, Q0) = g^s, and returns the exact canonical 32-byte scalar s in 1..r-1 satisfying [s]P0 = T with success probability at least 0.394782 conditional on two disclosed fixed-instance heuristics (H-SC: normalized secant image U(H, M) excluding {+-1, +-u, +-u^-1} satisfies |U(H, M)|/r >= 0.395 vs Poisson expectation 1 - exp(-0.533652) = 0.413541; H-FP: K_coll <= 2^150 colliding unordered coset pairs of T: F_r*/H -> F_p vs random-map expectation ~ 2^-29.98), while retaining exact unconditional rational bounds for zero-point, h=-1 mirror, and 4 BLS12 seed-ratio bad-shift exclusions, exact pairwise-uniform false-positive expectations across C(M,2) within-list pairs, bounded exact rejection sampling (R_max = 64), 2-stage 8-wise P167_Proth hash collisions with Markov total-candidate cap C_tot = W + F <= 2^22, Markov duplicate-h guard, and the 8th-moment 6-stage H(6, 256) single-list radix-bucket node and edge overflow proof (and zero BSGS probability loss via deterministic per-candidate Node-0 m_baby = 2^36 Frobenius-canonicalized BSGS), with total classical computation W(n) = (T_core + 20,000*n)/2,000 = T_core/2,000 + 10*n for all 1 <= n < r (T_core = 6411270241435480529801848828869, T(2^20) = 6411270241435480529822820348869 scalar ARMv8.0-A instructions at scoring parameter n = 2^20 (summed across all processors, including ONE subproduct tree with 341-leaf super-leaves, ONE Step-2-reuse Newton inversion + B->2B->4B->7B doubling and length-B cyclic wraps to I_0..I_5, ONE Multi-Chunk Overlap-Add os=8 c=6 signed stream with exact-pass 11-mul red6_pm Proth-Shoup Radix-8 DIF/DIT 1D NTTs bounded universally by (N/8)*(304*k + 16) + 25*k*P_act and 166-insn INTT m=1 skip, 433-insn fwd_modq7_asm.s <= 445 Ir, 514-insn [0,7q)^7 explicit_crt7_asm.s <= 525 Ir, and 57-insn Barrett-129 _shoup_twid_build_loop_asm audited and executed bit-exact in arm64_kernel_audit.py, full disjoint cold-start and online per-regime distributed twiddle construction, single-list 32B P167_Proth Histogram/Pointer-Scatter routing and equal-key C(run,2) scan, per-candidate Node-0 m_baby = 2^36 BSGS verification over up to 2^22 candidates, both pairings, cold-start table builds, final [s]P0 = T verification, streaming O(1)-RAM scan of A_1..A_n at 20,000 Ir/entry, and synchronization barriers)) bounded at n = 2^20 by log2(W(2^20)) <= 91.380000 BLS12-381 G1 reference units (C = 2,000; computed 91.372669) and supplementary peak memory at most 2^94.907183 bytes total (at most 2^46.907183 bytes per processor < 2^48 bytes). Analytic proof with two disclosed fixed-instance heuristics (H-SC, H-FP) and exact-arithmetic ledger, not a full-size run.",
+      "score": {
+        "numerator": "91380000",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_ecdlp",
+      "source": "evidence.py",
+      "purpose": "Recomputes exact BLS12-381 divisor/generator certificates, Single-List exact rational probability bound (>= 0.394782 under disclosed H-SC and H-FP), deterministic Proth certification for all 7x122-bit special-Proth primes + P167_Proth, exact 15-insn shoup15, 6-insn red6_pm, 25-insn Barrett-129 shoup_wp, and extremal [0,4q)^2 mont122 boundary checks, executable 11-mul Lazy Radix-8 DIF/DIT 1D NTTs & fused X-shift ratmerge, optimized Newton Step-2 reuse + B->2B->4B->7B doubling + length-B cyclic Step-2 wrap + Multi-Chunk Overlap-Add (os=8, c=6) streaming, 433-insn fwd_modq7_asm.s (<=445), 514-insn [0,7q)^7 explicit_crt7_asm.s (<=525), and r8_kernels.s (exact 304*k+16 geometric-sum pass bound & 166-insn m=1 skip + 57-insn _shoup_twid_build_loop_asm) audited and dynamically executed bit-exact in arm64_kernel_audit.py, end-to-end distributed BPC production twiddle schedule verification across 10 changing-length/subcube regimes with native ARMv8.0-A kernel execution and length-transition non-reuse confirmation, executable H(2,4)/H(3,4)/H(1,4) Hamming BPC + H(2,4) Single-List Lockstep Histogram/Pointer-Scatter packed 32B 8-pass radix routing & early-terminated C(run,2) self-collision scan + Node-0 608B 288-pass radix sort & binary search, literal P=2^48 ARMv8.0-A H(6, 256) ledger (C=2,000, exact integer T^50 <= 2000^50 * 2^4569), exact-integer per-node (< 2^48 B) and total 6-phase disjoint RAM schedule, pinned BLS12-381 py_ecc v8.0.0 KAT pairing vectors (e(P0,Q0), e([7]P0,[11]Q0)) + independent direct PyEccFQ12 final-exp check (plus optional live py_ecc reported in live_pyecc_checked) + strict O(1)-RAM streaming UTF-8 JSON wire codec for {n, A, T} -> {s} (19 malformed/cofactor/mismatch rejections, live tracemalloc O(1)-heap check across n=512 vs 4,096 lazy streams, and analytical ledger-model check at n=2^128) + 4-divisor 381-bit BLS12-381 Gaussian periods, toy BLS12 Single-List wire-codec E2E solver (incl. h=-1 mirror recovery and per-candidate BSGS), exact BLS12 H-SC secant coverage calibration (up to r=2,083,693), and 3-tier H-FP calibration suite.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "quick"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true
+        }
+      ]
+    }
+  ]
+}
