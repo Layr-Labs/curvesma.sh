@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: zero-MUL 64-bit REDC + +-y negation 2-cycle escape + M=4096 batch inv (<= 2^126.65)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp (C=1,000 scalar AArch64 insns/unit), combining explicit +-y canonicalization (12 insns) and deterministic 2-cycle escape (4 insns, verified on y^2=x^3-3x+7 mod 1021 with 190/200 recoveries and 0 stuck 2-cycles), native 64-bit zero-MUL Montgomery REDC (56 insns, 160-insn mul, 132-insn symmetric sqr), honest M=4096 Montgomery batch inversion (488 insns/leaf), and DP-only H(6) routing (total 1,076 insns/leaf = 1.076 units/leaf, derived lo_run=0.9973) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.65 reference units (computed 2^126.576106).",
+      "score": {
+        "numerator": "12665",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-zeromul-escape-12665",
+      "source": "experiment.py",
+      "purpose": "Verify zero-MUL P-256 REDC + symmetric 4x4 squaring (304 pairs), M=4096 batch inversion, H(6, 2) pack_rec32 routing, real a=-3 EC +-y negation-quotient toy Pollard-rho with deterministic 2-cycle escape (200 trials, 0 stuck), derived lo_run=0.9973, exact FIX-U gate, and itemized ledger (<= 126.65).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261218
+        }
+      ]
+    }
+  ]
+}
