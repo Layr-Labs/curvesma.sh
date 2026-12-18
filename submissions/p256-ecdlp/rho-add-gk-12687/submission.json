@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: NIST P-256 pure-additive (|E|=1) DP Pollard-rho with pure 64-bit ZERO-MUL Gueron-Krasnov 5M+1S (<= 2^126.87)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp, NIST P-256 pure-additive (|E|=1) DP Pollard-rho (R=2^20, zero cycles/escapes/H-MIX-ESC, pure 64-bit ZERO-MUL Gueron-Krasnov P-256 Montgomery 5M+1S at 126 insns/mul and 106 insns/sqr verified on 2045 adversarial+random pairs including u=v=2^224-1, derived lo_run=0.9966 under TAU_CAP=6.0 and DP_CAP=2^52, B=16384 batch inversion) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.87 reference units (C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12687",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-ecdlp-add-gk-12687",
+      "source": "experiment.py",
+      "purpose": "Verify P-256 invariants, pure 64-bit ZERO-MUL Gueron-Krasnov mul (126 insns) and sqr (106 insns) on 2045 adversarial+random pairs, B=16384 batch inversion, 200-trial pure-additive DP Pollard-rho enforcing t_cap=428, derived lo_run=0.9966, FIX-U gate, and itemized ledger (<= 126.87).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
