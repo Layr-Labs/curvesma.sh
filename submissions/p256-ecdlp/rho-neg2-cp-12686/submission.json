@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: NIST P-256 2-class negation checkpoint DP Pollard-rho with deterministic cycle escape & B=16384 batch inversion (<= 2^126.86)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp, NIST P-256 two-class negation checkpoint DP Pollard-rho (R=2^20, deterministic min-cycle-member doubling escape preserving merged paths, zero (a,b) updates on hot path, B=16384 two-pass Montgomery batch inversion) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.86 reference units (C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12686",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-ecdlp-neg2-cp",
+      "source": "experiment.py",
+      "purpose": "Verify P-256 invariants, B=16384 batch inversion, 100-trial 2-class negation checkpoint DP Pollard-rho with deterministic path-preserving cycle escape and replay-only scalar recovery, merger factor sqrt(R/(R-1)), FIX-U gate, and itemized ledger (<= 126.86).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}

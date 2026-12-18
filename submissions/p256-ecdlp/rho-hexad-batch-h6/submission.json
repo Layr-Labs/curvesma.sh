@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: +-y negation + Hexad (M_X=6) batch inversion + explicit H(6) pack_rec32 routing (<= 2^126.65)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp (C=1,000 scalar AArch64 insns/unit), combining +-y negation equivalence classes, Hexad (M_X=6) batch inversion, FIPS 186-4 Solinas-256 mul with explicit 12-insn canonical conditional subtraction (156 insns worst-case), and explicit 6-hop 32B pack_rec32 H(6) routing (144 insns/leaf; total 1,083 insns/leaf = 1.083 units/leaf, fully itemized, derived lo_run=0.9973) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.65 reference units (computed 2^126.585461).",
+      "score": {
+        "numerator": "12665",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-hexad-batch-h6",
+      "source": "experiment.py",
+      "purpose": "Verify NIST P-256 curve, FIPS 186-4 Solinas-256 mul with 12-insn cond-sub (204 pairs), H(6, 2) pack_rec32 routing (128 valid / 16 invalid), 200-trial toy DP Pollard-rho enforcing t_cap=428, derived lo_run=0.9973, exact FIX-U gate, and itemized ledger (<= 126.65).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261218
+        }
+      ]
+    }
+  ]
+}
