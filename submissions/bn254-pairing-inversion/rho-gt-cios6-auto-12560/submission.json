@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion: pure-multiplicative (|E|=1) G_T DP Pollard-rho with 6-insn CIOS & auto-counted 54M/210A/7xi F_{p^12} (<= 2^125.60)",
+  "claims": [
+    {
+      "statement": "For bn254-pairing-inversion, solving e(P, Q) = z via g = e(P_0, Q_0) and G_T DLP (return (P_0, [x]Q_0), verify e(P_0, [x]Q_0) = z) via pure-multiplicative (|E|=1) replay-only DP Pollard-rho in BN254 G_T (R=2^20, zero inversions, zero automorphism canonicalization, zero STNFS descent gaps, strictly counted 4x4 CIOS Montgomery F_p mul with 6-insn inner carry adds and 9-insn conditional sub at 217 insns/mul, automated Karatsuba tower call counters measuring 54 F_p muls, 210 base-field add/subs, and 7 xi muls = 16828 insns/step, derived lo_run=0.9974 under TAU_CAP=6.0 and DP_CAP=2^54) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^125.60 reference units (computed 2^125.519493, C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12560",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-rho-gt-cios6-auto-12560",
+      "source": "experiment.py",
+      "purpose": "Verify strictly counted 4x4 CIOS Montgomery F_p mul (6-insn inner carry adds, 9-insn cond-sub, 217 insns), automated Karatsuba tower call counters (54 muls, 210 add/subs, 7 xi muls) vs. schoolbook (10/10), 200-trial pure-multiplicative replay-only DP Pollard-rho enforcing t_cap=428, derived lo_run=0.9974, FIX-U gate, and itemized ledger (<= 125.60).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion: BN254 pure-multiplicative (|E|=1) G_T DP Pollard-rho, live mixed-Mont CIOS invariant, concrete partition/DP, 512B records (<= 2^125.95)",
+  "claims": [
+    {
+      "statement": "For bn254-pairing-inversion, solving e(P, Q) = z via g = e(P_0, Q_0) and G_T DLP (return (P_0, [x]Q_0), verify e(P_0, [x]Q_0) = z) via pure-multiplicative (|E|=1) replay-only DP Pollard-rho in BN254 G_T using the mixed-representation Montgomery invariant (canonical walk state A in [0, p), pre-encoded Montgomery multiplier-table entries M_j * R_MONT mod p, so cios_mul_counted(A, M_j_mont) = A*M_j mod p directly in canonical form with zero per-step encoding/decoding; verified live across all 54 muls of 10/10 F_{p^12} products), concrete partition j(A)=x0 & 0xFFFFF and 88-bit DP predicate (x1 & (2^88-1))==0, 512B uncompressed DP records (2^63B <= 2^66B), 512-mul setup exponentiations, 152-insn 5-limb fp2_mul_xi (zero '% P'), and derived lo_run=0.9974 recovers x with exploratory success >= 0.39 and expected total classical work <= 2^125.95 reference units (computed 2^125.845872, C=20,000).",
+      "score": {
+        "numerator": "12595",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-rho-gt-cios6-mixed-12595",
+      "source": "experiment.py",
+      "purpose": "Verify mixed-representation Montgomery invariant end-to-end by calling live cios_mul_counted(a_canon, to_mont(b_canon)) (253 insns) inside all 54 multiplications of fp12_mul_counted (10/10 vs schoolbook), plus 152-insn 5-limb fp2_mul_xi (407 pairs, zero '% P'), concrete canonical partition/DP predicate, 200-trial toy DP rho (t_cap=428), 512B record memory bound (2^63B <= 2^66B), 512-mul setup exponentiations, and ledger (<= 125.95).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
