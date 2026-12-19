@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp: BN254 pure-multiplicative (|E|=1) G_T DP Pollard-rho, lazy F_{p^2} REDC (36 vs 54 REDCs), live mixed-Mont invariant (<= 2^125.55) + zero-MUL xi LUT",
+  "claims": [
+    {
+      "statement": "For bn254-gt-dlp, solving g^x = z in BN254 G_T (return x mod r, verify g^x = z) via pure-multiplicative (|E|=1) replay-only DP Pollard-rho in BN254 G_T extending review-accepted v5 (f9f1565e / 1d8e1b1a) with lazy double-width F_{p^2} REDC (3 unreduced 4x4->8-limb products + 8-limb Karatsuba combine + 2 redc512_counted calls per F_{p^2} mul = 36 REDCs per F_{p^12} mul instead of 54, preserving the live mixed-representation Montgomery invariant with canonical walk state A in [0, p) and pre-encoded M_j * R_MONT mod p; 10/10 exact vs schoolbook F_{p^12}), 152-insn 5-limb fp2_mul_xi (zero '% P'), concrete canonical partition j(A)=x0 & 0xFFFFF and 88-bit DP predicate, 512B uncompressed DP records (2^63B <= 2^66B), 512-mul setup exponentiations, 17,230 insns/step (0.8615 units/step), and derived lo_run=0.9974 recovers x with exploratory success >= 0.39 and expected total classical work <= 2^125.55 reference units (computed 2^125.513134, C=20,000).",
+      "score": {
+        "numerator": "12555",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-dlp-rho-gt-lazy-xilut",
+      "source": "experiment.py",
+      "purpose": "Verify lazy double-width F_{p^2} REDC (54 unreduced 4x4 muls, 18 double-width combines, 36 redc512_counted calls, 120 F_p add/subs, 7 5-limb xi muls) live inside 10/10 F_{p^12} products vs schoolbook, concrete canonical partition/DP predicate, 200-trial pure-multiplicative DP rho (t_cap=428), 512B record memory bound (2^63B <= 2^66B), and ledger (<= 125.55).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
