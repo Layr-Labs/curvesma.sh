@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g2-invert-g1: gated early-stop GT birthday search with orbit-canonical Frobenius folding, TurboSHAKE256 leaf hash (v8)",
+  "claims": [
+    {
+      "statement": "For nonidentity `Q` in G2 fixed by the challenge and uniform `z` in GT, the classical algorithm in proof.md succeeds with probability at least 0.39019 over the uniform challenge and fresh algorithm coins, with expected total work at most 2^127.85 target-group-operation equivalents (C=20000 scalar AArch64 instruction equivalents), including the 39.02% run gate, preprocessing, sharded collision-table zeroing and routing, failed/aborted runs, verification and output. Peak memory is at most 2^136.01 bytes; opened-run preprocessing is at most 2^117.00 units and is included in the expected total; nonuniform advice is 0 bytes. Worst-case opened-run work is at most 2^131.85 units under explicit probe caps, a total-generated-leaf cap including redraw waste (attempt counters restricted so redraws count toward the cap, success loss negligible), regeneration and bounded-queue/coordination caps; the claimed score is expected work, matching the gated accounting convention of frontier submissions. Design: generic gated early-stop birthday search in GT with 12-fold Frobenius folding by explicit canonicalisation: canonical representative is the lexicographic minimum over the 12 Frobenius conjugates of the full Fp12 element (distinct orbits have distinct representatives exactly, no trace fiber), hashed with TurboSHAKE256 (RFC 9861, Keccak-p[1600,12], rate 136, capacity 512, D=0x1F; index/fingerprint/extended-key bits are TurboSHAKE256 output; only the leaf hash changed from the accepted v7 SHAKE256 design, priced 5 x 4352 + 512 = 22272 instructions/leaf by the identical scalar itemisation with the round term halved, step-2 coefficient PRF remains SHAKE256 in preprocessing; conjugate generation charged generously at full generic constant-multiplication rates), a derived 11/12 collision-clustering factor (channels k=0,6 clustered by step-set symmetry, ten channels unclustered) simulated in experiment.py, and concrete hypercube routing over 2^73 nodes (dimension-order store-and-forward, credit-based flow control, fixed bounded queues counted in peak memory, 1060 instructions/leaf itemised at worst-case hop count). Heuristics (birthday model with clustering derivation, TurboSHAKE256 hash heuristic over canonical orbit representatives (RFC 9861 Informational, not FIPS/NIST; reduced-round caveat and capacity-512 query bound disclosed in proof.md), Fp12 multiplication budget reproduced by tower_count.py, hypercube routing mechanism with bounded queues and charged per-hop work, FEAT_LS64 slot moves) and limitations, including that STNFS frontier scores are far below this claim, are disclosed in proof.md. Analytic claim, not a practical execution.",
+      "score": {
+        "numerator": "2557",
+        "denominator": "20"
+      },
+      "evidence": [
+        "proof.md",
+        "experiment.py",
+        "tower_count.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-gt-orbit-turboshake256-v8",
+      "source": "experiment.py",
+      "purpose": "TurboSHAKE256 vs RFC 9861 test vectors, toy Fp12 tower canonical-representative collision recovery, full-size Frobenius formula/sampled conjugate exponentiation/canonical-rep invariance/orbit-distinctness checks, dangerous-set measurement per Frobenius channel, abstract block simulation vs 11/12 clustering model, TurboSHAKE256-key linear-probing table probe/shard statistics (2048 full-576-byte-input inserts), score recomputation; does not validate production heuristics or assembly counts.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261218
+        }
+      ]
+    }
+  ]
+}
