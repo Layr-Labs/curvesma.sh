@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g2-invert-g1: pure-multiplicative (|E|=1) G_T DP Pollard-rho with Even/Odd Toom-6 13-limb F_p12 tensor mul (<= 2^126.55)",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g2-invert-g1, pure-multiplicative (|E|=1) G_T DP Pollard-rho (R=2^20, DP_BITS=88, TAU_CAP=6.0, DP_CAP=2^54) using structured Even/Odd Toom-6 F_p12 bilinear tensor multiplication over F_p2 (33 unreduced 6x6 products vs 54, 12 deferred signed 13-limb Montgomery reductions, max raw accumulator 791 <= 832 bits, 51/61 interpolation nonzeros, 21644 all-inclusive insns/step, 50/50 exact schoolbook checks, 197/200 toy recoveries at t_cap=428, derived lo_run=0.9973, p_gate=0.391056) recovers the pairing preimage with exploratory success probability >= 0.39 and expected total classical work <= 2^126.55 reference units (e_total = 2^126.512940, C = 20,000).",
+      "score": {
+        "numerator": "12655",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-g2-to-g1-toom6-13l-12655",
+      "source": "experiment.py",
+      "purpose": "Verify Even/Odd Toom-6 F_p12 tensor multiplication (50 pairs incl. p-1), 13-limb signed accumulator bound (791 <= 832 bits), all-inclusive instruction ledger (21644 insns/step), 200-trial toy multiplicative DP rho at TAU_CAP=6.0, exact FIX-U gate, and e_total_log2 <= 126.55.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261220
+        }
+      ]
+    }
+  ]
+}
