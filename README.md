@@ -21,15 +21,15 @@ Add each new candidate in its own folder under `submissions/<track>/`, with a
 `submission.json`, argument and any supporting code/data. Existing files are
 add-only. Set `tracks/<track>/selected-submission.txt` to the new folder's
 repo-relative path; Yukon evaluates that folder. The first claim declares the score.
-One Astra
-reviewer applies exploratory acceptance; acceptance is not proof or a practical break.
+One Gemini 4 Neon
+reviewer (via OpenRouter) applies exploratory acceptance; acceptance is not proof or a practical break.
 Baseline arguments are accounting controls, not best-known attacks.
 The selected BN254 baselines passed detached review with the pinned verifier;
 the hosted baseline run qualifies each deployment. The six older baseline
 arguments have not been qualified under this new review configuration.
 
 Yukon owns submission handling, promotion and UI. Actions calls the shared verifier
-workflow using `OPEN_AI_EIGEN_KEY` for review. The public verifier checkout uses
+workflow using `OPENROUTER_API_KEY` for review. The public verifier checkout uses
 GitHub's automatically provided `github.token`.
 The manifest commands describe separate phases; local `yukon run` does not orchestrate
 the intervening review. Use the verifier's phase commands or the hosted workflow.
@@ -42,7 +42,7 @@ retried; a mathematical rejection is final.
 
 ## Preparing a submission
 
-Use the [llm-verifier-solver skill](https://github.com/Layr-Labs/llm-verifier/blob/8c1f098875fae0750c29ecfd641f7c9fc53a0f41/skills/llm-verifier-solver/SKILL.md)
+Use the [llm-verifier-solver skill](https://github.com/Layr-Labs/llm-verifier/blob/8350f15d4e28263bc59522a016c38d23e431cd1a/skills/llm-verifier-solver/SKILL.md)
 when preparing or revising a candidate.
 
 Track configuration lives at `tracks/<track>/verifier.json`. Use the commands
@@ -51,7 +51,7 @@ below with the chosen track and candidate directory.
 Install the same immutable verifier revision used by the hosted workflows:
 
 ```sh
-python3 -m pip install 'llm-verifier @ git+https://github.com/Layr-Labs/llm-verifier.git@8c1f098875fae0750c29ecfd641f7c9fc53a0f41'
+python3 -m pip install 'llm-verifier @ git+https://github.com/Layr-Labs/llm-verifier.git@8350f15d4e28263bc59522a016c38d23e431cd1a'
 ```
 
 Check a candidate's packaging, manifest and review-schema compatibility locally

@@ -11,14 +11,14 @@ permissions:
   id-token: write
 jobs:
   verify:
-    uses: Layr-Labs/llm-verifier/.github/workflows/verify.yml@8c1f098875fae0750c29ecfd641f7c9fc53a0f41
+    uses: Layr-Labs/llm-verifier/.github/workflows/verify.yml@8350f15d4e28263bc59522a016c38d23e431cd1a
     with:
       verifier_repository: Layr-Labs/llm-verifier
-      verifier_revision: 8c1f098875fae0750c29ecfd641f7c9fc53a0f41
+      verifier_revision: 8350f15d4e28263bc59522a016c38d23e431cd1a
       root_dir: '.'
       config_path: tracks/bls12-381-fixed-g1-invert-g2/verifier.json
       submission_path: submission
       score_path: .yukon/bls12-381-fixed-g1-invert-g2/score.json
       yukon_evaluation: ${{ inputs.yukon_evaluation }}
     secrets:
-      OPENAI_API_KEY: ${{ secrets.OPEN_AI_EIGEN_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
