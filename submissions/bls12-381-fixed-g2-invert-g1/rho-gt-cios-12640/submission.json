@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g2-invert-g1: pure-multiplicative (|E|=1) G_T DP Pollard-rho with counted 6x6 CIOS 54M Karatsuba F_{p^12} (<= 2^126.70)",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g2-invert-g1, solving e(P, Q) = z for fixed G_2 point Q via g = e(P_0, Q) and G_T DLP using a pure-multiplicative (|E|=1) replay-only DP Pollard-rho walk in G_T (R=2^20, zero inversions, zero STNFS descent gaps, no negation canonicalization, no escape mechanism, no H-MIX-ESC, counted 6x6 CIOS Montgomery F_p mul at 331 insns/mul, exact 3x6x3=54-mul Karatsuba F_{p^12} multiplication at 20956 insns/step, derived lo_run=0.9973 under TAU_CAP=6.0 and DP_CAP=2^54) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.70 reference units (computed 2^126.466336, C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12670",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-fixed-g2-invert-g1-rho-gt-cios",
+      "source": "experiment.py",
+      "purpose": "Verify counted 6x6 CIOS Montgomery F_p mul (331 insns), exact 54-mul Karatsuba F_{p^12} tower multiplication, 200-trial pure-multiplicative replay-only DP Pollard-rho enforcing t_cap=428, derived lo_run=0.9973, exact FIX-U gate, and itemized ledger (<= 126.70).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
