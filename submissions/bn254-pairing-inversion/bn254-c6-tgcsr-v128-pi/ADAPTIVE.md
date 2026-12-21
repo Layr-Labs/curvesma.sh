@@ -1,0 +1,37 @@
+# ADAPTIVE.md: 2-Tier `K=32` `NB-1` Backtracking (`H5-K`), Per-Node `Js<=59.0` Outward `STEP=0.5` Buchstab-Dickman, 3-Gate Boot & `DESCBK`
+## 1. 2-Tier `K=32` Parent-Backtracking (`H5-K`), Per-Node `Js<=59.0`, Zero-Abort `B[0]`-Only 3-Gate Boot & 46-Bin `[54.4,59.0]`
+
+2-tier (internal + root) `K=32` `NB-1` optional-stopping backtracking (`BACKTRACK_K=32`, `PER_NODE_JS_ON=True`, `descent_v7.py`; `LB=59.0`, `p0_floor=0.001`, **1,036 nodes**: 944-row `0.25`-bit `L_top=175` `plan59` + 92 exact `0.1`-bit bottom leaves on `[54.4,59.0]->54.4`, det. `K=64` 6D+6D `B_1`, `t_run=2^{112}` u) wrapped in unbounded i.i.d. fresh-`e` zero-abort `B[0]`-only 3-gate boot (Wald, `BA=4.0`, `BOOT_ALPHA_G=0.0`, `MONIC_M1`, 1-rung T2 ECM `SEPARATION=0.60`, `2.0*psurv512_hi`, `boot=[175,91,13,1]`, `ea=[2,1320]`, `x_EA=61.4167`):
+
+1. **2-Tier `K=32` Backtracking & Per-Node `Js<=59.0` (`descent_v7.py`, `p_descent_fail=0`):** Reachable sieve `R in [36..76]` (internal `R in [36..66]`, `int_mu_min>=9.07`, `int_phi_max<=0.2319`; root `R in [36..76]`, `root_mu_min>=136.75`, `root_phi_max<=0.02023`; bottom leaves `R in [46..62]`, `bot_subbins_mu_min>=153.69`, `bot_subbins_p0_max<=0.01285`):
+ - **`H5` & `H5-K`:** In a non-empty ball, `H5` models valid relation count `M` via `NB(r=1, alpha=0.5)` (`P(M=0|non-empty)=(1+0.5*mu)^{-1}`, `C5=0.001`). Under **`H5-K`**, `M >=_st Mix(C5, Geom_0(mt))` (`mt=0.5*mu`, `q=mt/(1+mt)`), and each node tests up to `K=32` valid relations sequentially, rejecting any candidate sharing a descent-eligible prime (`>2^{54.4}`, bounded via `>2^{48}`) with prior cands `1..j-1` (`N_hi=floor(AE/48)+floor(AF/48)+2`, `p_rep=(K-1)*N_hi^2*2^{-48}<=1.1278e-10`, absorbing worst-case Dickman smooth-conditioning tilt `<=22x` at `2^{54.4} => <2^{-48}`). Let `p_eff=min(1,p_rel+p_rep)`, `s=1-p_eff`, `rf=q*p_eff`:
+   - *Failure bound (decreasing in `M`):* `phi_K = min(1, C5 + (1-C5)*(1+s*mt*rf^K)/(1+s*mt))`.
+   - *Work bound (100% distribution-free over ALL `M>=0`, zero `E[W|fail]` assumption):* `I_j=1{cand j tried}` is `F_{j-1}`-adapted, so `E[sum_{j=1}^K I_j W_j] <= W_ch * sum_{j=1}^K P(M>=j)*p_eff^{j-1} <= W_ch*(1-p_eff^K)/s` (`max_node_et<=1.4123`), valid even at `M=inf`. Verified to `2e-16`/`4e-16` in `verify_v7_math`.
+ - **Per-Node Band-2 Sieve Cutoff `Js<=59.0` (`PER_NODE_JS_ON=True`):** Per-node `Js in {50,52,54,54.4,56,59}`, `kG in {0,2}` for `(2^{Js},2^{59}]`. Outward `STEP=0.5` 3-interval Buchstab-Dickman (`D8_3`, `Ay3/El3/BP3`, verified `Ay3(0.5)<=Ay3(0.25)<=El3(0.25)<=El3(0.5)` in `verify_v7_math`), gate `CI=kG*59+m*x_A+o*n+A3`, full 1-rung T2 ECM `Aa(Js, max(59, x_A), CI)`.
+ - **`H5-W` / `H5-C`:** `2.0*psurv512_hi`; `G===1.0` on `[54.4,59.0]` (`verify_h5c_omitted_incidence()`: 6 regimes `<=0.9861`, 500 peeled descents `478/500` core / `500/500` back-sub, `obs_omit=0.0940`, `3SE<=0.1332<0.2546`); 46-bin exact partition (`part_err=0.00e+00`, `bot_int_f R in [48..50]`, `bot_int_g R in [46..50]`, `bot_root_g R in [58..62]`, `bot_subbins_mu_min>=153.69`, `bot_subbins_p0_max<=0.01285`); det. `K=64` 6D+6D `B_1` (`verify_desc_b1_6d6d`, `116/116` radii, `25,880` hits, `ROW_IR=448`, max LHS/RHS `0.666234`).
+ - **`H5-B2` (`part='desc_b2'`):** Zero Stage-4 `H-PT`; pullback `<=175`b `sq` 13-stage `23/25` Bareiss LLL (`15,370,406<=15.45M`) + `DFS_FIXED=10.5M` (**`PAIR_SETUP=25.95M`**) + `kernels_v32.s` Q32/Q38 chord-rec. FP DFS (`FP_CL=[24..95]`, `leaf=9.0>=8.272`, `+2^{54}` Ir init in `misc`, **`SIEVE_HIT=40.0`**). Verified on real `f_{M1}`/`g_{M1}` roots & `20` `<=175`b `sq` bases: `2,671` small-ball pts + `exact_nodes=70` (`0` errs), `core ub3=26.69`, `peak ub3=34.12`, `hi ub3=36.03`, `dense ub2_95=37.00`, Mertens `Js=59` `31.04/30.35<=40.0`, full `(R,Js)` sweep `R in {24..95} x Js in {50..59}` **`max_mertens_js_geom_ub3=34.07<=40.0`**, `u=+5` `9.09/16.19<=40.0`.
+ - Wald + `K=32`: `Phi_tree<=0.203181<=0.25`, **`E[runs/log]<=1.254990<=1.35`**. **H-ECM/H-SEP:** `934` targets / `962,013` intervals (`min_iv_ratio=1.005403`).
+2. **Zero-Abort `B[0]`-Only 3-Gate Boot (`[175,91,13,1]`, `sc=2` `KNAP-SG`, Zero `H-EB2`, Zero LLL Abort):**
+ - Uncapped `11/40->9/10` Bareiss LLL (`P(Abort)===0`, WC `40.69B<=41B=FIX_LLL`; `H-EB3` `E[lll_ir]<=1.56B` over `4,096` prod runs `mean=1.0561B, max=1.1087B`, `[0,41B]` envelope `1.5579B<=1.56B`), `v=B[0]` only (`4,028/4,096` prim., `kept_pairs===0`, `H-EB2` elim.), 3-gate cascade (`x_EA=61.4167`, `tau1=1320`, `(24,1100)`, `(60,640)`, `#A<=13`, `#B<=1<=2^{175}`, Step B `2^{59}` Ir).
+ - `H-EB0`/`H-EB1` (`BA=4.0`, `BOOT_ALPHA_G=0.0`): `df96/df192=0.7125..0.7316`, MC `cont_mc/df96=1.928..2.116`, combined discount `>=5.46x` det. / `~7.7..8.5x` MC. Corrob. at finite scope: `4,096` prod `B[0]` (`fm=1.0815+-0.0182`, `boot_prob>=8.4715e-17`); `prod_s20_512_audit` (`s(16,20]` ratio `0.9783`); `boot_mini` (`60`/tower, all 95% CIs contain `1`); `matched_3g_accept_audit` (`600`/tower: `u=-3` `1.0053`, CI `[0.6681,1.3735]`; `u=+5` `0.7019`, CI `[0.3529,1.1523]`, both LB `>=0.3529>0.25=1/BA`).
+## 2. Empirical Diagnostics (`{"part": "diagnostics"}`, `7/7` PASS)
+
+1. `MONIC_M1` miniature (`u=5, p=27631, r=27481`): `0/100` zeros, Fano `<=1.50`, H5-W `0.9763<1.00`, `prod_mu_cons_over_mod_min=1.58>=1.5`.
+2. 24 prod special-`q` + 24 boot 12D lattices: Bareiss `9/10` live, `3,456` boot cands gated (`0` fails).
+3. Quadratic-tower analogues (`u=13, 2`): `0/224` zeros (`u=13`), `pooled_oe_fail=0.7935<0.85` (`u=2`).
+## 3. L-LA via Cauchy-Binet Gram (`(64.0,64.0)`, `exc=0.00880`, `TEXC_REL=2^{-22}`, `W=13.0<=19.5`)
+
+Zero-skip 9-scale `2^{25}..2^{33}` `H3` ladder (`48/48` zero-loss, `surplus/texc=1.0000`, `peel exc_crit<=0.008250`, `h<=0.999312`) feeds unmodified `M` (`NU_SW=NU_L=3.3e-7`, `K5=10.40` under `TG-CSR`, `TAB_R=1.00`, `NC=2.3e-8`) to `M_gram=M_prod^T D_alpha M_prod` (`main_matrix<=8.8448e-10`, `LA_MONT4_IR=167>=162`, `bw=(256,32)`, `mem_1own<=2^{59.3497}` B).
+## 4. Plan-Dependent Numbers & `KNAP-SG` (`proof.md` §§4, 9)
+
+2-tier `K=32` backtracking + per-node `Js<=59.0` (`descent_v7.py`, sieve `R in [36..76]`, `int_mu_min>=9.07`, `int_phi_max<=0.2319`, `root_mu_min>=136.75`, `root_phi_max<=0.02023`, `bot_subbins_mu_min>=153.69`, `bot_subbins_p0_max<=0.01285`), `K=64` 6D+6D `B_1`, zero-`H-PT` Band-2 FP DFS (`PAIR_SETUP=25.95M`, `SIEVE_HIT=40.0`), `sc=2` `KNAP-SG` (`BA=4.0, D2=2.0, BOOT_ALPHA_G=0.0`): `Phi_tree<=0.203181`, `E[runs/log]<=1.254990`, `max_node_eps_rep<=1.1278e-10`, `max_node_et<=1.4123`, `boot_prob>=8.4715e-17`, `boot_root_bytes<=2^{61.9456}` B, `bbw<=1.4431e24, bbp<=0.017884, bbc<=11.612`, **`two_logs<=2^{73.457005117}`**, claim **`<=2^{73.308905837}`**.
+## 5. DESCBK: Six Proved Descent Constants (`part='descbk'`)
+
+|Constant|Typed|Proved|Live Proof|
+|---|---:|---:|---|
+|`SIEVE_HIT`|64.0|40.0|Zero Stage-4 `H-PT`; pullback 13-stage `23/25` Q32/Q38 FP DFS (`leaf=9.0>=8.272`, `desc_b2`: `core ub3=26.69`, Mertens `Js=59` `31.04/30.35`, `(R,Js)` sweep `34.07<=40.0`, `exact_nodes=70`, `0` errs, `u=+5` `9.09/16.19`)|
+|`SCAN`/`ZERO`|2.0 / 0.25|43/256 / 34/1024|4x `desc_scan8_u8`, 16x `desc_zero16`, `_desc_bound_q2_line8` (`0.21875+148/(0.7087*R)`)|
+|`PAIR_SETUP`|7.7088e7|25,950,000|13-stage `23/25` Bareiss LLL `15,370,406<=15.45M` + `DFS_FIXED=10.5M`|
+|`IDEAL`|2^26|2^24|`6*215*45*mul_L(4)=16,602,300<16,777,216`|
+|`FIX_LLL`|2^40|41B WC / `1.56B` `H-EB3`|2-stage `11/40->9/10` (`40.69B<=41B`); `4,096` runs `mean=1.0561B, max=1.1087B`, envelope `1.5579B<=1.56B`|
+|`OMEGA_BITS`|16|20|`tdiv20` (`82,025` primes `<=2^{20}`, `934` ECM targets)|
