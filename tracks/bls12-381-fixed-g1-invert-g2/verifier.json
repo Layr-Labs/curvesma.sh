@@ -51,16 +51,35 @@
     "model": "google/gemini-4-neon",
     "reasoning_effort": "high",
     "max_attempts": 3,
-    "max_completion_tokens": 32768,
+    "max_completion_tokens": 65536,
     "timeout_seconds": 1200,
     "response_format": "json_object"
+  },
+  "judging": {
+    "profile": "builtin:probabilistic-escalation-v1",
+    "mode": "record-only",
+    "probability": 1,
+    "primary": {
+      "profile": "builtin:single-v1"
+    },
+    "escalation": {
+      "profile": "builtin:single-v1",
+      "overrides": {
+        "reviewer": {
+          "provider": {
+            "model": "deepseek/deepseek-v4.1-flash"
+          }
+        }
+      }
+    }
   },
   "limits": {
     "max_submission_bytes": 1048576,
     "max_followups": 1,
     "max_initial_runs": 1,
-    "total_provider_requests": 6,
-    "total_review_seconds": 2400
+    "total_provider_requests": 12,
+    "total_review_seconds": 2400,
+    "total_review_tokens": 786432
   },
   "rules_files": [
     "tracks/bls12-381-fixed-g1-invert-g2/target-profile.json",

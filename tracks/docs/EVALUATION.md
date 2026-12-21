@@ -11,12 +11,15 @@ mathematical proof, novelty, human approval or a practical break.
    candidate files, rules, target profile and cost model as immutable evidence.
 2. Declared initial experiments run in the shared verifier's bounded,
    credential-free Docker environment. Candidate code never executes on the host.
-3. One `google/gemini-4-neon` reviewer (via OpenRouter) at high reasoning effort assesses every claim,
-   including evaluability, success probability, computation and heuristic support.
+3. One primary `google/gemini-4-neon` reviewer (via OpenRouter) at high reasoning effort assesses every claim,
+   including evaluability, success probability, computation and heuristic support,
+   alongside a `record-only` `deepseek/deepseek-v4.1-flash` shadow review (`probability: 1`)
+   that logs agreement diagnostics without overriding the primary verdict.
    It considers objections and their strongest evidence-based responses.
 4. The reviewer may request one follow-up experiment. A final review then uses
-   its result; it cannot request another round. This is one reviewer with at most
-   two provider requests, not an independent review committee.
+   its result; it cannot request another round. The primary reviewer remains
+   authoritative; the shadow reviewer is record-only and does not form a voting
+   committee.
 5. Deterministic finalization checks the evidence chain and emits the Yukon
    Pareto evaluation and dossier. A score comes from the first declared claim's
    exact rational bound only after complete acceptance. With `allow_unscored:

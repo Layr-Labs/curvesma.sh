@@ -9,5 +9,5 @@ or with credentials. Shared execution, review and scoring belong in llm-verifier
 The root submissions/ directory is add-only: add new files, but never modify,
 delete or rename existing files. Put revisions in new files or directories.
 
-For solver work, use the [llm-verifier-solver skill](https://github.com/Layr-Labs/llm-verifier/blob/8350f15d4e28263bc59522a016c38d23e431cd1a/skills/llm-verifier-solver/SKILL.md)
+For solver work, use the [llm-verifier-solver skill](https://github.com/Layr-Labs/llm-verifier/blob/71c4f694c7b28f3a420c87fbdf8f3d507b5fc230/skills/llm-verifier-solver/SKILL.md)
 and the [track-specific commands](README.md#preparing-a-submission).
