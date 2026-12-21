@@ -133,13 +133,27 @@ class BLSChallenges(unittest.TestCase):
                 self.assertEqual(provider['response_format'], 'json_object')
                 self.assertEqual(provider['max_attempts'], 3)
                 self.assertEqual(provider['timeout_seconds'], 1200)
-                self.assertEqual(provider['max_completion_tokens'], 32768)
+                self.assertEqual(provider['max_completion_tokens'], 65536)
+                self.assertEqual(config['judging'], {
+                    'profile': 'builtin:probabilistic-escalation-v1',
+                    'mode': 'record-only',
+                    'probability': 1,
+                    'primary': {'profile': 'builtin:single-v1'},
+                    'escalation': {
+                        'profile': 'builtin:single-v1',
+                        'overrides': {
+                            'reviewer': {'provider': {'model': 'deepseek/deepseek-v4.1-flash'}},
+                        },
+                    },
+                })
                 self.assertEqual(limits['max_followups'], 1)
                 self.assertEqual(limits['max_initial_runs'], 1)
-                self.assertEqual(limits['total_provider_requests'], 2 * provider['max_attempts'])
+                self.assertEqual(limits['total_provider_requests'], 4 * provider['max_attempts'])
                 self.assertEqual(limits['total_review_seconds'], 2400)
                 self.assertEqual(limits['total_review_seconds'],
                                  2 * provider['timeout_seconds'])
+                self.assertEqual(limits['total_review_tokens'],
+                                 limits['total_provider_requests'] * provider['max_completion_tokens'])
 
     def test_yukon_tracks_keep_the_existing_interface(self):
         manifest = json.loads((ROOT / 'benchmark.json').read_text())
@@ -169,8 +183,8 @@ class BLSChallenges(unittest.TestCase):
             self.assertTrue((ROOT / selected / 'submission.json').is_file())
             self.assertIn(name, (ROOT / 'scripts/run_experiments.sh').read_text())
             workflow = (ROOT / '.github/workflows' / track['runner']['workflow']).read_text()
-            self.assertIn('verify.yml@8350f15d4e28263bc59522a016c38d23e431cd1a', workflow)
-            self.assertIn('verifier_revision: 8350f15d4e28263bc59522a016c38d23e431cd1a', workflow)
+            self.assertIn('verify.yml@71c4f694c7b28f3a420c87fbdf8f3d507b5fc230', workflow)
+            self.assertIn('verifier_revision: 71c4f694c7b28f3a420c87fbdf8f3d507b5fc230', workflow)
             self.assertIn('OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}', workflow)
             self.assertIn(f'config_path: tracks/{name}/verifier.json', workflow)
             self.assertIn(f'score_path: {track["scorePath"]}', workflow)

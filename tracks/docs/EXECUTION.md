@@ -13,16 +13,19 @@ runner or judge.
 
 ## Review settings
 
-All eight protected configurations use a single `google/gemini-4-neon` reviewer
-via OpenRouter at high reasoning effort and the `exploratory-v1` acceptance policy. Each review allows three attempts, a
-1,200-second (20-minute) timeout per attempt and 32,768 output tokens. The
-initial and final stages share a maximum of six provider requests and 2,400
+All eight protected configurations use a primary `google/gemini-4-neon` reviewer
+via OpenRouter at high reasoning effort paired with a `record-only`
+`deepseek/deepseek-v4.1-flash` shadow review (`builtin:probabilistic-escalation-v1`,
+`probability: 1`) under the `exploratory-v1` acceptance policy. Each review allows three attempts, a
+1,200-second (20-minute) timeout per attempt and 65,536 output tokens. The
+initial and final stages across both judges share a maximum of 12 provider requests,
+786,432 reserved completion tokens and 2,400
 seconds (40 minutes). The pinned verifier also caps each stage at 1,200 seconds,
 including retries and backoff, so retries share that stage's remaining time;
 each retry does not receive a fresh 20-minute budget. Retries handle
 transient request failures; validation errors and mathematical rejections do not
-trigger another judgment. These settings do not create a committee or additional
-follow-up rounds.
+trigger another judgment. The shadow review records comparison diagnostics without
+overriding the primary Neon verdict.
 
 `manifest_preprocessor: "curvesmash-v1"` reduces rational claim scores exactly and
 adds missing integer bounds or string length limits only when a finite enum
@@ -45,7 +48,7 @@ source commit, verifier pin and dossiers for any evaluation batch using it.
 
 ## Solver guidance
 
-Follow the [authoring guide](https://github.com/Layr-Labs/llm-verifier/blob/8350f15d4e28263bc59522a016c38d23e431cd1a/docs/authoring.md#what-init-fills-in-and-what-you-fill-in)
+Follow the [authoring guide](https://github.com/Layr-Labs/llm-verifier/blob/71c4f694c7b28f3a420c87fbdf8f3d507b5fc230/docs/authoring.md#what-init-fills-in-and-what-you-fill-in)
 for solver discovery. Supply the skill link from
 [README](../../README.md#preparing-a-submission) and the selected track/candidate
 in the solver's initial context.
