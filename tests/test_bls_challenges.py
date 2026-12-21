@@ -134,6 +134,7 @@ class BLSChallenges(unittest.TestCase):
                 self.assertEqual(provider['max_attempts'], 3)
                 self.assertEqual(provider['timeout_seconds'], 1200)
                 self.assertEqual(provider['max_completion_tokens'], 65536)
+                self.assertEqual(provider['max_response_bytes'], 1048576)
                 self.assertEqual(config['judging'], {
                     'profile': 'builtin:probabilistic-escalation-v1',
                     'mode': 'record-only',
