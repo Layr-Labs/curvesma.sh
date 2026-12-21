@@ -132,8 +132,8 @@ class BLSChallenges(unittest.TestCase):
                 self.assertEqual(provider['reasoning_effort'], 'high')
                 self.assertEqual(provider['response_format'], 'json_object')
                 self.assertEqual(provider['max_attempts'], 3)
-                self.assertEqual(provider['timeout_seconds'], 1200)
-                self.assertEqual(provider['max_completion_tokens'], 65536)
+                self.assertEqual(provider['timeout_seconds'], 1800)
+                self.assertEqual(provider['max_completion_tokens'], 131072)
                 self.assertEqual(provider['max_response_bytes'], 1048576)
                 self.assertEqual(config['judging'], {
                     'profile': 'builtin:probabilistic-escalation-v1',
@@ -150,7 +150,7 @@ class BLSChallenges(unittest.TestCase):
                 self.assertEqual(limits['max_followups'], 1)
                 self.assertEqual(limits['max_initial_runs'], 1)
                 self.assertEqual(limits['total_provider_requests'], 4 * provider['max_attempts'])
-                self.assertEqual(limits['total_review_seconds'], 2400)
+                self.assertEqual(limits['total_review_seconds'], 3600)
                 self.assertEqual(limits['total_review_seconds'],
                                  2 * provider['timeout_seconds'])
                 self.assertEqual(limits['total_review_tokens'],
@@ -184,8 +184,8 @@ class BLSChallenges(unittest.TestCase):
             self.assertTrue((ROOT / selected / 'submission.json').is_file())
             self.assertIn(name, (ROOT / 'scripts/run_experiments.sh').read_text())
             workflow = (ROOT / '.github/workflows' / track['runner']['workflow']).read_text()
-            self.assertIn('verify.yml@71c4f694c7b28f3a420c87fbdf8f3d507b5fc230', workflow)
-            self.assertIn('verifier_revision: 71c4f694c7b28f3a420c87fbdf8f3d507b5fc230', workflow)
+            self.assertIn('verify.yml@e2978d00c74ed39f8a1edcd6f3909c8b47aa5926', workflow)
+            self.assertIn('verifier_revision: e2978d00c74ed39f8a1edcd6f3909c8b47aa5926', workflow)
             self.assertIn('OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}', workflow)
             self.assertIn(f'config_path: tracks/{name}/verifier.json', workflow)
             self.assertIn(f'score_path: {track["scorePath"]}', workflow)
