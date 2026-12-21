@@ -13,8 +13,8 @@ runner or judge.
 
 ## Review settings
 
-All eight protected configurations keep the existing single Astra reviewer and
-`exploratory-v1` acceptance policy. Each review allows three attempts, a
+All eight protected configurations use a single `google/gemini-4-neon` reviewer
+via OpenRouter at high reasoning effort and the `exploratory-v1` acceptance policy. Each review allows three attempts, a
 1,200-second (20-minute) timeout per attempt and 32,768 output tokens. The
 initial and final stages share a maximum of six provider requests and 2,400
 seconds (40 minutes). The pinned verifier also caps each stage at 1,200 seconds,
@@ -45,15 +45,15 @@ source commit, verifier pin and dossiers for any evaluation batch using it.
 
 ## Solver guidance
 
-Follow the [authoring guide](https://github.com/Layr-Labs/llm-verifier/blob/8c1f098875fae0750c29ecfd641f7c9fc53a0f41/docs/authoring.md#what-init-fills-in-and-what-you-fill-in)
+Follow the [authoring guide](https://github.com/Layr-Labs/llm-verifier/blob/8350f15d4e28263bc59522a016c38d23e431cd1a/docs/authoring.md#what-init-fills-in-and-what-you-fill-in)
 for solver discovery. Supply the skill link from
 [README](../../README.md#preparing-a-submission) and the selected track/candidate
 in the solver's initial context.
 
 ## Provisioning
 
-- `OPEN_AI_EIGEN_KEY`: repository Actions secret passed as the reusable workflow's
-  `OPENAI_API_KEY` for the configured review model.
+- `OPENROUTER_API_KEY`: repository Actions secret passed as the reusable workflow's
+  `OPENROUTER_API_KEY` for the configured review model.
 - The public verifier repository is checked out using GitHub's automatically
   provided `github.token`. Track callers omit the optional
   `VERIFIER_CHECKOUT_TOKEN` secret so an expired custom token cannot override it.
@@ -63,7 +63,7 @@ in the solver's initial context.
   workflows and retrieve artifacts. Protect evaluator and workflow paths before
   dispatch; a candidate-controlled workflow cannot secure its own credentials.
 
-The current caller does not use the retired OpenRouter, review-signing-key or
+The current caller does not use the retired review-signing-key or
 trusted-SHA settings. `yukon_evaluation` is forwarded unchanged to the verifier.
 The output artifact is `benchmark-score`, containing
 `.yukon/<track>/score.json` at the manifest's exact `scorePath`. The dossier is

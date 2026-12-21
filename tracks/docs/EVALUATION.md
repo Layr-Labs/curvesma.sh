@@ -11,7 +11,7 @@ mathematical proof, novelty, human approval or a practical break.
    candidate files, rules, target profile and cost model as immutable evidence.
 2. Declared initial experiments run in the shared verifier's bounded,
    credential-free Docker environment. Candidate code never executes on the host.
-3. One `gpt-6-astra` reviewer at high reasoning effort assesses every claim,
+3. One `google/gemini-4-neon` reviewer (via OpenRouter) at high reasoning effort assesses every claim,
    including evaluability, success probability, computation and heuristic support.
    It considers objections and their strongest evidence-based responses.
 4. The reviewer may request one follow-up experiment. A final review then uses
