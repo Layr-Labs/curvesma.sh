@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g2-invert-g1: pure-multiplicative (|E|=1) G_T DP Pollard-rho with signed 58-bit fused RNS + CRT-split F_p12 v4 (<= 2^125.88)",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g2-invert-g1, pure-multiplicative (|E|=1) G_T DP Pollard-rho (R=2^20, DP_BITS=88, TAU_CAP=6.0, DP_CAP=2^54) using signed 58-bit fused RNS + CRT-split F_p12 v4 (14 real 58-bit F_m^12-splitting primes, M_B=M_B'=406b, signed two's-complement ADD/SUB, literal SMULH Mont64 asserted exact, max_abs_bits=60/59, zero redundant modulus, 13680 all-inclusive insns/step, 40/40 independent + 10/10 chained exact checks, 197/200 toy recoveries at t_cap=428, lo_run=0.9973, p_gate=0.391056) recovers the pairing preimage with exploratory success >= 0.39 and expected total classical work <= 2^125.88 reference units (C = 20,000).",
+      "score": {
+        "numerator": "12588",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-g2-to-g1-rns-crt12-v4-12588",
+      "source": "experiment.py",
+      "purpose": "Verify 14 real 58-bit F_m^12-splitting primes, signed 64-bit butterflies (max_abs_bits<=60), literal SMULH Mont64 reduction, 40 independent + 10 chained non-canonical F_p12 muls vs schoolbook, automated op counters (13680 insns/step), 200-trial toy DP rho, exact FIX-U gate, and e_total_log2 <= 125.88.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261220
+        }
+      ]
+    }
+  ]
+}
