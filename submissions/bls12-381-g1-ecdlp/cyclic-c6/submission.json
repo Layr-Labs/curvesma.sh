@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "Cyclic-C6: Frobenius-folded multiplicative-shift cyclic correlation on a C4-free 6-cycle",
+  "claims": [
+    {
+      "statement": "Recover scalar s on bls12-381-g1-ecdlp via Frobenius-folded multiplicative-shift cyclic cross-correlation (Hanhimaki Dec. 2026) on a C4-free bipartite 6-cycle C6 with 3-level splitting (n1=2^29, P2=9*2^49), 14 deterministic 62-bit Harvey-Shoup primes, 13-mul Kummer eigenbasis conversion, tree-broadcast base-u signed combs, and exact-key Comb-Frobenius Torsor-BSGS. For all 1<=n<r (zero Cheon preconditions), W(n) = T_core/2000 + 10*n G1 reference units (C=2000), giving W(2^20) <= 2^91.02 (exact 90.977329) including preprocessing <= 2^79.86; one cold trial on H(6,256) with P=2^48 scalar AArch64 processors, n-invariant peak RAM 100.537 TiB/node (<2^94.66 B total), zero nonuniform advice, zero custom assembly. Success >= 0.41737 (>0.39) with unconditional Paley-Zygmund witness coverage (0.417387, no H-SC heuristic), conditional only on <=2^160 unordered aliases of distinct nonzero period cosets (H-FP). Analytical model, not a practical break.",
+      "score": {
+        "numerator": "4551",
+        "denominator": "50"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "cyclic-c6",
+      "source": "verify.py",
+      "purpose": "Certify exact BLS12-381 subgroup/prime parameters, unconditional C6 Paley-Zygmund witness bound, exact conditional success floor, zero-omission scalar ARMv8.0-A work W(2^20) and reconciled RAM budgets; verify 62-bit Harvey-Shoup, base-u decomposition, 13-mul Kummer eigenbasis on production Fp12, Q4.12 Explicit-CRT, distributed transpose bijection, full blind end-to-end C6 recovery on toy BLS12 (u=-56, d=120), and 10-field H-FP census.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seed"
+        ],
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "seed": 7801
+        }
+      ]
+    }
+  ]
+}
