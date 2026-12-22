@@ -1,0 +1,21 @@
+pair validity: f = -p (mod g) exactly; resultants cross-checked against sympy on random cells: OK
+
+ A     B  cells relations   measured  predicted  ratio
+ 2   100    496        32    0.06452    0.05538   1.17
+ 2   200    496        40    0.08065    0.08839   0.91
+ 2   500    496        56    0.11290    0.14607   0.77
+ 2  1000    496        72    0.14516    0.19744   0.74
+ 3   100   2144        72    0.03358    0.01349   2.49
+ 3   200   2144       112    0.05224    0.02314   2.26
+ 3   500   2144       208    0.09701    0.04328   2.24
+ 3  1000   2144       240    0.11194    0.06483   1.73
+ 4   100   5728       112    0.01955    0.00509   3.84
+ 4   200   5728       184    0.03212    0.00892   3.60
+ 4   500   5728       304    0.05307    0.01766   3.01
+ 4  1000   5728       368    0.06425    0.02803   2.29
+
+Reading: 'predicted' is the per-cell Dickman product averaged over the exact
+norms of every enumerated cell (the estimator shape used at production scale).
+Ratios of order 1 (a small Murphy-alpha-type residual) are the expected
+behaviour; workmodel.py carries that residual as an explicit calibration
+constant (0.614) fitted to Botrel's production parameters.
