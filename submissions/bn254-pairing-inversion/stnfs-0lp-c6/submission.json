@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion 0LP (6,2) C6-STNFS + K_GATE (2^100.70)",
+  "claims": [
+    {
+      "statement": "For bn254-pairing-inversion, 0LP (6,2) C6-STNFS (LF=LG=54, descent to 2^54, K_GATE=7572873882891289611) recovers the target with exploratory success probability >= 0.39 and expected total work E[W] <= 2^100.70 reference units (C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "10070",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-stnfs-0lp-c6",
+      "source": "experiment.py",
+      "purpose": "Verify BN254 (6,2) C6-STNFS polynomials, Bareiss boot LLL, 40 special-q norm divisibilities, 2-sided descent LLL, 120x100 sparse+Schirokauer matrix rank, and exact 0LP ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
