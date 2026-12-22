@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "title": "Even/Odd 6D MX=64 Wave-3: r=4 Equal-Sum Octad Newton, 17-FAM K8, Q_TBL_TOOM3 (96+96+64), & Unfiltered 2-Stage Wagner (b1=112) on secp256k1",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted secp256k1 ECDLP challenges and ideal fresh RNDR coins, under the analytical scalar AArch64 machine model in proof.md Section 2.1 (flat 64-bit analytical local address space [0, 2^64) per processor, blocking single-outstanding in-order CPU-to-decode bridge with AXI5 remote atomics and local MMIO window-base route latches (incl. 12-KiB passive-wire H_ACT_0/1/2 ST64B/CAS/STP/LDR aperture at 0x7100... and 256-B SQ_T0 with SQ_M2 LD64B, SQ_M0/SQ_M1 16-B LDP, and SQ_0 LD64B sub-windows), 2,048-B DC ZVA granule on H, and ARMv8 LDAXR+WFE monitor-clear wakeups on 2-KiB ERG-isolated flag granules with single-sender ACK serialization and no spurious wakeups), the grouped stored-leaf search in proof.md has success probability >= 0.39 and upper bound 122.516087546137519 on log2(total expected classical computation in the fixed C=1000 scalar AArch64 instruction normalization), exact rational 122516087546137519/1000000000000000 (-56.5223 mbit below live leader 122.572610, -10.3627 mbit below Wave-2 hexad 122.526450). All preprocessing, failed paths, arithmetic, addressing, direct-home atomics, scans, transfers, verification and output are included across processors. Peak memory <= 2^140.463819 B < 2^142 B; advice is zero with no future-target amortization. The concrete scalar AArch64 implementation combines: (0) Even/Odd 6D ring with c&511-invariant GF(32) 0x25 pools (M_G=32, R_POOL=16, N_POOLS=512, MAX_POOL_GEN=2^49, sigma=(s_hi<<9)|(c'&511)), 320-FAM Q_TBL_TOOM3 (W_QT=(96,98,s98,98,64), FAM 0..319, scaled by d_q*K_SQ^-3 behind 16-KiB Z_TRIG + 1,280-B Z_ACT ST64B routing, 0 SQ_TBL reads in EO_INC), sub-banked 17-FAM K=8 tables (2-bank K8_01 FAM 320..321 R=45 2,048-B 48-col; 15-bank K8_15 FAM 322..336 R=48 256-B 8-col; 192-B K8 T_LATCH at 0x0c00...0980; 2-MiB sub_fwd_const, XTBLD_PRIV=0), 32 per-pool 3-bank X3B tables (86/85/85), global BETA_TBL + w1[51]-split 64-PiB SQ_TBL (used by 78/79-insn QS_MUL in OCTAD_R4_CORE + C1BSPLIT_L2) + strictly branchless single-path exact mod-p secp_fe.s (0 data-dependent branches across all 59,318 insns; fixed counts fe_sqr_r=56, fe_sqr_f=60, fe_mul_r_nc=92, fe_mul_r=95, WORDS=1,505 incl. 23-insn YALLOC_B_BODY & EXPAND_K8_INPLACE, INV=13,981, YR_FIX=13,991, YR_BLK=63,978, YR_BLK_MINE=16,758), deterministic Duff's-device computed-entry UDIV Dirichlet builders + branchless tbld_qt_el (13+25n)/tbld_qt_fe1 (15+27n) + 256x clz tbld_sq_m2 (E_Z_CARRY=0), direct lock-free G->B->YVIEW archive with unfiltered K_MINE_FILT=0 (NODES_ACT=NODES, EPS_SLICE_HI=0, SLICE_SURV_HI=1, Q_ACC_REC=512, 20x64B G_SUB_CONST reload, CHK=2, SUB_OVERHEAD=361, CHUNK_FIXED=14,437, Y_TRANSPORT=0), 18-ERG 2-KiB generic.s, 2x E64 fused bwd (leaf.s=487,162 insns, 32% smaller than Wave-2; FWD64_ONE=1,545, FWD_INC=98881/4096; BWD_BASE_2Y=81,127, BWD_BASE_1Y=40,565, BWD_INC=81127/128 incl. EMIT_INC=24; 2x4^768 pure-1D DFS DAG: PJ_BASE=737/576, H_HIT_DELTA_CROSS=13885/2304, H_HIT_DELTA=7; 0 c1b_fix/fs_bor/shx_fix_s3, k8prep_r2_fix verified; 22 9-insn bwd_done), quarter-zeroed 4-strip 173-bit direct-s_1 HH_INLINE (HB=44, h_bkt=~p[61:18], KB_173, EMIT=4) + 7-insn SWP HH_OVF (HB_OVF=38, G=64, OVF_SCAN_REC=12577/1792), power-law stopping (G_GROUPS=155,000, G_EXP=24, Q1GD=256*48.5B=12.416T, <=24/32 active banks), 8-regime Bombieri 2-drop 4Q Abel DEFWLT (10 WLT + SQ_M2_ADD_BAD=324*2^192/(r-1) + 4-stratum 18-site SQ_FOLD_BAD=1,212, D_WLT<=2^-21.0378, _WLT_P_2UP<=2^-50.0537, DEFWLT<=2^121.6495), and Phase-0 unfiltered 2-stage Equal-Sum Octad Wagner (xemit_sum_p0 K_MINE_FILT=0 b1=112 -> ovf_scan_p0_s1 257-bit sum -> ovf_scan_p0_s2 4-way 160-B ticket; NBATCH_MINE=1,843,200,000,000, K_NEED_MINE=4,096 octads, MU_POOL_LO>=21,123.466970, E_MINE<=2^123.2554, P_BAD_X<=2^-122.17). All 69 scalar AArch64 units assemble with clang -cc1as (3,259,564+262,144=3,521,708 B <= 5 MiB). Finite verification checks the exact-rational certificate, 69-unit LLVM audit, branchless secp_fe.s, E2E 768-leaf pipeline, 2x4^768 DAG, 337-FAM + SQ/BETA round-trip, 18-ERG generic.s, ovf_scan, Phase-0 4-way Octad Wagner with 257-bit carry, and 56 negative controls, supported by independent RTX 5090 42b-44b real-EC GLV-6 Equal-Sum Octad Monte Carlo (6,144 trials, E[inc]/bday=1.0122+-0.0068, z=+1.16 vs IID) and 610B-trial arithmetic/wrap sweeps.",
+      "score": {
+        "numerator": "122516087546137519",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "archive_check.py",
+        "bank_checks.py",
+        "callbacks.md",
+        "certificate.py",
+        "encoding-audit.json",
+        "encoding_checks.py",
+        "fabric.md",
+        "fabric_delta_checks.py",
+        "lemmas.md",
+        "math_checks.py",
+        "numeric_check.py",
+        "proof.md",
+        "run.py",
+        "runtime.json",
+        "runtime2.json",
+        "selected-x.md",
+        "success.md",
+        "table_check.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "run.py",
+      "purpose": "Run the exact-rational certificate (CLAIM=122.516087546137519), independent schedule/log/gate/memory/cost/fiber/L2/324-pair-orbit/4Q-DEFWLT/Row-24 numerics, finite algebra (GF(32) 0x25 pool map, selected-X, w1[51]-split middle-m SQ_TBL, WLT cyclic-interval containment, MUL_F128, 8-regime two-branch Lemma V, fe_inv exponent-chain endpoint p-2, quarter-zeroed HH_OVF mapping, 18-slot error cancellation, Bombieri-Weil, Abel SWP OVF_REC chain bounds, 2-limb Dirichlet drift), strictly branchless single-path secp_fe.s (0 data-dependent branches across 59,318 insns; fe_sqr_r=56, fe_sqr_f=60, fe_inv=13,981, WORDS=1,505, YR_FIX=13,991, YR_BLK=63,978, YR_BLK_MINE=16,758), 768 exact EC leaves through write-before-read t_words -> poisoned direct-B Y_VIEW / 791-insn xframe_init / 128x fwd (FWD64_ONE=1,545, 17-FAM K8_01/K8_15, 192-B T_LATCH) / 2x E64 fused bwd (487,162 insns, OCTAD_R4_CORE + 78/79-insn QS_MUL + L_PAIR_2B_PRES16 + C1BSPLIT_L2 + Q_TBL_TOOM3 96+96+64, 2x4^768 pure-1D miss + 2,304 cold hit DAG, PJ_BASE=737/576, H_HIT_DELTA_CROSS=13885/2304, 14 CAS-hit checks) into quarter-zeroed 4-strip HB=44 HH_INLINE via 12-KiB H_ACT_0/1/2 ST64B/CAS/STP, strict-provenance 337-FAM + SQ_0..2/SQ_M0..M2/BETA round-trip (384/384 leaves), E2E multi-sub-slice unfiltered yconsume (K_MINE_FILT=0, 20x64B G_SUB_CONST reload) -> ychunk -> fwd -> fe_inv -> bwd (768/768 EC leaves), interleaved LDAXR/WFE archive transport, 18-ERG 2-KiB generic.s, 1792x+56 SWP ovf_scan, 2x Z8192 zero16384, Phase-0 unfiltered 2-stage Equal-Sum Octad Wagner (xemit_sum_p0 b1=112 -> ovf_scan_p0_s1 257-bit carry -> ovf_scan_p0_s2 4-way 160-B ticket), 7 adversarial boundary tests, direct H<->G reqh/dlvq/sendh (512 msgs = 16,384 B), yworker_once, pfilt/psel_global/ptick, 5,000 bit-extraction vectors, 200 OFFS_K8+EXPAND_K8 vectors, 69-unit LLVM clang -cc1as audit hash/count checks (3,259,564 B), and 56 negative controls. Restores nine hashed runtime sources from two archives and tests four codec failures on each.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kernels/a64.py",
+              "kernels/generic.s",
+              "kernels/leaf.s",
+              "kernels/pointer_init.s",
+              "kernels/route.s",
+              "kernels/secp_fe.s",
+              "kernels/ystage.s",
+              "kernels/ytransport.s",
+              "experiment.py"
+            ]
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261123
+        }
+      ]
+    }
+  ]
+}
