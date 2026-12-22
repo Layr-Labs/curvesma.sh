@@ -129,7 +129,7 @@ class BLSChallenges(unittest.TestCase):
                 self.assertEqual(config['manifest_preprocessor'], 'curvesmash-v1')
                 self.assertEqual(provider['name'], 'openrouter')
                 self.assertEqual(provider['model'], 'google/gemini-4-neon')
-                self.assertEqual(provider['reasoning_effort'], 'high')
+                self.assertEqual(provider['reasoning_effort'], 'medium')
                 self.assertEqual(provider['response_format'], 'json_object')
                 self.assertEqual(provider['max_attempts'], 3)
                 self.assertEqual(provider['timeout_seconds'], 1800)
