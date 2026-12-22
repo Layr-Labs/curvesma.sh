@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "Memory-Constrained (<= 2^48 B) Six-Class Pollard Rho on secp256k1: Ping-Pong Fused Double-PAIR_MUL, Sign-Flipped y_3*, Zero-Instruction DP_tie, and 1p-Orbit Corner Filtering",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted secp256k1 ECDLP challenges and fresh ideal RNDR coins, under standard single-core scalar AArch64 execution (-neon,-fp-armv8,-sve,-sve2,-sme,+lse,+rand,+ls64,+rcpc-immo,+cmpbr, N_proc=1, flat 48-bit addressing with zero exotic interconnect or MMIO) and the explicitly disclosed standard random-mapping heuristic H1 on E(F_p)/mu_6 (conservative factor kappa=20001/20000=1.00005), the Ping-Pong Fused Double-PAIR_MUL six-class Pollard rho attack in proof.md achieves algorithmic success probability >= 0.39 (via exact pre-run identity check + Bernoulli gate p_gate = 132710138033724571508012687513947065350/2^128 and conditional success lower bound LO_RUN >= 0.999999887465) and expected total computation upper bound time_log2 <= 7797114419/62500000 = 124.753830704 in the fixed C=1,000 scalar AArch64 instruction normalization, while obeying the strict peak-memory bound PEAK_BYTES = 141,047,514,529,792 B (128.2820 TiB <= 2^47.003175 B < 2^48 B = 256 TiB), with 0 bytes of nonuniform advice and preprocessing <= 2^64 instructions (<= 2^54.034216 reference units, covering 128 TiB DP_TABLE zeroing, batched incremental 1p-orbit M_TABLE build, and 2^22 walk starts) fully charged on every gated-in run without future-target amortization. Five orthogonal optimizations combine in two Homebrew LLVM 23.1.8-assembled AArch64 units (fe_aux.s, rho_step.s; 768,824 B .text): (1) Double PAIR_MUL Ping-Pong Fusion sharing 12-insn SHX_FAST in BOTH forward (P', Q') and backward (lam, inv_acc') passes (156 insns each); (2) sign-flipped mu_6-equivariant addition y_3* = -y_3 = y_2 + lam*(x_3 - x_2), fusing +y_2 into MUL_R_CORE Row 0 (89 insns, in-place interleaved SHX, zero branches) and eliminating y_1 from WALK[i] so WALK[i] packs (x_1, mptr) in one 64-B st64b/ld64b; (3) zero-RAM 11-insn MUL_F64 with a 6-insn 4-way exact guard (#7/#10/#17/#9/#6 for e_0 in [0,1], e_1 in [0,6], e_2 in [1,9]) that provably guarantees exact k and catches 100% of mu_6-invariant DP_tie points (x_(2) - x_(1) < T_DP, theta = 2^-87, 128 TiB DP_TABLE with 12.79% mean / 57.74% T_max load, logging (x_(1), p_walk) on DP hit) at ZERO extra hot instructions; (4) parity-free 1p-orbit corner-filtered M_TABLE (L=2^29, delta=2^-12, 256 GiB points + 32 GiB scalars) reducing branch-only fe_sub borrow rates to <= 5/24 + 3/2^13 + 1/2^25 + 2^-110 (dx') and 1/3 + 2^-110 (t); and (5) exact 2-slot (Slot A <-> Slot B) 31-GPR zero-spill, zero-mov rotation unrolled 128 walks/loop with zero-overhead Q_i=0 Ping-Pong walk restart/escape splicing (526 zero-borrow hot base, 528.1176 expected insns/step including all borrows, 3/128 loop control, 29,404-insn fe_inv_secp over B=2^22 walks, S_cp=5040 strided checkpoints, all rare cold stubs, and fully unbatched 360,000-insn canonical-min doubling cycle escapes; plus W_post = 2^105 insns for size-biased collision re-walk and verification). The finite experiment verifies the exact-rational certificate, pinned LLVM 23.1.8 assembly audit, bit-for-bit AArch64 execution across hot paths, 6-orbit equivariance, both Slot A & Slot B forced cold stubs, the e_1=6 counterexample regressions, the Q_i=0 walk splice, two prime-order j=0 finite-curve censuses, and 10 negative controls; small-curve experiments validate correctness only at their finite orders and are not a production-scale proof of H1.",
+      "score": {
+        "numerator": "7797114419",
+        "denominator": "62500000"
+      },
+      "evidence": [
+        "certificate.py",
+        "census_small_curve.py",
+        "encoding-audit.json",
+        "kernels/a64.py",
+        "kernels/fe_aux.s",
+        "kernels/rho_step.s",
+        "proof.md",
+        "run.py",
+        "runtime.json",
+        "verify_kernels.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "run.py",
+      "purpose": "Run the exact-rational certificate (PEAK_BYTES <= 2^48 B, p_gate * LO_RUN >= 39/100, exact rational CLAIM), pinned Homebrew LLVM 23.1.8 clang -cc1as assembly audit, bit-for-bit AArch64 interpreter execution of fe_aux.s and rho_step.s (including 128-walk unrolled fwd/bwd Ping-Pong Fusion, 6-orbit mu_6 equivariance, all 7 forced cold-stub families, and exact 526 + 2*borrows + 3/128 dynamic instruction counts), empirical finite-curve Pollard rho census on two prime-order j=0 curves, and 10 strict negative controls.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261221
+        }
+      ]
+    }
+  ]
+}
