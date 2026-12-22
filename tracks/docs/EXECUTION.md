@@ -48,7 +48,7 @@ source commit, verifier pin and dossiers for any evaluation batch using it.
 
 ## Solver guidance
 
-Follow the [authoring guide](https://github.com/Layr-Labs/llm-verifier/blob/71c4f694c7b28f3a420c87fbdf8f3d507b5fc230/docs/authoring.md#what-init-fills-in-and-what-you-fill-in)
+Follow the [authoring guide](https://github.com/Layr-Labs/llm-verifier/blob/e2978d00c74ed39f8a1edcd6f3909c8b47aa5926/docs/authoring.md#what-init-fills-in-and-what-you-fill-in)
 for solver discovery. Supply the skill link from
 [README](../../README.md#preparing-a-submission) and the selected track/candidate
 in the solver's initial context.

@@ -44,7 +44,7 @@ retried; a mathematical rejection is final.
 
 ## Preparing a submission
 
-Use the [llm-verifier-solver skill](https://github.com/Layr-Labs/llm-verifier/blob/71c4f694c7b28f3a420c87fbdf8f3d507b5fc230/skills/llm-verifier-solver/SKILL.md)
+Use the [llm-verifier-solver skill](https://github.com/Layr-Labs/llm-verifier/blob/e2978d00c74ed39f8a1edcd6f3909c8b47aa5926/skills/llm-verifier-solver/SKILL.md)
 when preparing or revising a candidate.
 
 Track configuration lives at `tracks/<track>/verifier.json`. Use the commands
@@ -53,7 +53,7 @@ below with the chosen track and candidate directory.
 Install the same immutable verifier revision used by the hosted workflows:
 
 ```sh
-python3 -m pip install 'llm-verifier @ git+https://github.com/Layr-Labs/llm-verifier.git@71c4f694c7b28f3a420c87fbdf8f3d507b5fc230'
+python3 -m pip install 'llm-verifier @ git+https://github.com/Layr-Labs/llm-verifier.git@e2978d00c74ed39f8a1edcd6f3909c8b47aa5926'
 ```
 
 Check a candidate's packaging, manifest and review-schema compatibility locally
