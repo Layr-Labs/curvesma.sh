@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp: distinguished-point Pollard-rho GT discrete log, strictly dominating the baseline (2^132.880287)",
+  "claims": [
+    {
+      "statement": "For the full protected BN254 target and uniform z=g^x in GT, recover x=log_g(z) by a single-trial van Oorschot-Wiener distinguished-point 32-adding Pollard-rho search on the order-r group GT, and output the scalar x (and x=0 when z=1). The algorithm performs at most M=1.2115850569*sqrt(r) group evaluations (log2(M)=127.0752413674), a hard total-work cap, and succeeds with probability at least 0.50 over uniform challenges and fresh coins: the analytic random-mapping birthday bound 1-exp(-M^2/(2r)) equals 0.52 at this cap, less a <2^-253 degenerate-collision probability, with z=1 solved directly. Each walk step costs at most G+H+A=1118208 scalar AArch64 instruction equivalents (G=2^20 for one BN254 Fp12 multiplication, H=2^16 for SHA-256 over the 384-byte canonical Montgomery encoding giving both the partition index and the 70-bit distinguished-point predicate, A=4096 for record read, two mod-r exponent updates and state update), using the organizer baseline's own per-operation instruction schedule with no price lowered. Distinguished-point table work (<2^69.08) and one-target setup/precompute/recovery/output (F<=2^40, including building the 32 multipliers, the final modular division, the g^x=z check and 32-byte scalar serialization) are negligible additions. Total R has log2(R)=147.1679985083; W=R/20000 and time_log2=log2(W)=132.8802861288, claimed 132.880287. Peak memory is 2^65.08 bytes for the distinguished-point table (no scalar contribution). Work is summed across processors; VW parallelizes with no change in total work. The success assessment relies on the disclosed standard r-adding random-mapping collision heuristic, supported and limited as explained in proof.md; it is not an unconditional production success theorem, and no probability-gated expected-work substitution is used. No prior acceptance, searched advice, amortization over future targets, free oracle, or production-scale execution is assumed.",
+      "score": {
+        "numerator": "132880287",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "arithmetic-notes.md",
+        "experiment.py",
+        "development-evidence.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "dp-rho-sign-recovery-and-ledger",
+      "source": "experiment.py",
+      "purpose": "Run the exact production exponent bookkeeping and VW distinguished-point collision detection in small cyclic groups to confirm sign-correct scalar recovery on every non-degenerate collision; record toy first-collision behavior as qualitative support for the random-mapping heuristic at toy scale only; and re-derive log2(M), the per-step instruction count, log2(R), W=R/C and the ceil-rounded score 132.880287 from the stated constants. Does not execute a production BN254 discrete log, measure AArch64 instructions, or prove production success.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 256
+          }
+        },
+        "required": [
+          "seed",
+          "trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261219,
+          "trials": 64
+        }
+      ]
+    }
+  ]
+}
