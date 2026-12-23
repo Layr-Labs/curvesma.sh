@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp: x-only +-y GLV-6 grouped stored-leaf MITM with counted Solinas kernels (<= 2^125.86)",
+  "claims": [
+    {
+      "statement": "For secp256k1-ecdlp, x-only +-y GLV-6 grouped stored-leaf meet-in-the-middle (zero DP walks, zero H-MIX-ESC, counted row-interleaved 4x4 Solinas fe_mul at 88 insns and fe_sqr at 68 insns, 448.0 insns/leaf, FIX-U gate K=1.25 with lo_run=0.7124, p_gate=0.547445) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^125.86 reference units (computed 2^125.840840, C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12586",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secp256k1-glv6-xonly-mitm",
+      "source": "experiment.py",
+      "purpose": "Verify counted row-interleaved 4x4 Solinas fe_mul and fe_sqr, x-only +-y leaf pair formula on 25 real secp256k1 point pairs, 100-trial x-only +-y GLV-6 stored-leaf MITM on toy GLV-6 curve p=10477, r=10639, exact FIX-U gate, and itemized ledger (<= 125.86).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
