@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: 2-class negation checkpoint DP Pollard-rho with operand-scanning 20-GPR GK kernel and TAU_CAP=8.0 (<= 2^126.45)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp, 2-class negation checkpoint DP Pollard-rho (R=2^20, B=16384 batch inversion, row-by-row operand-scanning 4x4 Gueron-Krasnov Montgomery kernel with strictly <= 20 live 64-bit GPRs (a[0..3], b[0..3], z[0..7], lo, hi, c1, c2; no 32-product live array), total 947 insns/step, TAU_CAP=8.0, lo_run_used=0.9982 (raw 0.998283) >= 0.99, p_gate=0.390703 < 0.45, 100/100 toy recoveries at t_cap=350) achieves expected total classical work <= 2^126.45 reference units (e_total_log2=126.391562, headroom=0.058438 bits, C=1,000, -0.39b below accepted 126.8400).",
+      "score": {
+        "numerator": "12645",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-rho-neg2-gk-oscan-tau8-12645",
+      "source": "experiment.py",
+      "purpose": "Verify P-256 operand-scanning 4x4 (20 GPRs <= 31) + pure-64b GK Montgomery kernel over 2,000 random pairs, batch inversion, 100-trial toy 2-class checkpoint DP rho at TAU_CAP=8.0 (t_cap=350), and exact FIX-U ledger (e_total_log2=126.391562 <= 126.45).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
