@@ -1,0 +1,4 @@
+# ADAPTIVE.md (`v2000r3`, `two_log <= 68.552296`)
+- **Stage-2 Band-2 (`W20_B2_PP3I_ON`):** Derived live inside `audit_bn_cm.py` from `kernels_w11_dmr.s` (`U_UP=22.1445<=22.15`, `UL_UP=20.475<=20.50`, `A_DL3=27.1766<=27.20`, `B_DL3=28.35<=28.50`, `PP3i=3/4`, `T4_END4=2`) and `264` freshly generated BN254 `MONIC_M1` 12D lattices (`6,336` unbiased Babai-ball nodes, `GRAND_MISS = 0`): `mu_41 + 3*SE = 4.51019 <= 4.5170 = W20_CLAT`, `mu_39 + 3*SE = 4.44981 <= 4.4585 = W20_CLAT_39`, `lat_b2 <= 3.2132` Ir/cell.
+- **Stage-4 Descent (`W20_S4_OPT_ON`, `LB = 60.0`, `CT = 55.5`):** `SH = 7.65`, `AA = 5.95`, `R <= 80` (`max R = 79/75`) DP tables `W20_CA`/`W20_CB` (`936`/`468` rows, `min_BH = 500.2413` CZ / `500.1072` PDR, SHA-256 locked) + Boot `_Cu = 48` (`hd = 1.27`): `two_dag <= 68.198453`, `two_log <= 68.552296`, `phi_dag_one <= 0.1380`.
+- **Boot & Zero-Fail Checks:** `4,096`-lattice live `boot_dp` replay (`p_pair <= 7e-6`, `FM >= 1.041`), `max_sb = 0`, `p_occ_b2 = 0`.
