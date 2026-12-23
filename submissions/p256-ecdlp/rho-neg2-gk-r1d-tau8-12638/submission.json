@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: NIST P-256 2-class negation deterministic-escape DP Pollard-rho with R1-D 25-GPR ZERO-MUL GK 5M+1S (<= 2^126.38)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp, NIST P-256 2-class negation (|E|=2) deterministic-escape checkpoint DP Pollard-rho (TAU_CAP=8.0, DP_CAP=2^54, derived lo_run=0.9963, p_gate=0.3914) paired with the R1-D-safe row-interleaved (peak 25 GPRs <= 31) pure 64-bit ZERO-MUL Gueron-Krasnov 5M+1S kernel (126 insns/mul, 106 insns/sqr, 937 insns/step, 2007/2007 verified pairs, 100/100 toy recoveries with 91 cycle escapes at t_cap=303) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.38 reference units (e_total = 2^126.3783, C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12638",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-rho-neg2-gk-r1d-tau8-12638",
+      "source": "experiment.py",
+      "purpose": "Verify P-256 invariants, pure 64-bit ZERO-MUL Gueron-Krasnov F_p mul on 2007 pairs (124 insns mul, 104 insns sqr), B=16384 batch inversion, 100-trial 2-class deterministic-escape checkpoint DP Pollard-rho enforcing t_cap=303 with strict escape/DP replay parity, derived lo_run=0.9963, FIX-U gate, and itemized ledger (<= 126.38).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}

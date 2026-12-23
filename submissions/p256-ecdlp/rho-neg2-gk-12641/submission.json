@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: NIST P-256 2-class negation deterministic-escape checkpoint DP Pollard-rho with pure 64-bit ZERO-MUL Gueron-Krasnov 5M+1S (<= 2^126.39)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp, NIST P-256 two-class negation checkpoint DP Pollard-rho (R=2^20, deterministic min-cycle-member doubling escape preserving merged paths, replay-only scalar recovery with exact escape/DP parity, pure 64-bit ZERO-MUL Gueron-Krasnov P-256 Montgomery reduction at 124 insns/mul and 104 insns/sqr verified on 2007 inputs, derived lo_run=0.9963 under TAU_CAP=6.0 and DP_CAP=2^51, B=16384 batch inversion) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.39 reference units (C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12639",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-ecdlp-neg2-gk-12639",
+      "source": "experiment.py",
+      "purpose": "Verify P-256 invariants, pure 64-bit ZERO-MUL Gueron-Krasnov F_p mul on 2007 pairs (124 insns mul, 104 insns sqr), B=16384 batch inversion, 100-trial 2-class deterministic-escape checkpoint DP Pollard-rho enforcing t_cap=303 with strict escape/DP replay parity, derived lo_run=0.9963, FIX-U gate, and itemized ledger (<= 126.39).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
