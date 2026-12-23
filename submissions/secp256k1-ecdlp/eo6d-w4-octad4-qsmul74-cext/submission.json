@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "title": "Even/Odd 6D MX=64: 3-Sign QS_MUL_73/74/79_BR, Carry-Extended Q_TBL_TOOM3 (96+96+64, c_ext in [-4,+4]), & Fused LD64B Octad Newton on secp256k1 (122.499523761211530)",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted secp256k1 ECDLP challenges and ideal fresh RNDR coins, under the analytical scalar AArch64 machine model disclosed in proof.md Section 2.1 (flat 64-bit analytical local address space [0, 2^64) per processor, blocking single-outstanding in-order CPU-to-decode bridge with AXI5 remote atomics and passive-wire local MMIO window-base route latches including 12-KiB H_ACT_0/1/2, 3-sign SQ_T0 with fused SQ_M0+SQ_M1 LD64B, and carry-extended Z_TRIG, 2,048-byte DC ZVA granule on H, and 2-KiB ERG-isolated LDAXR+WFE flag granules with single-sender ACK serialization and no spurious wakeups), this cold classical algorithm recovers x with probability at least 0.39 at expected classical work at most 2^122.499523761211530 reference units (C = 1,000 scalar AArch64 instructions per unit), exact rational 12249952376121153/100000000000000, with peak reserved memory <= 2^140.463847 B < 2^142 B and zero advice.",
+      "score": {
+        "numerator": "12249952376121153",
+        "denominator": "100000000000000"
+      },
+      "evidence": [
+        "archive_check.py",
+        "bank_checks.py",
+        "callbacks.md",
+        "certificate.py",
+        "encoding-audit.json",
+        "encoding_checks.py",
+        "fabric.md",
+        "fabric_delta_checks.py",
+        "lemmas.md",
+        "math_checks.py",
+        "numeric_check.py",
+        "proof.md",
+        "run.py",
+        "runtime.json",
+        "runtime2.json",
+        "selected-x.md",
+        "success.md",
+        "table_check.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "run.py",
+      "purpose": "Run the exact-rational certificate (CLAIM=122.499523761211530), independent schedule/log/gate/memory/table checks, live AArch64 execution of 3-sign QS_MUL_73/74/79_BR + Carry-Extended Q_TBL_TOOM3 + 2x E64 bwd (768/768 real secp256k1 EC leaves), 69/69 Apple Clang clang -cc1as encoding audit, 337-FAM + SQ_0..2/SQ_M0..M2 strict builder round-trip replay (384/384 leaves), 2x 4^768-path bwd DAG proof, and 56 negative controls.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kernels/a64.py",
+              "kernels/generic.s",
+              "kernels/leaf.s",
+              "kernels/pointer_init.s",
+              "kernels/route.s",
+              "kernels/secp_fe.s",
+              "kernels/ystage.s",
+              "kernels/ytransport.s",
+              "experiment.py"
+            ]
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261123
+        }
+      ]
+    }
+  ]
+}
