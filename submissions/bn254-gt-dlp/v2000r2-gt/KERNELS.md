@@ -1,0 +1,9 @@
+# KERNELS.md (v2000r2, 7/7 .s)
+Clang 21.0.0 `--target=aarch64-linux-gnu -march=armv8.7-a+ls64 -Werror`: 0 SIMD/FP/x18/C6.2.155 overlap/.data/.rodata/.bss; `nm -u` EMPTY (7/7).
+- `kernels_w11_dmr.s` (57279 B,84 gFUNC,.text=166228488 B,sha=06fb832c25bdb2c5,rel=0): `w20_s2_upper_level_loop_pb_batch` (21-insn `st64b`), 16T `w20_pt_flat3l_l3loop_pp3i_pb_batch_{256m..8k}` (`2z_BR-3`,`[sp,#112]` `d2q_lo`,`x12/x13` preserved), 6 `w20_get_{tri3,quad4,pair2,ft,sng,special}_ptr` + 349678 real `EVEN`/`ODD` `PP3i`+`T4_END4` stubs, `b15_c3_build_b0row_ls64`, `w15_polx_init_x17_ring`, `w15_e8_owner_drain`, `DL3`/`PolX` stubs (`CF_LEAF 144`). M4 Max (`RC=0,TOTAL_ERRS=0`): 32/32 buckets+2/2 neg-start exact; `PP3i=15.0000` Ir/pkt (5.0000/chord); +5% CG-ALL: `A_DL3=26.888<=27.00`,`B_DL3=26.654<=28.50`,`U_UP=22.130<=22.15`,`UL_UP=20.476<=20.50`.
+- `kernels_pt.s` (52709 B,6 gFUNC,530116 B,a45a0c0996b46518,rel=0): `w19_fb_roots_p66`, `_w19_garner_m14_u384_asm`, `_w19_pack_shoup_6w384_asm`, `w17_jv_cont_vertex_q16`, `w17_scanzero_case_off`, `w17_scanzero_b1run_batch`.
+- `kernels_v32.s` (54477 B,15 ELF gFUNC/21 global,586200 B,3d37ea7875e1a798): `s2_wf_upper_step`, `w18_b1_row_sec_2sided[_reg]`, `_w19_mont8`/`r2`/`la_tail`, Stage-2 `lat`/`emit8`/`b1` (`v32_verify.JJ==True`).
+- `kernels_w11_cof_b15.s` (64227 B,31 gFUNC,61680 B,75b1891f45d68dc2,rel=0): `_w10_r8_dit_x8_notk_ls64_asm`, `_w10_mont_sqr6_asm`, `_w9_bingcd8_pornin_asm`, B1.5 NTT/COF/CRT.
+- `kernels_w11_s4.s` (64926 B,12 gFUNC,6733204 B,2f04f4e3ff6bb281,rel=0): `w15_s4_q2_ellipse_scan`, `w18_s4_wheel_init`, `w18_s4_pt_build_2z16`, `s4_prered_lll`, S4 descent.
+- `kernels_w11_boot_ecm.s` (65517 B,34 gFUNC,24868 B,a8c69376c596f502): `boot_prered_lll_w18`, `boot_svp_score_w18`, `ecm_mul6`/`addmul6`, Boot/ECM.
+- `kernels_desc.s` (54378 B,5 ELF gFUNC/7 global,18892 B,c7ae296e0cc9886a,rel=0): `desc_fp_lv210`, `desc_fp_upper_step`, `desc_pt_lv210`, `d1_enum_w4`, `s2_prered_lll_w13`.

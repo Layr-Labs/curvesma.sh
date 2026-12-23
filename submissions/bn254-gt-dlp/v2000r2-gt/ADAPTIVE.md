@@ -1,0 +1,4 @@
+# ADAPTIVE.md (`v2000r2`, `two_log<=68.552296`)
+- **Stage-2 `W20_B2_PP3I_ON`:** `16,896` orbits x 28 geos (`GRAND_MISS=0`, `0` `P_2`, `W17_PT16` unchanged, `max<=9<<25` cells). `PP3i`+`T4_END4_{EVEN,ODD}`+21-insn `st64b` UpperLoop (`A_DL3=27.00,B_DL3=28.50,U_UP=22.15,UL_UP=20.50` `+5% CG-ALL`): `W20_CLAT=4.5127`, `W20_CLAT_39=4.45005`, `lat_b2<=3.2102` (`-6.197` mb LOO).
+- **Stage-4 `W20_S4_OPT_ON` (`LB=60.0,CT=55.5`):** `SH=7.65,AA=5.95` (`32/32` `7.61<=7.65`), `R<=80` (`maxR=79/75`) DP `W20_CA/CB` (`936/468` rows, `min_BH=500.2413` CZ/`500.1072` PDR, `913`-B diff, SHA-256 locked) + Boot `_Cu=48` (`hd=1.27` untouched): `two_dag<=68.198453`, `two_log<=68.552296`, `phi_dag_one<=0.1380` (`-3.182` mb LOO).
+- **Zero-fail `C_6`/`boot_dp`:** `4,096/4,096` `boot_dp` (`p_pair<=7e-6,FM=1.041`), `max_sb=0`, `p_occ_b2=0`.
