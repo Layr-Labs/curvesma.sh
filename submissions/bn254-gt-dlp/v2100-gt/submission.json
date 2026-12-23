@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "title": "BN254 GT-DLP (v2100-gt): Wave-21 180-Run W=13.7 + 13T Uniform BR=9 DL3 + T6_DAG + drain_r256 + rem3-Sweep PT + B1.5 Tile8 (<=2^71.418059129)",
+  "claims": [
+    {
+      "statement": "For bn254-gt-dlp, the scalar ARMv8.7-A+ls64 (6,2) MONIC_M1 C_6 Special-exTNFS algorithm in proof.md (C=20,000 scalar AArch64 insns/u, 0 SIMD/FP/x18/ADRP/C6.2.155 overlap, disclosed 1-Ir LSE/LS64 exploratory-v1 with no_ls64_scalar <= 71.533625 u; RAM < 2^64 B/node, total <= 2^98.0545 B < 2^100 B; (lf,lg)=(66.0,66.5), exc=0.00562, W=13.7, NC27=1.20e-8, log2_V<=84.609540, CZ(-gamma) intact) recovers x in [0, r-1] with g^x=z (verify <= 2^11.000001000 u). Under FIX-U coin-flip gating (K_gate=7194244577235879602, p_open=K_gate/2^64, E[W_run]<=2^72.776510214 u, p_run>=0.999998), p_succ = p_open*p_run > 0.39 and E[W] <= 2^71.418059129 u (-90.0084% vs pre-pause 74.741203; live-derived in-package W21_CLAT_415=4.4527, W21_B15_BLD=1.53, conservative rem3-sweep PT_BUILD).",
+      "score": {
+        "numerator": "71418059129",
+        "denominator": "1000000000"
+      },
+      "evidence": [
+        "ADAPTIVE.md",
+        "KERNELS.md",
+        "STORAGE.md",
+        "boot_dp.b85",
+        "boot_dp.py",
+        "c6_adaptive.py",
+        "c6_data.b85",
+        "c6_witnesses.b85",
+        "declared.json",
+        "desc_w2.py",
+        "descent_bn254_v6.py",
+        "exact_levels.py",
+        "fd_bounds.py",
+        "kernels_desc.s",
+        "kernels_pt.s",
+        "kernels_v32.s",
+        "kernels_w11_boot_ecm.s",
+        "kernels_w11_cof_b15.s",
+        "kernels_w11_dmr.s",
+        "kernels_w11_s4.s",
+        "model_bn254_v6.py",
+        "proof.md",
+        "pt_pop.py",
+        "pt_verify.py",
+        "stor_bound.py",
+        "v20_lat_b2.py",
+        "v25_verify.py",
+        "v32_verify.py",
+        "verify_bn254_v6.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "audit_bn_cm.py",
+      "purpose": "Zero-stub pure-stdlib verifier for bn254-gt-dlp (v2100-gt): default check suite (live kernels_w11_dmr.s + kernels_pt.s parser, 260-lattice 216-df stratified W21_CLAT derivation, 180-run H3 ladder audit, FIX-U gate, E8 handoff), kernels, diagnostics, 7 sensitivities (incl. no_ls64_scalar), and 10 Wave-21 ablations.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "default",
+              "sensitivity",
+              "full",
+              "filtsim",
+              "hx",
+              "diagnostics",
+              "boot_dp",
+              "boot_mini",
+              "boot_evidence",
+              "dag_survivors",
+              "ablation",
+              "kernels",
+              "pt",
+              "descbk",
+              "d1",
+              "desc_b2",
+              "desc_pt",
+              "exact_w2d"
+            ]
+          },
+          "log2U": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 19
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "j0": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 13739
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "u": {
+            "type": "integer",
+            "enum": [
+              -3,
+              5
+            ]
+          },
+          "ht_run": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "texc": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1000000
+          },
+          "which": {
+            "type": "string",
+            "enum": [
+              "z",
+              "h3",
+              "rel",
+              "hnf",
+              "ht",
+              "e8",
+              "l",
+              "ledger",
+              "core",
+              "peak",
+              "hi",
+              "dense",
+              "t5",
+              "pop",
+              "light",
+              "all",
+              "all_on",
+              "all_off",
+              "PAIR_off",
+              "FIXB_off",
+              "OMEGA_off",
+              "IDEAL_off",
+              "SCANZERO_off",
+              "HIT_off",
+              "plain_dickman_rho",
+              "conservative_lat_b2_plus10",
+              "conservative_srt_030_cap",
+              "flat_shared_arena_ref",
+              "de_bruijn_tighter_cap",
+              "fb_corr_2x",
+              "no_ls64_scalar",
+              "shipped_all_on",
+              "W21_UBOWL_W137_off",
+              "W21_DMR_SYM_2DPT_off",
+              "W21_B15_TILE8_off",
+              "W20_B15_UNFOLD_P2_off",
+              "W20_COF_NORM_off",
+              "W20_COF_LEAF_off",
+              "W20_S4_PP3_P2_off",
+              "W20_SCANZERO_off",
+              "ALL_W21_OFF"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
