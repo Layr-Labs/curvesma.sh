@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g2-invert-g1: |E|=6 cyclotomic Frobenius + conjugation G_T DP Pollard-rho with honest full-load RNS v7 + production 2-cycle/checkpoint escape (<= 2^124.60)",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g2-invert-g1 (e(P, Q) = z (fixed Q in G2), return [x]P0 in G1), |E|=6 cyclotomic Frobenius + unitary conjugation G_T DP Pollard-rho with zero-centering signed 128-bit lazy RNS v7 (14 real 58-bit F_m^12-splitting primes, full honest charging of H_tw table loads (168), CRT twiddle loads (224), W/moduli loads (126), S_B/C_Bp spills/reloads (336), dft3_s x0<<1 shifts (112), and production prev_c10 2-cycle + period-64 checkpoint squaring escape (41): total 13450 insns/step, TAU_CAP=8.0, lo_run_used=0.9995 >= 0.99, p_gate=0.390195 < 0.45, 200/200 toy recoveries at t_cap=202) achieves expected total classical work <= 2^124.60 reference units (e_total_log2=124.531595, headroom=0.068405 bits, C=20,000, -2.15b below accepted 126.7500).",
+      "score": {
+        "numerator": "12460",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-fixed-g2-invert-g1-rns-frob6-lazy-v7-honest-12460",
+      "source": "experiment.py",
+      "purpose": "Verify real 381-bit BLS12-381 |E|=6 Frobenius + conjugation, 25x3-step chained zero-centering signed 128-bit lazy RNS v7 (2,100 assertions, 0 alpha errors), recycled alpha_f Barrett c1[0] reconstruction, full honest load/store/spill/shift + 2-cycle/checkpoint escape budget (13450 insns/step), 200-trial toy |E|=6 DP rho at TAU_CAP=8.0, and FIX-U ledger (e_total_log2=124.531595 <= 124.60).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261221
+        }
+      ]
+    }
+  ]
+}
