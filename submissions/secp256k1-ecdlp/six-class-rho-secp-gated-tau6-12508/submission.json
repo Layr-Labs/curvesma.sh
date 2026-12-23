@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp: 6-class GLV+negation checkpoint DP Pollard-rho with TAU_CAP=6.0 (lo_run=0.9969, <= 2^125.08)",
+  "claims": [
+    {
+      "statement": "For secp256k1-ecdlp, 6-class GLV+negation checkpoint DP Pollard-rho (R_WALKS=2^20, PRICE_STEP=647/1000, KAPPA=101/100, TAU_CAP=6.0, P0_RUN=0.997521) achieves lo_run=0.9969 >= 0.99 (fixing lo_run=0.9894 < 0.99 in six-class-rho-secp-gated-12510), p_gate=0.391213, 100/100 toy GLV6+negation DP rho recoveries at t_cap=176 (19 cycle escapes, mean_transitions=57.17), and expected total classical work <= 2^125.08 reference units (e_total_log2=125.064904, C=1,000, exploratory success >= 0.39).",
+      "score": {
+        "numerator": "12508",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secp256k1-glv6-cp-tau6-12508",
+      "source": "experiment.py",
+      "purpose": "Verify secp256k1 GLV invariants, run 100-trial toy 6-class GLV+negation checkpoint DP rho enforcing exact TAU_CAP=6.0 (t_cap=176), compute exact FIX-U gate (lo_run=0.9969, p_gate=0.391213), and verify e_total_log2=125.064904 <= 125.08.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261220
+        }
+      ]
+    }
+  ]
+}

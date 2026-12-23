@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp secp256k1 pure-additive Teske 64-offset DP Pollard-rho with B=2048 Montgomery batch inversion",
+  "claims": [
+    {
+      "statement": "For secp256k1-ecdlp, secp256k1 pure-additive Teske 64-offset DP Pollard-rho with B=2048 Montgomery batch inversion recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^127.60 reference units (C = 1,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12760",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secp256k1-ecdlp-self-contained",
+      "source": "experiment.py",
+      "purpose": "Verify secp256k1-ecdlp invariants, production-group low-bit uniformity, B=2048 batch inversion, 100-trial d=2 DP (x, y_lsb) toy-curve pure-additive Pollard-rho recovery (r>=15233), FIX-U gate, and itemized COST_MODEL ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
