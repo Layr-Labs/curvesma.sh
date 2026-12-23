@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g1-invert-g2: pure-multiplicative (|E|=1) G_T DP Pollard-rho with all-inclusive signed full-lazy 12-REDC F_{p^12} (<= 2^126.72)",
+  "claims": [
+    {
+      "statement": "For bls12-381-fixed-g1-invert-g2, solving e(P, Q) = z for fixed G_1 point P via g = e(P, Q_0) and outputting Q = x * Q_0 using a pure-multiplicative (|E|=1) replay-only DP Pollard-rho walk in G_T (R=2^20, full-lazy 12-limb F_{p^12} Karatsuba with 54 unreduced 6x6 schoolbook muls, 12 redc768_counted calls, and explicit per-helper LDP/STP/const/zero-init accounting at 24820 insns/step; derived lo_run=0.9973 under explicit random-mapping heuristic assumptions, TAU_CAP=6.0, DP_CAP=2^54) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.72 reference units (computed 2^126.710476, C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12672",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-fixed-g1-invert-g2-rho-gt-lazy12-signed-12672",
+      "source": "experiment.py",
+      "purpose": "Verify full-lazy 12-limb F_{p^12} Karatsuba with 54 unreduced 6x6 schoolbook muls, 12 redc768_counted calls, and explicit per-helper LDP/STP/const/zero-init charges (24820 insns/step), 4 extremal boundary vectors, 200-trial pure-multiplicative replay-only DP Pollard-rho enforcing t_cap=428, derived lo_run=0.9973, exact FIX-U gate, and itemized ledger (<= 126.75).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261218
+        }
+      ]
+    }
+  ]
+}
