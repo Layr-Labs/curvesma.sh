@@ -1,0 +1,5 @@
+# STORAGE.md (`v2100r2`, `<2^{64}` B/node, `<=2^{98.0545}` B total)
+`C = 20,000` scalar `armv8.7-a+ls64` (`1`-Ir `LSE`/`LS64` exploratory-v1; `no_ls64_scalar <= 71.566418` u). `(lf, lg) = (66.0, 66.5)`, `exc = 0.00562`, `log2_V <= 84.609540` (`84.609539924`).
+- **`E_0`:** `E_0 <= 2^{63.5701}` B (`63.5700` computed; `EMIT8` `abort <= 2^{-539}`; 16T centrosymmetric `W20_DL3_SYM` `max_cells = 1<<27` = `138.5` GB `<= A8 = 4096` GiB; conservative `2x AH_27` = `1.344` PB `= 2^{50.26}` B, `2x` build in `misc`).
+- **`L[k], S_0, B_0, F_0`:** `L[k] <= 2^{63.9189}` B (`N_L = 2^{27}`); `S_0 <= 2^{54.5838}` B; `B_0 <= 2^{55.3037}` B (`b2_build <= 2^{51.0957}` B); `F_0 <= 2^{63.0623}` B (14-prime 50-bit NTT + Wave-20 full-norm/leaf SRT).
+- **GTREE / LA / Boot / Total:** `W_f = 0.923` EiB (`2^{59.8850}` B), `W_g = 2.612` EiB (`2^{61.3850}` B) `<< 16` EiB; `machine_total <= 2^{98.0545}` B `< 2^{100}` B; `LA <= 2^{59.2820}` B (`59.2819`); Boot `_Cu = 48` `boot_root <= 2^{60.5289}` B (`retained <= 2^{57.5289}` B, `48 * 2^{48} * 248 + 2^{57} < 2^{64}`).
