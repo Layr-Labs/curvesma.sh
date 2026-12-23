@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: neg2 DP-checkpoint Pollard rho with full class A64-measured step (gk_w 46, fp_sub 11, canon_neg_y 12, <= 2^126.24)",
+  "claims": [
+    {
+      "statement": "Under classical-group-work-v2 / exploratory-single-review-v1 (C=1000, success >= 0.39, memory <= 2^66 B), neg2 DP-checkpoint Pollard rho with strict class A64-measured 46-insn gk_w_a64, 65-insn mul4x4_a64, 46-insn sqr4_a64, 11-insn fp_sub_11_a64 (x6), and 12-insn canon_neg_y_a64 achieves E[total work] <= 2^126.24 units (computed 126.235692 with +2 insns/op buffer on mul/sqr, 850 insns/step, TAU_CAP=8.0, lo_run_used=0.9982 >= 0.99, p_gate=0.390703 < 0.45, 100/100 toy recoveries at t_cap=350).",
+      "score": {
+        "numerator": "12624",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-rho-neg2-gkw-tau8-12624",
+      "source": "experiment.py",
+      "purpose": "Verify exact 1-bit PSTATE.C AArch64 mul4x4 (65), sqr4 (46), gk_w_a64 (46), fp_sub_11_a64 (11), and canon_neg_y_a64 (12) across 5,010 pairs, batch inversion, toy DP-checkpoint rho (100/100 recovered within cap), and the exact TAU_CAP=8.0 gated cost ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261223
+        }
+      ]
+    }
+  ]
+}
