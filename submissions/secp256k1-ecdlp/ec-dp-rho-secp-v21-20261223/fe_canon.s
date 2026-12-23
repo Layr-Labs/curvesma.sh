@@ -1,0 +1,190 @@
+// secp256k1 6-class canonicalisation, normal form, inlined instance
+// in x=x0-x3 y=x8-x11 c=x19 x24=step base (beta at -32) x25=record
+// out xc=x0-x3, yc stored [x25+32]; branchless, 176 instructions
+	.text
+	.globl fe_canon_inlined
+fe_canon_inlined:
+// y-sign (16): ny = -(y+c) in x12-x15, yc = min(y, ny) into x8-x11
+	adds x12, x8, x19
+	adcs x13, x9, xzr
+	adcs x14, x10, xzr
+	adcs x15, x11, xzr
+	subs x12, xzr, x12
+	sbcs x13, xzr, x13
+	sbcs x14, xzr, x14
+	sbcs x15, xzr, x15
+	subs xzr, x12, x8
+	sbcs xzr, x13, x9
+	sbcs xzr, x14, x10
+	sbcs xzr, x15, x11
+	csel x8, x12, x8, cc
+	csel x9, x13, x9, cc
+	csel x10, x14, x10, cc
+	csel x11, x15, x11, cc
+// yc store (2) to walker record Y slot
+	stp x8, x9, [x25, #32]
+	stp x10, x11, [x25, #48]
+// beta load (2) into mul b registers x4-x7
+	ldp x4, x5, [x24, #-32]
+	ldp x6, x7, [x24, #-16]
+// beta*x (121): exact fe_mul.s instruction text, bx -> x8-x11
+	mul x8, x0, x4
+	umulh x9, x0, x4
+	mul x16, x1, x4
+	umulh x17, x1, x4
+	adds x9, x9, x16
+	adc x10, x17, xzr
+	mul x16, x2, x4
+	umulh x17, x2, x4
+	adds x10, x10, x16
+	adc x11, x17, xzr
+	mul x16, x3, x4
+	umulh x17, x3, x4
+	adds x11, x11, x16
+	adc x12, x17, xzr
+	mul x16, x0, x5
+	umulh x17, x0, x5
+	adds x9, x9, x16
+	adc x18, x17, xzr
+	mul x16, x1, x5
+	umulh x17, x1, x5
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x10, x10, x16
+	adc x18, x17, xzr
+	mul x16, x2, x5
+	umulh x17, x2, x5
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x11, x11, x16
+	adc x18, x17, xzr
+	mul x16, x3, x5
+	umulh x17, x3, x5
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x12, x12, x16
+	adc x18, x17, xzr
+	mov x13, x18
+	mul x16, x0, x6
+	umulh x17, x0, x6
+	adds x10, x10, x16
+	adc x18, x17, xzr
+	mul x16, x1, x6
+	umulh x17, x1, x6
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x11, x11, x16
+	adc x18, x17, xzr
+	mul x16, x2, x6
+	umulh x17, x2, x6
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x12, x12, x16
+	adc x18, x17, xzr
+	mul x16, x3, x6
+	umulh x17, x3, x6
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x13, x13, x16
+	adc x18, x17, xzr
+	mov x14, x18
+	mul x16, x0, x7
+	umulh x17, x0, x7
+	adds x11, x11, x16
+	adc x18, x17, xzr
+	mul x16, x1, x7
+	umulh x17, x1, x7
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x12, x12, x16
+	adc x18, x17, xzr
+	mul x16, x2, x7
+	umulh x17, x2, x7
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x13, x13, x16
+	adc x18, x17, xzr
+	mul x16, x3, x7
+	umulh x17, x3, x7
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x14, x14, x16
+	adc x18, x17, xzr
+	mov x15, x18
+	mul x16, x12, x19
+	umulh x17, x12, x19
+	adds x8, x8, x16
+	adc x18, x17, xzr
+	mul x16, x13, x19
+	umulh x17, x13, x19
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x9, x9, x16
+	adc x18, x17, xzr
+	mul x16, x14, x19
+	umulh x17, x14, x19
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x10, x10, x16
+	adc x18, x17, xzr
+	mul x16, x15, x19
+	umulh x17, x15, x19
+	adds x16, x16, x18
+	adcs x17, x17, xzr
+	adds x11, x11, x16
+	adc x18, x17, xzr
+	mul x16, x18, x19
+	umulh x17, x18, x19
+	adds x8, x8, x16
+	adcs x9, x9, x17
+	adcs x10, x10, xzr
+	adcs x11, x11, xzr
+	adc x12, xzr, xzr
+	adds x13, x8, x19
+	adcs x14, x9, xzr
+	adcs x15, x10, xzr
+	adcs x16, x11, xzr
+	adcs x17, x12, xzr
+	csel x8, x13, x8, ne
+	csel x9, x14, x9, ne
+	csel x10, x15, x10, ne
+	csel x11, x16, x11, ne
+// beta^2 x (19): s=x+bx -> x12-x15, d=s+c -> [x17,x18,x12,x13],
+// kc=c iff S>=p, e=d+kc, b2x'=-e -> [x14,x15,x16,x17]
+	adds x12, x0, x8
+	adcs x13, x1, x9
+	adcs x14, x2, x10
+	adcs x15, x3, x11
+	adc x16, xzr, xzr
+	adds x17, x12, x19
+	adcs x18, x13, xzr
+	adcs x12, x14, xzr
+	adcs x13, x15, xzr
+	adcs x14, x16, xzr
+	csel x16, x19, xzr, ne
+	adds x17, x17, x16
+	adcs x18, x18, xzr
+	adcs x12, x12, xzr
+	adcs x13, x13, xzr
+	subs x14, xzr, x17
+	sbcs x15, xzr, x18
+	sbcs x16, xzr, x12
+	sbcs x17, xzr, x13
+// min-of-three (16): m=min(x,bx) -> x0-x3, then min(m,b2x')
+	subs xzr, x8, x0
+	sbcs xzr, x9, x1
+	sbcs xzr, x10, x2
+	sbcs xzr, x11, x3
+	csel x0, x8, x0, cc
+	csel x1, x9, x1, cc
+	csel x2, x10, x2, cc
+	csel x3, x11, x3, cc
+	subs xzr, x14, x0
+	sbcs xzr, x15, x1
+	sbcs xzr, x16, x2
+	sbcs xzr, x17, x3
+	csel x0, x14, x0, cc
+	csel x1, x15, x1, cc
+	csel x2, x16, x2, cc
+	csel x3, x17, x3, cc
+// output: xc in x0 x1 x2 x3, yc in record Y slot
