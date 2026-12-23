@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp rho-neg2",
+  "claims": [
+    {
+      "statement": "NIST P-256 2-orbit Negation Teske 64-offset DP Pollard-rho with B=2048 4x64 CIOS Montgomery batch inversion and W=48 cycle escape with exploratory success >= 0.39 and expected total classical work <= 2^127.35 reference units (C = 1,000).",
+      "score": {
+        "numerator": "12735",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-ecdlp-rho-neg2",
+      "source": "experiment.py",
+      "purpose": "Verify p256-ecdlp 2-orbit invariants, batch inversion, 512-pt production uniformity, and r>=15233 toy DP rho.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}

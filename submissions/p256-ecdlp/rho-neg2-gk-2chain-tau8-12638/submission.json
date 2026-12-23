@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: 2-class negation checkpoint DP Pollard-rho with exact 65-insn 24-GPR two-carry-chain GK kernel and TAU_CAP=8.0 (<= 2^126.38)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp, 2-class negation checkpoint DP Pollard-rho (R=2^20, B=16384 batch inversion, exact AArch64 two-carry-chain row-by-row 4x4 Gueron-Krasnov Montgomery kernel with strictly <= 24 live 64-bit GPRs and pure 1-bit PSTATE.C carries (no 3-way 64-bit c_row add, no 32-product live array; mul4x4=65, fp_mul=124, r_insns=937), TAU_CAP=8.0, lo_run_used=0.9982 (raw 0.998283) >= 0.99, p_gate=0.390703 < 0.45, 100/100 toy recoveries at t_cap=350) achieves expected total classical work <= 2^126.38 reference units (e_total_log2=126.376250, headroom=0.003750 bits, C=1,000, -0.01b below review 126.3900).",
+      "score": {
+        "numerator": "12638",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-rho-neg2-gk-2chain-tau8-12638",
+      "source": "experiment.py",
+      "purpose": "Verify P-256 exact 65-insn 24-GPR two-carry-chain 4x4 (pure 1-bit PSTATE.C) + pure-64b GK Montgomery kernel over 2,000 random pairs, batch inversion, 100-trial toy 2-class checkpoint DP rho at TAU_CAP=8.0 (t_cap=350), and exact FIX-U ledger (e_total_log2=126.376250 <= 126.38).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
