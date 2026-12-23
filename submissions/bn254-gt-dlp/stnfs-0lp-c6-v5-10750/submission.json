@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-gt-dlp: rebalanced gate-free 0LP (6,2) C_6-STNFS (LF=LG=B_SIEVE=53, TG=328, <= 2^107.50)",
+  "claims": [
+    {
+      "statement": "Rebalancing gate-free 0LP (6,2) C_6-STNFS from LF=LG=B_SIEVE=58, TG=210 to LF=LG=B_SIEVE=53, TG=328 (TF=420, DESCENT_LEVELS=[110,78,53], all assembly/Schirokauer/2-core/tail checks unchanged from v4) cuts w_la by -9.74 bits and w_cofac by -12.99 bits, reducing E[total work] from 2^111.00 to <= 2^107.50 units (e_run=2^104.0263 at seed=20261214, lo_run>=0.5002 across 4 seeds, p_gate=1.0, peak_mem=2^60.0054 B <= 2^66 B).",
+      "score": {
+        "numerator": "10750",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-gt-dlp-stnfs-0lp-c6-v5-10750",
+      "source": "experiment.py",
+      "purpose": "Verify rebalanced LF=LG=B_SIEVE=53, TF=420, TG=328, DESCENT_LEVELS=[110,78,53] 0LP C_6-STNFS ledger, all exact AArch64 assembly loops, Schirokauer additivity, 2-core pruning, omitted-prime tail, and gate-free lo_run>=0.5002 across 4 seeds at W_cap=2^107.50.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
