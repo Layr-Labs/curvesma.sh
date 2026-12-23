@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bls12-381-g1-ecdlp-plain BLS12-381 G_1 6-class GLV+negation deterministic-escape checkpoint DP Pollard-rho with TAU_CAP=8.0 (<= 2^125.53)",
+  "claims": [
+    {
+      "statement": "For bls12-381-g1-ecdlp-plain, BLS12-381 G_1 six-class (GLV + negation) checkpoint DP Pollard-rho (R=2^20, 1-mul canonicalization via beta^2*x = -(x + beta*x), deterministic min-cycle-member doubling escape preserving merged paths, replay-only scalar recovery with exact escape/DP parity, derived lo_run=0.9987 under TAU_CAP=8.0 and DP_CAP=2^50, B=16384 batch inversion) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^125.53 reference units (C = 2,000 scalar AArch64 insns/unit). Derived from rho-add64-mont-12660 (f91c6044).",
+      "score": {
+        "numerator": "12553",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls12-381-g1-ecdlp-plain-glv6-cp-tau8-12553",
+      "source": "experiment.py",
+      "purpose": "Verify BLS12-381 GLV invariants and 1-mul beta^2 identity, B=16384 batch inversion, 100-trial 6-class deterministic-escape checkpoint DP Pollard-rho enforcing t_cap=ceil(sqrt(2*6*r/6)) with strict escape/DP replay parity, derived lo_run=0.9987, FIX-U gate, and itemized ledger (<= 125.53).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
