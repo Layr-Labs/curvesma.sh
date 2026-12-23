@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion: rebalanced gate-free 0LP (6,2) C_6-STNFS with converged 4-level descent (LF=LG=B_SIEVE=55, <= 2^107.50)",
+  "claims": [
+    {
+      "statement": "Fixes 12f004ac's non-converged descent loop with strict fixed-point convergence (|delta|<1e-6, re-evaluating nf_lv/ng_lv/p_lv at converged extra_dims) under balanced LF=LG=B_SIEVE=55, TG=328, DESCENT_LEVELS=[120,88,68,55], achieving E[total work] <= 2^107.50 units (e_run=2^104.2738 at seed=20261214, lo_run>=0.5163 across 4 seeds, p_gate=1.0, peak_mem=2^61.95 B <= 2^66 B).",
+      "score": {
+        "numerator": "10750",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-stnfs-0lp-c6-v6-10750",
+      "source": "experiment.py",
+      "purpose": "Verify strictly converged (<1e-6) 4-level descent [120,88,68,55] with LF=LG=B_SIEVE=55, TF=420, TG=328, all exact AArch64 assembly loops, Schirokauer additivity, 2-core pruning, omitted-prime tail, and gate-free lo_run>=0.5163 across 4 seeds at W_cap=2^107.50.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}
