@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp: |E|=6 GLV-6 DP Pollard rho with class A64 pseudo-Mersenne reduction (33 insns) and L1 hist[0..15] ring window (<= 2^125.71)",
+  "claims": [
+    {
+      "statement": "Under classical-group-work-v2 / exploratory-single-review-v1 (C=1000, success >= 0.39, memory <= 2^66 B), |E|=6 GLV+negation DP Pollard rho with strict class A64-measured 65-insn mul4x4, 46-insn sqr4, 33-insn pseudo-Mersenne reduction (K=0x1000003d1), 10-insn fp_sub, 12-insn canon_neg_y, 2 full fp_mul for beta*x canonicalization, and 64-insn L1 hist[0..15] ring window achieves E[total work] <= 2^125.71 units (e_total_log2=125.702496, 1018 insns/step, TAU_CAP=8.0, lo_run_used=0.9988 >= 0.99, p_gate=0.390469 < 0.45, 100/100 toy recoveries at t_cap=203).",
+      "score": {
+        "numerator": "12571",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "secp256k1-glv6-a64-ring16-tau8-12571",
+      "source": "experiment.py",
+      "purpose": "Verify secp256k1 GLV invariants, strict 1-bit PSTATE.C AArch64 mul4x4 (65), sqr4 (46), secp_red (33), fp_sub (10), and canon_neg_y (12) across 5,009 pairs, 100-trial toy |E|=6 GLV-6 DP rho with hist[0..15] ring window, and exact TAU_CAP=8.0 ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261223
+        }
+      ]
+    }
+  ]
+}
