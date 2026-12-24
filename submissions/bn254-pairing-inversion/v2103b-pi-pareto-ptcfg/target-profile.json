@@ -1,8 +1,8 @@
 {
-  "id": "bn254-pairing-inversion",
+  "id": "bn254-gt-dlp",
   "curve": "BN254 (Ethereum alt_bn128)",
   "parameter_x": "44e992b44a6909f1",
-  "problem": "pairing-inversion",
+  "problem": "gt-discrete-logarithm",
   "scope": "unrestricted-production",
   "field_modulus": "30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47",
   "subgroup_order": "30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001",
@@ -27,7 +27,7 @@
   "field_Fp12": "Fp[w]/(w^12-18*w^6+82); coefficient list [c0,...,c11] means sum(ci*w^i); u maps to w^6-9",
   "group_GT": "Nonzero z in Fp12 with z^r=1; identity [1,0,...,0]",
   "pairing": {
-    "definition": "Reduced pairing e(P,Q)=py_ecc.optimized_bn128.pairing(Q,P,final_exponentiate=True) at the pinned commit; the library takes G2 first. Both points are chosen by the solver. Raw Miller equality is not required.",
+    "definition": "Reduced pairing e(P,Q)=py_ecc.optimized_bn128.pairing(Q,P,final_exponentiate=True) at the pinned commit; used to define the public fixed GT generator g.",
     "ate_loop_count": "19d797039be763ba8",
     "final_exponent": "(p^12-1)/r",
     "reference": {
@@ -42,16 +42,15 @@
       }
     }
   },
-  "challenge": "Sample x uniformly from 0..r-1 by rejection sampling and set z=g^x. Give only z, uniformly distributed in GT including identity. Return any P in G1 and Q in G2 such that e(P,Q)=z. Neither point is supplied or fixed. No scalar, sampling coins, source-group preimages or auxiliary powers are supplied.",
+  "challenge": "Sample x uniformly from 0..r-1 by rejection sampling. Give only z=g^x in GT, including identity. Recover x. Neither x nor its sampling coins are given. No auxiliary powers, G1 or G2 preimage, or n parameter is supplied.",
   "input": {
     "z": "GT element g^x, encoded as 12 Fp coefficients"
   },
   "output": {
-    "P": "G1 point chosen by the solver",
-    "Q": "G2 point chosen by the solver, satisfying e(P,Q)=z"
+    "x": "32-byte scalar"
   },
-  "acceptance": "Decode z canonically; require z!=0 and z^r=1. Decode P and Q canonically; require each point on its respective curve and [r]P=[r]Q=infinity. Accept exactly when the reduced pairing e(P,Q)=z, comparing all 12 coefficients. Either or both points may be infinity exactly when z=1. Any valid pair is accepted; recovering hidden sampled points or returning a scalar is not required.",
-  "encoding": "UTF-8 JSON with exactly the stated input or output keys. Each Fp coefficient is 64 lowercase hex characters without prefix and represents an integer less than p. A G1 point is null for infinity or {x,y} with Fp coefficients. A G2 point is null for infinity or {x,y} with each coordinate [c0,c1] in the pinned Fp2 basis. z is exactly 12 Fp coefficients in increasing polynomial degree in the pinned Fp12 basis. Reject duplicate keys, noncanonical encodings, zero GT input, off-curve points and elements outside the stated subgroups. This is not EVM calldata.",
+  "acceptance": "Decode z and x canonically. Require z!=0, z^r=1 and 0<=x<r. Accept exactly when g^x=z, comparing all 12 coefficients. x=0 is valid exactly when z=1. Returning a preimage point or relation is not scalar recovery.",
+  "encoding": "UTF-8 JSON with exactly the stated input or output keys. z is a list of exactly 12 Fp coefficients in increasing polynomial degree in the pinned Fp12 basis. Each coefficient is 64 lowercase hex characters without prefix and represents an integer less than p. x is 64 lowercase hex characters representing an integer less than r. Reject duplicate keys, noncanonical encodings, zero, and elements outside GT. This is not EVM calldata.",
   "source": "https://github.com/ethereum/py_ecc/tree/04151f01f59f902ab932a51e0ca0ebce3883fc51/py_ecc/optimized_bn128",
   "ethereum_reference": "https://eips.ethereum.org/EIPS/eip-197",
   "generator_g": {
