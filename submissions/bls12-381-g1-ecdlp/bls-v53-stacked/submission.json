@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Stacked Legal Flat-64 v53 (S1..S5 Fused-Bailey + Tight-R16/Winograd-R8 + Lazy12/RED384) (88.538908)",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-g1-ecdlp target (G1 ECDLP with n = 2^20 Auxiliary Powers (Exact W(n) = T_exp + 20,000*n Ir), C = 2,000 scalar ARMv8.7-A Ir/unit, zero nonuniform advice, zero passive-wire triggers, zero external shared ROM), bls-v53-stacked stacks S1 factored Bailey/outer twist fusion, S2 tightened batched R16/untwiddled-top/Winograd-DFT8 NTT kernels, S3 batched prologue amortization and verified Hazard-A2 elimination, S4 lazy 12-limb Fp12 Karatsuba glue, and S5 batched 12x32b private-RAM RED384 onto bls-v52-stacked (S6 cleanly dropped per Hard Gate) on P = 2^48 H(4, 4096) nodes, achieving certified expected cost <= 2^88.538908 units (88538908/1000000, exact UB 88.536908, reserve 2.00e-3 bits) with peak global RAM <= 2^95.255473 B (152.798 TiB/node < 2^48 B VA cap; all 15.660 TiB/node tables private & fully billed), cold preprocessing <= 2^81.495168 units (100% of cold builds charged in E[W] and preproc_run_ir), and p_succ = p_gate * p_run >= 0.390000001 > 0.39 (p_run >= 0.999958452, p_gate = 0.390016205) under formally disclosed H-SC (D_disj-only, eta = 0.95) and H-FP (K_coll <= 2^150).",
+      "score": {
+        "numerator": "88538908",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_ecdlp",
+      "source": "evidence.py",
+      "purpose": "Validates bls-v53-stacked (S1..S5, S6 dropped) for bls12-381-g1-ecdlp: online parameter construction, 14x61-bit CRT prime table cross-check, SHA-256 verification of all 14 .s files (76 symbols) in encoding_audit.json, exact rational p_run/p_gate/p_succ (k=18 comb router), call-inclusive prologue and 100% cold-build guards, 256-bit dyadic score certification (88.538908), contiguous zero-shim chained_ntt.py across all 14 primes (1D + 2D Fused-Bailey -> fold_mod_root with zero standalone twist and zero Hazard-A2 shrink), native-ASM audit of all 76 kernels under SparsePrivateRamEmu/Red384PrivateRamEmu (< 2^48 B/node), py_ecc v8.0.0 KATs, and blind E2E recovery.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "quick",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
