@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: NIST P-256 pure-additive (|E|=1) DP Pollard-rho with row-interleaved ZERO-MUL GK 5M+1S, B=65536, DP_CAP=2^54 (<= 2^126.82)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp, NIST P-256 pure-additive (|E|=1) DP Pollard-rho (R=2^20, no negation canonicalization, no escape mechanism, no H-MIX-ESC, row-interleaved peak 25 GPRs <= 31 pure 64-bit ZERO-MUL Gueron-Krasnov Montgomery 5M+1S at 126 insns/mul and 106 insns/sqr verified on 2045 adversarial+random pairs including u=v=2^224-1, B=65536 batch inversion keeping full 12-insn control overhead, derived lo_run=0.9973 under TAU_CAP=6.0 and DP_CAP=2^54) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.82 reference units (C = 1,000 scalar AArch64 insns/unit). Derived from rho-add-gk-12687 (15296d32).",
+      "score": {
+        "numerator": "12682",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-rho-add-zmul-b65k-12682",
+      "source": "experiment.py",
+      "purpose": "Verify P-256 invariants, row-interleaved pure 64-bit ZERO-MUL Gueron-Krasnov mul (126 insns, 25 GPRs) and sqr (106 insns) on 2045 adversarial+random pairs, B=65536 batch inversion, 200-trial pure-additive DP Pollard-rho enforcing t_cap=428, derived lo_run=0.9973, FIX-U gate, and itemized ledger (<= 126.82).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}
