@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: p256-tbank-v11 (passive-wire 5-bank Q_TBL_TOOM3 96+96+64 Equal-Sum Octad, N_POOLS=256, K_COH=128, zero heuristics)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, y^2 = x^3 - 3x + b over F_p, prime order r), the zero-heuristic classical ARMv8.7-A (+ls64+lse+rng, -mgeneral-regs-only, -ffixed-x18) solver p256-tbank-v11 on the role-separated grid73_sep cluster with explicitly disclosed passive-wire 5-bank Q_TBL_TOOM3 (96+96+64) read-only ROM apertures (Z_TRIG 16 KiB at 0xFFC9_1001_0000_0000, Z_ACT 320 B at 0xFFC9_1001_0000_4000, per tracks/docs/COST_MODEL.md; N_H = 2^73 dedicated H-nodes at 8.024 EiB = 9,251,519,809,672,297,920 B = 2^63.004397 B < 2^64 B each; N_G = 2^64 dedicated G-nodes at 5.008 EiB = 5,773,646,289,900,794,688 B = 2^62.324189 B < 2^64 B each; shared Q_TBL_TOOM3 ROM = 10,633,823,968,445,722,051,979,871,963,316,224,000 B <= 2^123.000001 B; zero remote atomics, zero 6-window tables) terminates on every execution path in <= 2^132.644221 units (C = 1,000 instructions/unit), outputs the verified exact scalar x with provable success probability >= 0.39 (exact 6-instruction constant-time gate_p256 opening with p_gate = K_gate / 2^128 <= 0.390006251772189 and lo_run >= 0.999983970071862, p_gate * lo_run >= 39/100), and has total expected classical work E[W_tot] <= 2^123.983643649811651 units (exact reduced rational 123983643649811651/1000000000000000, pure-Fraction enclosure [123.983643649811650282, 123.983643649811650283], <= 356.502093 effective instructions per X-incidence, -263.123 mbit vs p256-flat64-v10-krasnov 124.246766443076479). All 8 assembly units (15,455 instructions, 61,820 B .text, 87/87 SP64 checks aligned, 0 violations, 0 x18/w18, 0 LD64B overlaps) are parsed verbatim by kernel_counts.py and certified with pure Python fractions.Fraction arithmetic in ledger.py: surgical replacement of all 8 leaf (c1_j + MontSqr + comb_j/c2_j) blocks in bwd_octad_p256.s with scalar Q_TBL_TOOM3 (96+96+64) lookups over Z_TRIG/Z_ACT returning [u0..u3, A0..A2, word7] (word7 = 3 on Bank 0, 0 on Banks 1..4) feeding Y_CTX[c_acc+3] torus carry-fold and untouched TP_448 (bwd_oct_hot = 2,162, down from 2,761; -599 insns/octad = -74.875 Ir/X; 13 of 19 private G-node tables eliminated), plus freestanding scalar tbld_qt_p256 (exact mod-P 2nd-order integer finite differences + q_448 reciprocal multiply, 137 loop insns/row, observed max_ulp = 0 over 501 rows on +64 and -64 strides, theoretical <= 1 ULP). All bounds remain elementary and zero-heuristic: unconditional Phase-0 4-collision Equal-Sum Octad mining on N_H = 2^73 H-nodes (mu_oct_lb >= 149190738.4 vs p0_target = 819,202, 182.1x margin, delta_phase0 <= 7.7672e-07); extended-Sidon cross-pool and strictly ordered same-pool Chen-Stein stopping (N_POOLS = 256, K_COH = 128, X_GLOBAL = 2^18 = 262,144, G_GRP = 119,500, SEGS_PER_GRP = 1,920,000, p_no_coll_full <= 1.5138e-05), Abel-summation L_LAG = 25 flush convolution (mu_fl_1 >= 1807.118, mu_fl_2 >= 662.606, E_factor <= 0.266233879), right-pinned forward probing (load_slot_asymp <= 0.418369), actual-bucket classwise Poissonization, 2-slot Spitzer-Renewal probing, and resampling coupling; monotonic CAND_CAP = 2^46 and REQ_CAP_NODE = 2^52 (delta_fail_det <= 8.9280e-07); and deadlock-free Rounds R1-R4 distributed candidate resolution (cand_res_wc = 9,422,588). Peak cluster RAM is 87,495,272,929,052,406,392,719,165,694,277,423,464,448 bytes (<= 2^136.006329 B); preprocessing (zeroing, table build incl. tbld_qt_p256, Phase 0) is <= 2^117.634429 units (charged inside total work); nonuniform advice is 0 bytes (2^0 B). Exact pure-Fraction sensitivities in ledger.py: no-LS64 is 124.289805905568104 (+84.29 insts/inc); 256B DC ZVA is 123.999551987207302 (+3.96 insts/inc); sw8-13st scalar-switched butterfly fabric is 124.360778240186433 (+106.51 insts/inc). This is an analytical classical complexity bound, not a practical break of NIST P-256.",
+      "score": {
+        "numerator": "123983643649811651",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "README.md",
+        "proof.md",
+        "lemmas.md",
+        "phase0.md",
+        "machine.md",
+        "kernel_counts.py",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "tbld_p256.s",
+        "fwd_octad_p256.s",
+        "bwd_octad_p256.s",
+        "relay1_p256.s",
+        "home_a_p256.s",
+        "home_b_p256.s",
+        "route_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-p256-tbank-v11",
+      "source": "experiment.py",
+      "purpose": "Independently verify SHA-256 assembly audit across all 8 ARMv8.7-A units (15,455 insns, 61,820 B .text, 87/87 SP64 ops aligned, 0 violations, 0 SIMD/FP, 0 x18/w18, 0 LD64B overlaps), exact pure-Fraction certificate reproduction (123.983643649811651, exact 123983643649811651/1000000000000000, 100-digit Decimal enclosure, 5.008 EiB < 2^64 B G-node and 8.024 EiB < 2^64 B H-node layouts, 2^123.000001 B Q_TBL_TOOM3 ROM, and exact no-LS64 / 256B-ZVA / sw8-13st sensitivities), live AArch64 emulation of branchless constant-time field primitives, Montgomery mul/sqr/sub/add/inv and yprep_frac256_p256, ychain_batch_p256, complete RCB-2016 Algorithms 4 and 6, zero_zva_2048, gate_p256, all 5 original table builders plus freestanding tbld_qt_p256 (501 rows bit-exact on +64 and -64 strides, observed max_ulp = 0, theoretical <= 1 ULP, word7 = 3 on Bank 0), PassiveQTblBank corner-index bounds and c_acc = 4 carry-fold, live 4-trial Equal-Sum Octad E2E across BOTH sig_q in {+1, -1} (192/192 exact NIST P-256 leaves within [-10,+10], trigger_count = 24, read_count = 120, flush_triggered = 1), adversarial lazy-reduction tests, MeshClusterSim R1->R4, SP64 alignment, 96-core SwitchedAxisClusterSim quiescence, Lemma L2/L4/L5 checks, Theorem 1C checks, and FIFO negative controls.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261209
+        }
+      ]
+    }
+  ]
+}
