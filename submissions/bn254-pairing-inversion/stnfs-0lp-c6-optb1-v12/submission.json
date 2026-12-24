@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion: distributed-RAM symmetric (LF=56, LG=56) gate-free 0LP C_6-quotiented STNFS with optimal-B1 Lenstra ECM and honest Karatsuba REDC (<= 2^103.50)",
+  "claims": [
+    {
+      "statement": "Self-contained symmetric (LF=56, LG=56) gate-free 0LP (6,2) C_6-STNFS on bn254-pairing-inversion with distributed-RAM layout (no 2^66 B cap; peak_mem=2^62.9236 B, < 2^64 B/node), C_6-quotiented Block Wiedemann (n_mat_c6=n_mat/6.0, w_la=2^99.5805), optimal-B1 Lenstra ECM Stage-1 search (B_BOOT=160, B1=26, w_boot=2^94.3195), honest recursive Karatsuba REDC counter (L=30 -> 21,114 insns vs 25,200 CIOS), and strictly converged (<1e-6) 3-level descent [92,72,56] (w_descent=2^97.2117), achieves E[total work] <= 2^103.50 units (e_run=2^100.8094, p_gate=1.0, lo_run=0.7802).",
+      "score": {
+        "numerator": "10350",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-stnfs-0lp-c6-optb1-v12",
+      "source": "experiment.py",
+      "purpose": "Verify symmetric (LF=56, LG=56) C_6-quotiented 0LP STNFS ledger with optimal-B1 ECM, honest recursive Karatsuba REDC counts, strictly converged (<1e-6) 3-level descent [92,72,56], embedded AArch64 assembly loops, and gate-free lo_run >= 0.45 at W_cap=2^103.50.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}

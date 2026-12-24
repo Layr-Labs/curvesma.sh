@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion: BN254 pure-multiplicative (|E|=1) G_T DP Pollard-rho, concrete partition/DP predicate, 512B records, all-inclusive counted kernels (<= 2^125.95)",
+  "claims": [
+    {
+      "statement": "For bn254-pairing-inversion, solving e(P, Q) = z via g = e(P_0, Q_0) and G_T DLP (return (P_0, [x]Q_0), verify e(P_0, [x]Q_0) = z) via pure-multiplicative (|E|=1) replay-only DP Pollard-rho in BN254 G_T with concrete canonical-coordinate partition j(A)=x0 & 0xFFFFF (R=2^20) and 88-bit DP predicate (x1 & (2^88-1))==0, uncompressed 512-byte DP records (384B element + 64B (a0,b0) + 64B hash metadata = 2^63B <= 2^66B), explicit 512-mul double-exponentiation setup costs for table entries and trail starts, all-inclusive counted 4x4 CIOS mul (253 insns), explicit 5-limb fp2_mul_xi (152 insns, zero '% P'), automated Karatsuba counters (54M/210A/7xi = 21100 insns/step), and derived lo_run=0.9974 (TAU_CAP=6.0, DP_CAP=2^54) recovers x with exploratory success >= 0.39 and expected total classical work <= 2^125.95 reference units (computed 2^125.845872, C=20,000).",
+      "score": {
+        "numerator": "12595",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-rho-gt-cios6-spec-12595",
+      "source": "experiment.py",
+      "purpose": "Verify all-inclusive 253-insn CIOS mul and 152-insn 5-limb fp2_mul_xi_counted (407 pairs), automated Karatsuba counters (54M, 210A, 7xi) vs. schoolbook (10/10), concrete production partition/DP predicate on canonical BN254 F_{p^12} elements, 200-trial pure-multiplicative DP rho (t_cap=428), 512B record memory bound (2^63B <= 2^66B), 512-mul setup exponentiations, and ledger (<= 125.95).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261217
+        }
+      ]
+    }
+  ]
+}

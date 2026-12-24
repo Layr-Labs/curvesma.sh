@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion: lazy F_{p^2} REDC + zero-MUL 31B Q_LUT_XI, TAU_CAP=7.0, DP_CAP=2^56 (<= 2^125.57)",
+  "claims": [
+    {
+      "statement": "For bn254-pairing-inversion, pure-multiplicative (|E|=1) G_T DP Pollard-rho retaining all full-memory-round-trip charges from accepted 46cebefc (r_insns_per_step = 17394, xi_mul_insns = 84, xi_mul = 7 auto-counted) with TAU_CAP = 7.0 (t_cap_enforced = 462, 199/200 toy recoveries) and DP_CAP_ENTRIES = 2^56 (peak_mem_log2 = 65.0000 <= 66.0) achieves lo_run = 0.9990, p_gate = 0.390390, and e_total_log2 = 125.565410 <= 2^125.57 reference units (C = 20,000).",
+      "score": {
+        "numerator": "12557",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pi-lazy-xilut-12557",
+      "source": "experiment.py",
+      "purpose": "Verify lazy 8-limb F_{p^2} Karatsuba with 54 unreduced 4x4 muls, 36 redc512_counted calls, and explicit per-helper LDP/STP/zero-init charges (17394 insns/step), 407 xi=9+u pairs, 200-trial pure-multiplicative replay-only DP Pollard-rho enforcing t_cap=428, derived lo_run=0.9974, exact FIX-U gate, and itemized ledger (<= 125.60).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261218
+        }
+      ]
+    }
+  ]
+}

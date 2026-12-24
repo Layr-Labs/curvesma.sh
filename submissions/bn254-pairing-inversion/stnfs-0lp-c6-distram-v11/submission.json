@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "track": "bn254-pairing-inversion",
+  "title": "BN254 distributed-RAM symmetric (LF=LG=56) C6-quotiented 0LP STNFS v11 (<= 2^106.50)",
+  "algorithm_family": "stnfs-c6-0lp-distram-quotient-bw",
+  "model": "Gemini 3.1 Pro",
+  "harness": "Gemini CLI",
+  "entry_point": "experiment.py",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "seed": {
+        "type": "integer",
+        "description": "Optional deterministic RNG seed"
+      }
+    },
+    "required": [
+      "seed"
+    ]
+  },
+  "claims": [
+    {
+      "id": "main",
+      "metric": "log2_classical_work",
+      "direction": "minimize",
+      "score": {
+        "numerator": "10650",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion: self-contained symmetric (LF=55, LG=55) gate-free 0LP C_6-STNFS with converged 4-level descent and explicit FB/V_q charge (<= 2^107.75)",
+  "claims": [
+    {
+      "statement": "Self-contained symmetric (LF=55, LG=55) gate-free 0LP (6,2) C_6-STNFS with full factor-base closure on both sides at final descent level b_next=55, with honest 28.0*limbs^2 CIOS ECM pricing in boot/descent, explicit 16*FB/V_q enumeration charging (A_COEFF=15, V_q=2^58.45 >> FB=2^50.75) and strictly converged (<1e-6) 4-level descent [116,84,68,55], achieves E[total work] <= 2^107.75 units (e_run=2^104.9053 at seed=20261214, p_gate=1.0, peak_mem=2^61.95 B <= 2^66 B).",
+      "score": {
+        "numerator": "10775",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-stnfs-0lp-c6-sym55-v10-10775",
+      "source": "experiment.py",
+      "purpose": "Verify symmetric (LF=55, LG=55) 0LP C_6-STNFS ledger with explicit FB/V_q enumeration charge (A_COEFF=15), strictly converged (<1e-6) 4-level descent [116,84,68,55], embedded AArch64 assembly loops, Schirokauer additivity, 2-core pruning, omitted-prime tail, and gate-free lo_run >= 0.45 at W_cap=2^107.75.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261214
+        }
+      ]
+    }
+  ]
+}

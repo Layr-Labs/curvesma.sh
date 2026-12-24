@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "bn254-pairing-inversion: pure-multiplicative (|E|=1) G_T DP Pollard-rho with all-inclusive lazy F_{p^2} REDC (<= 2^125.60) + zero-MUL xi LUT",
+  "claims": [
+    {
+      "statement": "For bn254-pairing-inversion, solving e(P, Q) = z and returning (P_0, [x] Q_0) via g = e(P_0, Q_0) and a pure-multiplicative (|E|=1) replay-only DP Pollard-rho walk in G_T (R=2^20, lazy 8-limb F_{p^2} Karatsuba with 54 unreduced 4x4 muls, 36 redc512_counted calls, and explicit per-helper LDP/STP/zero-init accounting at 17394 insns/step; derived lo_run=0.9974 under explicit random-mapping heuristic assumptions, TAU_CAP=6.0, DP_CAP=2^54) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^125.60 reference units (computed 2^125.567219, C = 20,000 scalar AArch64 insns/unit).",
+      "score": {
+        "numerator": "12560",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bn254-pairing-inversion-rho-gt-lazy-xilut",
+      "source": "experiment.py",
+      "purpose": "Verify lazy 8-limb F_{p^2} Karatsuba with 54 unreduced 4x4 muls, 36 redc512_counted calls, and explicit per-helper LDP/STP/zero-init charges (17394 insns/step), 407 xi=9+u pairs, 200-trial pure-multiplicative replay-only DP Pollard-rho enforcing t_cap=428, derived lo_run=0.9974, exact FIX-U gate, and itemized ledger (<= 125.60).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261218
+        }
+      ]
+    }
+  ]
+}
