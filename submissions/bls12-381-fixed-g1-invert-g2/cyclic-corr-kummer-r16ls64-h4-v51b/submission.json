@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "title": "128-Bit FIX-U Multiplicative-Shift Cyclic Cross-Correlation, 14-Mul Kummer Eigenbasis, Bailey 4-Step 14x61-Bit CRT NTT (+ls64) with Audited Wave-2 R16-Fast Non-Local Butterflies, and C4-Free Heawood-42 on H(4,4096) (85.384133)",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g1-invert-g2 target (BLS12-381 Fixed-G1 Pairing Inversion into G2 (FAPI-1), C = 20,000 scalar ARMv8.7-A Ir/unit, zero nonuniform advice), our 128-bit FIX-U gated Multiplicative-Shift Cyclic Cross-Correlation algorithm with 14-mul Kummer sigma^2-eigenbasis, Frobenius-folded Bailey 4-step pure power-of-two signed-61-bit 14-prime CRT NTT (d = 2^32 * 3 * 10177 * 125527 * 859267, n1 = 2^30, P = 2^51) whose non-local sub-transform layers use the audited Wave-2 R16-fast butterflies (CT-DIT 1762 Ir/block forward, GS-DIF 1842 Ir/block inverse) with a mandatory per-prime Barrett-shrink before fold_mod_root (Hazard A2), and online C4-free Heawood-42 disjoint-pairs schedule on P = 2^48 H(4, 4096) nodes achieves certified expected cost <= 2^85.384133 units (85384133/1000000, exact UB 85.383133, reserve 1.00e-3 bits) with peak global RAM <= 2^95.099469 B (137.137 TiB/node < 2^48 B VA cap), cold preprocessing <= 2^66.060531 units, and certified end-to-end success probability p_succ = p_gate * p_run >= 0.390000001 > 0.39 (p_run >= 0.999958728, p_gate = 0.390016097) under formally disclosed H-SC (D_disj-only, eta = 0.95) and H-FP (K_coll <= 2^150).",
+      "score": {
+        "numerator": "85384133",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi1",
+      "source": "evidence.py",
+      "purpose": "Recomputes deterministic online parameter construction from (p, r, u_bls), 14x61-bit CRT prime and divisor certification (with verbatim proof.md cross-check), exact rational p_run/p_gate/p_succ (incl. unconditional 4-stage coalescing P64 comb router) and 256-bit dyadic score certification (85.384133), 14-mul Kummer eigenbasis and Theorem 3.2 3-level cyclic correlation, H(4,4096) subcube BPC and Heawood-42 C4-freeness, zero-shim native-ASM Bailey 4-step 2048-pt and all-14-prime convolution plus Fp6/Fp12 Lazy Karatsuba audit of all 47 scalar ARMv8.7-A (+ls64) and ARMv8.0-A symbols (zero x18, 64B-aligned stack), production py_ecc v8.0.0 KATs, blind end-to-end recovery, and BLS12_u100 empirical eta_disj calibration for bls12-381-fixed-g1-invert-g2. Also runs the self-contained Wave-2 R16-fast CT/GS audit (static scalar + bit-exact DFT + bounds + per-block Ir <= ledger budget across all 14 primes); supports modes default|diagnostics|kernels|sensitivity|ablation (every mode runs the full core suite, checks_ok==all_ok, only adding assertions/output).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "quick",
+          "mode"
+        ]
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
