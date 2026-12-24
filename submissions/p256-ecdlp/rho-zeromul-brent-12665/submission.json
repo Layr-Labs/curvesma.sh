@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: zero-MUL 64-bit REDC + stateless +-y + Brent 2k-cycle detection & escape (<= 2^126.65)",
+  "claims": [
+    {
+      "statement": "For p256-ecdlp (C=1,000 scalar AArch64 insns/unit), combining stateless +-y canonicalization (12 insns) with Brent power-of-2 cycle detection & doubling escape (5 insns/leaf, catching ALL fruitless 2,4,6,... cycles; verified on a synthetic 4-cycle and on y^2=x^3-3x+7 mod 1021 with 200/200 recoveries, 72 cycles escaped, 0 stuck), native 64-bit zero-MUL Montgomery REDC (56 insns, 160-insn mul, 132-insn symmetric sqr), honest M=4096 batch inversion (488 insns/leaf), and DP-only H(6) routing (total 1,077 insns/leaf = 1.077 units/leaf, derived lo_run=0.9973) recovers x with exploratory success probability >= 0.39 and expected total classical work <= 2^126.65 reference units (computed 2^126.577446).",
+      "score": {
+        "numerator": "12665",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "p256-zeromul-brent-12665",
+      "source": "experiment.py",
+      "purpose": "Verify zero-MUL P-256 REDC + symmetric 4x4 squaring (304 pairs), M=4096 batch inversion, synthetic 4-cycle Brent detection (step 8 <= 2L), real a=-3 EC +-y negation-quotient toy Pollard-rho with Brent cycle escape (200/200 recoveries, 0 stuck), derived lo_run=0.9973, exact FIX-U gate, and itemized ledger (<= 126.65).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261218
+        }
+      ]
+    }
+  ]
+}
