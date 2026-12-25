@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-g1-ecdlp bls-v70-crt10-sub8389 (87.211607)",
+  "claims": [
+    {
+      "statement": "BLS12-381 bls12-381-g1-ecdlp bls-v70-crt10-sub8389 achieves expected scalar ARMv8.7-A+ls64 work 87.211607 (exact UB 87.211107, C_ref=20000), global RAM 2^95.429080 B, peak per-node RAM 2^63.429080 B, preprocessing 2^90.363168 units, p_succ_lb > 0.39, zero nonuniform advice.",
+      "score": {
+        "numerator": "87211607",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_aux",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v70-crt10-sub8389 for bls12-381-g1-ecdlp: exact pure-Fraction cost/RAM/probability ledger (CRT10-FRAC256, unconditional Cheb-44s 1961/1962 survival, bijective 4-wise Feistel-M127 4th-moment + Markov overflow, V65_CRT10_DEEP_V15 Sidon DAG), SHA-256 and dual-target clang -Werror manifest of all 19 .s files, 100% live-emulated ir_* fields with zero dummy stubs, 25-stage 10-prime 16x interval proof, independent Python R8 CT/GS reference, full Fp12_mul & Cyclo_sqr bit-exact checks (LS64 + pure ARMv8.0-A 0-ls64), and 3-tier BLS12 toy blind scalar recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
