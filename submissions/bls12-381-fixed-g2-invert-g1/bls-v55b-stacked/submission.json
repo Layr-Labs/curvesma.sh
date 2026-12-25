@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Stacked Legal Flat-64 v55b (V55-LEAF + Fused-CRT14/P167-Horner + Adapt-8x-R16 + Exact-M7) (84.981513)",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g2-invert-g1 target (FAPI-2 (Fixed-G2 Pairing Inversion into G1), C = 20,000 scalar ARMv8.7-A Ir/unit, zero nonuniform advice, zero passive-wire triggers, zero external shared ROM), bls-v55b-stacked stacks S1-V55 V55-LEAF (A:(7,3) Granger-Scott 2^c cyclotomic squaring 7,811 Ir + B:(6,4) distinct odd-prime {1,3,5,7,11,13} half-preevaluated chain + lazy NTT + raw-residue caching; exact linear-algebraic Rank-2 over F_r on all 314 mirror-canonicalized root-disjoint orbits), S2-V55b Side-B Shoup-prescaled (29 Ir/8, scaling DC bin 0 & all bins identically) Barrett-centered L3a CRT14 + 12x32b Bank-0 r_12-offset private-RAM P167 + direct F_{P167} degree-5 k=6-wise Horner hash (962 Ir, +1.50 TiB/node, 22 Ir/row cold build 100% billed; elementary 2-wise Markov C_u167 overflow bound + exact < 2/P167 FP bound), S3-V55 optimal 14-prime 3*2^50+1 adaptive-headroom R16 (9x 5x + 5x 8.64x zero-mid-Barrett split < 60 KiB, 42+ stage deterministic proof), and S4-V55b exact 7-edge vertex-disjoint perfect matching M_7 mutual independence (1 - p_e)^7 on G1(60)+2x Heawood-21 (M_max=102, V_max=48) on P = 2^48 H(4, 4096) nodes, achieving certified expected cost <= 2^84.981513 units (84981513/1000000, exact UB 84.979513, reserve 2.00e-3 bits) with peak global RAM <= 2^95.110160 B (138.157 TiB/node < 2^48 B VA cap; all 15.320 TiB/node tables private & 100% billed), cold preprocessing <= 2^77.997541 units, and Zero-H-SC p_succ = p_gate * p_run >= 0.390000001 > 0.39 (Zero-H-SC p_run >= 0.999156197, p_gate = 0.390329362) under formally disclosed H-SC (early-stopping s_m only, eta = 0.95) and H-FP (K_coll <= 2^150 model failure budget).",
+      "score": {
+        "numerator": "84981513",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi2",
+      "source": "evidence.py",
+      "purpose": "Validates bls-v55b-stacked (S1-V55 + S2-V55b + S3-V55 + S4-V55b) for bls12-381-fixed-g2-invert-g1: online parameter construction (d50 + optimal 14x adaptive-headroom 3*2^50+1 primes + P167), SHA-256 & dual-target clang -Werror check of all 16 .s files (78 symbols, <= 65,536 B/file, <= 940,000 B total, <= 32 files/track) in encoding_audit.json, exact rational + 100-digit Decimal Zero-H-SC D_root_strict (explicit Rank-2 over F_r) + exact M_7 (1-p_e)^7 matching + elementary 2-wise Markov C_u167 p_run/p_succ theorem + paired BLS12_u100 MC, 42+ stage deterministic amplitude proof, Granger-Scott cyclotomic squaring & fused CRT14+P167-Horner + Side-B Shoup scaler (< 2^48 B/node VA-checked), 100% cold-build guards, 256-bit dyadic score certification (84.981513), contiguous zero-shim chained_ntt.py (non-uniform DC-dominated inputs incl. DC bin (0,0) -> real ARM64 Shoup scaler -> idft12 -> fused CRT14+P167-Horner across all 14 primes + +-4.95q & +-8.5q stress), py_ecc KATs, and blind E2E recovery.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "quick",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
