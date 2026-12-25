@@ -1,8 +1,53 @@
 {
   "version": 1,
-  "title": "bls12-381-g1-ecdlp: submission template",
+  "title": "BLS12-381 bls12-381-g1-ecdlp: bls-v63-crt10-stacked (87.294753 G1)",
   "claims": [
-    "Incomplete template: supply an attack, its success argument and a justified cost function W(n). No score is claimed."
+    {
+      "statement": "Track bls12-381-g1-ecdlp (G1, C_ref=2000, n=1048576): bls-v63-crt10-stacked achieves outward-rounded expected cost <= 87.294753 with success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999977466, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing), global RAM <= 2^95.659627 B, per-node RAM <= 2^63.659627 B (12.6374 EiB < 16 EiB), and cold-build preprocessing <= 2^79.239545 units via CRT10-FRAC256 (352 B constants, zero L3a/P191), unconditional Cheb-16s 1D LSH (P_LSH_SURV=255/256, Markov overflow subtracted), split 64B+16B=80B CMQ10-48b, and 10/10 16x-tier zero-bar R8 kernels (min_H=16.3025x, +6.60q margin).",
+      "score": {
+        "numerator": "87294753",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
   ],
-  "experiments": []
+  "experiments": [
+    {
+      "id": "verify_g1_aux",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v63-crt10-stacked for bls12-381-g1-ecdlp: exact pure-Fraction cost/RAM/probability ledger (Pi_10^-1 mod p approximate CRT, unconditional Cheb-16s 255/256 survival, Markov FP overflow subtraction, optimal 2-colored best_dag_v61_k2 Sidon DAG), SHA-256 and dual-target clang -Werror manifest of all 20 .s files, 100% live-wired ir_* check, 10/10 16x 25-stage interval proof, live ScalarArm64Emu audit of CRT10-FRAC256, split-bank CMQ10-48b, R8_CT_NOBAR0/R8_GS_SUB0, W10 LS64 leaf, and 3-tier real prime BLS12 blind scalar recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
 }
