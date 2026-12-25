@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Legal Flat-64 v63 (P=2^32 H(3) + W6_V13_ULTRA_COMPACT M=42 + L3 W6 sub4q/idft6_7x + Compiled v80) (84.457290)",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g2-invert-g1 target (FAPI-2 (Fixed-G2 Pairing Inversion into G1), C = 20,000 scalar ARMv8.7-A Ir/unit, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled remote lookups, zero Boros-Prekopa / zero KC-V55-S4-BP-YE, 100% pure L_inf primary), bls-v63-stacked promotes TRACK_A_V63_FLAT64_LINF_PRIMARY on P = 2^32 nodes in 3D Hamming mesh H(3; 2048, 2048, 1024) with flat-64 private local RAM < 2^64 B/node (12.7035 EiB/node = 2^63.667156 B), combining P_len = 3*2^49 partial-wrap linear convolution (d_1_25x46, surv = 0.945427, 14 L_inf primes q_s = c_s*3*2^49+1 with 3x 5x + 6x 6x_mid + 5x 7x_hi, safe split-tier bo1_0 & io_0 6x, L3 W6 gstwl_sub4q/tr8_sub4q strictly on c <= 885 [5x excluded] and idft6_cyc_7x strictly on c <= 748, strict 25-stage interval margin >= +0.2530q across 17/17 primes, zero shims), hybrid DFT_6_pruned + IDFT_6_cyc + L1 36/10 Ir/8e fold_mask_surv_v62, W6_V13_ULTRA_COMPACT Sidon DAG (V=13, M=42, |both|=6, 4-sets=[366,119,7], exact p3=0.992581) + 8x DisjMatch-7 fallback blocks (M_max=98), 100% cold-build billed flat-64 private tables (0.6742 EiB/node), 554-Ir AoSoA8 zero-transpose CRT14-TRIPLE47-P191-48b, and compiled pure ARMv8.0-A no-LS64 companion (ntt60_dft6_v63_v80.s, 0 ls64), achieving certified expected cost <= 2^84.457290 units (84457290/1000000, exact UB 84.455290, reserve 2.00e-3 bits; L2_CS ALL-6x/7x note 84.451616; <2^48 B/node 256-TiB Track B 84.503030; compiled pure ARMv8.0-A no-LS64 84.608031; cons_s2 zero-twin 84.479388; Track A zero-d_full 84.680956; W2-A LCB99 eta=0.9879 sensitivity 84.438263) with peak global RAM <= 2^95.667156 B (strictly <= 2^100 B cap), peak per-node RAM <= 2^63.667156 B, cold preprocessing <= 2^76.714330 units, and Zero-H-SC / Zero-KC-V55-S4-BP-YE p_succ = p_gate * p_run >= 0.390000001 > 0.39 (p_run >= 0.999831897) under formally disclosed H-SC (G1 early-stopping s_m only, eta = 0.95) and H-FP (K_coll <= 2^150 budget).",
+      "score": {
+        "numerator": "84457290",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi2",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v63-stacked for bls12-381-fixed-g2-invert-g1: exact pure-Fraction cost/RAM/probability ledger (l2_cert_1v=d*10 invariant, p3=0.992581, W6_V13_ULTRA_COMPACT M=42), SHA-256 & dual-target clang -Werror manifest of all .s files, 100% live-wired ir_* check, 17/17 25-stage interval proof with strict L3 W6 dispatch guards (c<=885 sub4q, c<=748 idft6_7x), live ScalarArm64Emu audit of real signed 843-bit X CRT14, L3 W6 kernels, compiled ARMv8.0-A ntt60_dft6_v63_v80.s, and contiguous zero-shim chained_ntt.py pipeline.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "quick",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
