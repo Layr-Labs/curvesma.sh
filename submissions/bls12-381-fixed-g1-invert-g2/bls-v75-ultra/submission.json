@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-fixed-g1-invert-g2: bls-v75-ultra (83.869940 FAPI)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-fixed-g1-invert-g2 (FAPI, C_ref=20000, n=0): bls-v75-ultra achieves outward-rounded expected cost <= 83.869940 with success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999502291, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing), global RAM <= 2^95.466556 B, per-node RAM <= 2^63.466556 B (11.0545 EiB < 16 EiB), and cold-build preprocessing <= 2^76.069922 units via Hybrid Cooley-Tukey Inverse NTT with 1D amortized factored inter-stage twiddles (ip2a+ip1 CT on k_2=0 N/2 + idft6_cyc_hybrid preserving all 16 sub2q on k_2=1; 100% CT io2 [Stage-0 ct_untw on 100% D_SURV!] + io1 + inv12_v75_gt_tw_crt10; dft6_bar024 N/2 bp1 untw + fwd12_bar048 d/4 bo1 untw; u4 fold_mask 32 Ir/8e; exact smulh-floor Barrett 25-stage+idft6+fold_mask peak <= 14.4508q < 16.3025q), fused 0-EOR CRT10-FRAC256 + 5-Char Bijective Simple Tabulation (177.12 Ir/e LS64 + 39 Ir emit2 on one-sided Cheb-44s b=157 G=W/64, self-contained 4-line Cauchy-Schwarz/PSD-trace 4th-moment overflow proof on H(2; 65536, 65536)), ldrb 24 Ir/rec H(2) routing, 64B/128B zero-bias signed-RED384 leaf stack, and V65_CRT10_DEEP_V15 Sidon DAG (M_max=56).",
+      "score": {
+        "numerator": "83869940",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi1",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v75-ultra for bls12-381-fixed-g1-invert-g2: exact pure-Fraction cost/RAM/probability ledger (Hybrid CT-Inverse NTT with 100% billed 1D twiddle refreshes, fused 0-EOR CRT10-FRAC256 + 5-Char Bijective Simple Tabulation with self-contained 5-event 4th-moment overflow proof, unconditional Cheb-44s 1961/1962 survival, V65_CRT10_DEEP_V15 Sidon DAG), SHA-256 and dual-target clang -Werror + ld -r manifest of all 19 .s files, 100% live-emulated ir_* fields with zero dummy stubs, exact ARM64 smulh-floor Barrett 25-stage 10-prime interval proof, independent Python R8 CT/GS + idft6_hybrid + inv12_tw + 768-pt CT-inv convolution proofs, non-zero p_off ldrb scatter checks, chained lazy Fp12_mul/Cyclo_sqr/RED384/Kummer/CMQ10 checks (LS64 + v80 0-ls64), and 3-tier BLS12 toy blind scalar recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
