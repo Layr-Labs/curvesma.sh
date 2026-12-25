@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Wave-6 Legal Flat-64 v58 (d_209_3 + R8/PW_R8 + DFT19/11/12/3 + Karat-Leaf + Zero-Tbl-P191) (87.980271) [FIRST SUB-88.00 G1-ECDLP]",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-g1-ecdlp-plain target (Ordinary G1 ECDLP (MOV Pairing Transfer), C = 2,000 scalar ARMv8.7-A Ir/unit, zero nonuniform advice, zero passive-wire triggers, zero external shared ROM, zero Boros-Prekopa, 100% pure L_inf primary), bls-v58-stacked promotes TRACK_B_D209_LINF_PRIMARY combining V58-DIV-D209-3 (d = 12*19*11*2^29*125527*52437899, P_len = 3*2^42 = 3*2^15*2^15*2^12; 14 deterministic L_inf primes q_s = c_s*627*2^42+1 with headroom >= 5.9515x: 11x 6x-tier + 3x 5x-tier c in {562,561,560}), audited SoA8 R8 main/special/fused kernels (6x/5x CT/GS/UNTW with exact 1/12 untw + 11/12 tw Frobenius Stage-0 bo1/io1 billing, R8_CT_PRUNED 344 Ir/64e, PW_R8_GS_TW_LOC 119 Ir/8e with Side-B shoup_scale after DFT_3_safe certified under true asymmetric smulh-floor + Shoup +-|iv|/(4H) error: pw_lim <= 0.9482q and min_margin >= +0.2034q across all 14 primes), V58-DFT3/12/11/19 (DFT_3_safe 167 Ir/24e, DFT_12 1,006 Ir/96e exiting <= 2.3222q < 2.35q L3a_v58, Karatsuba DFT_11 2,282 Ir/88e, Rader DFT_19 4,697 Ir/152e), V58-CRT14-P191-NOTBL (725 Ir LS64 / 818 Ir v8.0-A eliminating the 1.500 TiB/node P191_TBL -> 0 B via inline u = x_0 + r*x_1 and full affine w = s*u + delta mod P191 + linear unbarretted L3a_v58 [-2.35q,+2.35q] with inv_pi folded in NTT prescale + 128-bit 40 Ir/row builder + packed frac_q word 6 + T_red[top8] + Knuth-5 depressed quintic with exact 2*P191^2/(P191^2-1) conditioning on ALL h_191 bounds), V58-KARAT-LEAF (7,053 Ir Fp12 cyclo_sqr, 16,932 Ir Fp12 lazy_mul, 4,774 Ir Kummer14, 368 Ir cmq14, 646/91/569 Ir Fp2/Fp6 Karat, audited 576B/1728B ckpt copies 70/120 Ir, 100% call-inclusive billed), V57-DFULL-MIRROR (exact shared-vertex d^3/2 & Klein-4 Burnside d^2*(d-2)/4 orbits on H-SC s_m only), V56-CHAIN-HASH (B=2^39, extr [48..86], 42b shard idx, 18 Ir 167b cmp, cross+intra-tile walks), and K_{9,7}(45) + 7x DisjMatch-7 (M_max=94, V_max=114) on P = 2^48 H(4, 4096) nodes, achieving certified expected cost <= 2^87.980271 units (87980271/1000000, exact UB 87.978271, reserve 2.00e-3 bits; Track A zero-d_full UB 88.112234; pure ARMv8.0-A no-LS64 UB 88.245091 < 88.33; deterministic L2_CS note 87.974162) with peak global RAM <= 2^95.401416 B (169.063 TiB/node < 2^48 B VA cap; all 11.439 TiB/node private tables 100% billed, P191_TBL = 0 B), cold preprocessing <= 2^80.522912 units, and Zero-H-SC/Zero-d_full/Zero-BP4 p_succ = p_gate * p_run >= 0.390000001 > 0.39 (p_run >= 0.999877409, p_gate = 0.390047817) under formally disclosed H-SC (early-stopping s_m only, eta = 0.95) and H-FP (K_coll <= 2^150 budget).",
+      "score": {
+        "numerator": "87980271",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_ecdlp_plain",
+      "source": "evidence.py",
+      "purpose": "Validates bls-v58-stacked for bls12-381-g1-ecdlp-plain: online d_209_3 + 14-prime + P191 construction, SHA-256 & dual-target clang -Werror check of all 15 .s files (84 symbols, <= 65,536 B/file, <= 990,000 B total, <= 32 files/track), 100% live-wired ir_* check, zero-table u191 Knuth-5 exact Pr[E] exhaustive p in {19,29,59,79} + 2*P191^2/(P191^2-1) conditioning audit, V57-DFULL-MIRROR exhaustive small-field proof, Zero-H-SC/Zero-d_full/Zero-BP4 p_run/p_succ theorem + paired BLS12_u100 MC, true asymmetric smulh-floor + delta_mu interval proof across all 14 primes, live ScalarArm64Emu verification of all 84 symbols, contiguous zero-shim chained_ntt.py across all 14 d_209_3 primes & adversarial corners, py_ecc KATs, and blind E2E recovery.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "quick",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
