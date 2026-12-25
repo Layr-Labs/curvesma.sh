@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-g1-ecdlp-plain: bls-v77-leaf-r2 (87.154116 G1)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-g1-ecdlp-plain (G1, C_ref=2000, n=0): bls-v77-leaf-r2 achieves outward-rounded expected cost <= 87.154116 (-21.112 mbit vs bls-v76-ultra 87.175228) with success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999430789, strict lb1-only Dawson-Sankoff and Pr[LSH_a & LSH_b] <= 1 closing F02C and F02B, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing), global RAM <= 2^95.518223 B, per-node RAM <= 2^63.518223 B (11.4575 EiB < 16 EiB), and cold-build preprocessing <= 2^79.125886 units via strictly orthogonal leaf and routing upgrades atop bls-v76-ultra (zero NTT or DAG changes): 64B-Fp +ls64 Re+Im_0_4 Kummer-L5 orbit (1,679 Ir vs 2,786 Ir = -1,107 Ir, rank 12/12, 7 muls over 3 tables K0/K2/K4 cutting L5 RAM 70% to 0.0117 EiB, kcm_glue = 0), branchless hp[5] fast-path CMQ10-48b (1,763 Ir vs 1,820 Ir), fused 3-pair CSE Granger-Scott Cyclo_sqr (4,136 Ir vs 4,260 Ir), ld64b fused CRT10-FRAC256 + 5-Char Bijective Simple Tabulation + direct Hop-0 H(2) scatter (693.36 <= 694 Ir/4e + 40 Ir emit2, eliminating Hop-0 2-pass radix), 8x direct 1-pass Hop-1 scatter (7.375 Ir/rec vs 24), 8x 1-pass comb_req16 scatter (5.375 Ir/req vs 30), and 4x radix16 (13.5 Ir/rec vs 17).",
+      "score": {
+        "numerator": "87154116",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_plain",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v77-leaf-r2 for bls12-381-g1-ecdlp-plain: exact pure-Fraction cost/RAM/probability ledger (preserving bls-v76-ultra 18x stratified Hybrid CT-inv NTT + V65_CRT10_DEEP_V15 DAG bit-exact, strict lb1-only Dawson-Sankoff and Pr[LSH_a & LSH_b] <= 1 closing F02C/F02B, Re+Im_0_4 3-table Kummer-L5, hp[5] CMQ10-48b, fused CSE Cyclo_sqr, ld64b fused Hop-0 CRT10-Tab5 and 1-pass Hop-1/comb scatter with full direct-stage RAM billing), dual-target clang -Werror + ld.lld -r manifest of all 19 .s files (0 unused), 100% live-emulated ir_* fields and .globl symbols (zero stubs), Re+Im_0_4 rank=12/12 + 3,200 B p_tab proof, 4,096-vertex + 8,192-parity fp6_eval5 proof, 26-stage 10-prime smulh-floor NTT interval proof, LS64 + pure-v80 0-ls64 checks, and 3-tier BLS12 toy blind recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
