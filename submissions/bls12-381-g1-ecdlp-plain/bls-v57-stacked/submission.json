@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Wave-5 Legal Flat-64 v57 (d_11_15 + Rader-DFT11 + Knuth5-Nobar-P191 + DFULL-Mirror + Zero-BP4) (88.032947)",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-g1-ecdlp-plain target (Ordinary G1 ECDLP (MOV Pairing Transfer), C = 2,000 scalar ARMv8.7-A Ir/unit, zero nonuniform advice, zero passive-wire triggers, zero external shared ROM, zero Boros-Prekopa, 100% pure L_inf), bls-v57-stacked promotes TRACK_B_D11_LINF_PRIMARY combining V57-DIV-D11-15 (d = 12*11*2^29*2508409*52437899, P_len = 15*2^44 = 15*2^16*2^16*2^12 pure multiples of 4 with ZERO R4_GS_UNTW; optimal 14-prime L_inf 3-tier set 11x 5x + 2x 8.6x + 1x 20.4x), R2 smulh-floor-safe V57-RADER-DFT11 (centered negacyclic-twisted Rader 2x5 DFT_11: 2,311 Ir per 88e + 27 pro LS64 & 335 Ir per 11e + 21 pro 0-ls64 ARMv8.0-A; Barretted base DFT_12 128 Ir/12e + 23 pro exiting [-2.01q,+2.02q] <= 2.80q L3a_v57 across all 14 primes), V57-CRT14-P191-KNUTH5-NOBAR (unbarretted L3a_v57 [-2.80q,+2.80q] + packed frac_q word 6 + T_red[top8] + Knuth-5 depressed quintic P191 = 2^191-19 at 712 Ir LS64 / 805 Ir v8.0-A with exact 2*P191^2/(P191^2-1) conditioning on ALL h_191 bounds and 38 Ir/row 0-ls64 builder), V57-5X-R16-CT-4BAR (1,559 Ir Stage-0 on n1_sa=17 after DFT_11 [-1.01q,+1.01q]), V57-DFULL-MIRROR (exact shared-vertex d^3/2 & self-tile Klein-4 Burnside d^2*(d-2)/4 orbits on H-SC s_m only), V56-CHAIN-HASH (B=2^39, extr [48..86], 42b shard idx, 18 Ir 167b cmp, cross+intra-tile walks), V56-LAZY-STEP-CHAIN (audited 576B/1472B LS64 ckpt copies, 4,096 B Side-B frontier), and K_{9,7}(45) + 7x DisjMatch-7 (M_max=94, V_max=114) on P = 2^48 H(4, 4096) nodes, achieving certified expected cost <= 2^88.032947 units (88032947/1000000, exact UB 88.030947, reserve 2.00e-3 bits; Track A zero-d_full d_15 UB 88.155463; pure ARMv8.0-A no-LS64 UB 88.253017 < 88.33) with peak global RAM <= 2^95.485180 B (179.170 TiB/node < 2^48 B VA cap; all 13.585 TiB/node private tables 100% billed), cold preprocessing <= 2^80.688036 units, and Zero-H-SC/Zero-d_full/Zero-BP4 p_succ = p_gate * p_run >= 0.390000001 > 0.39 (p_run >= 0.999864027, p_gate = 0.390053037) under formally disclosed H-SC (early-stopping s_m only, eta = 0.95) and H-FP (K_coll <= 2^150 budget).",
+      "score": {
+        "numerator": "88032947",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_ecdlp_plain",
+      "source": "evidence.py",
+      "purpose": "Validates bls-v57-stacked for bls12-381-g1-ecdlp-plain: online d_11_15 + 14-prime + P191 construction, SHA-256 & dual-target clang -Werror check of all 15 .s files (82 symbols, <= 65,536 B/file, <= 990,000 B total, <= 32 files/track), Knuth-5 exact Pr[E] exhaustive p in {19,29,59,79} + 2*P191^2/(P191^2-1) conditioning audit, V57-DFULL-MIRROR exhaustive small-field shared-vertex & Klein-4 Burnside proof, Zero-H-SC/Zero-d_full/Zero-BP4 p_run/p_succ theorem + paired BLS12_u100 MC, true asymmetric smulh-floor exact-interval 3-tier amplitude proof, live ScalarArm64Emu verification of all 82 symbols (incl. L3a_v57 unbarretted + packed frac_q word 6 + T_red[top8] Knuth-5 P191), true contiguous (12 x 11 x 16) zero-shim chained_ntt.py across all 14 d_11_15 primes, py_ecc KATs, and blind E2E recovery.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "quick",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
