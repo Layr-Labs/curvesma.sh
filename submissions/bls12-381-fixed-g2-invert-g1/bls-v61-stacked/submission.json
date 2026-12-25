@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Wave-9 Six-Lever Flat-64 v61 (2M_1_2+0_9 + GT-Pruned-DFT25 + CRT14-V61 + DFT25-INV-6X + c295-Split + CMQ14-V61) (84.558290) [SUB-84.56 FAPI]",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g2-invert-g1 target (FAPI-2 (Fixed-G2 Pairing Inversion into G1), C = 20,000 scalar ARMv8.7-A Ir/unit, zero nonuniform advice, zero passive-wire triggers, zero external shared ROM, zero Boros-Prekopa, 100% pure L_inf primary), bls-v61-stacked promotes TRACK_B_V61_LINF_PRIMARY combining V61-2M-DAG (2M_1_2+0_9 2-root non-bipartite DAG over Self-Dual V+ + V- basis of BLS12-381 Fp12/Fp: M_g1=34 V_12+sig-disjoint edges on 13 active vertices with ONLY 2 Fp12 muls (1,2) and (0,9), 2 comb roots, 3 conj vertices, peak_buf=10, eF=6.8217, eConj=2.0660, eM=9.9966, zero duplicate/collinear/parallel/V_12 collisions, 120/120 bit-exact live ARM64 Fp12 E2E traces, N=4,000 F_r MC 4,000/4,000 exact secret-a recovery with eM_emp <= model(eta=0.95)), V60-JOINT-COMB (random-self-reduction h'=h^c1*g^c0 sharing r_1=r_0 on G_0 in one self-contained 1,216 B 19x64B joint table with 64 B routing header + 2-pass histogram/scatter, _part_comb_resp1216_v61_ls64_asm 92 Ir/rec call-inclusive; fallback DisjMatch-7 blocks G_1..G_8 use 100% independent (r_k0, r_k1) with zero leakage into p_run_lb), V59/V61-DIV-D1-25X46 (d = 12*2^30*19*859267*52437899, P_len = 25*2^46 = 25*2^15*2^15*2^15*2^1, gcd(25,2^46)=1; exact Good-Thomas split 12*N_GT12 + 13*N_GT13 = d; 14 deterministic L_inf primes q_s = c_s*75*2^46+1 with V61-SPLIT-TIER-C295 c=295 at 6x FWD / 5x INV +0.1421q margin), V61-GT-PRUNED-DFT25-FWD (3,507/3,598 Ir/200e 6x_hi; 3,603/3,702 Ir/200e 5x/c284, absorbing w25^(r_j*f) & cyclic store shift), V61-DFT25-INV-6X (3,933 Ir/200e on H>=6.26x, +0.0913q margin) + V60-NTT-FUSED zero-shim suite (inline bar1 bo2/R2/bp2b -> unified Zero-Barrett PW_MONT(+NEG)_GS_TWL_TR8 984 Ir/64e, strict 24-stage interval proof 16/16 primes VP-06a..f proved, exact B-03 1/12 untw + 11/12 tw bo1/io1, 100% call-inclusive incl. R8 grp=10, B-01 unconditional kcm+ckpt-read, M-01 4*hop(N)+conj_rev, M-02 3*hop(d)+2*hop(N)+zpad), V59-KUMMER-SD (3,717 Ir LS64), V61-CMQ14-32B (328 Ir L_inf / 322 Ir L2_CS + live-audited 11 Ir/e _v61_l2_norm_cert_asm), V61-CRT14-P191-FAST (zero-bias signed asr L3a + grp-8 flush + 12x32b P191_TBL64 2.781 TiB/node built @ 24 Ir/row + trimmed B-01 6-wise Knuth-5 with 2*P191^2/(P191^2-1) on ALL h_191 bounds, 662 Ir LS64 / 791 Ir v8.0-A; B-02 wrap-safe L3a_v61 builder 44 Ir/row), V56-CHAIN-HASH (B=2^39, extr [48..86], 42b shard idx, 18 Ir 167b cmp), and 8x DisjMatch-7 fallback blocks (M_max=90) on P = 2^48 H(4, 4096) nodes, achieving certified expected cost <= 2^84.558290 units (84558290/1000000, exact UB 84.556290, reserve 2.00e-3 bits; Track A strict UB 84.735623; ABL_V60_DAG UB 84.568465; ABL_NO_V61_DFT25_GT UB 84.561484; ABL_NO_V61_CRT_FAST UB 84.561959; pure ARMv8.0-A no-LS64 UB 84.822596 < 85.00; online-certified L2_CS note 84.552462) with peak global RAM <= 2^95.686477 B (205.997 TiB/node < 2^48 B VA cap; all 17.552 TiB/node private tables 100% billed), cold preprocessing <= 2^77.233675 units, and Zero-H-SC/Zero-d_full/Zero-SIDON/Zero-JointComb/Zero-BP4 p_succ = p_gate * p_run >= 0.390000001 > 0.39 (p_run >= 0.999821337, p_gate = 0.390069692) under formally disclosed H-SC (early-stopping s_m only, eta = 0.95) and H-FP (K_coll <= 2^150 budget).",
+      "score": {
+        "numerator": "84558290",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi2",
+      "source": "evidence.py",
+      "purpose": "Validates bls-v61-stacked for bls12-381-fixed-g2-invert-g1: online d_1_25x46 + 14-prime + P191 construction, SHA-256 & dual-target clang -Werror check of all 14 .s files (115 symbols, <= 65,536 B/file, <= 990,000 B total, <= 32 files/track), 100% live-wired ir_* check, Self-Dual V+/V- + V61_2M_1_2_0_9 + V60-JOINT-COMB F_r MC + zero-leakage proof, V61-GT-PRUNED-DFT25-FWD cyclic-shift & V61-DFT25-INV-6X audit, B-01 genuine 6-wise CRT14-V61 + B-02 wrap-safe L3a/P191 builders, strict 24-stage 16-prime asymmetric smulh-floor interval proof incl. c=295 split + INV12_GT 2.40q L3a_v61 span + VP-06a..g + dft25_5x peak-register monitor, live ScalarArm64Emu verification of all 115 symbols, contiguous zero-shim chained_ntt.py + 120/120 live ARM64 Fp12 Self-Dual E2E traces, py_ecc KATs, and blind E2E recovery.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "quick",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
