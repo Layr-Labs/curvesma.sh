@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-g1-ecdlp: bls-v68-crt10-armored (87.228222 G1)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-g1-ecdlp (G1, C_ref=2000, n=1048576): bls-v68-crt10-armored achieves outward-rounded expected cost <= 87.228222 with success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999688873, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing), global RAM <= 2^95.429080 B, per-node RAM <= 2^63.429080 B (10.7710 EiB < 16 EiB), and cold-build preprocessing <= 2^79.400092 units via 320 B pure-alpha CRT10-FRAC256 (151.50 Ir/e LS64, full 256b 32 B packing + one-sided Cheb-44s G=W/32 emit2, P_LSH_SURV=1961/1962), honestly billed zero-expansion bijective 4-wise Feistel-M127 LSH-to-shard hash (122 Ir/rec, 0 ls64, unconditional 4th-moment + Markov overflow proof), full 64-bit Track A chain-hash pool pointers on H(2; 65536, 65536) with 2-pass 8b+8b partitioning, V65_CRT10_DEEP_V15 Sidon DAG (M_max=63), 12x CMQ10-48b bar, V65 LS64 leaf, and 4x-unrolled 16x-tier R8/boundary kernels.",
+      "score": {
+        "numerator": "87228222",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_aux",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v68-crt10-armored for bls12-381-g1-ecdlp: exact pure-Fraction cost/RAM/probability ledger (CRT10-FRAC256, unconditional Cheb-44s 1961/1962 survival, bijective 4-wise Feistel-M127 4th-moment + Markov overflow, V65_CRT10_DEEP_V15 Sidon DAG), SHA-256 and dual-target clang -Werror manifest of all 19 .s files, 100% live-emulated ir_* fields with zero dummy stubs, 25-stage 10-prime 16x interval proof, independent Python R8 CT/GS reference, full Fp12_mul & Cyclo_sqr bit-exact checks (LS64 + pure ARMv8.0-A 0-ls64), and 3-tier BLS12 toy blind scalar recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
