@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-fixed-g2-invert-g1 bls-v74-crt10-armored (83.897072)",
+  "claims": [
+    {
+      "statement": "BLS12-381 bls12-381-fixed-g2-invert-g1 bls-v74-crt10-armored achieves expected scalar ARMv8.7-A+ls64 work 83.897072 (exact UB 83.896972, C_ref=20000), global RAM 2^95.429080 B, peak per-node RAM 2^63.429080 B, preprocessing 2^76.074858 units, p_succ_lb > 0.39, zero nonuniform advice.",
+      "score": {
+        "numerator": "83897072",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi2",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v74-crt10-armored for bls12-381-fixed-g2-invert-g1 (C_ref=20000): exact pure-Fraction cost/RAM/probability ledger (CRT10-FRAC256, unconditional Cheb-44s 1961/1962 survival, exact M_127 bijective 4-wise Feistel-M127 4th-moment + Markov overflow, V65_CRT10_DEEP_V15 Sidon DAG), SHA-256 and dual-target clang -Werror manifest of all 20 .s files, 100% live-emulated ir_* fields (zero stubs), propagated 25-stage 10-prime 16x interval proof through idft6->fold_mask_surv_cyc, non-zero p_off scatter check, Fp12_mul/Cyclo_sqr bit-exact checks (LS64 + pure ARMv8.0-A 0-ls64), and 3-tier BLS12 toy blind scalar recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
