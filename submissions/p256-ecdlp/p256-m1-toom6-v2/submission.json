@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: p256-m1-toom6-v2 (STRICT legal Model M1 private flat-64 uniform-limb Toom-6 + branchless s42 + QR-fold Equal-Sum Octad, B_Y=2^24, PROBE_CAP=43, zero heuristics)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, y^2 = x^3 - 3x + b over F_p, prime order r), the zero-heuristic STRICT legal Model M1 private flat-64 classical ARMv8.7-A (+ls64+lse+rng, -mgeneral-regs-only, -ffixed-x18) solver p256-m1-toom6-v2 on the role-separated grid73_sep cluster (N_H = 2^73 dedicated H-nodes at 8.024 EiB = 9,251,519,809,672,297,664 B = 2^63.004397 B < 2^64 B each; N_G = 2^63 dedicated G-nodes at 15.165 EiB = 17,483,595,953,107,121,408 B = 2^63.922636 B < 2^64 B each; H_rows x H_cols = 2^38 x 2^35, G_rows x G_cols = 2^28 x 2^35; zero remote shared tables, zero passive-wire decoders, zero >64-bit addressing, zero remote atomics) terminates on every execution path in <= 2^132.610122 units (C = 1,000 instructions/unit), outputs the verified exact scalar x with provable success probability >= 0.39 (exact 6-instruction constant-time gate_p256 opening with p_gate = K_gate / 2^128 <= 0.390011754949956 and lo_run >= 0.999969860011125, p_gate * lo_run >= 39/100), and has total expected classical work E[W_tot] <= 2^124.237680904622549 units (exact reduced rational 124237680904622549/1000000000000000, pure-Fraction enclosure [124.237680904622548395, 124.237680904622548396], <= 425.423402 effective instructions per X-incidence). All 8 assembly units (16,207 instructions, 64,828 B .text, 87/87 SP64 checks aligned, zero x18/w18, 0 LD64B overlaps) compile cleanly under dual-target clang -Werror (arm64-apple-macos14 and aarch64-unknown-linux-gnu) and are parsed verbatim by kernel_counts.py and certified in pure Python fractions.Fraction arithmetic in ledger.py: uniform-limb Toom-6 pow2 evaluators (bs = (43,43,43,43,43,41), B = 2^43, 140 insns, 11 ld64b, 29-op minimal DAG) on the 6 non-folded leaves j in {1,2,3,5,6,7}, branchless 257-bit signed-d5 s42 odd leaves (eliminating conditional +p and double-borrow), QR-folded c1+MontSqr+c2 on j in {0,4} with half-row packed Q_23 in c1_0[32..63], I_{p,1} in c1_4[32..63], and I_{p,3} in c2_0[0..31], 9-line (576 B) Y_CTX storing carry_fold[0..10] at 32-byte stride over 288-line PORT_YPIPE, explicitly billed leaf-local unchecked 5w efold defect p_efold_oct_def <= 1.0245e-08 in p_pair_lb, 8x-unrolled register-resident second-order finite-difference builder tbld_toom6_p256 fully charged across all 164,953,132,445,440,524 Toom-6 rows (row_tbl_build <= 0.4336 insns/inc), updated Lemma 1 envelope [-11,+11]/[-6,+6]/[-6,+6] with +/-22 Stage-2 matching (#22/#44) and PROBE_CAP = 43 in home_b_p256.s, B_Y = 2^24, G_GRP = 116,000, SEGS_PER_GRP = 3,840,000, P0_K_BLOCKS = 16,384, and P0_CHAINS_PER_H = 8,601,600. Peak cluster RAM is 87539391839619591174356048011981280509952 bytes (<= 2^136.007057 B); preprocessing is <= 2^117.714910 units (charged inside total work); nonuniform advice is 0 bytes (2^0 B). Exact pure-Fraction sensitivities in ledger.py: no-LS64 is 124.537104052862361 (+98.13 insts/inc); 256B-ZVA is 124.251032830644194 (+3.96 insts/inc); sw8-13st scalar-switched butterfly fabric is 124.560012798512281 (+106.51 insts/inc). This is an analytical classical complexity bound, not a practical break of NIST P-256.",
+      "score": {
+        "numerator": "124237680904622549",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "README.md",
+        "proof.md",
+        "lemmas.md",
+        "phase0.md",
+        "machine.md",
+        "kernel_counts.py",
+        "ledger.py",
+        "a64_sim.py",
+        "field_fwd_p256.s",
+        "tbld_p256.s",
+        "fwd_octad_p256.s",
+        "bwd_octad_p256.s",
+        "relay1_p256.s",
+        "home_a_p256.s",
+        "home_b_p256.s",
+        "route_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-p256-m1-toom6-v2",
+      "source": "evidence.py",
+      "purpose": "Independently verify STRICT Model M1 legality (zero forbidden M2 tokens across all package files, < 2^64 B private G/H RAM), SHA-256 assembly audit across all 8 ARMv8.7-A units (16,207 insns, 64,828 B .text, 87/87 SP64 aligned, zero x18/w18, zero LD64B overlaps), exact pure-Fraction certificate reproduction (124.237680904622549, exact 124237680904622549/1000000000000000, 100-digit Decimal enclosure, proof.md Sec 1 UB check, submission.json schema additionalProperties=false check, explicit p_efold_oct_def billing, and no-LS64 / 256B-ZVA / sw8-13st sensitivities), live AArch64Sim emulation of field primitives, ychain_batch_p256, RCB-2016, zero_zva_2048, gate_p256, all 6 table builders including 8x-unrolled tbld_toom6_p256 on +64 and -64 strides, live 4-trial Vandermonde Toom-6 + QR-fold NIST P-256 Equal-Sum Octad E2E across both sig_q in {+1,-1} (192/192 exact leaves within [-11,+11] with x15 preserved across L_bo_flush_common), 288-line ypipe TX/RX, home_block_p256 (+/-22 accept vs +/-23 reject and PROBE_CAP=43 drop), relay1_block_p256, 3x2 MeshClusterSim R1-R4 resolution, static+dynamic SP64 alignment, 96-core SwitchedAxisClusterSim quiescence, and mathematical invariants / negative controls.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "default",
+              "verify",
+              "kernels",
+              "sensitivity",
+              "diagnostics"
+            ]
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "mode": "default",
+          "seed": 20261225
+        }
+      ]
+    }
+  ]
+}
