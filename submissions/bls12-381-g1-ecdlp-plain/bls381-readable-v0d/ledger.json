@@ -1,0 +1,193 @@
+{
+ "description": "Readable split of the original self-contained ledger; every part is UTF-8 indented JSON <=65536 bytes. Reassemble by recursively deep-merging the JSON objects of the parts in the listed order; manifest metadata keys (format, description, parts, key_to_part, max_file_bytes, reassembly) are not ledger content.",
+ "format": "ledger-split-readable-v1",
+ "key_to_part": {
+  "accounting_cells": [
+   "ledger_core.json"
+  ],
+  "agent": [
+   "ledger_core.json"
+  ],
+  "buckets": [
+   "ledger_core.json"
+  ],
+  "budgets_ir": [
+   "ledger_core.json"
+  ],
+  "edge_case_policy": [
+   "ledger_core.json"
+  ],
+  "forced_two_tile_accounting": [
+   "ledger_forced.json"
+  ],
+  "kernel_costs_ir": [
+   "ledger_forced.json"
+  ],
+  "labels": [
+   "ledger_forced.json"
+  ],
+  "legacy_comparison": [
+   "ledger_forced.json"
+  ],
+  "memory_schedule": [
+   "ledger_memory_params.json"
+  ],
+  "parameters": [
+   "ledger_memory_params.json"
+  ],
+  "phases_ir": [
+   "ledger_memory_params.json"
+  ],
+  "pins": [
+   "ledger_memory_params.json"
+  ],
+  "reconciliation": [
+   "ledger_memory_params.json"
+  ],
+  "remaining_unbuilt_kernels": [
+   "ledger_memory_params.json"
+  ],
+  "reproduce": [
+   "ledger_memory_params.json"
+  ],
+  "select": [
+   "ledger_memory_params.json"
+  ],
+  "self_contained": [
+   "ledger_totals.json"
+  ],
+  "sensitivity_and_fallback.K_max_cons_log2": [
+   "ledger_totals.json"
+  ],
+  "sensitivity_and_fallback.K_max_vcap_log2": [
+   "ledger_totals.json"
+  ],
+  "sensitivity_and_fallback.K_rows": [
+   "ledger_sensitivity_K.json"
+  ],
+  "sensitivity_and_fallback.h_min_cons_int": [
+   "ledger_totals.json"
+  ],
+  "sensitivity_and_fallback.h_min_vcap_int": [
+   "ledger_totals.json"
+  ],
+  "sensitivity_and_fallback.hash_rows_at_K_2_150": [
+   "ledger_sensitivity_hash_a.json",
+   "ledger_sensitivity_hash_b.json"
+  ],
+  "sensitivity_and_fallback.hfp_min_bounded_log2": [
+   "ledger_totals.json"
+  ],
+  "sensitivity_and_fallback.hfp_min_cons_log2": [
+   "ledger_totals.json"
+  ],
+  "sensitivity_and_fallback.if_premise_fails": [
+   "ledger_totals.json"
+  ],
+  "sensitivity_and_fallback.labels": [
+   "ledger_totals.json"
+  ],
+  "sensitivity_and_fallback.no_P1_fallback": [
+   "ledger_totals.json"
+  ],
+  "sensitivity_and_fallback.parameters": [
+   "ledger_totals.json"
+  ],
+  "solver_compute": [
+   "ledger_totals.json"
+  ],
+  "status": [
+   "ledger_totals.json"
+  ],
+  "totals": [
+   "ledger_totals.json"
+  ]
+ },
+ "max_file_bytes": 65536,
+ "parts": [
+  {
+   "bytes": 12732,
+   "file": "ledger_core.json",
+   "paths": [
+    "accounting_cells",
+    "agent",
+    "buckets",
+    "budgets_ir",
+    "edge_case_policy"
+   ],
+   "sha256": "9bf7091e3e25e02c38c1ddf6700fd35250428b1841154706ecf810da13881d1d"
+  },
+  {
+   "bytes": 44199,
+   "file": "ledger_forced.json",
+   "paths": [
+    "forced_two_tile_accounting",
+    "kernel_costs_ir",
+    "labels",
+    "legacy_comparison"
+   ],
+   "sha256": "55ed8fd4462256a3e709b7eab405bdcece56a7840eb61b516ea504370d1f9381"
+  },
+  {
+   "bytes": 12688,
+   "file": "ledger_memory_params.json",
+   "paths": [
+    "memory_schedule",
+    "parameters",
+    "phases_ir",
+    "pins",
+    "reconciliation",
+    "remaining_unbuilt_kernels",
+    "reproduce",
+    "select"
+   ],
+   "sha256": "c4d1ce3be4b5bd8442bc8a4766c7b426c5ed75f76e3783f0218af650acfcfef4"
+  },
+  {
+   "bytes": 3827,
+   "file": "ledger_totals.json",
+   "paths": [
+    "self_contained",
+    "sensitivity_and_fallback.K_max_cons_log2",
+    "sensitivity_and_fallback.K_max_vcap_log2",
+    "sensitivity_and_fallback.h_min_cons_int",
+    "sensitivity_and_fallback.h_min_vcap_int",
+    "sensitivity_and_fallback.hfp_min_bounded_log2",
+    "sensitivity_and_fallback.hfp_min_cons_log2",
+    "sensitivity_and_fallback.if_premise_fails",
+    "sensitivity_and_fallback.labels",
+    "sensitivity_and_fallback.no_P1_fallback",
+    "sensitivity_and_fallback.parameters",
+    "solver_compute",
+    "status",
+    "totals"
+   ],
+   "sha256": "a443f89ce25ac8f68a549066c7afcb0bd66230310805f2e2816b3744420fb8b8"
+  },
+  {
+   "bytes": 55439,
+   "file": "ledger_sensitivity_K.json",
+   "paths": [
+    "sensitivity_and_fallback.K_rows"
+   ],
+   "sha256": "06cc360858d13a7ce5a98fc3d4b08d02daf27a90688a3315bc949b9edcccc61f"
+  },
+  {
+   "bytes": 37283,
+   "file": "ledger_sensitivity_hash_a.json",
+   "paths": [
+    "sensitivity_and_fallback.hash_rows_at_K_2_150"
+   ],
+   "sha256": "4323839b77b7f2f3723eb893ae15caf772a61d43a1fa77fef5ff5db4cadc2836"
+  },
+  {
+   "bytes": 55856,
+   "file": "ledger_sensitivity_hash_b.json",
+   "paths": [
+    "sensitivity_and_fallback.hash_rows_at_K_2_150"
+   ],
+   "sha256": "0820f8052d0d6eed2ce542a5131be76988220aa1be085c2640202e59597442cb"
+  }
+ ],
+ "reassembly": "deep_merge_parts_in_listed_order"
+}

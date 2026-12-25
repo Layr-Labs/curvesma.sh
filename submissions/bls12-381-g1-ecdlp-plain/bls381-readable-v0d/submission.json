@@ -1,0 +1,63 @@
+{
+ "claims": [
+  {
+   "evidence": [
+    "proof.md",
+    "ledger.json",
+    "ledger_core.json",
+    "ledger_forced.json",
+    "ledger_memory_params.json",
+    "ledger_totals.json",
+    "ledger_sensitivity_K.json",
+    "ledger_sensitivity_hash_a.json",
+    "ledger_sensitivity_hash_b.json",
+    "l1_experiment.py",
+    "l1_part1.py",
+    "l1_part2.py",
+    "README.md",
+    "note_body.md",
+    "reviewer_objections.md"
+   ],
+   "score": {
+    "denominator": "1000000",
+    "numerator": "94122511"
+   },
+   "statement": "For uniform T=[x]P0 in BLS12-381 G1 (identity returns x=0), transfer via the public pairing to z=g^x=e(T,Q0) and run the geometric-shift tiled cyclic-convolution forced two-tile subroutine on H<=F_r^* of order d_L1=33473749824754599258488832=12*n1a*n1b*n2 (n1a=151209086550016, n1b=2, n2=9223913773; P=2^31*3^2; Rader pA=52437899/N_red=2^27; m=2883584; 10x86-bit CRT primes; forced disjoint edges (0,0),(1,1) with eF=4,eM=2). Lists are c_F[j]=alpha_F+beta_F*omega^j and c_T[j]=alpha_T+x*beta_T*omega^j; canonical frozen convention is c_T=h*c_F, U_T=U_F^h so quotient BSGS in H/<p> (m_BSGS=1670173389821 with 12 inverse-Frobenius probes U_t^{p^{-k}} per giant step, k=0..11, not post-hit-only lift tests) returns h directly and eT=h*c_F, x=(eT-alpha_T)*inv(beta_T*omega^jT) mod r (flipped c_F=h'*c_T has h'=h^-1 and is never mixed). Two independent geometric tiles allow target-target recovery x=(h*alpha2-alpha1)*inv(beta1*omega^j1-h*beta2*omega^j2) mod r from c1=h*c2 (U1=U2^h returns h directly, not hh^-1); the target-target baby-table base is candidate U2, so forced verifier charges 3*m_BSGS per hit (candidate baby table m + 2m giant steps) plus per-candidate 12-probe rebuild extra 5.828446278382323e21 Ir (baby sort 14*m_BSGS*128 + comb builds 97,251,728,000 + 12 probes/giant 12*m_BSGS*128 = 5,558,434,293,052,288 Ir per candidate; exact toy 49/588 single vs 588/588 12-probe), with fixed-base transform an unbuilt residual. Accepted only if 0<=x<r, g^x=z and [x]P0=T. Work is derived inline from explicit operation counts times scalar AArch64 budgets (I_MUL86=61, I_FP381_MUL=383, I_ADD86=20, I_CRT_REC=5200, I_PACK=2800, I_SCAN=184, I_HASH_SIPHASH=432, 1 Ir/B IO): forced solver Ir=4.300123384613352e31, R_total_det_cap=4.312498819818773e31 Ir (includes worst-case V_cap+1 verifier/failure headroom with 3*m_BSGS per-hit target-target BSGS plus per-candidate 12-probe rebuild extra 5.828446278382323e21 Ir), W_det_cap=2.1562494099093865e28 target-group-operation equivalents including all preprocessing/setup/pairing, leaf, NTT/Bluestein/Rader, CRT, codecs/sort/IO, verifier, failures and output buckets; score log2(W_det_cap)=94.12251071880881, outward exact rational 94122511/1000000=94.122511. No success-margin reserve is included: legacy 39/61 and 100/61 Markov reserves are invalid as joint success guarantees and permanently excluded; both prior accounting cells are resolved (cell_1_success_proof RESOLVED_CONDITIONAL_INCORPORATED_FROM_SIM242_SIM260; cell_2_reserve_math RESOLVED_INVALID_RESERVE_EXCLUDED). Exact geometric two-tile Bonferroni bound: E[W]=d^3(r-2)^2/(r-1)^3=0.7152939915819746, E[W(W-1)]<=d^3(d^3-1)/(r-1)^2=0.511645494393274, p_bonf>=0.45947124438533765; after zero/sampler/alias/hash losses conservative p>=0.4477714593815478>0.39 and with V_cap=2^20 p_vcap>=0.4594712332275532>0.39, conditional on P1 alias cap C_global<=2^150 or unproved p381 not dividing Ind(r381,d_L1), keyed 2-universal 176-bit fingerprint (or full-T storage), sampler/no-zero handling, unbuilt full-P/Rader/outer/leaf/codec/verifier/streaming kernels, work model and MR-probable p,r. Forced eF=4/eM=2 phase scaling is <=4/3.7869109054173484=1.05627 and exact linear forced work is W_forced=2.1562493389879478e28=0.945320158897 W_base (baseline expected W_base=2.2809725559047785e28, log2=94.20363574545225, outward 23550909/250000, retained for reconciliation with sim257 comb term 2*2,114,168*23,000=97,251,728,000 Ir). Canonical-shell eF/eM/M0=8 Poisson success p_s is UNPROVED and is NOT used as the success proof. Peak memory canonical aligned h176 total 70235774756060072681570515276/5 B=1.4047154951212015e28 B (aligned campaign 1.4047154951211923e28 B; packed h176 total 1.3879786202088242e28 B); advice is 0 B, with the arb14 comb table 1,217,574,720 B (2,113,845x576 B) a cold-built public-constant verifier table included in peak memory and its construction charged once; preprocessing W=2.0819205156055867e13 (exact 41,638,410,312,111,736 Ir, log2 raw 44.2429802234 / ceil6 44.242981, sim257 comb, included once); parity/setup and final verification charged. Exact Fraction lead values are pinned by sha256 in ledger.json (p_cons 1e639e15..., p_vcap f0f920c7..., p_bonf 19c89192...); exact L1 thresholds K_max_cons log2=165.4357819372, K_max_vcap log2=185.7018081558, h_min=174/154; sensitivity rows K=0,2^150,2^160 and hash full-T/192/176/160/128 are shipped exactly in ledger_sensitivity_K.json / ledger_sensitivity_hash_a.json / ledger_sensitivity_hash_b.json sensitivity_and_fallback fields. L56 weighted fallback is withdrawn (exact diagnostic only: M56=128089814694647711727204020, p_bonf_AP=0.459529875, h176 no-cap 0.278361688 FAIL, h176+V_cap=2^20 0.449658594 PASS, h178 0.406834497 PASS). Edge cases (T=infinity->0, z=1->0, x=0, x=r-1, BLS [0]P0=O/[r-1]P0=-P0/[r]P0=O, beta/denominator zero and degenerate skip, wrong h/scalar/inverted orientation, real truncated-hash false positives, V_cap abort, no-match, shell overflow edge-count boundary (shells 0-2 complete = 9 edges, edges 10-12 are 3 of 7 edges of shell 3; shell s adds 2s+1 edges), canonical 32-byte encoding, exact g^x=z and [x]P0=T verification) and explicit target-target two-tile recovery/BSGS orientation are covered in proof.md and checked in l1_experiment.py. No BLS12-381 break, security, practical-production or <=2^60 claim; all formulas, Fractions and bounded 102/102 toy/ledger evidence are self-contained in proof.md, readable ledger.json (manifest linking seven ledger_*.json parts), l1_experiment.py plus shipped sibling helpers l1_part1.py and l1_part2.py, submission.json, README.md and SHA256SUMS.txt."
+  }
+ ],
+ "experiments": [
+  {
+   "id": "l1-lowmem-inline-ledger-toy-pipeline",
+   "initial_inputs": [
+    {
+     "seed": 20261234,
+     "trials": 64
+    }
+   ],
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "seed": {
+      "maximum": 4294967295,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "trials": {
+      "maximum": 256,
+      "minimum": 16,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "seed",
+     "trials"
+    ],
+    "type": "object"
+   },
+   "purpose": "Bounded self-contained stdlib-only supporting evidence (readable split: l1_experiment.py imports shipped sibling helper modules l1_part1.py and l1_part2.py normally from the package directory) for the BLS12-381 L1 lowmem_n1b2 forced two-tile deterministic V0d candidate: exact parameter/curve/Pocklington/root checks, exact Fraction 16-phase inline scalar-AArch64 ledger and 8-bucket sums for baseline W_base (sim257 comb) and forced two-tile W_det_cap, exact geometric two-tile Bonferroni moments/losses and p_cons/p_vcap > 0.39, exact Fraction lead-value digests/thresholds and L56 diagnostic branches, exact sensitivity rows, target-target two-tile, canonical c_T=h*c_F BSGS direct-h orientation, 12-probe quotient BSGS toy (single 49/588 vs 12-probe 588/588), real truncated-hash false-positive, V_cap abort, shell-edge/overflow and edge-case controls, canonical memory/advice=0/preprocessing-log2 checks, forced eF=4/eM=2 phase scaling 4/eF<=1.05627 and exact forced-work score outward rational 94122511/1000000, invalid-reserve exclusion, memory identities, shell 9+3/7 wording, and toy um56 Kummer/NTT/Bluestein/CRT/codec/filter/geometric-recovery pipeline with false-hit rejection; 102/102 checks. Small toy/model evidence only; not a production solver, cost measurement or production success proof.",
+   "source": "l1_experiment.py"
+  }
+ ],
+ "title": "BLS12-381 g1-ecdlp-plain: geometric-shift forced two-tile deterministic V0d inline-ledger candidate (score 94.122511, no reserve)",
+ "version": 1
+}
