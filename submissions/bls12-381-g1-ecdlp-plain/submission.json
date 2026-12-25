@@ -1,8 +1,53 @@
 {
   "version": 1,
-  "title": "bls12-381-g1-ecdlp-plain: submission template",
+  "title": "BLS12-381 bls12-381-g1-ecdlp-plain: bls-crt10-v67 (87.251755 G1)",
   "claims": [
-    "Incomplete template: supply an attack, its success argument and a justified total computation bound. No score is claimed."
+    {
+      "statement": "Track bls12-381-g1-ecdlp-plain (G1, C_ref=2000, n=0): bls-crt10-v67 achieves outward-rounded expected cost <= 87.251755 with success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999248579, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing), global RAM <= 2^95.659627 B, per-node RAM <= 2^63.659627 B (12.6374 EiB < 16 EiB), and cold-build preprocessing <= 2^79.239545 units via limb-0-dropped CRT10-FRAC256 (178/176 Ir/e, 352 B constants, zero L3a/P191), unconditional Cheb-16s 1D LSH (P_LSH_SURV=255/256, Markov overflow subtracted), split 64B+16B=80B CMQ10-48b, and 10/10 18x-tier zero-sub4q/zero-bar R8+boundary kernels (c=[298..220], min_H=18.3266x).",
+      "score": {
+        "numerator": "87251755",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
   ],
-  "experiments": []
+  "experiments": [
+    {
+      "id": "verify_g1_plain",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-crt10-v67 for bls12-381-g1-ecdlp-plain: exact pure-Fraction cost/RAM/probability ledger, SHA-256 and dual-target clang -Werror manifest of all 22 .s files, 100% live-wired ir_* check, 10/10 18x 25-stage interval proof, live ScalarArm64Emu audit of CRT10-FRAC256 (limb-0 dropped), split-bank CMQ10-48b, 18x R8/boundary zero-sub4q/zero-bar kernels, W10 LS64 leaf, and 3-tier real prime BLS12 blind scalar recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
 }
