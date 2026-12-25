@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Wave-7 Legal Flat-64 v59 (Self-Dual V+/V- SIDON_11_M36 + d_1_25x46 + R8/TR8/DFT25/SD12 + Kummer_SD/CMQ14-32B/CRT14-Fast) (84.617773) [SUB-84.62 FAPI]",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-fixed-g1-invert-g2 target (FAPI-1 (Fixed-G1 Pairing Inversion into G2), C = 20,000 scalar ARMv8.7-A Ir/unit, zero nonuniform advice, zero passive-wire triggers, zero external shared ROM, zero Boros-Prekopa, 100% pure L_inf primary), bls-v59-stacked promotes TRACK_B_D25X46_LINF_PRIMARY combining V59-SELFDUAL-NONBIPARTITE (explicit Self-Dual V+ + V- basis of BLS12-381 Fp12/Fp + Frobenius-disjoint SIDON_11_M36 2-root non-bipartite DAG: M_g1=31 edges on 11 active vertices, 2 comb roots, 3 conj vertices, eF=6.8331, eM=10.0264, zero collinear/parallel/V_12 collisions, 120/120 bit-exact live ARM64 Fp12 E2E traces, N=4,000 F_r MC 3,999/3,999 exact secret-a recovery with eM_emp <= model(eta=0.95)), V59-DIV-D1-25X46 (d = 12*2^30*19*859267*52437899, P_len = 25*2^46 = 25*2^15*2^15*2^15*2^1, gcd(25,2^46)=1; 14 deterministic L_inf primes q_s = c_s*75*2^46+1 with 3x 5x-tier c in {325,307,295} >= 5.3773x + 11x 6x-tier >= 6.1536x), full-stack scalar ARMv8.7-A +ls64 NTT kernels (R8 CT/GS/UNTW/CT_CLEAN/GS_UNTW_BAR with exact B-03 1/12 untw + 11/12 tw Frobenius Stage-0 bo1/io1 billing, fused CT/GS_TWL_TR8, PW_MONT(+NEG) 117 Ir/8e 0-precomp 1x-RAM, R2_CT_TW_CLEAN/R2_UNTW, pure cyclic FOLD_CYC 32 Ir/8e, B-04 unpruned Good-Thomas DFT_25 4,219 Ir/200e on both fwd & inv, FWD12_SD_BAR 976 Ir/96e, INV12_GT 1,061 Ir/96e exiting <= 2.017q < 2.15q directly from twisted io1 with zero shrink, 100% call-inclusive billed incl. grp=10), V59-KUMMER-SD (13-mul 28b L5, 3,717 Ir LS64), V59-CMQ14-32B (12x32b centered L2c, 336 Ir LS64 / 411 Ir v8.0-A), V59-CRT14-FAST (B-01 genuine HASH_K_WISE=6 affine w = s0*x0 + s1*x1 + delta mod P191 + Knuth-5 with 2*P191^2/(P191^2-1) on ALL h_191 bounds, 717 Ir LS64 / 810 Ir v8.0-A, 0 B P191_TBL, B-02 wrap-safe L3a_v59 builder 44 Ir/row), V56-CHAIN-HASH (B=2^39, extr [48..86], 42b shard idx, 18 Ir 167b cmp), and 8x DisjMatch-7 fallback blocks (M_max=87) on P = 2^48 H(4, 4096) nodes, achieving certified expected cost <= 2^84.617773 units (84617773/1000000, exact UB 84.615773, reserve 2.00e-3 bits; Track A strict UB 84.797182; ABL_NO_NONBIPARTITE UB 84.658467; pure ARMv8.0-A no-LS64 UB 84.889888 < 85.00; deterministic L2_CS note 84.612942) with peak global RAM <= 2^95.626150 B (197.561 TiB/node < 2^48 B VA cap; all 14.505 TiB/node private tables 100% billed, P191_TBL = 0 B), cold preprocessing <= 2^77.070842 units, and Zero-H-SC/Zero-d_full/Zero-SIDON/Zero-BP4 p_succ = p_gate * p_run >= 0.390000001 > 0.39 (p_run >= 0.999832352, p_gate = 0.390065395) under formally disclosed H-SC (early-stopping s_m only, eta = 0.95) and H-FP (K_coll <= 2^150 budget).",
+      "score": {
+        "numerator": "84617773",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi1",
+      "source": "evidence.py",
+      "purpose": "Validates bls-v59-stacked for bls12-381-fixed-g1-invert-g2: online d_1_25x46 + 14-prime + P191 construction, SHA-256 & dual-target clang -Werror check of all 14 .s files (97 symbols, <= 65,536 B/file, <= 990,000 B total, <= 32 files/track), 100% live-wired ir_* check, Self-Dual V+/V- + SIDON_11_M36 + F_r MC + zero-leakage proof, B-01 genuine 6-wise affine Knuth-5 + B-02 wrap-safe L3a builder audit, M-01 true asymmetric smulh-floor across all 14 primes, live ScalarArm64Emu verification of all 97 symbols, contiguous zero-shim chained_ntt.py + 120/120 live ARM64 Fp12 Self-Dual E2E traces, py_ecc KATs, and blind E2E recovery.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "quick",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
