@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 Wave-8 Zero-Shim Flat-64 v60 (ALLSQR_12_M32 + Joint-Comb 1216B + Zero-Bar PW_TR8/DFT25/R2_BAR + CRT14-P191-TBL64) (87.903834) [SUB-87.91 G1-ECDLP]",
+  "claims": [
+    {
+      "statement": "For the full production bls12-381-g1-ecdlp-plain target (Ordinary G1 ECDLP (MOV Pairing Transfer), C = 2,000 scalar ARMv8.7-A Ir/unit, zero nonuniform advice, zero passive-wire triggers, zero external shared ROM, zero Boros-Prekopa, 100% pure L_inf primary), bls-v60-stacked promotes TRACK_B_V60_LINF_PRIMARY combining V60-ALLSQR-SIDON-DAG (ALLSQR_12_M32 2-root non-bipartite DAG over Self-Dual V+ + V- basis of BLS12-381 Fp12/Fp: M_g1=30 edges on 12 active vertices, 2 comb roots, 4 conj vertices, eF=6.7512, eM=10.0128, zero duplicate/collinear/parallel/V_12 collisions, 120/120 bit-exact live ARM64 Fp12 E2E traces, N=4,000 F_r MC 3,999/3,999 exact secret-a recovery with eM_emp <= model(eta=0.95)), V60-JOINT-COMB (random-self-reduction h'=h^c1*g^c0 sharing r_1=r_0 on G_0 in self-contained 2-pass 1,216 B [64B hdr + 1,152B] joint packets, _part_comb_resp1216_v60_ls64_asm 93 Ir/rec call-inclusive LS64 / 207 v80; fallback DisjMatch-7 blocks G_1..G_8 use 100% independent (r_k0, r_k1) with zero leakage into p_run_lb), V59/V60-DIV-D1-25X46 (d = 12*2^30*19*859267*52437899, P_len = 25*2^46 = 25*2^15*2^15*2^15*2^1, gcd(25,2^46)=1; 14 deterministic L_inf primes q_s = c_s*75*2^46+1 with 3x 5x-tier c in {325,307,295} >= 5.3773x + 11x 6x-tier >= 6.1536x), V60-NTT-FUSED zero-shim scalar ARMv8.7-A +ls64 NTT suite (inline bar1 bo2 R8_CT_TWL_TR8_BAR 776/792 Ir/64e, R2_CT_TW_BAR 64 Ir/16e, bp2b R8_CT_TWL_BAR 89/91 Ir/8e -> unified Zero-Barrett PW_MONT(+NEG)_GS_TWL_TR8 984 Ir/64e eliminating extra_tr_n, fused w25-in-col B-04 unpruned DFT_25 4,013/4,093 Ir/200e with c=284->5x, strict 24-stage interval proof 16/16 primes min_margin=+0.2276q, exact B-03 1/12 untw + 11/12 tw bo1/io1, 100% call-inclusive incl. R8 grp=10, B-01 unconditional kcm+ckpt-read, M-01 4*hop(N)+conj_rev, M-02 3*hop(d)+2*hop(N)+zpad), V59-KUMMER-SD (3,717 Ir LS64), V59-CMQ14-32B (336 Ir LS64; V60-CMQ14-L2CS 330 Ir for L2_CS note), V60-CRT14-P191-TBL64 (12x32b 64B-row private P191 affine table 2.781 TiB/node built @ 24 Ir/row + B-01 6-wise Knuth-5 with 2*P191^2/(P191^2-1) on ALL h_191 bounds, 700 Ir LS64; 0 B P191_TBL / 810 Ir on pure ARMv8.0-A; B-02 wrap-safe L3a_v60 builder 44 Ir/row), V56-CHAIN-HASH (B=2^39, extr [48..86], 42b shard idx, 18 Ir 167b cmp), and 8x DisjMatch-7 fallback blocks (M_max=86) on P = 2^48 H(4, 4096) nodes, achieving certified expected cost <= 2^87.903834 units (87903834/1000000, exact UB 87.901834, reserve 2.00e-3 bits; Track A strict UB 88.077904; ABL_NO_JOINT_COMB UB 87.910436; ABL_NO_V60_NTT_FUSED UB 87.910842; ABL_NO_V60_CRT_TBL64 UB 87.903347; pure ARMv8.0-A no-LS64 UB 88.183522 < 88.25; deterministic L2_CS note 87.898210) with peak global RAM <= 2^95.634946 B (198.769 TiB/node < 2^48 B VA cap; all 17.510 TiB/node private tables 100% billed), cold preprocessing <= 2^80.551924 units, and Zero-H-SC/Zero-d_full/Zero-SIDON/Zero-JointComb/Zero-BP4 p_succ = p_gate * p_run >= 0.390000001 > 0.39 (p_run >= 0.999835946, p_gate = 0.390063992) under formally disclosed H-SC (early-stopping s_m only, eta = 0.95) and H-FP (K_coll <= 2^150 budget).",
+      "score": {
+        "numerator": "87903834",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_ecdlp_plain",
+      "source": "evidence.py",
+      "purpose": "Validates bls-v60-stacked for bls12-381-g1-ecdlp-plain: online d_1_25x46 + 14-prime + P191 construction, SHA-256 & dual-target clang -Werror check of all 14 .s files (109 symbols, <= 65,536 B/file, <= 990,000 B total, <= 32 files/track), 100% live-wired ir_* check, Self-Dual V+/V- + ALLSQR_12_M32 + V60-JOINT-COMB F_r MC + zero-leakage proof, B-01 genuine 6-wise P191_TBL64 Knuth-5 + B-02 wrap-safe L3a/P191 builders, strict 24-stage 16-prime asymmetric smulh-floor interval proof + VP-06a/b/c/d, live ScalarArm64Emu verification of all 109 symbols, contiguous zero-shim chained_ntt.py + 120/120 live ARM64 Fp12 Self-Dual E2E traces, py_ecc KATs, and blind E2E recovery.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        },
+        "required": [
+          "quick",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
