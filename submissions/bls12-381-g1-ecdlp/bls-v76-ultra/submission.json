@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-g1-ecdlp: bls-v76-ultra (87.175228 G1)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-g1-ecdlp (G1, C_ref=2000, n=1048576): bls-v76-ultra achieves outward-rounded expected cost <= 87.175228 with success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999464072, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing), global RAM <= 2^95.485693 B, per-node RAM <= 2^63.485693 B (11.2021 EiB < 16 EiB), and cold-build preprocessing <= 2^79.215759 units via 30/30-GPR zero-shift {0,1,-1,u,inf} 5-Fp2-Mul F_p6 leaf (Fp12_mul 12064 Ir vs v75 13,042 Ir, -978 Ir = -7.50%, 4,096-vertex + 8,192-parity exact integer proof max|glue|=48.1347p^2 < 48.4577p^2), 18x-tier 10-prime stratified CT de-Barretting (c=[298..220], min_H=18.3266x, bp2b_nobar 530 Ir/64e, 26-stage exact smulh-floor Barrett min margin >= +1.2511q), 1-mul 2x-scaled Hybrid IDFT_6 (286 Ir/48e retaining all 16 sub2q on k_2=1) + dual-shift unsigned 640B AoSoA8 INV12_TW (1023 Ir/96e) + split-radix bar048 FWD12 (637 Ir/96e) + 4x contiguous fold_mask (30.50/0 Ir/8e), fused 0-EOR CRT10-FRAC256 + 5-Char Bijective Simple Tabulation (173.88 Ir/e LS64 + 38 Ir emit2 on one-sided Cheb-43s b=157 G=W/16, self-contained 4-line Cauchy-Schwarz/PSD-trace 4th-moment overflow proof on H(2; 65536, 65536)), ldrb 24 Ir/rec H(2) routing, and V65_CRT10_DEEP_V15 Sidon DAG (M_max=56).",
+      "score": {
+        "numerator": "87175228",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_aux",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v76-ultra for bls12-381-g1-ecdlp: exact pure-Fraction cost/RAM/probability ledger (18x stratified Hybrid CT-Inverse NTT with 100% billed 1D twiddle refreshes, 30/30-GPR zero-shift fp6_eval5 leaf, 1-mul 2x idft6/inv12/fwd12, 4x contiguous fold_mask, fused 0-EOR CRT10-FRAC256 + 5-Char Bijective Simple Tabulation with self-contained 5-event 4th-moment overflow proof, unconditional Cheb-43s 1868/1869 survival, V65_CRT10_DEEP_V15 Sidon DAG), SHA-256 and dual-target clang -Werror + ld -r manifest of all 19 .s files (0 unused), 100% live-emulated ir_* fields with zero dummy stubs, exact 4,096-vertex + 8,192-parity fp6_eval5 proof, exact ARM64 smulh-floor Barrett 26-stage 10-prime interval proof, independent Python R8 CT/GS + 768-pt + 3072-pt Hybrid CT-inv convolution proofs, non-zero p_off ldrb scatter checks, chained lazy Fp12_mul/Cyclo_sqr/RED384/Kummer/CMQ10 checks (LS64 + v80 0-ls64), and 3-tier BLS12 toy blind scalar recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
