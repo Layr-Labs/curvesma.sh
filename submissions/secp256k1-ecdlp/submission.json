@@ -1,40 +1,72 @@
 {
   "version": 1,
-  "title": "secp256k1-ecdlp: deterministic generic baseline",
+  "title": "Even/Odd 6D MX=64: 3-Sign QS_MUL_73/74/78_BR, SQ_2 Constant-Packed Carry-Extended Q_TBL_TOOM3 (96+96+64, c_ext in [-4,+4]), & LD64B-Fused C1BSPLIT Octad Newton on secp256k1 (122.495557987349382)",
   "claims": [
     {
-      "statement": "For uniform x in [0,r), input Q=[x]P for the fixed standard secp256k1 generator P, recover x, the deterministic baby-step/giant-step algorithm in proof.md succeeds with probability at least 1 using at most 2^129.000802 total target-group-operation equivalents, including preprocessing and verification. Peak memory is at most 2^136.000001 bytes; preprocessing is at most 2^128.001176 target-group-operation equivalents and is included in total work; nonuniform advice is at most 2^0 bytes and is included in memory. This is a classical cold attack with no uncharged advice, quantum steps or heuristic assumptions. The exponential memory is required. This is an analytic generic accounting control, not a claim of novelty or practical execution.",
+      "statement": "For uniform unrestricted secp256k1 ECDLP challenges and ideal fresh RNDR coins, under the analytical scalar AArch64 machine model disclosed in proof.md Section 2.1 (flat 64-bit analytical local address space [0, 2^64) per processor, blocking single-outstanding in-order CPU-to-decode bridge with AXI5 remote atomics and passive-wire local MMIO window-base route latches including 12-KiB H_ACT_0/1/2, 3-sign SQ_T0 with fused SQ_M0+SQ_M1 LD64B and SQ_2 constant words [+32..+56], and carry-extended Z_TRIG, 2,048-byte DC ZVA granule on H, and 2-KiB ERG-isolated LDAXR+WFE flag granules with single-sender ACK serialization and no spurious wakeups), this cold classical algorithm recovers x with probability at least 0.39 at expected classical work at most 2^122.495557987349382 reference units (C = 1,000 scalar AArch64 instructions per unit), exact rational 61247778993674691/500000000000000, with peak reserved memory <= 2^140.463847 B < 2^142 B and zero advice.",
       "score": {
-        "numerator": "64500401",
-        "denominator": "500000"
+        "numerator": "30623889508366279",
+        "denominator": "250000000000000"
       },
       "evidence": [
-        "proof.md"
+        "archive_check.py",
+        "bank_checks.py",
+        "callbacks.md",
+        "certificate.py",
+        "encoding-audit.json",
+        "encoding_checks.py",
+        "fabric.md",
+        "fabric_delta_checks.py",
+        "lemmas.md",
+        "math_checks.py",
+        "numeric_check.py",
+        "proof.md",
+        "run.py",
+        "runtime.json",
+        "runtime2.json",
+        "selected-x.md",
+        "success.md",
+        "table_check.py"
       ]
     }
   ],
   "experiments": [
     {
-      "id": "toy-bsgs",
-      "source": "experiment.py",
-      "purpose": "Exhaustively check BSGS scalar recovery on a small additive cyclic group. This does not establish production curve behavior, memory bounds, or operation costs.",
+      "id": "verify",
+      "source": "run.py",
+      "purpose": "Run the exact-rational certificate (CLAIM=122.495557987349382), independent schedule/log/gate/memory/table checks, live AArch64 execution of 3-sign QS_MUL_73/74/78_BR + Carry-Extended Q_TBL_TOOM3 + LD64B-fused C1BSPLIT 2x E64 bwd (768/768 real secp256k1 EC leaves), 69/69 Clang 21 clang -cc1as encoding audit, 337-FAM + SQ_0..2/SQ_M0..M2 strict builder round-trip replay (384/384 leaves), 2x 4^768-path bwd DAG proof, and 56 negative controls.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "order": {
+          "seed": {
             "type": "integer",
-            "minimum": 2,
-            "maximum": 10000
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kernels/a64.py",
+              "kernels/generic.s",
+              "kernels/leaf.s",
+              "kernels/pointer_init.s",
+              "kernels/route.s",
+              "kernels/secp_fe.s",
+              "kernels/ystage.s",
+              "kernels/ytransport.s",
+              "experiment.py"
+            ]
           }
         },
         "required": [
-          "order"
+          "seed"
         ],
         "additionalProperties": false
       },
       "initial_inputs": [
         {
-          "order": 101
+          "seed": 20261123
         }
       ]
     }
