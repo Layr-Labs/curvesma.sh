@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "title": "BLS12-381 g1-ecdlp-plain: L1 lowmem_n1b2 Gaussian-period collision attack (94.940701)",
+ "claims": [
+  {
+   "statement": "For uniform T=[x]P0 in BLS12-381 G1 (identity returns x=0), reduce via the public pairing to GT and run a two-list randomized-shift Gaussian-period collision attack over H<=F_r^* of order d_L1=33473749824754599258488832 (d_L1=12*n1a*n1b*n2 with n1a=151209086550016, n1b=2, n2=9223913773; inner P=2^31*3^2=19327352832; Rader N_red=2^27; 10x86-bit CRT; h176 IMSH/SHD1 records), recovering x=h*(gamma+j*delta)-(alpha+i*beta) mod r by canonical BSGS/comb and verifying [x]P0=T exactly. Using pinned blst 383 AArch64 Ir/Fp-mul, FP381=16123700, C=2000, and an exact Fraction ledger, total W_total=(100/61)*W_base=3.80188221204851e28 target-group-operation equivalents with score log2(W_total)=94.9407004926922, submitted outward rational 94940701/1000000=94.940701. W_base=2.31914814934959e28 includes 2.0799179253260124e18 solver core-h (Ir=7.60376442409703e31, compute-only score 94.22310930618475) plus all exact extras; the 39/61 Markov reserve targets success >=0.39 under the expected-work model. Conditional on alias premise P1 (p381 does not divide Ind(r381,d_L1)) or global alias cap C_global<=2^150 and a keyed 2-universal 176-bit fingerprint (or full-T storage), exact two-list second-moment accounting gives success >=0.447826720>0.39 (bounded verifier cap 0.459529864); without P1 the L56 weighted-period fallback has norm-bound E_FP=0.0098711<0.01 and success >=0.4496587 with rules compute-only score 95.405547048. Conservative aligned peak memory 1.4047154951211924842e28 B (log2 93.504265); packed h176 schedule 1.3879786202088242e28 B (log2 93.486973), h160 1.3344206204892167e28 B (log2 93.430201); per-node verifier sort peak 53446782826208 B (log2 45.603169), 10-worker aggregate 64823808206668 B (log2 45.881590). Preprocessing log2 44.242981 (cold-start included in total); nonuniform advice conservatively 1217574720 B arb14 comb (log2 30.181363, in peak memory) with construction charged. I/O uses 9-pass phase2 (5R+4W), 11-pass residue, all-phase IMSH-aware M8 aligned campaign 109197031216.426 EB at 1 Ir/B. All model assumptions, unbuilt production kernels, alias/hash premises, expected shell schedule, global core-h-to-Ir equivalence, 1 Ir/B I/O and Markov reserve are disclosed in proof.md; no BLS12-381 break, security, practical-production or <=2^60 claim is made.",
+   "score": {
+    "numerator": "94940701",
+    "denominator": "1000000"
+   },
+   "evidence": [
+    "proof.md",
+    "ledger.json",
+    "l1_experiment.py"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "l1-lowmem-bounded-ledger-toy-pipeline",
+   "source": "l1_experiment.py",
+   "purpose": "Bounded self-contained supporting evidence for the BLS12-381 L1 lowmem_n1b2 candidate: exact parameter/curve/Pocklington/root checks, exact rational 16-phase work-ledger arithmetic, exact toy/model success arithmetic with negative controls, self-contained toy um56 Gaussian-period/comb/NTT/Bluestein/CRT/record-codec/filter/recovery pipeline with false-candidate rejection, and exact memory-schedule identities. Small toy/model evidence only; not a production solver, cost measurement, or success proof.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+     },
+     "trials": {
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 256
+     }
+    },
+    "required": [
+     "seed",
+     "trials"
+    ],
+    "additionalProperties": false
+   },
+   "initial_inputs": [
+    {
+     "seed": 20261234,
+     "trials": 64
+    }
+   ]
+  }
+ ]
+}
