@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "NIST P-256 Banked Flat-64 Equal-Sum Octad + Real Montgomery Batch Inversion + Std-Domain K8 Gather + Leaf-Dependent s1 (123.979500206711843)",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted NIST P-256 ECDLP challenges and ideal fresh RNDR coins under classical-group-work-v2 (flat 64-bit address space < 2^64 B per node/bank, MSG = 256, zero-arithmetic passive-wire decode apertures incl. ubfx-masked 3-sign SQ_T0..T2, 3-window (86+85+85) X3B Lagrange aperture with 72 tables/pool, 48-col K8_01 + 8-col K8_15 exact T_SPEC billing, standard-domain p256_expand_k8_powers + k8_gather_octad_p256, real Montgomery batch inversion of Q_ALL across CH=2^21 Ys with 17,179,869,184 B BATCH_TREE_BUF, real AArch64 x_Y^2 add in u_pair_2b_p256, real AArch64 Toom-3 eval, composed bwd_octad_p256, leaf-dependent 44-bit s1 in L_eoh_ovf_p(8)/L_eoh_ovf_m(7) billed at EO_OVF_MAX=8 in Row 16, and 90-bit PULP scalar fabric in PEAK_BYTES), this self-contained cold classical algorithm recovers d with probability >= 39/100 at expected work <= 2^123.979500206711843 reference units (incl. +0.0005 mbit cushion; C = 1,000 scalar ARMv8.7-A instructions/unit), exact rational 123979500206711843/1000000000000000, peak reserved memory <= 2^140.914801 B < 2^142 B, and zero advice. Disclosed no-LS64: 124.323451338900196.",
+      "score": {
+        "numerator": "123979500206711843",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "a64_sim.py",
+        "callbacks.md",
+        "certificate.py",
+        "fabric.md",
+        "kernels_batch.s",
+        "kernels_fabric.s",
+        "kernels_fwd.s",
+        "kernels_leaf.s",
+        "kernels_octad.s",
+        "kernels_tbld.s",
+        "kernels_yround.s",
+        "lemmas.md",
+        "p256_ref.py",
+        "proof.md",
+        "selected-x.md",
+        "success.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "evidence.py",
+      "purpose": "Verify exact-rational certificate (123.979500206711843), static ISA audit across all 38 global functions in 7 dual-target .s files, real Montgomery batch inversion (K=8), leaf-dependent distinct s1_p != s1_m overflow -> HH_OVF bucket routing, exact T_SPEC column counts (48/8), full std-domain p256_expand_k8_powers -> k8_gather_octad_p256 -> fwd64_one -> k8_prep_qs -> composed bwd_octad_p256 E2E (256 real EC leaves, exact step counts), proof.md consistency, and 19/19 genuinely non-tautological hostile tamper mutants.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261226
+        }
+      ]
+    }
+  ]
+}
