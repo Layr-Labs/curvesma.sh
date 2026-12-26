@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-g1-ecdlp-plain: bls-v80-wsd-ntt-hsc (87.104508 G1-EC)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-g1-ecdlp-plain (G1-EC, C_ref=2000, n=0): bls-v80-wsd-ntt-hsc achieves outward-rounded expected cost <= 87.104508 (exact UB 87.104256, reserve +0.252 mbit; -17.289 mbit vs bls-v79-wsd-ntt 8d188cf2) with unconditional success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999468508, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing, zero H-SC in p_run_lb/p_succ_lb), global RAM <= 2^95.518766 B, per-node RAM <= 2^63.518766 B (11.4618 EiB < 16 EiB, M5 guard enforced), cold preprocessing <= 2^78.838351 units, H-SC eta=197/200=0.985 (4,129,222 real prime BLS12 trials, d=60..10,080, eta_inf=0.99869+/-0.00062, Birge SE 0.00102, +13.4 sigma margin, V65 d=5040 +13.45s, d=10,080 +8.74s), strict TAB3_C_R=3 (3^(c_r+1)=81, 4.25 PiB/node, 621.5 Ir/4e LS64), V65_CRT10_DEEP_V15 (42 edges, 0 mu_2/mu_24 trivial collisions), weakly self-dual 6-mul 3-table V_+ (+) V_- Kummer-L5 + CMQ10-48b (3,065 Ir), All-CT 3D Inverse NTT + palindromic idft6 (327 Ir/48e, min_margin=1.3001q).",
+      "score": {
+        "numerator": "87104508",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_ecdlp_plain",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v80-wsd-ntt-hsc for bls12-381-g1-ecdlp-plain (C_ref=2000, n=0): exact pure-Fraction cost/RAM/probability ledger (V65 42-edge Sidon DAG with explicit mu_2/mu_24 trivial-collision check, 18x All-CT 3D Inverse NTT + palindromic idft6, weakly self-dual 6-mul 3-table V_+ (+) V_- Kummer-L5, zero-shift fp6_eval5, Tab3-Fused c_r=3 CRT10-FRAC256 with self-contained 4th central-moment proof, M5 priv+peak RAM guard), SHA-256 manifest of all 19 .s files (0 unused, dual-target clang -Werror -ffixed-x18), 100% live-audited ir_* fields and 78 .globl symbols, 26-stage smulh-floor Barrett 10-prime interval proof, live F_r^*/H V65 uniformity check, and 3-tier BLS12 toy blind recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
