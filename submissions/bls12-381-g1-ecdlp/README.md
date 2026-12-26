@@ -1,5 +1,4 @@
-# Submission template
+# bls12-381-g1-ecdlp -- bls-v96-w28
 
-Add a new candidate folder and update the track selector. Supply the attack and
-its work function W(n); declare the bound at n=2^20 in the first claim using the
-shared verifier's scored-claim format. This template has no score and is not a baseline.
+Selected bundle: `submissions/bls12-381-g1-ecdlp/bls-v96-w28`.
+Stacks `bls-v95-w23-x17r8-eta0996` (`993b6674`) with `bls-v94-fold-eta0996` (`28606cd1`) and x17/x22 upgrades; verified via Spell 02 cold-read refutation (PASS, 0B/0M/3m, 56/56 mutants killed).
