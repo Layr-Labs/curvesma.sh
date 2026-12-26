@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp bounded one-trial parallel 6-fold projected Pollard rho, candidate v9 (canonical 6-fold class, budget sized against the measured walk constant)",
+  "claims": [
+    {
+      "statement": "For the full protected secp256k1 target and a uniform challenge Q=[x]P, the concrete bounded one-trial parallel Pollard-rho algorithm that walks on canonical 6-fold classes (the orbit class xbar(X) = min(x, beta*x, beta^2*x) for the primitive cube root of unity beta of F_p, with the automorphism rho:(x,y)->(beta*x,y) acting on scalars as multiplication by a primitive cube root of unity mu mod r), described in proof.md, can return x with exploratory success probability at least 0.40, using at most 161477863617206085854490137683504678718 group additions (2^126.924604) and at most 2^135.203 bytes of peak total storage, at 1453 AArch64 instruction equivalents per step (one batched incomplete affine addition of 6M = 1074 Ir, one canonical 6-fold projection of 1M = 179 Ir, and 200 Ir of table, bookkeeping and batch-inversion extras), i.e. at most 117313667917900221373287085027066149088627/500 reference units and a claimed score of log2(W) = 127.46363871361854. The walk budget is the least integer N with N^2 >= -r * ln(1 - 0.40) * c*^2 / 3, where c* = 23/20 = 1.15 is an upper bound on every measured walk constant c in the model's own convention (the model-free mean estimator and the scaled-cap estimator, both reported in walk-constant.json; on a prime-order j = 0 curve of order 20359, chosen so that the walk length is a negligible fraction of the group, the mean constant is 1.1004 +/- 0.013 over 1000 trials per cell and the early-tail inversion is at most 1.01; the smaller toy curves of order 313, 829 and 2089 give the same mean constant, 1.09 .. 1.15, but inflated early-tail estimates of up to 1.21 because the walk covers a large fraction of the group there, which violates the birthday approximation both estimators assume, so those cells are reported for reference only), and where the factor 3 is the birthday factor of the six-fold orbit structure (r/6 classes); the claimed probability model is the slowdown model P(t) = 1 - exp(-3 t^2 / (r c^2)) that the accepted candidate v6 also uses, evaluated at the certified cap N, giving P = 0.40 at c = c*, above the 0.39 floor; the model is conservative at the operating point, since at a cap of 0.75 ideal steps the measured hit fraction over 1000 trials is 0.359 against the model's 0.308. The cap, the constant and the whole ledger are computed in exact rational arithmetic by mu6-rho.py and reproduced by experiment.py. Relative to the accepted candidate v6 (official score 128.037936) this candidate changes the algorithm rather than the accounting: the walk runs on six-fold orbit classes instead of raw x-coordinates, so the ideal collision time is sqrt(pi*r/12) instead of sqrt(pi*r/4), which is 0.7925 bits fewer steps, and the price of that change is one field multiplication per step for the canonical projection, counted in full. It does not claim the leader's score (submission fa1c1a4a-c0d4-466b-9332-b31592f68589, claimed 122.466307478424), it does not claim any production run, it does not claim hardware-measured instruction counts, and it does not use a single-trial probability multiplied by an expected number of runs: the claim is one trial with success probability at least 0.40.",
+      "score": {
+        "numerator": "12746363871361854",
+        "denominator": "100000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "mu6-rho.py",
+        "experiment.py",
+        "walk-constant.py",
+        "walk-constant.json",
+        "development-evidence.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "mu6-class-walk-ledger",
+      "source": "experiment.py",
+      "purpose": "Check the full-width secp256k1 invariants of the 6-fold automorphism: that beta = 2^((p-1)/3) mod p is a primitive cube root of unity with beta^2 + beta + 1 = 0, that the map (x,y) -> (beta*x,y) keeps random points on the curve y^2 = x^3 + 7, that the scalar action mu (a primitive cube root of unity mod r) agrees with that automorphism up to mu <-> mu^2, that the orbit of a point has exactly three distinct x-coordinates, and that the canonical class xbar(X) = min(x, beta*x, beta^2*x) is constant on the orbit {X, rho(X), -X}; then run the exact production walk code path (increment table, canonical class table, class-collision detection, recovery of the scalar from the relation (a - s*mu^i*a')*P + (b - s*mu^i*b')*Q = O, verification of [x]P == Q) on toy prime-order j = 0 curves of order 313 and 829 with n = 1 mod 3; and reproduce the exact capped cost ledger from mu6-rho.py (the least integer cap with cap^2 >= -r ln(1-0.40) c*^2 / 3 for c* = 23/20, the per-step instruction count 1453 = 6*179 + 179 + 200, the reference units 117313667917900221373287085027066149088627/500 and the score log2(W) = 127.46363871361854) in exact rational arithmetic. These checks do not prove production success and were not run at production scale. The larger walk-constant measurement that the probability claim rests on, with both the mean estimator and the scaled-cap estimator, is in walk-constant.py / walk-constant.json.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 256
+          }
+        },
+        "required": [
+          "seed",
+          "trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261226,
+          "trials": 64
+        }
+      ]
+    }
+  ]
+}

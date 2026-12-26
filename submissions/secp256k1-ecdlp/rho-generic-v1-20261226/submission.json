@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp bounded parallel Pollard-rho baseline",
+  "claims": [
+    {
+      "statement": "For the full protected secp256k1 target and a uniform challenge Q=[x]P, the concrete bounded one-trial parallel Pollard-rho algorithm with a 32-entry increment table of known coefficients, described in proof.md, can return x with exploratory success probability at least 0.50, using at most 2^128.704260 reference units (1,000 scalar AArch64 instruction equivalents per unit) and at most 2^134.911 bytes of peak total storage. The walk budget is N = ceil(sqrt(pi*r/2)) = 426480701141192509811373698679887440424 group additions; the work is W = H + R/C with H = N reference operations (one batched incomplete affine addition per walk step, the 4096 walk steps of a round sharing one Montgomery batch inversion) and R = N*300 + 34,710,848 instructions of other work, giving 2^128.704260 exactly as 128704260/1000000. The success assessment relies on the disclosed standard random-walk collision-time heuristic: an independent-sample birthday model gives 0.544 and an exponential model with the constant measured on toy groups (1.27*sqrt(r)) gives 0.627; only 0.50 is claimed, above the track's 0.39 floor. The index-selection mixer is a cheap 64-bit multiply-xor rather than a cryptographic hash, and that deviation is disclosed. Total work includes all one-target preprocessing (increment table, inversions, fresh randomness), the full capped walk including failed and degenerate outcomes, hashing/mixing, arithmetic, table lookup and insertion, memory access, recovery, verification, output and the amortised batch inversion; the 4096 parallel walks are summed, not divided by a parallel speed-up, and no multi-processor transfer or amortisation across challenges is assumed. Instruction counts are analytical AArch64 bounds, not measurements; the attack was never executed at production scale, so no production success theorem, no novelty, no production break and no additional security-bit claim is made. All costs are justified in machine.md and reproduced by experiment.py.",
+      "score": {
+        "numerator": "128704260",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "arithmetic.c",
+        "rho.py",
+        "development-evidence.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bounded-parallel-rho-walks-and-ledger",
+      "source": "experiment.py",
+      "purpose": "Check full-width secp256k1 invariants (generator order, Montgomery batch inversion, batched affine addition against naive addition, the walk coefficient invariant and the recovery algebra), run the actual walk code path on small prime groups including failures, and reproduce the exact capped cost ledger. These do not prove production success and were not run at production scale.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 256
+          }
+        },
+        "required": [
+          "seed",
+          "trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261226,
+          "trials": 64
+        }
+      ]
+    }
+  ]
+}
