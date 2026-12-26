@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "title": "Even/Odd 6D MX=64: Paired-Butterfly Q_TBL_TOOM3 Permutation (e2,o2)|(o0,e0)|(o1,e1), Post-NETS_POS ld64b, Packed K8_PREP_QS & Pre-Packed U_PAIR_2B on secp256k1 (122.466307478423504)",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted secp256k1 ECDLP challenges and ideal fresh RNDR coins, under the analytical scalar AArch64 machine model disclosed in proof.md Section 2.1 (flat 64-bit analytical local address space [0, 2^64) per processor, blocking single-outstanding in-order CPU-to-decode bridge with AXI5 remote atomics and pure passive-wire disjoint bit-slice local MMIO window-base route latches including 12-KiB H_ACT_0/1/2, fused 192-B 3-sign 3-LD64B SQ_T0 aperture packing SQ_M0||SQ_M1||SQ_M2 at +0, SQ_2+constants at +64, and SQ_0||SQ_1 at +128, and carry-extended g2-routed Z_TRIG, 2,048-byte DC ZVA granule on H, and 2-KiB ERG-isolated LDAXR+WFE flag granules with single-sender ACK serialization and no spurious wakeups), this cold classical algorithm recovers x with probability at least 0.39 at expected classical work at most 2^122.466307478423504 reference units (C = 1,000 scalar AArch64 instructions per unit), exact rational 122466307478423504/1000000000000000, with peak reserved memory <= 2^140.465949 B < 2^142 B and zero advice.",
+      "score": {
+        "numerator": "122466307478423504",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "archive_check.py",
+        "bank_checks.py",
+        "callbacks.md",
+        "certificate.py",
+        "encoding-audit.json",
+        "encoding_checks.py",
+        "fabric.md",
+        "fabric_delta_checks.py",
+        "lemmas.md",
+        "math_checks.py",
+        "numeric_check.py",
+        "proof.md",
+        "run.py",
+        "runtime.json",
+        "runtime2.json",
+        "selected-x.md",
+        "success.md",
+        "table_check.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "run.py",
+      "purpose": "Run the exact-rational certificate (CLAIM=122.466307478423504, deterministic Lemma V _BLK_FOLD_BAD=19*48=912 and q=5 block-0 WLT_Q5_B0=60*C0/(r-1)), independent schedule/log/gate/memory/table checks, live AArch64 execution of Paired-Butterfly Q_TBL_TOOM3 Permutation (e2,o2)|(o0,e0)|(o1,e1) with post-NETS_POS ld64b (-256 insns/2Y) + packed K8_PREP_QS (-2/2Y) + pre-packed U_PAIR_2B (-6/2Y) atop 15-insn -v3 Toom-3, QS_MUL_73_BR/75_BR, x30-held OCTAD_R4, zero-branch rem0/rem1 continuation, 2D-Dirichlet R-lagged Q_TBL_TOOM3 (91.2124 Ir/row; all 7 tbld_qt_lag_*/fe1_192 builders directly executed), GF(32) R_POOL=32, and HB_OVF=39 (768/768 real secp256k1 EC leaves), 69/69 Clang 21 clang -cc1as encoding audit, 337-FAM strict builder round-trip replay (384/384 leaves), 2x 4^768-path bwd DAG proof, and 56 negative controls.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kernels/a64.py",
+              "kernels/generic.s",
+              "kernels/leaf.s",
+              "kernels/pointer_init.s",
+              "kernels/route.s",
+              "kernels/secp_fe.s",
+              "kernels/ystage.s",
+              "kernels/ytransport.s",
+              "experiment.py"
+            ]
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261204
+        }
+      ]
+    }
+  ]
+}
