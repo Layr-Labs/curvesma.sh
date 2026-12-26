@@ -1,0 +1,38 @@
+_h=round
+_a='machine_total_log2';_d='list_node_log2';_e='emitter_log2';_f='f_node_log2'
+AA=float;A6='runs';AF='lat_apply';AG='emit_fl_s1';AJ='/kernels_v32.s';AK='emit8_apply';AM='e9_spill_push';A4='e8_sync_ret';A5='e8_apply_end';q='e9_owner_drain';D=range;F=tuple;I=bool;AD=any;AX='emit9_last';AN='emit9_step1';Ab='ldp_sp_post';Ac='add_sp_sp';AI='sub_sp';Ad='mrs_nzcv';Ae='str_lsl3';Af='ldur_neg';AP='.Lfl_s1';AO='.Lcont_last';AQ='b .Ltop_2';_c='.Lfl_last';AS='.Lcont_s1';AR='b.pl .Lk0_top';AU='.Lk0_top';AT='.Ltop_2';A7='.Ledf_dummy';A3='cbnz';y='emit_direct_flush';Aa='switches';AY='str_off';AZ='and_dec';Q='subs_imm';A1='rows';A8='b1_row';u='str_post';s='ldr_reg';r='ldr_post';m='stp_post';f='ldp';e='ldp_post';d='L';A9='b1_line';A0='entries';z='pages';b='bcc';Z='tbz';AB='adr';AC='and_imm';P='cmp_imm';x='add_imm';T=abs;AV=sorted;AE=AP;V='subs_reg';p='add_imm12';AH=AA;j='ok';w=':';v=zip;t=F;n=pow;l=dict;A2=all;k=set;i=I;h=list;g=str;Y=.0;X=max;c=enumerate;U=True;S=ValueError;R=int;N=False;J=1.;o=_h;G=None;E=sum;C=len;A=D;from builtins import eval as Bz;import stor_bound as AL,math as B6,random,re;from bisect import bisect_left;from pathlib import Path;from math import log,log2,sqrt,ceil,exp;import model_bn254_v6 as M,v20_lat_b2 as L,descent_bn254_v6 as DESC;AW=(1<<64)-1
+B_=re.compile;B='x(\\d+)';H='#(\\d+)'
+def O(p,x):return AL._s(p,pfx=x)
+a=AL._c
+def W(P,m8,a):return AL.Em(P,m8,a,4,0)
+def JF():
+	W=M.load_data()['pool_quad']
+	if M.Ik is G:M._b([1,0,0,0,0,0],[0,1,0,0,0,0])
+	K=M.Ik
+	def D(u,v):return[E(u[B]*v[C]*K[B][C][D]for B in A(6)for C in A(6))for D in A(6)]
+	def F(v):return[[E(v[A]*K[A][B][C]for A in A(6))for C in A(6)]for B in A(6)]
+	def L(rows):
+		B=[A[:]for A in rows];I=1;E=0
+		for F in A(6):
+			while U:
+				G=[A for A in A(E,C(B))if B[A][F]!=0]
+				if C(G)==1:
+					D=G[0]
+					if D!=E:B[E],B[D]=B[D],B[E]
+					if B[E][F]<0:B[E]=[-A for A in B[E]]
+					I*=B[E][F];E+=1;break
+				D=min(G,key=lambda i:T(B[i][F]))
+				if B[D][F]<0:B[D]=[-A for A in B[D]]
+				K=B[D][F];L=B[D]
+				for H in G:
+					if H==D:continue
+					M=B[H][F]//K;N=B[H]
+					for J in A(F,6):N[J]-=M*L[J]
+		return I
+	N=[-1,-1,-1,-1,1,-1];assert[E(N[A]*M._w[A][B]for A in A(6))//3 for B in A(6)]==M._l;O=U;X=[]
+	for(Y,H,I)in W['nonprim_witnesses']:
+		B=L(F(H)+F(I));P=D(H,H);Z=D(I,I);a=D(N,P);Q=T(L(F([Z[A]+(M._g+1)*a[A]+2*P[A]for A in A(6)])));R=Q%(B*B)==0;b=Q//(B*B)if R else 0;S=0;J=b
+		while J>0 and J&1==0:S+=1;J>>=1
+		V=B==Y and R and S in(0,3,6);O&=V;X.append(l(N_I=B,ok=V))
+	return l(ok=O)
+def KA(d):e=Path(d)/'kernels_w11_dmr.s';g=e.read_text(encoding='ascii');a=AL.main(w27_slab8d=True);b=re.search(r'w15_e8_owner_drain(.*?)(?:\.size|SYM_END)\s+w15_e8_owner_drain',g,re.S);c=bool(b and('LD64'in b.group(1)or'ld64b'in b.group(1))and'staddb'in b.group(1)and not re.search(r'\b[xw]18\b',b.group(1)));f=bool(a['ok']and a[_e]<64. and a[_d]<64. and a[_f]<64. and a[_a]<100. and c);return dict(ok=f,emitter_log2=_h(a[_e],4),list_node_log2=_h(a[_d],4),f_node_log2=_h(a[_f],4),machine_total_log2=_h(a[_a],4),drain_asm_ok=c)
