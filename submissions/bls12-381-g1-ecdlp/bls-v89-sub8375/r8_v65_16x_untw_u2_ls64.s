@@ -1,0 +1,1874 @@
+.text
+.p2align 4
+.globl _ntt60_v65_16x_r8_ct_untw_u2_ls64_asm
+_ntt60_v65_16x_r8_ct_untw_u2_ls64_asm:
+cbz x1,L5
+cbz x5,L5
+mov x9,sp
+sub x10,x9,#640
+and sp,x10,#-64
+stp x19,x20,[sp,#256]
+stp x21,x22,[sp,#272]
+stp x23,x24,[sp,#288]
+stp x25,x26,[sp,#304]
+stp x27,x28,[sp,#320]
+stp x29,x30,[sp,#336]
+stp x9,x4,[sp,#352]
+stp x1,x5,[sp,#368]
+mov x20,x0
+mov x22,x3
+lsl x16,x2,#3
+stp x16,x2,[sp,#384]
+ldp x28,x16,[x4,#0]
+str x16,[sp,#400]
+ldp x16,x17,[x4,#16]
+stp x16,x17,[sp,#448]
+ldp x16,x17,[x4,#32]
+stp x16,x17,[sp,#416]
+ldp x16,x17,[x4,#48]
+stp x16,x17,[sp,#432]
+L0:
+str x20,[sp,#408]
+ldr x16,[sp,#392]
+add x23,x20,x16
+add x24,x23,x16
+add x19,x24,x16
+lsl x17,x16,#2
+add x29,x20,x17
+add x27,x23,x17
+add x30,x24,x17
+add x21,x19,x17
+ldr x16,[sp,#368]
+add x17,x20,x16,lsl #6
+str x17,[sp,#472]
+lsr x22,x16,#1
+cbz x22,L2
+L1:
+ld64b x0,[x20]
+ld64b x8,[x29]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x20]
+st64b x8,[x29]
+ld64b x0,[x24]
+ld64b x8,[x30]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+ldp x25,x26,[sp,#448]
+smulh x16,x8,x26
+mul x17,x8,x25
+msub x8,x16,x28,x17
+smulh x16,x9,x26
+mul x17,x9,x25
+msub x9,x16,x28,x17
+smulh x16,x10,x26
+mul x17,x10,x25
+msub x10,x16,x28,x17
+smulh x16,x11,x26
+mul x17,x11,x25
+msub x11,x16,x28,x17
+smulh x16,x12,x26
+mul x17,x12,x25
+msub x12,x16,x28,x17
+smulh x16,x13,x26
+mul x17,x13,x25
+msub x13,x16,x28,x17
+smulh x16,x14,x26
+mul x17,x14,x25
+msub x14,x16,x28,x17
+smulh x16,x15,x26
+mul x17,x15,x25
+msub x15,x16,x28,x17
+st64b x8,[x30]
+ld64b x8,[x20]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x20]
+st64b x0,[x24]
+ld64b x0,[x29]
+ld64b x8,[x30]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x29]
+st64b x8,[sp]
+ld64b x0,[x23]
+ld64b x8,[x27]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x23]
+st64b x8,[x27]
+ld64b x0,[x19]
+ld64b x8,[x21]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x8,[x21]
+ld64b x8,[x23]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x19]
+smulh x16,x0,x26
+mul x17,x0,x25
+msub x0,x16,x28,x17
+smulh x16,x1,x26
+mul x17,x1,x25
+msub x1,x16,x28,x17
+smulh x16,x2,x26
+mul x17,x2,x25
+msub x2,x16,x28,x17
+smulh x16,x3,x26
+mul x17,x3,x25
+msub x3,x16,x28,x17
+smulh x16,x4,x26
+mul x17,x4,x25
+msub x4,x16,x28,x17
+smulh x16,x5,x26
+mul x17,x5,x25
+msub x5,x16,x28,x17
+smulh x16,x6,x26
+mul x17,x6,x25
+msub x6,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+ld64b x8,[x24]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x24]
+st64b x0,[x30]
+ld64b x0,[x27]
+ld64b x8,[x21]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+ldp x25,x26,[sp,#416]
+smulh x16,x0,x26
+mul x17,x0,x25
+msub x0,x16,x28,x17
+smulh x16,x1,x26
+mul x17,x1,x25
+msub x1,x16,x28,x17
+smulh x16,x2,x26
+mul x17,x2,x25
+msub x2,x16,x28,x17
+smulh x16,x3,x26
+mul x17,x3,x25
+msub x3,x16,x28,x17
+smulh x16,x4,x26
+mul x17,x4,x25
+msub x4,x16,x28,x17
+smulh x16,x5,x26
+mul x17,x5,x25
+msub x5,x16,x28,x17
+smulh x16,x6,x26
+mul x17,x6,x25
+msub x6,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+ldp x25,x26,[sp,#432]
+smulh x16,x8,x26
+mul x17,x8,x25
+msub x8,x16,x28,x17
+smulh x16,x9,x26
+mul x17,x9,x25
+msub x9,x16,x28,x17
+smulh x16,x10,x26
+mul x17,x10,x25
+msub x10,x16,x28,x17
+smulh x16,x11,x26
+mul x17,x11,x25
+msub x11,x16,x28,x17
+smulh x16,x12,x26
+mul x17,x12,x25
+msub x12,x16,x28,x17
+smulh x16,x13,x26
+mul x17,x13,x25
+msub x13,x16,x28,x17
+smulh x16,x14,x26
+mul x17,x14,x25
+msub x14,x16,x28,x17
+smulh x16,x15,x26
+mul x17,x15,x25
+msub x15,x16,x28,x17
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x8,[x21]
+ld64b x8,[x29]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x23]
+st64b x0,[x27]
+ld64b x0,[x20]
+ld64b x8,[x19]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x20]
+st64b x8,[x29]
+ld64b x0,[sp]
+ld64b x8,[x21]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x19]
+st64b x8,[x21]
+add x20,x20,#64
+add x23,x23,#64
+add x24,x24,#64
+add x19,x19,#64
+add x29,x29,#64
+add x27,x27,#64
+add x30,x30,#64
+add x21,x21,#64
+ld64b x0,[x20]
+ld64b x8,[x29]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x20]
+st64b x8,[x29]
+ld64b x0,[x24]
+ld64b x8,[x30]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+ldp x25,x26,[sp,#448]
+smulh x16,x8,x26
+mul x17,x8,x25
+msub x8,x16,x28,x17
+smulh x16,x9,x26
+mul x17,x9,x25
+msub x9,x16,x28,x17
+smulh x16,x10,x26
+mul x17,x10,x25
+msub x10,x16,x28,x17
+smulh x16,x11,x26
+mul x17,x11,x25
+msub x11,x16,x28,x17
+smulh x16,x12,x26
+mul x17,x12,x25
+msub x12,x16,x28,x17
+smulh x16,x13,x26
+mul x17,x13,x25
+msub x13,x16,x28,x17
+smulh x16,x14,x26
+mul x17,x14,x25
+msub x14,x16,x28,x17
+smulh x16,x15,x26
+mul x17,x15,x25
+msub x15,x16,x28,x17
+st64b x8,[x30]
+ld64b x8,[x20]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x20]
+st64b x0,[x24]
+ld64b x0,[x29]
+ld64b x8,[x30]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x29]
+st64b x8,[sp]
+ld64b x0,[x23]
+ld64b x8,[x27]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x23]
+st64b x8,[x27]
+ld64b x0,[x19]
+ld64b x8,[x21]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x8,[x21]
+ld64b x8,[x23]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x19]
+smulh x16,x0,x26
+mul x17,x0,x25
+msub x0,x16,x28,x17
+smulh x16,x1,x26
+mul x17,x1,x25
+msub x1,x16,x28,x17
+smulh x16,x2,x26
+mul x17,x2,x25
+msub x2,x16,x28,x17
+smulh x16,x3,x26
+mul x17,x3,x25
+msub x3,x16,x28,x17
+smulh x16,x4,x26
+mul x17,x4,x25
+msub x4,x16,x28,x17
+smulh x16,x5,x26
+mul x17,x5,x25
+msub x5,x16,x28,x17
+smulh x16,x6,x26
+mul x17,x6,x25
+msub x6,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+ld64b x8,[x24]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x24]
+st64b x0,[x30]
+ld64b x0,[x27]
+ld64b x8,[x21]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+ldp x25,x26,[sp,#416]
+smulh x16,x0,x26
+mul x17,x0,x25
+msub x0,x16,x28,x17
+smulh x16,x1,x26
+mul x17,x1,x25
+msub x1,x16,x28,x17
+smulh x16,x2,x26
+mul x17,x2,x25
+msub x2,x16,x28,x17
+smulh x16,x3,x26
+mul x17,x3,x25
+msub x3,x16,x28,x17
+smulh x16,x4,x26
+mul x17,x4,x25
+msub x4,x16,x28,x17
+smulh x16,x5,x26
+mul x17,x5,x25
+msub x5,x16,x28,x17
+smulh x16,x6,x26
+mul x17,x6,x25
+msub x6,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+ldp x25,x26,[sp,#432]
+smulh x16,x8,x26
+mul x17,x8,x25
+msub x8,x16,x28,x17
+smulh x16,x9,x26
+mul x17,x9,x25
+msub x9,x16,x28,x17
+smulh x16,x10,x26
+mul x17,x10,x25
+msub x10,x16,x28,x17
+smulh x16,x11,x26
+mul x17,x11,x25
+msub x11,x16,x28,x17
+smulh x16,x12,x26
+mul x17,x12,x25
+msub x12,x16,x28,x17
+smulh x16,x13,x26
+mul x17,x13,x25
+msub x13,x16,x28,x17
+smulh x16,x14,x26
+mul x17,x14,x25
+msub x14,x16,x28,x17
+smulh x16,x15,x26
+mul x17,x15,x25
+msub x15,x16,x28,x17
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x8,[x21]
+ld64b x8,[x29]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x23]
+st64b x0,[x27]
+ld64b x0,[x20]
+ld64b x8,[x19]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x20]
+st64b x8,[x29]
+ld64b x0,[sp]
+ld64b x8,[x21]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x19]
+st64b x8,[x21]
+add x20,x20,#64
+add x23,x23,#64
+add x24,x24,#64
+add x19,x19,#64
+add x29,x29,#64
+add x27,x27,#64
+add x30,x30,#64
+add x21,x21,#64
+subs x22,x22,#1
+b.ne L1
+L2:
+ldr x16,[sp,#472]
+cmp x20,x16
+b.eq L4
+L3:
+ld64b x0,[x20]
+ld64b x8,[x29]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x20]
+st64b x8,[x29]
+ld64b x0,[x24]
+ld64b x8,[x30]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+ldp x25,x26,[sp,#448]
+smulh x16,x8,x26
+mul x17,x8,x25
+msub x8,x16,x28,x17
+smulh x16,x9,x26
+mul x17,x9,x25
+msub x9,x16,x28,x17
+smulh x16,x10,x26
+mul x17,x10,x25
+msub x10,x16,x28,x17
+smulh x16,x11,x26
+mul x17,x11,x25
+msub x11,x16,x28,x17
+smulh x16,x12,x26
+mul x17,x12,x25
+msub x12,x16,x28,x17
+smulh x16,x13,x26
+mul x17,x13,x25
+msub x13,x16,x28,x17
+smulh x16,x14,x26
+mul x17,x14,x25
+msub x14,x16,x28,x17
+smulh x16,x15,x26
+mul x17,x15,x25
+msub x15,x16,x28,x17
+st64b x8,[x30]
+ld64b x8,[x20]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x20]
+st64b x0,[x24]
+ld64b x0,[x29]
+ld64b x8,[x30]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x29]
+st64b x8,[sp]
+ld64b x0,[x23]
+ld64b x8,[x27]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x23]
+st64b x8,[x27]
+ld64b x0,[x19]
+ld64b x8,[x21]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x8,[x21]
+ld64b x8,[x23]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x19]
+smulh x16,x0,x26
+mul x17,x0,x25
+msub x0,x16,x28,x17
+smulh x16,x1,x26
+mul x17,x1,x25
+msub x1,x16,x28,x17
+smulh x16,x2,x26
+mul x17,x2,x25
+msub x2,x16,x28,x17
+smulh x16,x3,x26
+mul x17,x3,x25
+msub x3,x16,x28,x17
+smulh x16,x4,x26
+mul x17,x4,x25
+msub x4,x16,x28,x17
+smulh x16,x5,x26
+mul x17,x5,x25
+msub x5,x16,x28,x17
+smulh x16,x6,x26
+mul x17,x6,x25
+msub x6,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+ld64b x8,[x24]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x24]
+st64b x0,[x30]
+ld64b x0,[x27]
+ld64b x8,[x21]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+ldp x25,x26,[sp,#416]
+smulh x16,x0,x26
+mul x17,x0,x25
+msub x0,x16,x28,x17
+smulh x16,x1,x26
+mul x17,x1,x25
+msub x1,x16,x28,x17
+smulh x16,x2,x26
+mul x17,x2,x25
+msub x2,x16,x28,x17
+smulh x16,x3,x26
+mul x17,x3,x25
+msub x3,x16,x28,x17
+smulh x16,x4,x26
+mul x17,x4,x25
+msub x4,x16,x28,x17
+smulh x16,x5,x26
+mul x17,x5,x25
+msub x5,x16,x28,x17
+smulh x16,x6,x26
+mul x17,x6,x25
+msub x6,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+ldp x25,x26,[sp,#432]
+smulh x16,x8,x26
+mul x17,x8,x25
+msub x8,x16,x28,x17
+smulh x16,x9,x26
+mul x17,x9,x25
+msub x9,x16,x28,x17
+smulh x16,x10,x26
+mul x17,x10,x25
+msub x10,x16,x28,x17
+smulh x16,x11,x26
+mul x17,x11,x25
+msub x11,x16,x28,x17
+smulh x16,x12,x26
+mul x17,x12,x25
+msub x12,x16,x28,x17
+smulh x16,x13,x26
+mul x17,x13,x25
+msub x13,x16,x28,x17
+smulh x16,x14,x26
+mul x17,x14,x25
+msub x14,x16,x28,x17
+smulh x16,x15,x26
+mul x17,x15,x25
+msub x15,x16,x28,x17
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x8,[x21]
+ld64b x8,[x29]
+add x8,x8,x0
+sub x0,x8,x0,lsl #1
+add x9,x9,x1
+sub x1,x9,x1,lsl #1
+add x10,x10,x2
+sub x2,x10,x2,lsl #1
+add x11,x11,x3
+sub x3,x11,x3,lsl #1
+add x12,x12,x4
+sub x4,x12,x4,lsl #1
+add x13,x13,x5
+sub x5,x13,x5,lsl #1
+add x14,x14,x6
+sub x6,x14,x6,lsl #1
+add x15,x15,x7
+sub x7,x15,x7,lsl #1
+st64b x8,[x23]
+st64b x0,[x27]
+ld64b x0,[x20]
+ld64b x8,[x19]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x20]
+st64b x8,[x29]
+ld64b x0,[sp]
+ld64b x8,[x21]
+add x0,x0,x8
+sub x8,x0,x8,lsl #1
+add x1,x1,x9
+sub x9,x1,x9,lsl #1
+add x2,x2,x10
+sub x10,x2,x10,lsl #1
+add x3,x3,x11
+sub x11,x3,x11,lsl #1
+add x4,x4,x12
+sub x12,x4,x12,lsl #1
+add x5,x5,x13
+sub x13,x5,x13,lsl #1
+add x6,x6,x14
+sub x14,x6,x14,lsl #1
+add x7,x7,x15
+sub x15,x7,x15,lsl #1
+st64b x0,[x19]
+st64b x8,[x21]
+add x20,x20,#64
+add x23,x23,#64
+add x24,x24,#64
+add x19,x19,#64
+add x29,x29,#64
+add x27,x27,#64
+add x30,x30,#64
+add x21,x21,#64
+ldr x16,[sp,#472]
+cmp x20,x16
+b.ne L3
+L4:
+ldr x20,[sp,#408]
+ldr x16,[sp,#384]
+add x20,x20,x16
+ldr x16,[sp,#376]
+subs x16,x16,#1
+str x16,[sp,#376]
+b.ne L0
+ldr x9,[sp,#352]
+ldp x19,x20,[sp,#256]
+ldp x21,x22,[sp,#272]
+ldp x23,x24,[sp,#288]
+ldp x25,x26,[sp,#304]
+ldp x27,x28,[sp,#320]
+ldp x29,x30,[sp,#336]
+mov sp,x9
+L5:
+ret
+.p2align 4
+.globl _ntt60_v80_18x_r8_untw_m1_u8_ls64_asm
+_ntt60_v80_18x_r8_untw_m1_u8_ls64_asm:
+cbz x1,L10
+sub sp,sp,#96
+stp x19,x20,[sp,#0]
+stp x21,x22,[sp,#16]
+stp x23,x24,[sp,#32]
+stp x25,x26,[sp,#48]
+stp x27,x28,[sp,#64]
+stp x29,x30,[sp,#80]
+mov x20,x0
+mov x21,x1
+ldr x28,[x2,#0]
+ldp x29,x30,[x2,#16]
+ldp x23,x24,[x2,#32]
+ldp x25,x26,[x2,#48]
+lsr x19,x21,#4
+cbz x19,L7
+L6:
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+subs x19,x19,#1
+b.ne L6
+L7:
+and x21,x21,#15
+cbz x21,L9
+L8:
+ld64b x0,[x20]
+add x0,x0,x4
+sub x4,x0,x4,lsl #1
+add x1,x1,x5
+sub x5,x1,x5,lsl #1
+add x2,x2,x6
+sub x6,x2,x6,lsl #1
+add x3,x3,x7
+sub x7,x3,x7,lsl #1
+add x0,x0,x2
+sub x2,x0,x2,lsl #1
+add x1,x1,x3
+sub x3,x1,x3,lsl #1
+smulh x16,x3,x30
+mul x17,x3,x29
+msub x3,x16,x28,x17
+add x0,x0,x1
+sub x1,x0,x1,lsl #1
+add x2,x2,x3
+sub x3,x2,x3,lsl #1
+smulh x16,x6,x30
+mul x17,x6,x29
+msub x6,x16,x28,x17
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+smulh x16,x5,x24
+mul x17,x5,x23
+msub x5,x16,x28,x17
+smulh x16,x7,x26
+mul x17,x7,x25
+msub x7,x16,x28,x17
+add x4,x4,x6
+sub x6,x4,x6,lsl #1
+add x5,x5,x7
+sub x7,x5,x7,lsl #1
+add x4,x4,x5
+sub x5,x4,x5,lsl #1
+add x6,x6,x7
+sub x7,x6,x7,lsl #1
+st64b x0,[x20]
+add x20,x20,#64
+subs x21,x21,#1
+b.ne L8
+L9:
+ldp x19,x20,[sp,#0]
+ldp x21,x22,[sp,#16]
+ldp x23,x24,[sp,#32]
+ldp x25,x26,[sp,#48]
+ldp x27,x28,[sp,#64]
+ldp x29,x30,[sp,#80]
+add sp,sp,#96
+L10:
+ret
