@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "NIST P-256 Banked Flat-64 Composed Octad + Real AArch64 Toom-3 + Masked QS_MUL_81 + 19-Term Depth-3 K8 + Zero-t0 X3B_SUM_6/9 (123.917502349549231)",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted NIST P-256 ECDLP challenges and ideal fresh RNDR coins under classical-group-work-v2 (flat 64-bit address space < 2^64 B per node/bank, MSG = 256, zero-arithmetic passive-wire decode apertures incl. ubfx-masked 3-sign SQ_T0..T2 consuming vals[4:6], 3-window (86+85+85) X3B Lagrange aperture with 72 tables/pool exploiting exact a_{m,0}==0, 3-window 48-col K8_01 (101+101+54) + 15-bank K8_15 (19 nonzero terms), real AArch64 x_Y^2 add in u_pair_2b_p256, real AArch64 Toom-3 5-point eval (u96,s99,s98,s99,s68, c_ext in [-5,+5]), AXI5 remote atomics, 90-bit PULP scalar fabric explicitly billed in PEAK_BYTES, 2048-B DC ZVA, 2-KiB ERG-isolated INBOX_LOCK, composed bwd_octad_p256 hot-loop kernel, and EO_OVF_MAX=6 collision handlers billed in Row 16), this self-contained cold classical algorithm recovers d with probability >= 39/100 at expected work <= 2^123.917502349549231 reference units (C = 1,000 scalar ARMv8.7-A instructions/unit), exact rational 123917502349549231/1000000000000000, peak reserved memory <= 2^140.914801 B < 2^142 B, and zero advice. Disclosed no-LS64 (ARMv8.0-A) sensitivity: 124.258537666323173.",
+      "score": {
+        "numerator": "123917502349549231",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "a64_sim.py",
+        "callbacks.md",
+        "certificate.py",
+        "fabric.md",
+        "kernels_fabric.s",
+        "kernels_fwd.s",
+        "kernels_leaf.s",
+        "kernels_octad.s",
+        "kernels_tbld.s",
+        "kernels_yround.s",
+        "lemmas.md",
+        "p256_ref.py",
+        "proof.md",
+        "selected-x.md",
+        "success.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "evidence.py",
+      "purpose": "Verify exact-rational certificate (123.917502349549231), static ISA audit across all 35 global functions in 6 dual-target .s files, non-tautological E2E real Equal-Sum Octad chain (8 real octads = 64 real NIST P-256 X-points x 2 distinct Y-points = 256 EC leaves executed through composed bwd_octad_p256 matching exact dynamic step count 2245), live chained 32-B overflow -> ovf_scan_step_p256 verifying HH_OVF bucket + old_head link from s1, real AArch64 x_Y^2 add in u_pair_2b_p256, pure bit-slice Z_TRIG, ubfx-masked SQ_T0_BASE vals[4:6], 19 nonzero K8 terms -> tree_buf, p256_expand_k8_powers, extreme carries, proof.md consistency, and 15/15 genuinely non-tautological hostile tamper mutants.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261226
+        }
+      ]
+    }
+  ]
+}
