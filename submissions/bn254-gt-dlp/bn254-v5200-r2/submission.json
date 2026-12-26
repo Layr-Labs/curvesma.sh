@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "title": "BN254 GT-DLP bn254-v5200-r2 (<=70.452586585)",
+  "claims": [
+    {
+      "statement": "Under classical-group-work-v2 (C_ref=20000, scalar ARMv8.7-A +ls64 +lse, -mgeneral-regs-only, 0 SIMD/FP/x18/ADRP/libc, flat-64 node RAM < 2^64 B, machine RAM < 2^100 B, advice=0), bn254-v5200-r2 solves bn254-gt-dlp with FIX-U gate p_run>=0.999998 (p_target=0.39) in <= 70.452586585 log2 units (exact 14090517317/200000000, exp_run=71.811037670, CDQ18K(20M,B=2,G4), JB1024, exc=0.00336, W21_NC27=1.5e-9, BP=202, W32-ELL456D Gc=1<<26, W33 lat_b2 v5050_dl3_s4 HT=20.6444/Gl=23.7944 + certified M5=27.3/KV=29.4 + IM6, i=16 split, zero W48/W32-COF612/p_mid=35).",
+      "score": {
+        "numerator": "14090517317",
+        "denominator": "200000000"
+      },
+      "evidence": [
+        "KERNELS.md",
+        "STORAGE.md",
+        "boot_dp.b85",
+        "boot_dp.py",
+        "c6_adaptive.py",
+        "c6_data.b85",
+        "c6_witnesses.b85",
+        "declared.json",
+        "desc_w2.py",
+        "descent_bn254_v6.py",
+        "exact_levels.py",
+        "fd_bounds.py",
+        "kernels_desc.s",
+        "kernels_pt.s",
+        "kernels_v32.s",
+        "kernels_w11_boot_ecm.s",
+        "kernels_w11_cof_b15.s",
+        "kernels_w11_dmr.s",
+        "kernels_w11_s4.s",
+        "kernels_w23.s",
+        "kernels_w27.s",
+        "model_bn254_v6.py",
+        "proof.md",
+        "pt_pop.py",
+        "pt_verify.py",
+        "stor_bound.py",
+        "v20_lat_b2.py",
+        "v25_verify.py",
+        "v32_verify.py",
+        "verify_bn254_v6.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "audit_bn_cm.py",
+      "purpose": "Self-contained verification of bn254-v5200-r2 bn254-gt-dlp (70.452586585 u, CDQ18K(20M,B=2,G4), W32-ELL456D 2fa40f1bd0e83255, strict 2-seed w23_clat 2eecb69c3fe68904 at aI=83.62, live SB.Em AArch64 emulation incl w47_pt16_fused sb=8..12, v5050_dl3_s4, certified M5=27.3/KV=29.4).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "default",
+              "sensitivity",
+              "full",
+              "filtsim",
+              "hx",
+              "diagnostics",
+              "boot_dp",
+              "boot_mini",
+              "boot_evidence",
+              "dag_survivors",
+              "ablation",
+              "kernels",
+              "pt",
+              "descbk",
+              "d1",
+              "desc_b2",
+              "desc_pt",
+              "exact_w2d"
+            ]
+          },
+          "which": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "log2U": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "j0": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "u": {
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 1000000000
+          },
+          "ht_run": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "texc": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
