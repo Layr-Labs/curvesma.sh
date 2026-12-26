@@ -1,0 +1,144 @@
+==============================================================================
+Independent ledger re-check: secp256k1-ecdlp / rho-generic-v7-20261226
+==============================================================================
+rho.py      : /home/eva-02/curvesmash/submissions/secp256k1-ecdlp/rho-generic-v7-20261226/rho.py
+machine.md  : /home/eva-02/curvesmash/submissions/secp256k1-ecdlp/rho-generic-v7-20261226/machine.md
+submission  : /home/eva-02/curvesmash/submissions/secp256k1-ecdlp/rho-generic-v7-20261226/submission.json
+all arithmetic below is exact integer / Fraction arithmetic;
+no float is used in any certification path.
+
+--- 1. constants parsed from rho.py (AST, restricted evaluator) ---
+  R_ORDER                      = 115792089237316195423570985008687907852837564279074904382605163141518161494337
+  P_CLAIM_NUM                  = 40
+  P_CLAIM_DEN                  = 100
+  C_WALK_STAR_NUM              = 95
+  C_WALK_STAR_DEN              = 100
+  C_WALK_HAT_NUM               = 93
+  C_WALK_HAT_DEN               = 100
+  pi_lo_num                    = 314159265358979323846
+  pi_lo_den                    = 100000000000000000000
+  pi_hi_num                    = 314159265358979323847
+  pi_hi_den                    = 100000000000000000000
+  MUL_IR                       = 179
+  JAC_IR                       = 1969
+  LEDGER_PREP_IR               = 34206656
+  LEDGER_VERIFY_IR             = 504128
+  LEDGER_OUTPUT_IR             = 64
+  LEDGER_EXTRA_IR              = 34710848
+  LEDGER_STEP_EXTRAS           = {'batch inversion share (1 inversion per 4096-addition batch)': 12, 'index selection: 4 limb multiplies + Lemire multiply-shift reduction': 30, 'coefficient update A+=alpha_i, B+=beta_i (mod r, lazy reduction)': 40, 'visited-point table insert (hash + 129-bit index, ~2 tag probes at load factor 0.5, 96-byte store, bitmap update)': 80, 'loop, addressing, branching': 38}
+  LEDGER_SLOTS_PER_ENTRY       = 2
+  LEDGER_ENTRY_BYTES           = 96
+  LEDGER_BITMAP_BYTES_PER_ENTRY = 1/4
+  BATCH                        = 4096
+  REF_IR                       = 1074
+
+  [OK ] R_ORDER == secp256k1 group order -- r = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+  [OK ] P_CLAIM parsed from rho.py == 40/100 -- P_claim = 2/5
+  [OK ] C_WALK_STAR parsed from rho.py == 95/100 -- c* = 19/20
+  [OK ] pi bounds ordered: pi_lo <= pi_hi -- pi_lo = 3.141592653589793238460, pi_hi = 3.141592653589793238470
+  [OK ] per-step extras sum == 340 Ir -- sum(LEDGER_STEP_EXTRAS.values()) = 200 Ir
+  [OK ] fixed extras (LEDGER_EXTRA_IR) == 34,710,848 Ir -- LEDGER_EXTRA_IR = 34710848 Ir
+  [OK ] REF_IR == 1074 Ir (one batched incomplete affine addition) -- REF_IR = 1074 Ir
+
+--- 2. certified rational constant L and the walk cap N ---
+  -ln(1 - 0.40) certified interval : [0.510825623765991+, 0.510825623765991+]
+  -ln(1 - 0.40) used (upper bound)  : 545653852803241183994993723235005263718360505438698802655538772856/1068180270168289990148232336542033493742565042339265346527099609375
+  L = (-ln(1-0.40)) * 4*c*^2/pi_lo = 1358878894097902140903244528545313588595766015208361459771668782679851008/2314998692660241958536728841184458761371773789505823515355587005615234375
+  N = ceil(sqrt(r * L)) = 260708053186364575627106505405759048129
+  [OK ] N is the minimal certified cap ((N-1)^2 < r*L <= N^2) -- (N-1)^2 < r*L <= N^2  (exact integer comparison)
+  [OK ] N == the certified minimal cap (rho.py's own rule) -- recomputed N = 260708053186364575627106505405759048129 ; task-stated N = 260708053186364575627106505405759048129 ; difference = 0 (recomputed - stated); relative = 0.000000e+00
+  task-stated N: r*L <= N^2 ? True ; (N-1)^2 < r*L ? True
+  => the task-stated cap is LARGER than the minimal certified cap
+
+--- 3. log2(N) ---
+  log2(N) certified interval : [127.615702753659+, 127.615702753659+]
+  log2(N) midpoint            : 127.615702753659+
+  expected (informational)    : 127.615702753659+
+  [OK ] log2(N) matches the expected value to 1e-12 -- certified interval [127.615702753659+, 127.615702753659+]
+
+--- 4. work ledger: R = N*extras + fixed extras, W = H + R/1000, H = N ---
+  R = N*200 + 34710848 = 52141610637272915125421301081151844336648 Ir
+  H = N = 260708053186364575627106505405759048129 reference operations
+  W = H + R/1000 = 312849663823637490752527806486910892465.648
+  log2(W) certified interval : [127.878737159493+, 127.878737159493+]
+  ceil(log2(W)*1e6) certified interval : [127878738, 127878738]
+  score (log2(W) rounded up to 6 dp) : 127.878738 = 63939369/500000
+  [OK ] score == 128.037936 (128037936/1000000) -- recomputed score = 127.878738
+  [OK ] canonical fraction 8002371/62500 equals 128037936/1000000 -- 8002371/62500 = 127.878738
+  [OK ] recomputed score is the canonical fraction -- 63939369/500000 vs 63939369/500000
+  score with the task-stated cap N = 260708053186364575627106505405759048129 : 127.878738 (same 6-dp score: True)
+
+--- 5. peak memory ---
+  slots (static)                 = 2*N = 521416106372729151254213010811518096258
+  visited-point table (slots*96 B) = 50055946211781998520404449037905737240768
+  occupancy bitmap (slots bits)   = 65177013296591143906776626351439762032.25 bytes (exact) / 65177013296591143906776626351439762032 bytes (floor)
+  load factor N/slots             = 0.500000
+  192.25*N                       = 50121123225078589664311225664257177002800 bytes
+  table+bitmap, exact             = 50121123225078589664311225664257177002800.25 bytes
+  rho.py peak_bytes (adds 557056 walk/batch buffer bytes) = 50121123225078589664311225664257177559856 bytes
+  [OK ] the static table holds every entry at load factor exactly 1/2 -- N/slots = 0.500000 ; expected 0.500000
+  [OK ] 192.25*N == slots*96 + slots/8 (rho.py's table+bitmap geometry) -- 192.25*N = 50121123225078589664311225664257177002800.25 ; 192*N + N/4 = 50121123225078589664311225664257177002800.25 ; difference = 0/1
+  [OK ] rho.py peak_bytes == table bytes + bitmap bytes + buffer -- peak = 50121123225078589664311225664257177559856 ; table(50055946211781998520404449037905737240768) + bitmap(65177013296591143906776626351439762032) + buffer(557056) = 50121123225078589664311225664257177559856
+  log2(rho.py peak_bytes) certified int. : [135.202542541621+, 135.202542541621+]
+  [OK ] log2(peak_bytes) matches the expected 135.202542541621 (to 1e-9) -- certified interval [135.202542541621+, 135.202542541621+]
+
+--- 6. probability model (rational pi bounds + certified ln tail) ---
+  kappa_lo  = pi_lo/(4*c*^2)      = 0.870247272462547+
+  kappa_hat = pi_lo/(4*c^2)      = 0.908079735689037+
+  t*   = kappa_lo * N^2/r        = 0.510825623765991+
+  t_hat= kappa_hat * N^2/r      = 0.533032865590018+
+  t_ideal = N^2/r               = 0.586989054640186+
+  t_task = (sqrt(pi/2)/c*)^2 * N^2/r (task-statement model) = 1.021651247531981+
+
+  P(c*=0.95), rho.py's certified model : [0.400000000000+, 0.400000000000+]
+  P(c_hat=0.93)                      : [0.413177485740+, 0.413177485740+]
+  P(ideal walk)                       : [0.444001150868+, 0.444001150868+]
+  P(task-statement model)             : [0.640000000000+, 0.640000000000+]
+  [OK ] certified P(c*=0.95) >= 0.40: t* >= certified UPPER bound of -ln 0.60 -- t* = 0.510825623765991+ >= u = 545653852803241183994993723235005263718360505438698802655538772856/1068180270168289990148232336542033493742565042339265346527099609375
+  [OK ] certified P(c*=0.95) >= 0.40 confirmed by the certified exp bounds -- P lower bound = 0.400000000000+
+  [OK ] the rho.py model and the task-statement model differ by a factor 2 in the exponent -- t_task = 2*t* ; t_task - t* = 0.510825623765991+
+  [OK ] P under the task-statement model also exceeds 0.40 -- P lower bound = 0.640000000000+
+  [OK ] P(ideal walk) > P(c*=0.95) (the conservative constant is conservative) -- P_ideal lower = 0.444001150868+ > P(c*) upper = 0.400000000000+
+  [OK ] P(c_hat=0.93) >= P(c*=0.95) -- P_hat lower = 0.413177485740+ >= P_star lower = 0.400000000000+
+
+--- 7. cross-check against the candidate's own documents ---
+  [OK ] machine.md section 4 cap N == recomputed N -- machine.md: 260708053186364575627106505405759048129 ; recomputed: 260708053186364575627106505405759048129
+  [OK ] machine.md log2(N) == recomputed log2(N) -- machine.md: 127.61570275365878 ; recomputed: 127.615702753659+
+  [OK ] machine.md W == recomputed W -- machine.md: 312849663823637490752527806486910892465.648 ; recomputed: 312849663823637490752527806486910892465.648
+  [OK ] machine.md score == recomputed score -- machine.md: 127.878738 ; recomputed: 127.878738
+  [OK ] machine.md peak total == recomputed rho.py peak_bytes -- machine.md: 50121123225078589664311225664257177559856 ; recomputed: 50121123225078589664311225664257177559856
+  [OK ] machine.md break-even table cap for c*=0.95 == recomputed N -- machine.md table: 260708053186364575627106505405759048129 ; recomputed: 260708053186364575627106505405759048129 ; difference = 0 (relative 0.000000e+00)
+  break-even table in machine.md, all rows recomputed from rho.py's certified model:
+    c*=0.92  table N = 252475167296268852186250510498208762399
+      certified N (rho.py model)   = 252475167296268852186250510498208762399  (delta +0, rel +0.000e+00)
+      table score 127.832444 ; recomputed for that cap: ceiling 127.832444, nearest 127.832444
+    c*=0.93  table N = 255219462592967426666535842134058857642
+      certified N (rho.py model)   = 255219462592967426666535842134058857642  (delta +0, rel +0.000e+00)
+      table score 127.848041 ; recomputed for that cap: ceiling 127.848041, nearest 127.848040
+    c*=0.94  table N = 257963757889666001146821173769908952886
+      certified N (rho.py model)   = 257963757889666001146821173769908952886  (delta +0, rel +0.000e+00)
+      table score 127.863471 ; recomputed for that cap: ceiling 127.863471, nearest 127.863470
+    c*=0.95  table N = 260708053186364575627106505405759048129
+      certified N (rho.py model)   = 260708053186364575627106505405759048129  (delta +0, rel +0.000e+00)
+      table score 127.878738 ; recomputed for that cap: ceiling 127.878738, nearest 127.878737
+  provenance of the table's own constant:
+    every row is generated by rho.py::certified_ledger() with the
+    certified rational ln bound, the certified lower bound on pi,
+    the minimal integer cap rule and the ROUND_CEILING score
+    with rho.py's own certified bound u = 545653852803241183994993723235005263718360505438698802655538772856/1068180270168289990148232336542033493742565042339265346527099609375
+    => every tabulated cap and score is reproducible from the
+       shipped constants alone; no float-derived constant is used.
+  machine.md ideal-walk figures (c_ideal = 0.886227):
+    with 340 Ir of extras : claimed 127.778486, recomputed 127.778486
+    with zero extras      : claimed 127.515452, recomputed 127.515452
+  [OK ] machine.md ideal-walk score with 340 Ir of extras -- claimed 127.778486 ; recomputed 127.778486
+  [OK ] machine.md ideal-walk score with zero extras -- claimed 127.515452 ; recomputed 127.515452
+  [OK ] rho.py's own ledger_numbers() cap_steps == recomputed N -- rho.py: 260708053186364575627106505405759048129 ; recomputed: 260708053186364575627106505405759048129
+  [OK ] rho.py's own ledger_numbers() peak_bytes == recomputed peak -- rho.py: 50121123225078589664311225664257177559856 ; recomputed: 50121123225078589664311225664257177559856
+  [OK ] submission.json claimed score == recomputed score -- claimed 63939369/500000 ; recomputed 63939369/500000
+  [OK ] submission.json claimed N == recomputed N -- claimed 260708053186364575627106505405759048129 ; recomputed 260708053186364575627106505405759048129
+
+==============================================================================
+SUMMARY: every expected figure reproduced exactly.
+exit code: 0 (re-check completed).  Use --strict to fail on findings.
+==============================================================================

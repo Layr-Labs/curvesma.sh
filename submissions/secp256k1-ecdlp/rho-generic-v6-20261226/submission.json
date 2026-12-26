@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp bounded one-trial parallel Pollard rho, candidate v6 (budget sized against the measured walk constant)",
+  "claims": [
+    {
+      "statement": "For the full protected secp256k1 target and a uniform challenge Q=[x]P, the concrete bounded one-trial parallel Pollard-rho algorithm with a 32-entry increment table of known coefficients, described in proof.md, can return x with exploratory success probability at least 0.40, using at most 2^128.037936 reference units (1,000 scalar AArch64 instruction equivalents per unit) and at most 2^135.203 bytes of peak total storage. The walk budget is N = ceil(sqrt(r * 1358878894097902140903244528545313588595766015208361459771668782679851008/2314998692660241958536728841184458761371773789505823515355587005615234375)) = 260708053186364575627106505405759048129 group additions, the certified rational constant 1358878894097902140903244528545313588595766015208361459771668782679851008/2314998692660241958536728841184458761371773789505823515355587005615234375 being an upper bound on (-ln(1 - 0.40)) * (c/c_ideal)^2 for every measured walk constant c <= c* = 0.95 (c_ideal = sqrt(pi/4) = 0.8862269254527581); the certification and the minimality of N are verified by exact integer and rational arithmetic inside rho.py. The work is W = H + R/C with H = N reference operations (one batched incomplete affine addition per walk step, the 4096 walk steps of a round sharing one Montgomery batch inversion) and R = N*340 + 34,710,848 instructions of other work, giving exactly 128037936/1000000. The visited-point table is keyed by the 32-byte x-coordinate, and on a curve of prime order a point X and its inverse -X share their key, so the algorithm recovers both collision relations: x = (A_p-A)/(B-B_p) for equal points and x = -(A+A_p)/(B+B_p) for inverse points; each candidate is verified against the target, a candidate that fails verification is discarded, the walk continues, and a trial is never aborted. The success assessment relies on the disclosed standard random-walk collision-time heuristic and on a measured slowdown factor: the x-coordinate birthday rate of an ideal random mapping is 1 - exp(-N^2/r), but a Pollard-rho walk is measurably slower than an ideal random mapping, and the walk constant c = mean_steps/sqrt(q) was measured on toy groups with the same code path and the same two-to-one encoding that mirrors secp256k1: 1000 trials per order over the orders 1009, 10007, 100003, 1000003 and 10000019 give c in the range 0.9018 .. 0.9386 (mean 0.9260), against the ideal constant 0.8862; the budget is sized with c* = 0.95, above every value measured here and above the 0.9379 that the referee measured for the rejected v5 candidate. With that correction the success probability at the submitted budget is 0.4000000000000000 (certified constant) and 0.4131774857401511 (measured point estimate c = 0.93), above the track's 0.39 floor; the ideal-constant model would give 0.4440011508680080 and the point-collision-only rate, which is the strict subset of collisions for which the difference relation holds and is NOT what the claim rests on, is 0.2543466964252140. The degenerate self-collision of a state with itself yields no solution (the difference relation is 0 = 0 and the sum relation produces a candidate that fails verification); the walk continues, collision_candidates() filters the degenerate denominators B - B_p == 0 and B + B_p == 0 so no division by zero can occur, and this case is disclosed rather than hidden. The step-selection mixer is a cheap multiply-xor rather than a cryptographic hash, and that deviation is disclosed; v6 replaces the low-bit reduction of the v4/v5 mixer with Lemire's multiply-shift reduction over the high bits, which is uniform over the increment table and cheaper, and the mixing quality at production scale remains an unverified heuristic. The birthday model with a measured slowdown factor is a heuristic, not a theorem: the walk states are not i.i.d. samples, the slowdown factor is measured on toy groups of order at most 10^7 and extrapolated to a group of order 2^256, and no production-scale run was performed; no production success theorem, no novelty, no production break and no additional security-bit claim is made. Total work includes all one-target preprocessing (increment table, inversions, fresh randomness), the full capped walk including failed, degenerate and spurious-collision outcomes, mixing, arithmetic, table lookup and insertion, memory access, recovery, verification, output and the amortised batch inversion; the 4096 parallel walks are summed, not divided by a parallel speed-up, and no multi-processor transfer or amortisation across challenges is assumed. Peak storage is a static pre-allocated table of 2N slots of 96 bytes (load factor 0.5, no growth phase) plus the 2N-bit occupancy bitmap plus walk-state and batch-inversion buffers, and the multi-word addressing its 129-bit slot index requires is charged inside the per-step table item (200 of the 340 charged extra instructions per step). Instruction counts are analytical AArch64 bounds, not measurements. Relative to the accepted v4 candidate (official score 128.596186) this candidate changes the probability model the walk budget is sized against: v4 sized the budget against the point-collision birthday rate with the ideal constant and claimed 0.45, whereas v6 sizes it against the x-coordinate rate with the measured walk constant and claims 0.40; relative to the rejected v5 candidate (submission 9e58f9a0-5551-49f4-b033-ba78f6a35b29) it corrects the budget-sizing defect the referee identified, makes the mixer unbiased and cheaper, and fixes the peak-memory accounting. All costs are justified in machine.md and reproduced by experiment.py.",
+      "score": {
+        "numerator": "128037936",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "arithmetic.c",
+        "rho.py",
+        "development-evidence.json",
+        "walk-constant.py",
+        "walk-constant.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "rho-walks-negation-collisions-scaled-cap-ledger",
+      "source": "experiment.py",
+      "purpose": "Check full-width secp256k1 invariants (generator order, Montgomery batch inversion, batched affine addition against naive addition, the walk coefficient invariant, the recovery algebra of point collisions and of negation collisions where X1 = -X2 shares the x-coordinate of X1, and that the difference-only candidate fails on such a collision), run the actual walk code path on small prime groups with a two-to-one encoding that mirrors secp256k1 (an element and its inverse share the key), measure the mean number of additions until the first x-collision and the fraction of toy trials that detect a collision within the scaled cap N_toy = ceil(sqrt(q * L)) with the same certified constant L that sizes the production budget, compare those observations with the slowdown-corrected model 1 - exp(-kappa * N_toy^2/q) and with the ideal model 1 - exp(-N_toy^2/q), and reproduce the exact capped cost ledger including the certified rational bound on (-ln(1 - 0.40)) * (c/c_ideal)^2. These do not prove production success and were not run at production scale. The larger walk-constant measurement that the probability claim rests on is in walk-constant.py / walk-constant.json.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 256
+          }
+        },
+        "required": [
+          "seed",
+          "trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261226,
+          "trials": 64
+        }
+      ]
+    }
+  ]
+}
