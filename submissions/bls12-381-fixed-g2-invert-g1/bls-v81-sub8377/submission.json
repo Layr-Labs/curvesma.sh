@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-fixed-g2-invert-g1: bls-v81-sub8377 (83.769646 FAPI)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-fixed-g2-invert-g1 (FAPI, C_ref=20000, n=0): bls-v81-sub8377 achieves outward-rounded expected cost <= 83.769646 (exact UB 83.769394, reserve +0.252 mbit; -12.934 mbit vs bls-v80-wsd-ntt-hsc 9382a0dd) with unconditional success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999529961, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing, zero H-SC in p_run_lb/p_succ_lb), global RAM <= 2^94.947299 B, per-node RAM <= 2^63.947299 B (15.4261 EiB < 16 EiB, M5/T_top49/F5 guards enforced), cold preprocessing <= 2^74.947726 units, H-SC eta=197/200=0.985 calibrated directly on L24_SZD1_M33_1MUL_CORE (2,785,740 non-saturated real-prime BLS12 trials, 19 curves d=60..10,500 d^3/r<=0.39, eta_inf=1.00023+/-0.00114 Birge SE +13.40s; 5-curve real-regime pool d=1440..10,500 d^3/r=0.0275..0.0306 eta=0.99422+/-0.00222 +4.16s Birge), L24 P=2^31 H(2;32768,65536) b156 G=W/32 (33 edges, 0 1-param O(d) collisions, exact 41 mu_2 + 14 strictly mu_6 = 55 permanent mu_6 pointwise collisions billed in fp_cap_loss_ub, TAB3_C_R=3 4.125 PiB/node 622.38 Ir/4e CI), RED384-7x50+T49 (11781 Ir mul / 5273 Ir sqr, 2^49+3584 T_top49 rows billed), zero-half_p WSD6 Kummer-L5 + CMQ10-48b (3001 Ir), Zero-F1/F2 All-CT 3D Inverse NTT + per-lane idft6_tw8 (345.69 Ir/48e, min_margin=1.2669q), and genuinely 2-universal 128-bit Dietzfelbinger chain-hash (62.52 Ir/4e CI, L=1 walk 8<=9 Ir).",
+      "score": {
+        "numerator": "83769646",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi2",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v81-sub8377 for bls12-381-fixed-g2-invert-g1 (C_ref=20000, n=0): exact pure-Fraction cost/RAM/probability ledger (L24_SZD1_M33_1MUL_CORE 33-edge Sidon DAG with exact 55 mu_6 shifted-sum audit + FP billing, P=2^31 b156 G=W/32 Tab3-Fused c_r=3 with 4th-moment proof, RED384-7x50+T49 with honest 2^49+3584 row build, zero-half_p WSD6 Kummer-L5, Zero-F1/F2 All-CT 3D Inverse NTT + per-lane idft6_tw8 + live zero-shim seams, genuinely 2-universal 128-bit Dietzfelbinger chain-hash with F3/L1 checks, 100% call-inclusive timing), SHA-256 manifest of all 19 .s files (0 unused, dual-target clang -Werror -ffixed-x18), 100% live-audited ir_* fields and 79 .globl symbols, 26-stage smulh-floor 10-prime interval proof, live L24 F_r^*/H uniformity + 19-curve non-saturated WLS calibration replay, and 3-tier BLS12 toy blind recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
