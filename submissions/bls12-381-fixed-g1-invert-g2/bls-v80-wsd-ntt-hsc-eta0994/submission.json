@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-fixed-g1-invert-g2: bls-v80-wsd-ntt-hsc-eta0994 (83.778250 FAPI)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-fixed-g1-invert-g2 (FAPI-1, C_ref=20000, n=0): bls-v80-wsd-ntt-hsc-eta0994 achieves outward-rounded expected cost <= 83.778250 (exact UB 83.778250, reserve +0.000 mbit; -1.916 mbit vs Wave 3E eta099, -4.330 mbit vs Wave 3D eta0985, -21.619 mbit vs bls-v79-wsd-ntt 8d188cf2, -1.663 mbit vs f1874413 equiv) with unconditional success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999468508, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing, zero H-SC in p_run_lb/p_succ_lb), global RAM <= 2^95.518766 B, per-node RAM <= 2^63.518766 B (11.4618 EiB < 16 EiB, M5 guard enforced), cold preprocessing <= 2^75.516423 units, H-SC eta=497/500=0.994 (4,129,222 real prime BLS12 trials, d=60..10,080, eta_inf=0.99869+/-0.00062, Birge SE 0.00102, +4.61 sigma margin, V65 d=5040 +4.72s, d=10,080 +3.96s), zero-slack V76Profile (ir_mul_mont=399, ir_tw_gen_pair=28, ir_kummer_cmq10_32b=4425; V80 kcm48=4055, fold_skip=7) plus honest collision-entry fix (v76_audit.py:811 removes -4*12, ir_ch_walk=14 = 7 entry + 7 walk; exact ir_tab3_emit2_extra=27), strict TAB3_C_R=3 (3^(c_r+1)=81, 4.25 PiB/node, 622 Ir/4e LS64 + 27 Ir emit2), V65_CRT10_DEEP_V15 (42 edges, 0 mu_2/mu_24 direct+inverse trivial collisions, hardened base=11 check), weakly self-dual 6-mul 3-table V_+ (+) V_- Kummer-L5 + CMQ10-48b (3,065 Ir), All-CT 3D Inverse NTT + palindromic idft6 (327 Ir/48e, min_margin=1.3001q).",
+      "score": {
+        "numerator": "83778250",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi1",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v80-wsd-ntt-hsc-eta0994 for bls12-381-fixed-g1-invert-g2 (C_ref=20000, n=0): exact pure-Fraction cost/RAM/probability ledger (V65 42-edge Sidon DAG with hardened mu_2/mu_24 direct+inverse check, 18x All-CT 3D Inverse NTT + palindromic idft6, weakly self-dual 6-mul 3-table V_+ (+) V_- Kummer-L5, zero-shift fp6_eval5, Tab3-Fused c_r=3 CRT10-FRAC256 with self-contained 4th central-moment proof, M5 priv+peak RAM guard), SHA-256 manifest of all 19 .s files (0 unused, dual-target clang -Werror -ffixed-x18), 100% live-audited ir_* fields and 78 .globl symbols, 26-stage smulh-floor Barrett 10-prime interval proof, live F_r^*/H V65 uniformity check, and 3-tier BLS12 toy blind recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
