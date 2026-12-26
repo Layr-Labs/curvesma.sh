@@ -1,0 +1,3462 @@
+.macro ZV320
+csel x3,x3,xzr,hi
+lsr x3,x3,#13
+mul x3,x3,x3
+Yb 3,3,5
+.endm
+.arch armv8.7-a+ls64
+.macro Y5 a,b,c
+add x\a,x\b,x\c
+.endm
+.macro Y8 a,b,c
+adds x\a,x\b,x\c
+.endm
+.macro Y9 a,b,c
+adcs x\a,x\b,x\c
+.endm
+.macro YC a,b,c
+sub x\a,x\b,x\c
+.endm
+.macro YE a,b,c
+subs x\a,x\b,x\c
+.endm
+.macro YH a,b,c
+mul x\a,x\b,x\c
+.endm
+.macro YI a,b,c
+umulh x\a,x\b,x\c
+.endm
+.macro YM a,b
+ldr x\a,[sp,#\b]
+.endm
+.macro YO a,b,c
+ldp x\a,x\b,[sp,#\c]
+.endm
+.macro YP a,b,c
+stp x\a,x\b,[sp,#\c]
+.endm
+.macro YQ a,b,c
+ldr x\a,[x\b,x\c,lsl #3]
+.endm
+.macro YR a,b,c
+add x\a,x\b,#\c
+.endm
+.macro YS a,b,c
+subs x\a,x\b,#\c
+.endm
+.macro YU a,b,c,d
+add x\a,x\b,x\c,lsl #\d
+.endm
+.macro E i,j,k
+ldr x\i,[x\j,#\k]
+.endm
+.macro F i,j,k
+J8 \i,\j
+b.lo \k
+.endm
+.macro e i,j,k,l
+YU \i,\j,\k,\l
+.endm
+.macro x i,j,k,l
+Jx \i,\j
+U \k,\i
+JD \i,\j,\l
+U \k,\i
+.endm
+.macro W i,j
+YR \i,\i,\j
+.endm
+.macro JW i,j,k,l,o
+U \i,\j
+U \i,\k
+U \i,\l
+U \i,\o
+.endm
+.macro JZ i,j,k,l
+Jv \i,\j
+U \k,\i
+Jv \l,\j
+U \k,\l
+.endm
+.macro J0 i,j
+mov x\i,#\j
+.endm
+.macro Y6 i,j,k,l
+Y3 \i,\j
+Y3 \j,\k
+Y3 \k,\l
+.endm
+.macro Y7 i,j,k,l
+Y2 \i,\j
+Y2 \j,\k
+Y2 \k,\l
+.endm
+.macro p i,j
+ld64b x\i,[x\j]
+.endm
+.macro d i,j,k,l
+stp x\i,x\j,[x\k,#\l]
+.endm
+.macro Yd
+b.pl .Lk0_top
+b .Ltop_2
+.endm
+.macro Yf
+V 0,1,15,16
+stp x0,x1,[x8,#-16]!
+.endm
+.macro r i,j
+YS \i,\i,\j
+.endm
+.macro J2 i,j,k,l
+stp x\i,x\j,[x\k],#\l
+.endm
+.macro Yj i,j
+adr x\i,\j
+b emit_direct_flush
+.endm
+.macro J5 i,j
+YE \i,\i,\j
+.endm
+.macro u i,j
+Y4 \i
+Y4 \j
+.endm
+.macro g i,j,k
+str x\i,[x\j,#\k]
+.endm
+.macro Yn
+JE 19,20
+J7 20,28
+JE 21,29
+JE 22,29
+J7 24,4
+J7 25,13
+.endm
+.macro c i,j
+str x\i,[x\j]
+.endm
+.macro Yt
+C 2,10
+C 3,11
+C 4,12
+C 5,13
+C 6,14
+C 7,15
+.endm
+.macro Yv
+ldp x15,x16,[x19],#16
+J7 15,24
+J7 16,24
+blr x22
+.endm
+.macro Yw
+st64b x20,[x14]
+W 14,64
+J2 28,29,15,16
+r 17,1
+.endm
+.macro YA
+p 0,16
+W 16,64
+p 20,14
+ldp x28,x29,[x15]
+.endm
+.macro Y i,j,k
+YC \i,\j,\k
+.endm
+.macro Z i,j,k
+YH \i,\j,\k
+.endm
+.macro YG i
+Y9 \i,\i,\i
+.endm
+.macro YK
+T 0,19,64
+JW 21,0,1,2,3
+JW 21,4,5,6,7
+.endm
+.macro YL
+T 0,15,64
+JW 29,0,1,2,3
+JW 29,4,5,6,7
+.endm
+.macro v i,j
+asr x\i,x\i,#\j
+.endm
+.macro YX i,j,k
+YP \i,\j,\k
+.endm
+.macro YY i,j,k
+YO \i,\j,\k
+.endm
+.macro YZ
+ldadd x22,xzr,[x7]
+n 0,13,64
+.endm
+.macro U i,j
+staddb w\i,[x\j]
+.endm
+.macro T i,j,k
+ld64b x\i,[x\j]
+YR \j,\j,\k
+.endm
+.macro C i,j
+orr x\i,x\i,x\j
+.endm
+.macro J3
+ldadd x1,x0,[x2]
+ldr x3,[x5]
+str x3,[x0]
+.endm
+.macro J4 a,b,c,d,e,f,g
+YC \a,\a,\b
+ldadd x\c,x\d,[x\a]
+Y5 \e,\a,\f
+ldadd x\c,x\d,[x\e]
+Y8 \g,\e,\f
+.endm
+.macro a i,j,k,l
+Y5 \i,\j,\k
+YC \l,\j,\k
+.endm
+.macro n i,j,k
+st64b x\i,[x\j]
+YR \j,\j,\k
+.endm
+.macro D i,j
+ldr x\i,[x\j]
+.endm
+.macro G i,j,k,l
+ldp x\i,x\j,[x\k,#\l]
+.endm
+.macro Jd
+YH 2,0,1
+YC 2,3,2
+YH 1,1,2
+.endm
+.macro V i,j,k,l
+ldp x\i,x\j,[x\k],#\l
+.endm
+.macro N i,j,k
+YO \i,\j,\k
+.endm
+.macro J7 i,j
+Y5 \i,\i,\j
+.endm
+.macro h i,j,k,l
+Y5 \i,\j,\k
+YC \i,\i,\l
+.endm
+.macro P i,j,k,l
+ldr x\i,[x\j,x\k,lsl #\l]
+.endm
+.macro S i,j,k
+madd x\i,x\j,x\k,x\i
+.endm
+.macro R i,j,k
+str x\i,[x\j],#\k
+.endm
+.macro J8 i,j
+cmp x\i,x\j
+.endm
+.macro A i,j
+mov x\i,x\j
+.endm
+.macro w i,j,k,l
+Y8 \i,\i,\j
+adc x\k,x\k,x\l
+.endm
+.macro M i,j,k
+ldr x\i,[x\j],#\k
+.endm
+.macro Jr a,b,c,d,e,f
+ldadd x\a,x\b,[x\c]
+str x\d,[x\b]
+ldadd x\a,x\b,[x\e]
+str x\f,[x\b]
+.endm
+.macro H i,j,k
+Y5 \i,\j,\k
+.endm
+.macro Jv i,j
+Y5 \i,\j,\i
+.endm
+.macro Jx i,j
+add x\i,x\i,w\j,uxtw
+.endm
+.macro Jy
+YU 2,2,26,1
+YU 5,5,27,1
+.endm
+.macro JA i,j
+YS \i,\i,\j
+.endm
+.macro JE i,j
+YC \i,\i,\j
+.endm
+.macro JD i,j,k
+add x\i,x\i,x\j,lsr #\k
+.endm
+.macro y i,j,k
+sub x\i,x\i,x\j,lsl #\k
+.endm
+.macro X i,j,k
+ldp x\i,x\j,[x\k]
+.endm
+.macro q i,j,k
+YP \i,\j,\k
+.endm
+.macro JF i,j,k
+YE \i,\j,\k
+.endm
+.macro s i,j
+YM \i,\j
+.endm
+.macro JN
+bfi w6,w14,#23,#3
+ldr x8,[x10,w6,sxtw #3]
+.endm
+.text
+.macro Jo a,p,i
+ldrh w\a,[x\p,x\i,lsl #1]
+.endm
+.macro Yb a,b,c
+YI \a,\b,\c
+.endm
+.macro R0 a,i
+cmp x\a,#\i
+.endm
+.macro QB a,b,p,o
+ldp x\a,x\b,[x\p,#\o]
+.endm
+.macro QD a,b,o
+YO \a,\b,\o
+.endm
+.macro QR a,b,c,d
+msub x\a,x\b,x\c,x\d
+.endm
+.macro Y4 i
+.La0_\i:
+Y8 0,7,20
+b.mi .Lb0_\i
+.Ln0_\i:
+ldadd x22,xzr,[x0]
+.La1_\i:
+Y8 1,0,20
+b.mi .Lb1_\i
+.Ln1_\i:
+ldadd x22,xzr,[x1]
+.La2_\i:
+Y8 2,1,20
+b.mi .Lb2_\i
+.Ln2_\i:
+ldadd x22,xzr,[x2]
+.La3_\i:
+Y8 3,2,20
+b.mi .Lb3_\i
+.Ln3_\i:
+ldadd x22,xzr,[x3]
+.La4_\i:
+Y8 4,3,20
+b.mi .Lb4_\i
+.Ln4_\i:
+ldadd x22,xzr,[x4]
+.La5_\i:
+Y8 5,4,20
+b.mi .Lb5_\i
+.Ln5_\i:
+ldadd x22,xzr,[x5]
+.La6_\i:
+Y8 6,5,20
+b.mi .Lb6_\i
+.Ln6_\i:
+ldadd x22,xzr,[x6]
+.La7_\i:
+Y8 7,6,20
+b.mi .Lb7_\i
+.Ln7_\i:
+ldadd x22,xzr,[x7]
+st64b x0,[x13]
+YR 13,13,64
+.endm
+.macro Y3 i,j
+.Lb0_\i:
+YC 0,0,12
+ldadd x22,xzr,[x0]
+Y5 1,0,20
+ldadd x22,xzr,[x1]
+Y8 2,1,20
+b.pl .Ln2_\i
+.Lb2_\i:
+YC 2,2,12
+ldadd x22,xzr,[x2]
+Y5 3,2,20
+ldadd x22,xzr,[x3]
+Y8 4,3,20
+b.pl .Ln4_\i
+.Lb4_\i:
+YC 4,4,12
+ldadd x22,xzr,[x4]
+Y5 5,4,20
+ldadd x22,xzr,[x5]
+Y8 6,5,20
+b.pl .Ln6_\i
+.Lb6_\i:
+YC 6,6,12
+ldadd x22,xzr,[x6]
+Y5 7,6,20
+ldadd x22,xzr,[x7]
+st64b x0,[x13]
+YR 13,13,64
+Y8 0,7,20
+b.pl .Ln0_\j
+.endm
+.macro Y2 i,j
+.Lb1_\i:
+YC 1,1,12
+ldadd x22,xzr,[x1]
+Y5 2,1,20
+ldadd x22,xzr,[x2]
+Y8 3,2,20
+b.pl .Ln3_\i
+.Lb3_\i:
+YC 3,3,12
+ldadd x22,xzr,[x3]
+Y5 4,3,20
+ldadd x22,xzr,[x4]
+Y8 5,4,20
+b.pl .Ln5_\i
+.Lb5_\i:
+YC 5,5,12
+ldadd x22,xzr,[x5]
+Y5 6,5,20
+ldadd x22,xzr,[x6]
+Y8 7,6,20
+b.pl .Ln7_\i
+.Lb7_\i:
+YC 7,7,12
+ldadd x22,xzr,[x7]
+st64b x0,[x13]
+YR 13,13,64
+Y5 0,7,20
+ldadd x22,xzr,[x0]
+Y8 1,0,20
+b.pl .Ln1_\j
+.endm
+.macro K_DH i
+add x3,x2,\i,lsr #17
+ldadd x1,x0,[x3]
+str \i,[x0]
+.endm
+.macro Y0 a,b,c,d,e,f
+//@seg top_\a
+seg_top_\a:
+.Ltop_\a:
+add x30,sp,#\b
+ldr x0,[sp,#\c]
+ldp x1,x2,[x30,#96]
+add x0,x0,#1
+cmp x0,x1
+b.gt \d
+ldrh w9,[sp,#\e]
+add x10,sp,#\f,lsl #12
+ldrh w9,[x10,x9,lsl #1]
+strh w9,[sp,#\e]
+//@end
+.endm
+.macro Y1 k,i
+//@seg body_\k
+seg_body_\k:
+.Lent_\k:
+ldr x3,[sp]
+tbnz x3,#\k,.Lexact_\k
+str x0,[sp,#\i]
+subs x3,x2,x0,lsl #32
+cneg x3,x3,mi
+ld64b x4,[x30]
+subs x3,x3,x4
+csel x3,x3,xzr,hi
+lsr x3,x3,#13
+mul x3,x3,x3
+umulh x3,x3,x5
+subs x6,x6,x3
+b.lo .Ltop_\k
+msub x2,x8,x0,x7
+.endm
+.macro K_BT a,b,c,d,e,f
+stp x6,x7,[x30,#-240]
+ldp x12,x13,[x30,#80]
+ldp x20,x21,[x30,#128]
+madd x12,x0,x20,x12
+madd x13,x0,x21,x13
+stp x12,x13,[x30,#-176]
+umulh x12,x6,x9
+ldr x13,[x16,x12,lsl #3]
+add x0,x2,x11
+sub x0,x0,x13
+asr x0,x0,#32
+add x1,x2,x10
+add x1,x1,x13
+asr x1,x1,#32
+cmp x0,x1
+b.gt .Ltop_\a
+stp x1,x2,[x30,#-160]
+add x30,sp,#\c
+ldr x13,[sp,#8]
+ldrb w9,[x13,w0,sxtw]
+ldrh w12,[sp,#\d]
+add x13,sp,#\e,lsl #12
+add x13,x13,x9,lsl #11
+ldrh w12,[x13,x12,lsl #1]
+strh w12,[sp,#\f]
+b .Lent_\b
+//@end
+.endm
+Y0 11,2624,120,.LF,3862,22
+Y1 11,120
+ldr x12,[x30,#176]
+mneg x7,x12,x0
+K_BT 11,10,2368,3862,20,3860
+Y0 10,2368,112,.Ltop_11,3860,20
+Y1 10,112
+YM 12,120
+QB 13,14,30,176
+mneg x7,x13,x0
+QR 7,14,12,7
+K_BT 10,9,2112,3860,18,3858
+Y0 9,2112,104,.Ltop_10,3858,18
+Y1 9,104
+QD 12,13,112
+QB 14,15,30,176
+mneg x7,x14,x0
+QR 7,15,12,7
+ldr x14,[x30,#192]
+QR 7,14,13,7
+K_BT 9,8,1856,3858,16,3856
+Y0 8,1856,96,.Ltop_9,3856,16
+Y1 8,96
+QD 12,13,104
+YM 14,120
+QB 15,19,30,176
+mneg x7,x15,x0
+QR 7,19,12,7
+QB 15,19,30,192
+QR 7,15,13,7
+QR 7,19,14,7
+K_BT 8,7,1600,3856,14,3854
+Y0 7,1600,88,.Ltop_8,3854,14
+Y1 7,88
+QD 12,13,96
+QD 14,15,112
+QB 19,20,30,176
+mneg x7,x19,x0
+QR 7,20,12,7
+QB 19,20,30,192
+QR 7,19,13,7
+QR 7,20,14,7
+ldr x19,[x30,#208]
+QR 7,19,15,7
+K_BT 7,6,1344,3854,12,3852
+Y0 6,1344,80,.Ltop_7,3852,12
+Y1 6,80
+QD 12,13,88
+QD 14,15,104
+YM 19,120
+QB 20,21,30,176
+mneg x7,x20,x0
+QR 7,21,12,7
+QB 20,21,30,192
+QR 7,20,13,7
+QR 7,21,14,7
+QB 20,21,30,208
+QR 7,20,15,7
+QR 7,21,19,7
+K_BT 6,5,1088,3852,10,3850
+Y0 5,1088,72,.Ltop_6,3850,10
+Y1 5,72
+QD 12,13,80
+QD 14,15,96
+QD 19,20,112
+QB 21,22,30,176
+mneg x7,x21,x0
+QR 7,22,12,7
+QB 21,22,30,192
+QR 7,21,13,7
+QR 7,22,14,7
+QB 21,22,30,208
+QR 7,21,15,7
+QR 7,22,19,7
+ldr x21,[x30,#224]
+QR 7,21,20,7
+K_BT 5,4,832,3850,8,3848
+Y0 4,832,64,.Ltop_5,3848,8
+Y1 4,64
+QB 12,13,30,80
+QB 14,15,30,128
+madd x12,x0,x14,x12
+madd x13,x0,x15,x13
+stp x12,x13,[x30,#-240]
+Yb 12,6,9
+YQ 13,16,12
+Y5 0,2,11
+YC 0,0,13
+asr x0,x0,#32
+Y5 1,2,10
+Y5 1,1,13
+asr x1,x1,#32
+cmp x0,x1
+b.gt .Ltop_4
+stp x1,x2,[x30,#-224]
+QD 20,21,64
+QD 22,23,80
+QD 24,25,96
+QD 3,5,112
+YR 19,30,192
+ld64b x8,[x19]
+.macro K
+mneg x7,x8,x20
+QR 7,9,21,7
+QR 7,10,22,7
+QR 7,11,23,7
+QR 7,12,24,7
+QR 7,13,25,7
+QR 7,14,3,7
+QR 7,15,5,7
+.endm
+K
+stp x6,x7,[x30,#-304]
+add x30,sp,#512
+YM 11,8
+ldrb w9,[x11,w0,sxtw]
+ldrh w10,[sp,#3848]
+add x11,sp,#6,lsl #12
+YU 11,11,9,11
+Jo 10,11,10
+strh w10,[sp,#3846]
+YR 19,30,192
+ld64b x8,[x19]
+K
+YR 19,30,256
+ld64b x8,[x19]
+mneg x4,x8,x20
+QR 4,9,21,4
+QR 4,10,22,4
+QR 4,11,23,4
+QR 4,12,24,4
+QR 4,13,25,4
+QR 4,14,3,4
+QR 4,15,5,4
+stp x7,x4,[x30,#40]
+b .Lent_3
+//@end
+Y0 3,512,24,.Ltop_4,3846,6
+//@seg body_3
+seg_body_3:
+.Lent_3:
+ldr x3,[sp]
+tbnz x3,#3,.Lexact_3
+str x0,[sp,#24]
+subs x3,x2,x0,lsl #32
+cneg x3,x3,mi
+ld64b x4,[x30]
+subs x3,x3,x4
+ZV320
+subs x6,x6,x3
+b.lo .Ltop_3
+ldr x23,[x30,#64]
+QR 2,8,0,7
+QR 7,11,0,9
+QR 4,23,0,10
+stp x6,x7,[sp,#336]
+E 9,30,72
+str x4,[sp,#376]
+G 10,11,30,80
+G 20,21,30,128
+S 10,0,20
+S 11,0,21
+q 10,11,384
+Yb 10,6,9
+P 11,16,10,3
+G 8,9,30,64
+h 0,2,9,11
+v 0,32
+H 1,2,8
+J7 1,11
+v 1,32
+J8 0,1
+b.gt .Ltop_3
+q 1,2,304
+s 11,8
+ldrb w9,[x11,w0,sxtw]
+ldrh w10,[sp,#3846]
+add x11,sp,#4,lsl #12
+add x11,x11,x9,lsl #11
+Jo 10,11,10
+strh w10,[sp,#3844]
+N 11,12,128
+J0 1,8
+s 10,408
+b .Lent_2
+//@end
+//@seg top_2
+seg_top_2:
+.Ltop_2:
+s 0,16
+N 14,2,304
+W 0,1
+J8 0,14
+b.gt .Ltop_3
+ldrh w9,[sp,#3844]
+add x7,sp,#4,lsl #12
+Jo 9,7,9
+strh w9,[sp,#3844]
+//@end
+//@seg body_2
+seg_body_2:
+.Lent_2:
+str x0,[sp,#16]
+subs x3,x2,x0,lsl #32
+cneg x3,x3,mi
+N 4,5,320
+J5 3,4
+ZV320
+N 6,7,336
+J5 6,3
+b.lo .Ltop_2
+N 8,9,352
+QR 2,8,0,7
+N 8,21,368
+QR 21,8,0,21
+Yb 7,6,9
+P 5,16,7,3
+N 8,9,272
+h 14,2,9,5
+v 14,32
+H 3,2,8
+J7 3,5
+v 3,32
+J8 14,3
+b.gt .Ltop_2
+N 8,9,208
+Y 23,3,14
+madd x7,x23,x8,x9
+add x19,x6,x7,lsr #32
+subs x3,x2,x14,lsl #32
+cneg x4,x3,mi
+lsr x4,x4,#13
+mul x4,x4,x4
+N 8,9,224
+Yb 4,4,8
+JE 19,4
+N 8,30,240
+sub x5,x8,x3,lsl #1
+Z 7,5,9
+smulh x8,x5,x9
+extr x20,x8,x7,#32
+QR 7,29,14,21
+N 8,9,256
+H 21,7,8
+H 22,7,9
+N 24,25,384
+N 3,4,432
+S 24,0,3
+S 25,0,4
+N 4,13,160
+S 24,14,4
+S 25,14,13
+ldr x8,[sp,#8]
+ldrb w9,[x8,w14,sxtw]
+ldrh w3,[sp,#3844]
+add x8,sp,#2,lsl #12
+add x8,x8,x9,lsl #11
+Jo 14,8,3
+str w14,[sp,#192]
+//@end
+//@seg k0_body
+seg_k0_body:
+.Lk0_top:
+N 10,15,176
+ldr w14,[sp,#192]
+Jo 14,15,14
+str w14,[sp,#192]
+s 13,168
+tbnz x19,#63,.Lt
+Yb 8,19,30
+ldr x8,[x16,x8,lsl #3]
+Y 6,21,8
+v 6,32
+H 7,22,8
+v 7,32
+JF 0,7,6
+b.lt .Lt
+madd x2,x6,x26,x24
+madd x5,x6,x27,x25
+Yn
+JA 23,1
+//@end
+.ifdef FP_TEST
+J2 2,5,15,16
+J2 6,7,15,16
+.endif
+.L01:
+//@seg wheel_disp4
+wheel_disp4:
+JN
+ldr x9,[x8,w0,uxtw #3]
+br x9
+//@end
+//@seg k0_back
+seg_k0_back:
+.L02:
+b.pl .Lk0_top
+//@end
+//@seg k1_exit
+seg_k1_exit:
+b .Ltop_2
+//@end
+//@seg chord_chunk
+seg_chord_chunk:
+.L03:
+str x30,[sp,#488]
+sbfx x6,x6,#0,#23
+q 10,14,496
+.LK:
+add x7,x2,x26,lsl #7
+e 8,5,27,7
+q 7,8,448
+sub x7,x0,#128
+add x8,x6,#128
+q 7,8,464
+JN
+E 9,8,6248
+blr x9
+N 10,14,496
+N 2,5,448
+N 0,6,464
+R0 0,127
+b.hi .LK
+s 30,488
+R0 23,0
+b wheel_disp4
+//@end
+//@seg k0_skip
+seg_k0_skip:
+.Lt:
+Yn
+JA 23,1
+Yd
+//@end
+orbit_done:
+.LF:
+b fp_orbit_done
+.Lexact_3:
+.Lexact_4:
+.Lexact_5:
+.Lexact_6:
+.Lexact_7:
+.Lexact_8:
+.Lexact_9:
+.Lexact_10:
+.Lexact_11:
+b fp_exact_node
+.global pass0
+//@seg chord_enter
+chord_enter:
+//@end
+//@seg wheel_skip1_stub
+wheel_skip1_stub:
+J7 2,26
+J7 5,27
+//@end
+//@seg emit9_step1
+emit9_step1:
+J3
+tbnz x0,#15,.Lfl_s1
+.Lcont_s1:
+J7 2,26
+J7 5,27
+//@end
+//@seg emit9_step2
+emit9_step2:
+J3
+tbnz x0,#15,.LL
+.LM:
+Jy
+//@end
+//@seg emit9_step3
+emit9_step3:
+J3
+tbnz x0,#15,.LZ
+.L00:
+J7 2,16
+J7 5,17
+//@end
+//@seg emit9_last
+emit9_last:
+J3
+tbnz x0,#15,.Lfl_last
+//@end
+.Lcont_last:
+Yd
+//@seg wheel_skip2_stub
+wheel_skip2_stub:
+Jy
+//@end
+//@seg emit8_step1
+emit8_step1:
+J3
+J7 2,26
+J7 5,27
+//@end
+//@seg emit8_step2
+emit8_step2:
+J3
+Jy
+//@end
+//@seg emit8_step3
+emit8_step3:
+J3
+J7 2,16
+J7 5,17
+//@end
+//@seg emit8_last
+emit8_last:
+J3
+//@end
+Yd
+//@seg emit8_apply
+e8_sync_apply:
+A 19,28
+H 20,19,11
+lsr x10,x11,#6
+e 12,19,10,6
+and x11,x10,#255
+sub x13,x26,x11,lsl #5
+y 13,11,3
+br x13
+e8_apply:
+.rept 256
+YK
+.endr
+e8_apply_end:
+J8 19,12
+b.lo e8_apply
+Y 14,20,19
+Y 13,27,14
+br x13
+.rept 7
+M 0,19,8
+U 21,0
+.endr
+e8_sync_ret:
+ret
+//@end
+//@seg emit_fl_s1
+.Lfl_s1:
+Yj 9,.Lcont_s1
+//@end
+.LL:
+Yj 9,.LM
+.LZ:
+Yj 9,.L00
+.Lfl_last:
+Yj 9,.Lcont_last
+.L04:
+.L05:
+.L06:
+.L07:
+Yd
+.altmacro
+.macro E8 a
+ldadd x1,x0,[x2]
+ldr x3,[x5]
+str x3,[x0]
+.if \a == 1
+Y5 2,2,26
+Y5 5,5,27
+.elseif \a == 2
+YU 2,2,26,1
+YU 5,5,27,1
+.elseif \a == 3
+Y5 2,2,16
+Y5 5,5,17
+.endif
+.endm
+.macro E9 a,b
+ldadd x1,x0,[x2]
+ldr x3,[x5]
+str x3,[x0]
+tbnz x0,#15,.Lfl_g_\b
+.Lct_g_\b:
+.if \a == 1
+Y5 2,2,26
+Y5 5,5,27
+.elseif \a == 2
+YU 2,2,26,1
+YU 5,5,27,1
+.elseif \a == 3
+Y5 2,2,16
+Y5 5,5,17
+.endif
+.endm
+.macro T0 a
+.Lfl_g_\a:
+adr x9,.Lct_g_\a
+b emit_direct_flush
+.endm
+.macro T1 i,j,k
+e8_s\i\()_p\j\()_k\k:
+.if \i == 1
+Y5 2,2,26
+Y5 5,5,27
+.elseif \i == 2
+YU 2,2,26,1
+YU 5,5,27,1
+.endif
+.if \j == 0
+.rept \k - 1
+E8 1
+.endr
+.elseif \j == 3
+.rept \k - 1
+E8 3
+.endr
+.elseif \j == 1
+.set _k,0
+.rept \k - 1
+.if (((\k - 1) - _k) & 1) == 1
+E8 1
+.else
+E8 2
+.endif
+.set _k,_k + 1
+.endr
+.elseif \j == 2
+.set _k,0
+.rept \k - 1
+.if (((\k - 1) - _k) & 1) == 1
+E8 2
+.else
+E8 1
+.endif
+.set _k,_k + 1
+.endr
+.endif
+E8 0
+b.pl .Lk0_top
+b .Ltop_2
+.endm
+.set _gid,0
+.macro T2 sk,pat,nk
+e9_s\sk\()_p\pat\()_k\nk:
+.set _s0,_gid
+.if \sk == 1
+Y5 2,2,26
+Y5 5,5,27
+.elseif \sk == 2
+YU 2,2,26,1
+YU 5,5,27,1
+.endif
+.if \pat == 0
+.rept \nk - 1
+E9 1,%_gid
+.set _gid,_gid + 1
+.endr
+.elseif \pat == 3
+.rept \nk - 1
+E9 3,%_gid
+.set _gid,_gid + 1
+.endr
+.elseif \pat == 1
+.set _k,0
+.rept \nk - 1
+.if (((\nk - 1) - _k) & 1) == 1
+E9 1,%_gid
+.else
+E9 2,%_gid
+.endif
+.set _gid,_gid + 1
+.set _k,_k + 1
+.endr
+.elseif \pat == 2
+.set _k,0
+.rept \nk - 1
+.if (((\nk - 1) - _k) & 1) == 1
+E9 2,%_gid
+.else
+E9 1,%_gid
+.endif
+.set _gid,_gid + 1
+.set _k,_k + 1
+.endr
+.endif
+E9 0,%_gid
+.set _gid,_gid + 1
+b.pl .Lk0_top
+b .Ltop_2
+.set _c,_s0
+.rept \nk
+T0 %_c
+.set _c,_c + 1
+.endr
+.endm
+wheel_skip1_emit8_last:
+T1 1,0,1
+wheel_skip2_emit8_last:
+T1 2,0,1
+wheel_skip1_emit9_last:
+T2 1,0,1
+wheel_skip2_emit9_last:
+T2 2,0,1
+e8_s0_p0: T1 0,0,128
+e8_s0_p1: T1 0,1,86
+e8_s0_p2: T1 0,2,86
+e8_s0_p3: T1 0,3,43
+e9_s0_p0: T2 0,0,128
+e9_s0_p1: T2 0,1,86
+e9_s0_p2: T2 0,2,86
+e9_s0_p3: T2 0,3,43
+.set _n,1
+.rept 85
+T1 1,1,%_n
+T1 1,2,%_n
+.set _n,_n + 1
+.endr
+.set _n,1
+.rept 43
+T1 1,3,%_n
+T1 2,3,%_n
+.set _n,_n + 1
+.endr
+.set _n,1
+.rept 85
+T2 1,1,%_n
+T2 1,2,%_n
+.set _n,_n + 1
+.endr
+.set _n,1
+.rept 43
+T2 1,3,%_n
+T2 2,3,%_n
+.set _n,_n + 1
+.endr
+.macro T3 i,j,k
+c8_s\i\()_p\j\()_k\k:
+.if \i == 1
+Y5 2,2,26
+Y5 5,5,27
+.elseif \i == 2
+YU 2,2,26,1
+YU 5,5,27,1
+.endif
+.if \j == 0
+.rept \k - 1
+E8 1
+.endr
+.elseif \j == 3
+.rept \k - 1
+E8 3
+.endr
+.elseif \j == 1
+.set _k,0
+.rept \k - 1
+.if (((\k - 1) - _k) & 1) == 1
+E8 1
+.else
+E8 2
+.endif
+.set _k,_k + 1
+.endr
+.elseif \j == 2
+.set _k,0
+.rept \k - 1
+.if (((\k - 1) - _k) & 1) == 1
+E8 2
+.else
+E8 1
+.endif
+.set _k,_k + 1
+.endr
+.endif
+E8 0
+ret
+.endm
+.macro T4 sk,pat,nk
+c9_s\sk\()_p\pat\()_k\nk:
+.set _s0,_gid
+.if \sk == 1
+Y5 2,2,26
+Y5 5,5,27
+.elseif \sk == 2
+YU 2,2,26,1
+YU 5,5,27,1
+.endif
+.if \pat == 0
+.rept \nk - 1
+E9 1,%_gid
+.set _gid,_gid + 1
+.endr
+.elseif \pat == 3
+.rept \nk - 1
+E9 3,%_gid
+.set _gid,_gid + 1
+.endr
+.elseif \pat == 1
+.set _k,0
+.rept \nk - 1
+.if (((\nk - 1) - _k) & 1) == 1
+E9 1,%_gid
+.else
+E9 2,%_gid
+.endif
+.set _gid,_gid + 1
+.set _k,_k + 1
+.endr
+.elseif \pat == 2
+.set _k,0
+.rept \nk - 1
+.if (((\nk - 1) - _k) & 1) == 1
+E9 2,%_gid
+.else
+E9 1,%_gid
+.endif
+.set _gid,_gid + 1
+.set _k,_k + 1
+.endr
+.endif
+E9 0,%_gid
+.set _gid,_gid + 1
+ret
+.set _c,_s0
+.rept \nk
+T0 %_c
+.set _c,_c + 1
+.endr
+.endm
+T3 0,0,128
+T3 0,1,86
+T3 0,1,85
+T3 1,2,85
+T3 0,3,43
+T3 1,3,43
+T3 2,3,42
+T4 0,0,128
+T4 0,1,86
+T4 0,1,85
+T4 1,2,85
+T4 0,3,43
+T4 1,3,43
+T4 2,3,42
+.noaltmacro
+//@seg emit_direct_flush
+emit_direct_flush:
+sub x3,x0,#8,lsl #12
+D 7,3
+cbz x7,.Ledf_dummy
+J0 7,4089
+s 8,480
+g 7,3,8
+g 8,3,16
+stp x28,x30,[sp,#-16]!
+A 0,3
+s 28,416
+bl e9_spill_push
+ldp x28,x30,[sp],#16
+br x9
+.Ledf_dummy:
+add x0,x3,#64
+c 0,2
+br x9
+//@end
+//@seg lat_apply_page
+apply_page:
+X 11,21,28
+add x19,x28,#56
+e 20,19,11,3
+cbz x11,.Lu
+lsr x10,x11,#3
+and x11,x10,#127
+e 12,19,10,6
+adr x13,apply_end
+y 13,11,5
+y 13,11,3
+br x13
+//@end
+//@seg lat_apply
+apply:
+.rept 128
+YK
+.endr
+apply_end:
+J8 19,12
+b.lo apply
+J8 19,20
+b.hs .Lu
+.L16:
+M 0,19,8
+U 21,0
+F 19,20,.L16
+.Lu:
+A 4,19
+ret
+//@end
+//@seg x16_bfi_copy
+x16_bfi_copy:
+.rept 16
+T 0,15,64
+n 0,25,64
+.endr
+copy_end:
+J8 15,16
+b.lo x16_bfi_copy
+tbz x11,#2,.Lcp_s2
+Yf
+Yf
+.Lcp_s2:
+tbz x11,#1,.L15
+Yf
+.L15:
+tbz x11,#0,copy_ret
+M 0,15,8
+str x0,[x8,#-8]!
+copy_ret:
+ret
+//@end
+//@seg x16_nobfi_pos
+seg_x16_nobfi_pos:
+.L13:
+.rept 16
+T 0,22,64
+JZ 0,10,19,1
+JZ 2,10,19,3
+JZ 4,10,19,5
+JZ 6,10,19,7
+.endr
+.L14:
+F 22,23,.L13
+//@end
+//@seg init4_u8
+init4_u8:
+.rept 4
+n 0,20,64
+.endr
+J8 20,28
+b.lo init4_u8
+ret
+//@end
+//@seg init8_u8
+init8_u8:
+.rept 64
+n 0,20,64
+.endr
+J8 20,28
+b.lo init8_u8
+ret
+//@end
+//@seg scan8_u8
+scan8_u8:
+T 0,20,64
+.rept 63
+T 8,20,64
+C 0,8
+C 1,9
+Yt
+.endr
+C 0,1
+C 2,3
+C 4,5
+C 6,7
+C 0,2
+C 4,6
+C 0,4
+tst x0,x19
+b.ne .L0W
+J8 20,28
+b.lo scan8_u8
+ret
+.L0W:
+ret
+//@end
+//@seg b1_apply
+b1_apply:
+.rept 1024
+YL
+.endr
+b1_apply_end:
+J8 15,12
+b.lo b1_apply
+Y 10,16,15
+adr x9,b1_sync_ret
+JE 9,10
+br x9
+.rept 7
+M 0,15,8
+U 29,0
+.endr
+b1_sync_ret:
+br x28
+//@end
+//@seg delta_b1_copy
+delta_b1_copy:
+.rept 4
+T 0,15,64
+n 0,25,64
+.endr
+delta_b1_copy_end:
+J8 15,16
+b.lo delta_b1_copy
+ret
+//@end
+//@seg delta_b1_copy_tail
+delta_b1_copy_tail:
+Y 14,9,15
+tbz x14,#5,1f
+V 0,1,15,16
+J2 0,1,25,16
+V 2,3,15,16
+J2 2,3,25,16
+1:
+tbz x14,#4,2f
+V 0,1,15,16
+J2 0,1,25,16
+2:
+tbz x14,#3,3f
+M 0,15,8
+R 0,25,8
+3:
+tbz x14,#2,4f
+ldr w0,[x15],#4
+str w0,[x25],#4
+4:
+ret
+//@end
+//@seg delta_b1_apply
+delta_b1_apply:
+.rept 4
+T 0,19,64
+x 22,0,21,32
+x 22,1,21,32
+x 22,2,21,32
+x 22,3,21,32
+x 22,4,21,32
+x 22,5,21,32
+x 22,6,21,32
+x 22,7,21,32
+.endr
+delta_b1_apply_end:
+J8 19,20
+b.lo delta_b1_apply
+ret
+//@end
+//@seg delta_b1_apply_tail
+delta_b1_apply_tail:
+J8 19,9
+b.hs .L0V
+.L0U:
+ldr w0,[x19],#4
+Jx 22,0
+U 21,22
+F 19,9,.L0U
+.L0V:
+ret
+//@end
+//@seg inv64_odd
+inv64_odd:
+mov x1,#1
+J0 3,2
+Jd
+Jd
+Jd
+Jd
+Jd
+Jd
+ret
+//@end
+.macro L
+ret
+ret
+ret
+.endm
+L
+L
+L
+L
+L
+L
+L
+ret
+//@seg desc_zero16
+seg_desc_zero16:
+.L0x:
+.rept 16
+n 2,0,64
+.endr
+F 0,1,.L0x
+//@end
+ret
+//@seg desc_scan8_u8
+seg_desc_scan8_u8:
+.L0w:
+T 2,0,64
+.rept 3
+T 10,0,64
+Yt
+C 8,16
+C 9,17
+.endr
+C 2,3
+C 4,5
+C 6,7
+C 8,9
+C 2,4
+C 6,8
+C 2,6
+tst x2,x19
+b.ne .L0v
+F 0,1,.L0w
+//@end
+.L0v:
+ret
+//@seg desc_sieve_hit8
+seg_desc_sieve_hit8:
+T 8,5,64
+K_DH x8
+K_DH x9
+K_DH x10
+K_DH x11
+K_DH x12
+K_DH x13
+K_DH x14
+K_DH x15
+//@end
+.L1:
+L
+.macro K_M5R
+ldr x5,[x6],#8
+YH 10,0,5
+YH 11,1,5
+YH 12,2,5
+YH 13,3,5
+YH 14,4,5
+Y8 15,15,10
+Y9 16,16,11
+Y9 17,17,12
+Y9 27,27,13
+Y9 19,19,14
+adcs x20,x20,xzr
+adc x21,xzr,xzr
+YI 10,0,5
+YI 11,1,5
+YI 12,2,5
+YI 13,3,5
+YI 14,4,5
+Y8 16,16,10
+Y9 17,17,11
+Y9 27,27,12
+Y9 19,19,13
+Y9 20,20,14
+adc x21,x21,xzr
+YH 9,15,7
+YH 10,9,22
+YH 11,9,23
+YH 12,9,24
+YH 13,9,25
+YH 14,9,26
+adds xzr,x15,x10
+Y9 15,16,11
+Y9 16,17,12
+Y9 17,27,13
+Y9 27,19,14
+adcs x19,x20,xzr
+adc x20,x21,xzr
+YI 10,9,22
+YI 11,9,23
+YI 12,9,24
+YI 13,9,25
+YI 14,9,26
+Y8 15,15,10
+Y9 16,16,11
+Y9 17,17,12
+Y9 27,27,13
+Y9 19,19,14
+adc x20,x20,xzr
+.endm
+.rept 4
+K_M5R
+.endr
+//@seg list_p1
+seg_list_p1:
+.Lv:
+u 0,1
+u 2,3
+u 4,5
+u 6,7
+u 8,9
+u 10,11
+u 12,13
+u 14,15
+F 13,14,.Lv
+ret
+Y6 0,1,2,3
+Y6 3,4,5,6
+Y6 6,7,8,9
+Y6 9,10,11,12
+Y6 12,13,14,15
+.Lb0_15:
+J4 0,12,22,zr,1,20,2
+b.pl .Ln2_15
+.Lb2_15:
+J4 2,12,22,zr,3,20,4
+b.pl .Ln4_15
+.Lb4_15:
+J4 4,12,22,zr,5,20,6
+b.pl .Ln6_15
+.Lb6_15:
+JE 6,12
+ldadd x22,xzr,[x6]
+H 7,6,20
+YZ
+F 13,14,.Lv
+ret
+Y7 0,1,2,3
+Y7 3,4,5,6
+Y7 6,7,8,9
+Y7 9,10,11,12
+Y7 12,13,14,15
+.Lb1_15:
+J4 1,12,22,zr,2,20,3
+b.pl .Ln3_15
+.Lb3_15:
+J4 3,12,22,zr,4,20,5
+b.pl .Ln5_15
+.Lb5_15:
+J4 5,12,22,zr,6,20,7
+b.pl .Ln7_15
+.Lb7_15:
+JE 7,12
+YZ
+J8 13,14
+b.hs .LY
+H 0,7,20
+ldadd x22,xzr,[x0]
+adds x1,x0,x20
+b.pl .Ln1_0
+b .Lb1_0
+.LY:
+ret
+//@end
+//@seg list_b1_p2
+seg_list_b1_p2:
+.L1h:
+.rept 32
+T 0,19,64
+T 8,20,64
+Jr 22,16,0,8,1,9
+Jr 22,16,2,10,3,11
+Jr 22,16,4,12,5,13
+Jr 22,16,6,14,7,15
+.endr
+F 19,21,.L1h
+ret
+//@end
+//@seg bcast_ls64
+seg_bcast_ls64:
+.LX:
+.rept 16
+T 0,19,64
+n 0,20,64
+.endr
+F 19,21,.LX
+ret
+//@end
+//@seg b1_row_sec
+seg_b1_row_sec:
+A 23,30
+JA 21,16
+b.lo .LW
+.LV:
+.rept 16
+Yv
+.endr
+JA 21,16
+b.hs .LV
+.LW:
+W 21,16
+cbz x21,.LU
+.L1j:
+Yv
+JA 21,1
+b.ne .L1j
+.LU:
+ret x23
+//@end
+//@seg e8_owner_drain
+.global e8_owner_drain
+e8_owner_drain:
+D 20,22
+JF 11,20,23
+b.eq .LT
+c 23,22
+A 28,23
+b e8_sync_apply
+.LT:
+ret
+//@end
+//@seg e9_spill_push
+.global e9_spill_push
+e9_spill_push:
+stp x12,x13,[sp,#-16]!
+E 12,0,24
+E 13,28,8
+add x13,x13,x12,lsl #3
+D 12,13
+g 12,0,32
+c 0,13
+E 12,0,24
+D 13,28
+add x0,x13,#16,lsl #12
+c 0,28
+c 2,13
+g 12,13,24
+add x0,x13,#64
+c 0,2
+ldp x12,x13,[sp],#16
+ret
+//@end
+//@seg e9_owner_drain
+.global e9_owner_drain
+e9_owner_drain:
+D 15,22
+cbnz x15,.LS
+D 20,24
+JF 11,20,25
+b.eq .LR
+.LS:
+sub sp,sp,#32
+q 29,30,0
+str x21,[sp,#16]
+cbz x15,.LQ
+g zr,22,0
+A 29,15
+.LP:
+add x28,x29,#8
+ldr x29,[x29,#32]
+bl apply_page
+cbnz x29,.LP
+.LQ:
+D 20,24
+and x11,x20,#65535
+Y 23,20,11
+W 23,64
+JF 11,20,23
+b.eq .LO
+s 21,16
+A 28,23
+bl e8_sync_apply
+.LO:
+c 25,24
+N 29,30,0
+add sp,sp,#32
+.LR:
+ret
+//@end
+L
+L
+L
+//@seg desc_apply_neg
+.globl desc_apply_neg
+desc_apply_neg:
+eor x0,x0,#1
+staddb w21,[x0]
+//@end
+.macro T5 o,i,b,j,k
+\o x8,\i,x19
+\o x9,\b,x19
+\o x10,\j,x19
+\o x11,\k,x19
+.endm
+.macro T6 a,b,c,d,e,f,g,h,i
+adds \a,\a,\f
+adcs \b,\b,\g
+adcs \c,\c,\h
+adcs \d,\d,\i
+adc \e,\e,xzr
+.endm
+.macro T7 i,b,j,k
+adds \i,\i,x8
+adcs \b,\b,x9
+adcs \j,\j,x10
+adc \k,\k,x11
+.endm
+//@seg tgcsr_ext32_loop
+.macro J a,c
+mov x\a,x\c
+.endm
+.macro I a,c,e,f
+J \a,\c
+J \e,\f
+.endm
+.macro O a,c,e,f
+ldp x\a,x\c,[x\e,#\f]
+.endm
+.macro A5 a,c
+cmp x\a,#\c
+.endm
+.macro AR a,c,e
+umulh x\a,x\c,x\e
+.endm
+.macro A8 a,c
+mov x\a,#\c
+.endm
+.macro Af a
+sub sp,sp,#\a
+.endm
+.macro A6 a
+b.ne \a
+.endm
+.macro Ae a,c
+lsr x\a,x\a,#\c
+.endm
+.macro AF a,c
+cmp x\a,x\c
+.endm
+.globl _tgcsr_ext32_loop
+_tgcsr_ext32_loop:
+cbz x1,.LqD
+Af 112
+stp x2,x3,[sp]
+YX 19,20,16
+YX 21,22,32
+YX 23,24,48
+YX 25,26,64
+YX 27,28,80
+YX 29,30,96
+I 12,0,13,1
+.Lw:
+ldr x9,[x12],#8
+ldp x14,x16,[sp]
+and x19,x9,#255
+Ae 9,8
+add x16,x16,x9,lsl #10
+add x15,x14,#1024
+J0 17,16
+A5 19,4
+b.hi .Lx
+.LqF:
+YA
+.rept 2
+adds x0,x0,x0
+YG 1
+YG 2
+YG 3
+adds x4,x4,x4
+YG 5
+YG 6
+YG 7
+.endr
+T6 x20,x21,x22,x23,x28,x0,x1,x2,x3
+T6 x24,x25,x26,x27,x29,x4,x5,x6,x7
+Yw
+A6 .LqF
+r 13,1
+A6 .Lw
+b .LqE
+.Lx:
+YA
+T5 mul,x0,x1,x2,x3
+T6 x20,x21,x22,x23,x28,x8,x9,x10,x11
+T5 umulh,x0,x1,x2,x3
+T7 x21,x22,x23,x28
+T5 mul,x4,x5,x6,x7
+T6 x24,x25,x26,x27,x29,x8,x9,x10,x11
+T5 umulh,x4,x5,x6,x7
+T7 x25,x26,x27,x29
+Yw
+A6 .Lx
+r 13,1
+A6 .Lw
+.LqE:
+YY 29,30,96
+YY 27,28,80
+YY 25,26,64
+YY 23,24,48
+YY 21,22,32
+YY 19,20,16
+add sp,sp,#112
+.LqD:
+ret
+//@end
+.global s2_wf_upper_step
+s2_wf_upper_step:
+O 3,4,0,0
+W 3,1
+AF 3,4
+b.gt .Lh
+str x3,[x0,#0]
+O 5,6,0,16
+subs x7,x5,x3,lsl #32
+cneg x7,x7,mi
+J5 7,6
+csel x7,x7,xzr,hi
+Ae 7,13
+YH 7,7,7
+O 8,9,0,32
+Yb 7,7,8
+J5 9,7
+b.lo .Lh
+O 10,11,0,48
+QR 10,11,3,10
+O 11,12,0,64
+AR 13,9,11
+clz x14,x13
+lsl x13,x13,x14
+Ae 13,53
+orr x13,x13,x14,lsl #11
+YQ 13,1,13
+E 14,0,80
+Y5 15,10,12
+YC 15,15,13
+v 15,32
+Y5 14,10,14
+Y5 14,14,13
+v 14,32
+AF 15,14
+b.gt .Lh
+O 5,6,0,88
+O 7,8,0,104
+madd x5,x3,x7,x5
+madd x6,x3,x8,x6
+d 15,14,0,120
+d 9,10,0,136
+d 5,6,0,152
+J0 0,1
+ret
+.Lh:
+A8 0,0
+ret
+.noaltmacro
+.noaltmacro
+.macro JO a,b,c,d,e,f,g
+orr x\a,x\a,x\b;lsr x\c,x\d,x\e;lsl x\b,x\f,x\g;orr x\c,x\c,x\b
+.endm
+.macro JP a,b,c,d,e
+mul x\a,x\b,x\c;umulh x\d,x\b,x\c;adds x\e,x\e,x\a;adc x\b,x\d,xzr
+.endm
+.macro JQ a,b,c,d,e,f
+st64b x\a,[x\b];add x\b,x\b,#\c;add x\d,x\d,#\c;subs x\e,x\e,#\f
+.endm
+.macro JS a,b,c,d,e,f
+ldp x\a,x\b,[sp,#\c];ldp x\d,x\e,[sp,#\f]
+.endm
+.macro JT a,b,c,d,e,f
+stp x\a,x\b,[sp,#\c];stp x\d,x\e,[sp,#\f]
+.endm
+.macro JU a,b,c,d
+ldr x\a,[sp,#\b];ldr x\c,[sp,#\d]
+.endm
+.macro JV a,b,c,d,e,f,g
+ldp x\a,x\b,[x\c,#\d];ldp x\e,x\f,[x\c,#\g]
+.endm
+.macro JY a,b,c,d
+mul x\a,x\b,x\c;umulh x\d,x\b,x\c
+.endm
+.macro Ja a,b,c,d
+mov x\a,x\b;mov x\c,x\d
+.endm
+.macro Jb a,b,c
+YI \a,\b,\c
+.endm
+.macro Je a,b
+YM \a,\b
+.endm
+.macro Jf a,b,c,d
+ldp x\a,x\b,[x\c,#\d]
+.endm
+.macro Jg a,b
+str x\a,[sp,#\b]
+.endm
+.macro Jh a,b,c
+ldr x\a,[x\b,#\c]
+.endm
+.macro Jj a
+stp xzr,xzr,[sp,#\a]
+.endm
+.macro Jk a,b,c
+YR \a,\b,\c
+.endm
+.macro Jl a,b,c
+ldp x\a,x\b,[x\c]
+.endm
+.macro Jm a,b,c
+YP \a,\b,\c
+.endm
+.macro Jn a,b,c
+Y5 \a,\b,\c
+.endm
+.macro JI
+Jn 16,16,17
+.endm
+.macro f
+ldp w10,w11,[x19],#8
+ldr x15,[x24,w10,uxtw #3]
+ldr x16,[x24,w11,uxtw #3]
+blr x22
+.endm
+.macro GB a,c,e,f
+mul x16,\c,\f
+umulh x17,\c,\f
+extr \a,x17,x16,#58
+msub x16,\a,\e,xzr
+umulh x17,x16,\f
+lsr x17,x17,#58
+add \a,\a,x17
+msub x16,x17,\e,x16
+cmp x16,\e
+cinc \a,\a,hs
+.endm
+.macro GC a,c,e
+umulh x16,\c,x20
+umulh x17,\e,x22
+add x16,x17,x16,lsr #58
+madd \a,\e,x21,\c
+msub \a,x16,x19,\a
+sub \a,\a,x19
+.endm
+.macro GD a,c,e,f
+umulh x16,\c,x20
+umulh x17,\e,x22
+JI
+madd \a,\e,x21,\c
+umulh x17,\f,x24
+madd \a,\f,x23,\a
+JI
+msub \a,x16,x19,\a
+umulh x16,\a,x20
+msub \a,x16,x19,\a
+.endm
+.macro GE a,c,e,f,g
+umulh x16,\c,x20
+umulh x17,\e,x22
+JI
+madd \a,\e,x21,\c
+umulh x17,\f,x24
+madd \a,\f,x23,\a
+JI
+umulh x17,\g,x26
+madd \a,\g,x25,\a
+JI
+msub \a,x16,x19,\a
+umulh x16,\a,x20
+msub \a,x16,x19,\a
+.endm
+.macro GI
+Y8 14,14,16
+adc x15,x15,x17
+JP 16,15,10,17,14
+extr x16,x15,x14,#58
+Jb 17,16,13
+msub x14,x17,x9,x14
+YC 14,14,9
+ldr x16,[x7],#8
+str x14,[x16,x20,lsl #3]
+.endm
+.macro GK
+Jh 13,6,32
+Jk 6,6,48
+JY 14,22,10,15
+Y8 14,14,21
+adc x15,x15,xzr
+JY 16,23,11,17
+.endm
+.macro GL
+lsr x21,x13,x10
+lsl x9,x14,x12
+JO 21,9,22,14,10,15,12
+lsr x23,x15,x10
+lsl x9,x16,x12
+.endm
+.macro GM
+lsr x8,x13,x10
+lsl x9,x14,x12
+JO 8,9,13,14,10,15,12
+lsr x14,x15,x10
+lsl x9,x16,x12
+.endm
+.macro GO
+JS 19,20,176,0,1,96
+cmp x20,x1
+b.hs .Li
+JS 25,26,112,27,28,128
+.endm
+.macro GP
+JU 20,184,9,200
+Jn 20,20,9
+Jg 20,184
+Je 1,104
+Jk 9,20,8
+.endm
+.macro GS
+Jb 17,8,24
+madd x2,x8,x23,x2
+Jn 16,25,17
+msub x2,x16,x19,x2
+Jb 16,2,20
+msub x2,x16,x19,x2
+.endm
+.macro GT
+csel x7,x10,x7,hi
+Jg 7,192
+lsl x7,x7,#3
+Jg 7,200
+JU 0,96,2,112
+.endm
+.macro GU
+and x15,x15,x4
+stp x8,x13,[x6],#32
+stp x14,x15,[x6,#-16]
+Jn 3,3,2
+YS 7,7,1
+b.ne .L32
+.endm
+.macro GV
+and x14,x14,x5
+stp x8,x13,[x6],#24
+str x14,[x6,#-8]
+Jn 3,3,2
+YS 7,7,1
+b.ne .L34
+.endm
+.macro GX
+lsr x7,x1,#3
+Jg 7,192
+lsl x9,x7,#3
+Jg 9,200
+lsl x3,x9,#7
+.endm
+.macro GY
+and x13,x13,x4
+stp x8,x13,[x6],#16
+Jn 3,3,2
+YS 7,7,1
+b.ne .L36
+.endm
+.macro Ga
+JU 1,104,9,184
+YC 7,1,9
+lsr x7,x7,#3
+.endm
+.macro Gd
+Jb 16,14,20
+Jb 17,15,22
+Jn 25,16,17
+madd x2,x15,x21,x14
+.endm
+.macro Ge
+neg x12,x10
+Jl 13,14,11
+Jf 15,16,11,16
+Jh 17,11,32
+.endm
+.macro Gf
+JQ 0,27,64,30,26,1
+.endm
+.macro Gg
+Jh 27,29,64
+Jk 29,29,72
+Je 30,168
+.endm
+.macro Gh
+lsr x9,x19,#6
+and x10,x19,#63
+YU 11,0,9,3
+.endm
+.macro Gi
+lsr x9,x3,#6
+and x10,x3,#63
+YU 11,0,9,3
+.endm
+.macro Gj
+Jn 19,19,25
+Jk 20,20,1
+cmp x20,x1
+.endm
+.macro Gm
+Ja 6,27,7,28
+mov x8,x26
+.endm
+.macro Gn
+Jl 19,20,29
+JV 21,22,29,16,23,24,32
+.endm
+.macro Go
+neg x12,x10
+Jl 13,14,11
+Jf 15,16,11,16
+.endm
+.macro Gp
+Jg 3,176
+add x29,sp,#256
+Je 28,120
+.endm
+.macro Gq
+neg x12,x10
+Jl 13,14,11
+Jh 15,11,16
+.endm
+.macro Gs
+Jk 30,30,64
+ld64b x8,[x30]
+.endm
+.macro Gt
+Je 1,104
+cmp x1,#8
+.endm
+.macro Gv
+JU 3,176,4,144
+.endm
+.macro Gw
+str x27,[x29,#-8]
+YS 28,28,1
+.endm
+.macro Gx
+Je 0,96
+Jg 0,168
+.endm
+.macro Gy
+Jl 21,22,11
+.endm
+.macro Gz
+Je 6,168
+.endm
+.macro J1
+Jl 8,13,11
+.endm
+.macro J9
+Jl 9,10,6
+.endm
+.macro JC
+ld64b x8,[x30]
+.endm
+.macro JG
+YS 8,8,1
+.endm
+/* Register-ABI production entry matching kernels_v32.s seg_b1_row_sec:
+* x19 = idx_pairs (uint32_t pairs {c_idx,u_idx}),x21 = n_runs (u64),
+* x24 = hdr_p (u64*),x22 = apply_fn (preserves x19,x21,x22,x23,x24).
+* Exact instruction count for every n_runs >= 0: 8 + 2*floor(n/64) + 4*n.
+* Band-1b (n=53.525): 222.10 <= 6 + 4.13*53.525 = 227.06 (PASS,-4.96 ops)
+* Band-1a (n=396.8): 1607.20 <= 6 + 4.13*396.8 = 1644.78 (PASS,-37.58 ops)
+*/
+.align 4
+.globl w18_b1_row_sec_2sided_reg
+w18_b1_row_sec_2sided_reg:
+.L0:
+mov x23,x30
+YS 21,21,64
+b.lo .L21
+.align 4
+.L18:
+.rept 64
+f
+.endr
+YS 21,21,64
+b.hs .L18
+.L21:
+Jk 21,21,64
+adr x12,.L2b
+sub x12,x12,x21,lsl #4
+br x12
+.rept 63
+f
+.endr
+.L2b:
+ret x23
+.align 4
+.globl _w10_u_bitpack_modq_asm
+_w10_u_bitpack_modq_asm:
+cbz x1,.Lz
+cbz x3,.Lz
+sub sp,sp,#20480
+JT 19,20,0,21,22,16
+JT 23,24,32,25,26,48
+JT 27,28,64,29,30,80
+JT 0,1,96,2,3,112
+Jm 4,5,128
+add x9,sp,#1087
+and x9,x9,#-64
+Jg 9,168
+Jj 176
+and x10,x2,#63
+mov x11,#1
+lsl x11,x11,x10
+sub x11,x11,#1
+cbnz x10,.L40
+mov x11,#-1
+.L40:
+Jg 11,144
+R0 1,8
+b.lo .L35
+add x9,sp,#256
+Ja 10,4,11,5
+mov x12,x3
+.L3e:
+Jl 19,21,10
+Jf 23,25,10,16
+Jh 20,10,32
+Jk 10,10,48
+GB x22,x21,x19,x20
+R0 2,128
+b.ls .L1e
+GB x24,x23,x19,x20
+R0 2,192
+b.ls .L17
+GB x26,x25,x19,x20
+.L17:
+lsr x20,x20,#58
+.L1e:
+ldr x13,[x11],#8
+stp x19,x20,[x9]
+stp x21,x22,[x9,#16]
+stp x23,x24,[x9,#32]
+stp x25,x26,[x9,#48]
+str x13,[x9,#64]
+Jk 9,9,72
+YS 12,12,1
+b.ne .L3e
+.L35:
+Je 2,112
+R0 2,128
+b.ls .L1a
+R0 2,192
+b.hi .L20
+b .L1f
+.p2align 4
+.L1a:
+Gt
+b.lo .La
+R0 2,128
+b.ne .L9
+GX
+Gx
+b .Ld
+.L9:
+Ga
+R0 7,120
+mov x10,#120
+GT
+Gv
+Gz
+.L36:
+Gi
+cbz x10,.Lf
+Gq
+lsr x8,x13,x10
+lsl x9,x14,x12
+JO 8,9,13,14,10,15,12
+GY
+b .Ld
+.Lf:
+J1
+GY
+.Ld:
+Gp
+Je 25,192
+.L3f:
+Jl 19,20,29
+Jf 21,22,29,16
+Gg
+mov x26,x25
+.L25:
+JC
+GC x0,x8,x9
+GC x1,x10,x11
+GC x2,x12,x13
+GC x3,x14,x15
+Gs
+GC x4,x8,x9
+GC x5,x10,x11
+GC x6,x12,x13
+GC x7,x14,x15
+Gf
+b.ne .L25
+Gw
+b.ne .L3f
+GP
+cmp x9,x1
+b.ls .L9
+.La:
+GO
+.L6:
+Gh
+cbz x10,.L22
+Gq
+lsr x21,x13,x10
+lsl x9,x14,x12
+JO 21,9,22,14,10,15,12
+b .L33
+.L22:
+Gy
+.L33:
+Je 9,144
+and x22,x22,x9
+Gm
+.L2a:
+J9
+Jh 13,6,32
+Jk 6,6,48
+JY 14,22,10,15
+Y8 14,14,21
+adc x15,x15,xzr
+JP 16,15,10,17,14
+extr x16,x15,x14,#58
+Jb 17,16,13
+QR 14,17,9,14
+YC 14,14,9
+ldr x16,[x7],#8
+str x14,[x16,x20,lsl #3]
+JG
+b.ne .L2a
+Gj
+b.lo .L6
+b .Li
+.p2align 4
+.L1f:
+Gt
+b.lo .L7
+R0 2,192
+b.ne .L2
+GX
+YU 3,3,9,6
+Gx
+b .Lb
+.L2:
+Ga
+R0 7,80
+mov x10,#80
+GT
+JU 3,176,5,144
+Gz
+.L34:
+Gi
+cbz x10,.L10
+Go
+GM
+orr x14,x14,x9
+GV
+b .Lb
+.L10:
+J1
+Jh 14,11,16
+GV
+.Lb:
+Gp
+.L3c:
+Gn
+Gg
+Je 26,192
+.L30:
+JC
+GD x0,x8,x9,x10
+GD x1,x11,x12,x13
+Gd
+Gs
+GS
+GD x3,x9,x10,x11
+GD x4,x12,x13,x14
+mov x25,x15
+Gs
+GD x5,x25,x8,x9
+GD x6,x10,x11,x12
+GD x7,x13,x14,x15
+Gf
+b.ne .L30
+Gw
+b.ne .L3c
+GP
+cmp x9,x1
+b.ls .L2
+.L7:
+GO
+.L8:
+Gh
+cbz x10,.L19
+Go
+GL
+orr x23,x23,x9
+b .L39
+.L19:
+Gy
+Jh 23,11,16
+.L39:
+Je 10,144
+and x23,x23,x10
+Gm
+.L23:
+J9
+Jh 11,6,16
+GK
+GI
+JG
+b.ne .L23
+Gj
+b.lo .L8
+b .Li
+.p2align 4
+.L20:
+Gt
+b.lo .L4
+.L3:
+Ga
+R0 7,60
+mov x10,#60
+csel x7,x10,x7,hi
+Jg 7,192
+lsl x7,x7,#3
+Jg 7,200
+Gz
+JU 0,96,2,112
+Gv
+.L32:
+Gi
+cbz x10,.Le
+Ge
+GM
+JO 14,9,15,16,10,17,12
+GU
+b .Lc
+.Le:
+J1
+Jf 14,15,11,16
+GU
+.Lc:
+Jg 3,176
+add x29,sp,#256
+Je 16,120
+Jg 16,208
+.L3d:
+Gn
+Jf 25,26,29,48
+Gg
+Je 28,192
+.L2c:
+JC
+GE x0,x8,x9,x10,x11
+GE x1,x12,x13,x14,x15
+Gs
+GE x2,x8,x9,x10,x11
+GE x3,x12,x13,x14,x15
+Gs
+GE x4,x8,x9,x10,x11
+GE x5,x12,x13,x14,x15
+Gs
+GE x6,x8,x9,x10,x11
+GE x7,x12,x13,x14,x15
+JQ 0,27,64,30,28,1
+b.ne .L2c
+str x27,[x29,#-8]
+Je 16,208
+YS 16,16,1
+Jg 16,208
+b.ne .L3d
+GP
+cmp x9,x1
+b.ls .L3
+.L4:
+GO
+.L5:
+Gh
+cbz x10,.L1b
+Ge
+GL
+JO 23,9,24,16,10,17,12
+b .L3b
+.L1b:
+Gy
+Jf 23,24,11,16
+.L3b:
+Je 9,144
+and x24,x24,x9
+Gm
+.L28:
+J9
+Jf 11,12,6,16
+GK
+Y8 14,14,16
+adc x15,x15,x17
+JY 16,24,12,17
+GI
+JG
+b.ne .L28
+Gj
+b.lo .L5
+.Li:
+JS 19,20,0,21,22,16
+JS 23,24,32,25,26,48
+JS 27,28,64,29,30,80
+add sp,sp,#20480
+.Lz:
+ret
+.macro Za a,b,c,d
+ldp x\a,x\b,[x\c,#\d]
+.endm
+.macro Zc a,b
+Y9 \a,\a,\b
+.endm
+.macro Zd a,b
+mov x\a,x\b
+.endm
+.macro Ze a,b,c,d
+stp x\a,x\b,[x\c,#\d]
+.endm
+.macro Zf a,b
+add x\a,sp,#\b
+.endm
+.macro i
+YP 19,20,16
+YP 21,22,32
+YP 23,24,48
+YP 25,26,64
+YP 27,28,80
+.endm
+.macro Zg
+YO 19,20,16
+YO 21,22,32
+YO 23,24,48
+YO 25,26,64
+YO 27,28,80
+.endm
+.macro Zh a,b,c
+YI \a,\b,\c
+.endm
+.macro Zi a,b,c,d
+YH \a,\b,\c
+Zc \d,\a
+.endm
+.macro Zj a,b
+Y8 \a,\a,\b
+.endm
+.macro Zk a,b
+sbcs x\a,x\a,x\b
+.endm
+.macro Zl a,b
+adc x\a,x\a,x\b
+.endm
+.macro Zm
+Zd 3,22
+Zd 4,23
+bl .Lj
+.endm
+.macro Zn
+extr x5,x4,x3,#61
+YI 5,5,26
+YH 6,5,19
+YH 7,5,20
+YH 8,5,21
+YH 9,5,22
+Zh 10,5,19
+Zh 11,5,20
+Zh 12,5,21
+Zj 7,10
+.endm
+.macro Zo a,b,c,d,e,f,g,h
+Za \a,\b,\c,\d
+Ze \e,\f,\g,\h
+Ze \a,\b,\g,\d
+.endm
+.macro Zp a,b
+csel x\a,x\b,x\a,hs
+.endm
+.macro Zr
+Zd 0,25
+Zd 1,21
+bl .Lw3
+.endm
+.macro Zs a,b,c,d,e,f,g,h
+Za \a,\b,\c,\d
+Zo \e,\f,\c,\g,\a,\b,\h,\d
+.endm
+.macro j
+Zd 19,0
+Zd 20,1
+Zd 21,2
+Zd 22,3
+.endm
+.macro Zt a,b,c
+ldr x\a,[x\b,#\c]
+.endm
+.macro Zu a,b,c,d,e,f
+Za \a,\b,\c,\d
+Zc \e,\a
+Zc \f,\b
+.endm
+.macro Zv a,b,c,d
+Zh \a,\b,\c
+Zc \d,\a
+.endm
+.macro Zw a
+sub x\a,x\a,#1
+.endm
+.macro Zx
+Zd 0,19
+Zd 1,19
+.endm
+.macro Zy
+Ze 5,6,0,0
+Ze 7,8,0,16
+.endm
+.macro o
+Za 5,6,30,160
+Zj 0,5
+Zc 1,6
+Zu 5,6,30,176,2,3
+Zt 5,30,192
+Zl 4,5
+.endm
+.macro Zz a,b
+sbcs x\a,x\b,x\a
+.endm
+.macro ZA
+Zc 8,11
+Zl 9,12
+YE 0,0,6
+Zk 1,7
+Zk 2,8
+sbc x3,x3,x9
+.endm
+.macro ZC
+Zr
+lsl x27,x27,#1
+orr x27,x27,x0
+YR 28,28,1
+Zw 25
+.endm
+.macro ZE a,b,c
+YH \a,\b,\c
+.endm
+.macro ZF
+Zd 3,22
+bl .Lg
+.endm
+.macro ZG a,b,c
+YR \a,\b,\c
+.endm
+.macro ZH
+Zf 0,256
+Zf 1,256
+.endm
+.macro ZI
+Zs 5,6,24,0,7,8,16,19
+Zs 5,6,24,32,7,8,48,19
+.endm
+.macro k
+Za 5,6,1,0
+Za 14,15,2,0
+.endm
+.macro ZJ
+YP 19,20,16
+YP 21,22,32
+.endm
+.macro ZK
+YO 19,20,16
+YO 21,22,32
+.endm
+.macro ZL
+Zs 5,6,1,0,7,8,16,19
+Zs 5,6,1,32,7,8,48,19
+.endm
+.macro ZM a,b,c,d,e
+Zf \a,\b
+YU \c,\a,\d,\e
+.endm
+.macro l
+Zd 2,22
+Zd 3,23
+bl .Lw8
+.endm
+.macro ZN
+YP 29,30,0
+i
+j
+Zd 23,4
+Zd 24,5
+.endm
+.macro ZP
+YE 0,0,5
+Zk 1,6
+Zk 2,7
+Zk 3,8
+Zk 4,9
+.endm
+.macro ZQ a
+YS \a,\a,1
+.endm
+.macro ZR a
+mov x\a,#1
+.endm
+.macro ZS
+lsr x27,x27,#1
+Zw 28
+YR 25,25,1
+.endm
+.macro ZT a,b,c
+sbcs x\a,x\b,x\c
+.endm
+.macro ZU
+Zd 1,20
+ZG 2,20,64
+.endm
+.macro ZV a,b,c,d,e
+Zh \a,\b,\c
+Y9 \d,\e,\a
+.endm
+.macro ZW
+Za 9,10,1,32
+Zu 14,15,2,32,9,10
+.endm
+.macro ZX
+Za 7,8,1,16
+Zu 14,15,2,16,7,8
+.endm
+.p2align 4
+.global _w19_mont8_mul_asm
+_w19_mont8_mul_asm:
+.Lj:
+stp x29,x30,[sp,#-96]!
+i
+Za 6,7,2,0
+Za 8,9,2,16
+Za 10,11,2,32
+Za 12,13,2,48
+Zd 19,zr
+Zd 20,zr
+Zd 21,zr
+Zd 22,zr
+Zd 23,zr
+Zd 24,zr
+Zd 25,zr
+Zd 26,zr
+Zd 27,zr
+ZG 2,1,64
+.Lww:
+ldr x5,[x1],#8
+ZE 14,5,6
+Zj 19,14
+Zi 14,5,7,20
+Zi 14,5,8,21
+Zi 14,5,9,22
+Zi 14,5,10,23
+Zi 14,5,11,24
+Zi 14,5,12,25
+Zi 14,5,13,26
+Zl 27,zr
+Zh 14,5,6
+Zj 20,14
+Zv 14,5,7,21
+Zv 14,5,8,22
+Zv 14,5,9,23
+Zv 14,5,10,24
+Zv 14,5,11,25
+Zv 14,5,12,26
+Zv 14,5,13,27
+adc x28,xzr,xzr
+ZE 5,19,4
+Za 16,17,3,0
+ZE 14,5,16
+adds xzr,x19,x14
+Zi 14,5,17,20
+Za 16,17,3,16
+Zi 14,5,16,21
+Zi 14,5,17,22
+Za 16,17,3,32
+Zi 14,5,16,23
+Zi 14,5,17,24
+Za 16,17,3,48
+Zi 14,5,16,25
+Zi 14,5,17,26
+Zc 27,zr
+Zl 28,zr
+Za 16,17,3,0
+Zh 14,5,16
+Y8 19,20,14
+ZV 14,5,17,20,21
+Za 16,17,3,16
+ZV 14,5,16,21,22
+ZV 14,5,17,22,23
+Za 16,17,3,32
+ZV 14,5,16,23,24
+ZV 14,5,17,24,25
+Za 16,17,3,48
+ZV 14,5,16,25,26
+ZV 14,5,17,26,27
+adc x27,x28,xzr
+cmp x1,x2
+b.ne .Lww
+Za 6,7,3,0
+Za 8,9,3,16
+Za 10,11,3,32
+Za 12,13,3,48
+YE 6,19,6
+Zz 7,20
+Zz 8,21
+Zz 9,22
+Zz 10,23
+Zz 11,24
+Zz 12,25
+Zz 13,26
+Zz zr,27
+Zp 19,6
+Zp 20,7
+Zp 21,8
+Zp 22,9
+Zp 23,10
+Zp 24,11
+Zp 25,12
+Zp 26,13
+Ze 19,20,0,0
+Ze 21,22,0,16
+Ze 23,24,0,32
+Ze 25,26,0,48
+Zg
+ldp x29,x30,[sp],#96
+ret
+.Lg:
+k
+Zj 5,14
+Zc 6,15
+ZX
+ZW
+Za 11,12,1,48
+Zu 14,15,2,48,11,12
+adc x13,xzr,xzr
+Za 14,15,3,0
+YE 16,5,14
+ZT 17,6,15
+Ze 16,17,0,0
+Za 14,15,3,16
+ZT 16,7,14
+ZT 17,8,15
+Ze 16,17,0,16
+Za 14,15,3,32
+ZT 16,9,14
+ZT 17,10,15
+Ze 16,17,0,32
+Za 14,15,3,48
+ZT 16,11,14
+ZT 17,12,15
+Ze 16,17,0,48
+Zz zr,13
+b.hs .Lwu
+Zy
+Ze 9,10,0,32
+Ze 11,12,0,48
+.Lwu:
+ret
+.LB:
+k
+YE 5,5,14
+Zk 6,15
+Za 7,8,1,16
+Za 14,15,2,16
+Zk 7,14
+Zk 8,15
+Za 9,10,1,32
+Za 14,15,2,32
+Zk 9,14
+Zk 10,15
+Za 11,12,1,48
+Za 14,15,2,48
+Zk 11,14
+Zk 12,15
+b.hs .Lwp
+Za 14,15,3,0
+Zj 5,14
+Zc 6,15
+Zu 14,15,3,16,7,8
+Zu 14,15,3,32,9,10
+Za 14,15,3,48
+Zc 11,14
+Zl 12,15
+.Lwp:
+Zy
+Ze 9,10,0,32
+Ze 11,12,0,48
+ret
+.Lw2:
+k
+Zj 5,14
+Zc 6,15
+Ze 5,6,0,0
+ZX
+Ze 7,8,0,16
+ZW
+Ze 9,10,0,32
+Za 11,12,1,48
+Za 14,15,2,48
+Zc 11,14
+Zl 12,15
+Ze 11,12,0,48
+ret
+.global _w19_r2_sqr_asm
+_w19_r2_sqr_asm:
+.Lw8:
+stp x29,x30,[sp,#-320]!
+ZJ
+j
+Zf 0,192
+ZU
+bl .Lw2
+Zf 0,256
+ZG 1,20,64
+ZG 2,20,64
+bl .Lw2
+ZH
+Zf 2,256
+bl .Lw2
+ZH
+Zf 2,192
+bl .Lw2
+Zf 0,64
+ZU
+Zd 3,21
+Zd 4,22
+bl .Lj
+Zf 0,128
+Zf 1,192
+Zf 2,256
+Zd 3,21
+Zd 4,22
+bl .Lj
+ZG 0,19,64
+Zf 1,64
+Zf 2,64
+Zd 3,21
+bl .Lg
+Zf 0,192
+ZG 1,19,64
+ZG 2,19,64
+Zd 3,21
+bl .Lg
+Zf 0,256
+Zf 1,192
+ZG 2,19,64
+Zd 3,21
+bl .Lg
+Zd 0,19
+Zf 1,128
+Zf 2,256
+Zd 3,21
+bl .LB
+ZK
+ldp x29,x30,[sp],#320
+ret
+.global _w19_r2_mul_asm
+_w19_r2_mul_asm:
+.LC:
+stp x29,x30,[sp,#-384]!
+ZJ
+str x23,[sp,#48]
+j
+Zd 23,4
+Zf 0,256
+ZU
+bl .Lw2
+Zf 0,320
+Zd 1,21
+ZG 2,21,64
+bl .Lw2
+Zf 0,64
+Zd 1,20
+Zd 2,21
+Zm
+Zf 0,128
+ZG 1,20,64
+ZG 2,21,64
+Zm
+Zf 0,192
+Zf 1,256
+Zf 2,320
+Zm
+Zf 0,320
+Zf 1,64
+Zf 2,128
+ZF
+ZG 0,19,64
+Zf 1,192
+Zf 2,320
+Zd 3,22
+bl .LB
+Zf 0,256
+Zf 1,128
+Zf 2,128
+ZF
+ZH
+Zf 2,256
+ZF
+ZH
+Zf 2,128
+ZF
+Zd 0,19
+Zf 1,64
+Zf 2,256
+ZF
+ZK
+YM 23,48
+ldp x29,x30,[sp],#384
+ret
+.Lw3:
+lsr x14,x0,#6
+YQ 15,1,14
+and x14,x0,#63
+lsr x15,x15,x14
+and x0,x15,#1
+ret
+.global _w19_r2_pow_w4_asm
+_w19_r2_pow_w4_asm:
+sub sp,sp,#1280
+ZN
+Zf 0,224
+Zd 1,20
+Za 5,6,1,0
+Za 7,8,1,16
+Zy
+Zs 5,6,1,32,7,8,48,0
+Zs 5,6,1,64,7,8,80,0
+Zs 5,6,1,96,7,8,112,0
+Zf 0,96
+Zf 1,224
+l
+ZR 25
+.LwA:
+ZM 14,224,0,25,7
+sub x1,x0,#128
+Zf 2,96
+Zd 3,22
+Zd 4,23
+bl .LC
+YR 25,25,1
+R0 25,8
+b.lt .LwA
+mov x25,#255
+.Lwm:
+Zr
+cbnz x0,.Lwi
+ZQ 25
+b.ge .Lwm
+ZI
+stp xzr,xzr,[x19,#64]
+stp xzr,xzr,[x19,#80]
+stp xzr,xzr,[x19,#96]
+stp xzr,xzr,[x19,#112]
+b .Lw9
+.Lwi:
+mov x26,#0
+.Lk:
+R0 25,0
+b.lt .Lw9
+Zr
+cbnz x0,.Lwj
+Zx
+l
+Zw 25
+b .Lk
+.Lwj:
+ZR 27
+ZR 28
+Zw 25
+.Lws:
+R0 28,4
+b.ge .Lm
+R0 25,0
+b.lt .Lm
+ZC
+b .Lws
+.Lm:
+tbnz x27,#0,.Lwy
+ZS
+b .Lm
+.Lwy:
+lsr x27,x27,#1
+cbnz x26,.Lwt
+ZM 14,224,1,27,7
+ZL
+Zs 5,6,1,64,7,8,80,19
+Zs 5,6,1,96,7,8,112,19
+ZR 26
+b .Lk
+.Lwt:
+.Lwq:
+Zx
+l
+ZQ 28
+b.gt .Lwq
+ZM 14,224,2,27,7
+Zx
+Zd 3,22
+Zd 4,23
+bl .LC
+b .Lk
+.Lw9:
+Zg
+QD 29,30,0
+add sp,sp,#1280
+ret
+.global _w19_mont8_pow_w4_asm
+_w19_mont8_pow_w4_asm:
+sub sp,sp,#704
+ZN
+Zf 0,160
+Za 5,6,20,0
+Za 7,8,20,16
+Zy
+Zs 5,6,20,32,7,8,48,0
+Zf 0,96
+Zf 1,160
+Zf 2,160
+Zm
+ZR 25
+.Lwz:
+ZM 14,160,0,25,6
+sub x1,x0,#64
+Zf 2,96
+Zm
+YR 25,25,1
+R0 25,8
+b.lt .Lwz
+mov x25,#255
+.Lwn:
+Zr
+cbnz x0,.Lwk
+ZQ 25
+b.ge .Lwn
+ZI
+b .LD
+.Lwk:
+mov x26,#0
+.Lo:
+R0 25,0
+b.lt .LD
+Zr
+cbnz x0,.Lwl
+Zx
+Zd 2,19
+Zm
+Zw 25
+b .Lo
+.Lwl:
+ZR 27
+ZR 28
+Zw 25
+.Lwo:
+R0 28,4
+b.ge .Lq
+R0 25,0
+b.lt .Lq
+ZC
+b .Lwo
+.Lq:
+tbnz x27,#0,.Lwx
+ZS
+b .Lq
+.Lwx:
+lsr x27,x27,#1
+cbnz x26,.Lwv
+ZM 14,160,1,27,6
+ZL
+ZR 26
+b .Lo
+.Lwv:
+.Lwr:
+Zx
+Zd 2,19
+Zm
+ZQ 28
+b.gt .Lwr
+ZM 14,160,2,27,6
+Zx
+Zm
+b .Lo
+.LD:
+Zg
+QD 29,30,0
+add sp,sp,#704
+ret
+.p2align 4
+.global _w19_la_row_tail_z6_batch_asm
+_w19_la_row_tail_z6_batch_asm:
+stp x29,x30,[sp,#-96]!
+i
+cbz x2,.Lwh
+Zd 27,0
+Zd 28,1
+Zd 29,2
+Zd 30,3
+Za 19,20,30,0
+Za 21,22,30,16
+Za 23,24,30,32
+Za 25,26,30,48
+.Lwg:
+Za 0,1,28,80
+Za 2,3,28,96
+Zt 4,28,112
+Za 5,6,28,160
+Zj 0,5
+Zc 1,6
+Zu 5,6,28,176,2,3
+Zt 5,28,192
+Zl 4,5
+Za 5,6,28,120
+Za 7,8,28,136
+Zt 9,28,152
+Za 10,11,28,200
+Zj 5,10
+Zc 6,11
+Zu 10,11,28,216,7,8
+Zt 10,28,232
+Zl 9,10
+ZP
+b.hs .Lwe
+o
+.Lwe:
+Zn
+ZA
+ZE 5,0,23
+ZE 6,1,23
+ZE 7,2,23
+ZE 8,3,23
+Zh 12,0,23
+Zj 6,12
+Zv 12,1,23,7
+Zv 12,2,23,8
+Zh 9,3,23
+Zl 9,zr
+ZE 12,0,24
+Zj 6,12
+Zi 12,1,24,7
+Zi 12,2,24,8
+Zi 12,3,24,9
+adc x10,xzr,xzr
+Zh 12,0,24
+Zj 7,12
+Zv 12,1,24,8
+Zv 12,2,24,9
+Zv 12,3,24,10
+adc x11,xzr,xzr
+ZE 12,0,25
+Zj 7,12
+Zi 12,1,25,8
+Zi 12,2,25,9
+Zi 12,3,25,10
+Zl 11,zr
+Zh 12,0,25
+Zj 8,12
+Zv 12,1,25,9
+Zv 12,2,25,10
+Zh 12,3,25
+Zl 11,12
+Za 0,1,28,0
+Za 2,3,28,16
+Zt 4,28,32
+Za 12,13,28,200
+Zj 0,12
+Zc 1,13
+Zu 12,13,28,216,2,3
+Zt 12,28,232
+Zl 4,12
+Za 12,13,28,40
+Za 14,15,28,56
+Zt 16,28,72
+Zt 17,28,160
+Zj 12,17
+Zt 17,28,168
+Zc 13,17
+Zt 17,28,176
+Zc 14,17
+Zt 17,28,184
+Zc 15,17
+Zt 17,28,192
+Zl 16,17
+YE 0,0,12
+Zk 1,13
+Zk 2,14
+Zk 3,15
+Zk 4,16
+b.hs .Lwf
+Za 12,13,30,160
+Zj 0,12
+Zc 1,13
+Zu 12,13,30,176,2,3
+Zt 12,30,192
+Zl 4,12
+.Lwf:
+Y8 0,5,0
+Y9 1,6,1
+Y9 2,7,2
+Y9 3,8,3
+Zc 9,4
+Zc 10,zr
+Zl 11,zr
+Zd 4,zr
+Za 12,13,30,64
+Za 14,15,30,80
+ZE 16,9,12
+Zj 0,16
+Zi 16,9,13,1
+Zi 16,9,14,2
+Zi 16,9,15,3
+Zl 4,zr
+Zh 16,9,12
+Zj 1,16
+Zv 16,9,13,2
+Zv 16,9,14,3
+Zh 16,9,15
+Zl 4,16
+Za 12,13,30,128
+Za 14,15,30,144
+ZE 16,11,12
+Zj 0,16
+Zi 16,11,13,1
+Zi 16,11,14,2
+Zi 16,11,15,3
+Zl 4,zr
+Zh 16,11,12
+Zj 1,16
+Zv 16,11,13,2
+Zv 16,11,14,3
+Zh 16,11,15
+Zl 4,16
+Za 12,13,30,96
+Za 14,15,30,112
+ZE 5,10,12
+ZE 6,10,13
+ZE 7,10,14
+ZE 8,10,15
+Zh 16,10,12
+Zj 6,16
+Zv 16,10,13,7
+Zv 16,10,14,8
+Zh 9,10,15
+Zl 9,zr
+ZP
+b.hs .Lwd
+o
+.Lwd:
+Zn
+ZA
+YE 6,0,19
+ZT 7,1,20
+ZT 8,2,21
+ZT 9,3,22
+Zp 0,6
+Zp 1,7
+Zp 2,8
+Zp 3,9
+stp x0,x1,[x27],#16
+stp x2,x3,[x27],#16
+YR 28,28,240
+ZQ 29
+b.ne .Lwg
+.Lwh:
+Zg
+ldp x29,x30,[sp],#96
+ret
