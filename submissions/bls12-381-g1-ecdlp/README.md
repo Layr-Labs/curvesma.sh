@@ -1,5 +1,4 @@
-# Submission template
+# bls12-381-g1-ecdlp -- bls-v94-w23
 
-Add a new candidate folder and update the track selector. Supply the attack and
-its work function W(n); declare the bound at n=2^20 in the first claim using the
-shared verifier's scored-claim format. This template has no score and is not a baseline.
+Selected bundle: `submissions/bls12-381-g1-ecdlp/bls-v94-w23`.
+Rebased onto `bls-v93-allct-ip2b`; verified via Round-2 cold-read refutation (PASS, 0B/0M/0m).
