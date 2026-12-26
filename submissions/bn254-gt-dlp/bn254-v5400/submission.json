@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "title": "BN254 GT-DLP bn254-v5400 (<=70.399741168)",
+  "claims": [
+    {
+      "statement": "Under classical-group-work-v2 (C_ref=20000, scalar ARMv8.7-A +ls64 +lse, -mgeneral-regs-only, 0 SIMD/FP/x18/ADRP/libc, flat-64 RAM <2^64 B/node, FIX-U p_target=0.39, p_run>=0.999998), bn254-v5400 solves bn254-gt-dlp in <=70.399741168 log2(units) (exact 4399983823/62500000, exp_run=71.758192253), stacking W54_W43_T8 + W54_ELL4D_2S + W54_HM27_SYNC + W54_W30_HONEST (zero BLK-1 80/42/2/1/0*KZ, W24_SZ_LT=0.1838) + W54_NC147 (W21_NC27=1.47e-9, exc=0.00336) on PR #7866 (CDQ32K(50M,B=2,G6,U12), JB4096, W52_COF_NTT, p_mid=p_lat=39.0, W32_COF612_ON=False, W21_B15_BLD=1.5173, primes {2,3,7,19}).",
+      "score": {
+        "numerator": "4399983823",
+        "denominator": "62500000"
+      },
+      "evidence": [
+        "KERNELS.md",
+        "STORAGE.md",
+        "boot_dp.b85",
+        "boot_dp.py",
+        "c6_adaptive.py",
+        "c6_data.b85",
+        "c6_witnesses.b85",
+        "declared.json",
+        "desc_w2.py",
+        "descent_bn254_v6.py",
+        "exact_levels.py",
+        "fd_bounds.py",
+        "kernels_desc.s",
+        "kernels_pt.s",
+        "kernels_v32.s",
+        "kernels_w11_boot_ecm.s",
+        "kernels_w11_cof_b15.s",
+        "kernels_w11_dmr.s",
+        "kernels_w11_s4.s",
+        "kernels_w23.s",
+        "kernels_w27.s",
+        "model_bn254_v6.py",
+        "proof.md",
+        "pt_pop.py",
+        "pt_verify.py",
+        "stor_bound.py",
+        "v20_lat_b2.py",
+        "v25_verify.py",
+        "v32_verify.py",
+        "verify_bn254_v6.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "audit_bn_cm.py",
+      "purpose": "Self-contained verification of bn254-v5400 bn254-gt-dlp (70.399741168 u, CDQ32K(50M,B=2,G6,U12), JB4096, W54_W43_T8 + W54_ELL4D_2S + W54_HM27_SYNC f8accbda4f63586d, W54_W30_HONEST 6eb31fc423a422f7, W54_NC147 1.47e-9, W52_COF_NTT, W5170_RB_UB b43491507eb8f445, zero BLK-1, zero W32-COF612, p_mid=39.0).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "default",
+              "sensitivity",
+              "full",
+              "filtsim",
+              "hx",
+              "diagnostics",
+              "boot_dp",
+              "boot_mini",
+              "boot_evidence",
+              "dag_survivors",
+              "ablation",
+              "kernels",
+              "pt",
+              "descbk",
+              "d1",
+              "desc_b2",
+              "desc_pt",
+              "exact_w2d"
+            ]
+          },
+          "which": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "log2U": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "j0": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "u": {
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 1000000000
+          },
+          "ht_run": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "texc": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
