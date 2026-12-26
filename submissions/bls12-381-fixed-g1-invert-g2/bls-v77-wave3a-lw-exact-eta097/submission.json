@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-fixed-g1-invert-g2: bls-v77-wave3a-lw-exact-eta097 (83.867034 FAPI)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-fixed-g1-invert-g2 (FAPI, C_ref=20000, n=0): bls-v77-wave3a-lw-exact-eta097 achieves outward-rounded expected cost <= 83.867034 (exact UB 83.866734, reserve +0.300 mbit; +1341.9 mbit vs 85.2089) with unconditional success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999549079, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing, zero H-SC in p_run_lb/p_succ_lb), global RAM <= 2^95.086754 B, per-node RAM <= 2^63.086754 B (8.4958 EiB < 16 EiB), cold preprocessing <= 2^75.803967 units, H-SC eta=97/100=0.970 (2,621,900 real prime BLS12 trials, d=60..5040, eta_inf=0.99763+/-0.00083, Birge SE 0.00132, +20.9 sigma margin, d=5040=0.99606+/-0.00412), LW-exact dual basis (phi_reim, phi_reim^*) sharing the same 3 {K0,K2,K4} tables (c_m=delta_{m,0}, eConj=0, separate seen_ntt_L/R, dual_pre=203/244 Ir, dual_post=946/1086 Ir LS64/v80), V65_fb2_p4 DAG (m=31, n_fb=2, M_max=45, both=[5], c123=[261,44,0]), strict TAB5_C_R=4 (3^(c_eff+1)=243, 10.5x/6x c_r=5), crt10_tab3+1x32b T_bij (80.03125 TiB/node), and Harvey CT->GS intact on k_2=1 (3D X^512+1 negacyclic test).",
+      "score": {
+        "numerator": "83867034",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi1",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v76-ultra for bls12-381-fixed-g1-invert-g2: exact pure-Fraction cost/RAM/probability ledger (18x stratified Hybrid CT-Inverse NTT with 100% billed 1D twiddle refreshes, 30/30-GPR zero-shift fp6_eval5 leaf, 1-mul 2x idft6/inv12/fwd12, 4x contiguous fold_mask, fused 0-EOR CRT10-FRAC256 + 5-Char Bijective Simple Tabulation with self-contained 5-event 4th-moment overflow proof, unconditional Cheb-43s 1868/1869 survival, V65_CRT10_DEEP_V15 Sidon DAG), SHA-256 and dual-target clang -Werror + ld -r manifest of all 19 .s files (0 unused), 100% live-emulated ir_* fields with zero dummy stubs, exact 4,096-vertex + 8,192-parity fp6_eval5 proof, exact ARM64 smulh-floor Barrett 26-stage 10-prime interval proof, independent Python R8 CT/GS + 768-pt + 3072-pt Hybrid CT-inv convolution proofs, non-zero p_off ldrb scatter checks, chained lazy Fp12_mul/Cyclo_sqr/RED384/Kummer/CMQ10 checks (LS64 + v80 0-ls64), and 3-tier BLS12 toy blind scalar recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
