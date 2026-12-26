@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "title": "NIST P-256 Banked Flat-64 Real Equal-Sum Octad Lagrange Split + 3-Window 48-col K8_01 (101+101+54) + Carry-Ext Q_TBL_TOOM3 (c_ext in [-5,+5]) + Carry-Propagated 50-insn MUL_F192 (123.927011249771570)",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted NIST P-256 ECDLP challenges and ideal fresh RNDR coins under classical-group-work-v2 (flat 64-bit address space < 2^64 B per node/bank, MSG = 256, passive-wire local MMIO decode apertures incl. 3-sign SQ_T0..T2, 3-window (86+85+85) per-octad X3B Lagrange aperture, 3-window 48-col K8_01 (101+101+54), and carry-extended Z_TRIG with c_ext in [-5,+5], AXI5 remote atomics, 2048-B DC ZVA, 2-KiB ERG-isolated INBOX_LOCK), this cold classical algorithm recovers d with probability >= 39/100 at expected work <= 2^123.927011249771570 reference units (C = 1,000 scalar ARMv8.7-A instructions/unit), exact rational 12392701124977157/100000000000000, peak reserved memory <= 2^140.914800 B < 2^142 B, and zero advice. Disclosed no-LS64 (ARMv8.0-A) sensitivity: 124.249658776518141.",
+      "score": {
+        "numerator": "12392701124977157",
+        "denominator": "100000000000000"
+      },
+      "evidence": [
+        "a64_sim.py",
+        "callbacks.md",
+        "certificate.py",
+        "fabric.md",
+        "kernels_fabric.s",
+        "kernels_fwd.s",
+        "kernels_leaf.s",
+        "kernels_tbld.s",
+        "kernels_yround.s",
+        "lemmas.md",
+        "p256_ref.py",
+        "proof.md",
+        "selected-x.md",
+        "success.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "evidence.py",
+      "purpose": "Verify exact-rational certificate (123.927011249771570), static ISA audit across all 33 global functions in 5 dual-target .s files, non-tautological E2E real Equal-Sum Octad chain (8 real octads = 64 real NIST P-256 X-points x 2 distinct Y-points = 256 EC leaves through FWD64_ONE -> FE_INV -> K_SQ^-1 -> K8_PREP_QS -> 2-col U_PAIR_2B -> OCTAD_R4_CORE [X3B_ACT_BASE+1280*h] -> 2-col L_PAIR_2B [3-win 48-col K8_01] -> C1BSPLIT_L2 -> EO_INC_HOT_P256), extreme carries (c_even=+3->+4, c_even=-4->-3, c_ext in [-5,+5], x19 in [-3,+2]), proof.md consistency, and 10/10 real tamper mutants.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261226
+        }
+      ]
+    }
+  ]
+}

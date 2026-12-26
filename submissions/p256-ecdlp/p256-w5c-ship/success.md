@@ -1,0 +1,25 @@
+# Success Probability, Guard Envelope, and Gate Proof (`p256-w5c-ship`)
+
+- **Required Threshold:** `THRESH = 39/100 = 0.39`.
+- **Carry-Extended Range:** `c_ext in [-5, +5]` (`11` signed values, fits `s68` `Z2_1`).
+- **Guarded Comparison (`Lemma V-192`):**
+  - Analytical single-192-bit error envelope: `diff192 in [-5, +11]` ULPs (live `[-4, +8]` on both 64 standalone pairs and 256 E2E real-octad EC leaves).
+  - Guard width: `G_GUARD = 24` bits (`KEYBITS = 36`, `TAG_BITS = 168`).
+  - `p_guard_cross <= 11 / 2^24 <= 6.557e-7`; `mu_eff = 12 * (1 - p_guard_cross)`.
+  - `p_bucket_cross <= 22 / 2^60 <= 1.908e-17` per leaf.
+- **Exact Failure Budget (`fractions.Fraction`):**
+  - `p_no_coll <= 6.144e-06`
+  - `p_phase0_fail <= 3.100e-21`
+  - `p_d_p2 <= 3.029e-28` (`CAP_H = 2^46 - 1`)
+  - `p_d_cl <= 6.245e-17` (`CAND_CAP = 2^37`, `TAG_BITS = 168`)
+  - `p_d_rq <= 3.029e-28` (`REQ_CAP = 256 * 933 * 2^39`)
+  - `p_d_f <= 3.196e-09` (inline slot cap `16`)
+  - `SQ_M2_ADD_BAD = 0`
+- **Lower Bound & Exact Gate (`gate_p256`):**
+  - `lo_run = 0.999993852543468`
+  - `K_GATE = 132710938933894488146417192865995361380`
+  - `p_gate = K_GATE / 2^128 = 0.390002397522786`
+  - Exact rational checks: `p_gate * lo_run >= 39/100` and `(K_GATE - 1)/2^128 * lo_run < 39/100` both PASS.
+- **Certified Score:**
+  - `+ls64` (`ARMv8.7-A`): **`12392701124977157/100000000000000` = `123.927011249771570`** (`-301.611 mbit` vs `124.228622298747497`).
+  - `no-LS64` (`ARMv8.0-A`): **`124.249658776518141`** (`+85.50` insns/inc, `+21.036 mbit` above `124.228622298747497`, disclosed transparently).
