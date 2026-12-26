@@ -1,0 +1,53 @@
+{
+ "version": 1,
+ "title": "BLS12-381 bls12-381-g1-ecdlp: bls-v79-wsd-ntt (87.121797 G1)",
+ "claims": [
+  {
+   "statement": "Track bls12-381-g1-ecdlp (G1, C_ref=2000, n=1048576): bls-v79-wsd-ntt achieves outward-rounded expected cost <= 87.121797 (-20.209 mbit vs bls-v78-wsd 87.142006, -53.718 mbit vs bls-v76-ultra 87.175515) with success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999468508, strict lb1-only Dawson-Sankoff and Pr[LSH_a & LSH_b] <= 1 closing F02C and F02B, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing), global RAM <= 2^95.518766 B, per-node RAM <= 2^63.518766 B (11.4618 EiB < 16 EiB), and cold-build preprocessing <= 2^78.838351 units by merging strictly orthogonal live-emulated scalar AArch64 NTT upgrades atop the 100% weakly self-dual 6-mul 3-table V+(m0=3) (+) V-(m0=0) bls-v78-wsd leaf/backend: 100% All-CT 3D inverse (ip2a+ip1) with 100% untwiddled u4 ip2b Stage 4 (711 Ir/128e vs 2,191 Ir/256e r8_gs) and palindromic fused-twiddle positive-msub idft6 (327 Ir/48e, 0 sub2q, 10/10 primes bit-exact, 26-stage min_margin >= +1.2511q), stride==64 immediate-offset stp fast-paths across ct_tr8_nobar (562 Ir/64e), bo2_3in (578 Ir/64e), bo2_4in (636 Ir/64e), and u4 pw_mont/pw_mont_neg (922 Ir/64e, 0/64 s64==s128 diffs), zero-neg dft6_3in (635 Ir/144e), x19-pinned inv12 (1,017 Ir/96e), and exact u4 fold_mask_surv (122 Ir/32e), preserving all bls-v78-wsd WSD Gram/witness/50-pair/3-tier toy-recovery proofs, Tab3-Fused c_r=3 CRT10 (622 Ir/4e), fused Fp12_eval5x3+RED384 (11,877 Ir), fused Cyclo_sqr (5,369 Ir), 6-mul WSD Kummer-L5+CMQ10-48b (3,065 Ir), and 4x ld64b Dietzfelbinger chain_hash (12.50 Ir/rec).",
+   "score": {
+    "numerator": "87121797",
+    "denominator": "1000000"
+   },
+   "evidence": [
+    "proof.md"
+   ]
+  }
+ ],
+ "experiments": [
+  {
+   "id": "verify_g1_aux",
+   "source": "evidence.py",
+   "purpose": "Self-contained validation of bls-v79-wsd-ntt for bls12-381-g1-ecdlp: exact pure-Fraction cost/RAM/probability ledger (100% All-CT inverse + 100%-untw u4 ip2b Stage-4 + palindromic fused-twiddle idft6 + stride==64 tr8/pw_mont + zero-neg dft6_3in + x19-pinned inv12 + exact u4 fold_surv merged atop 100% weakly self-dual 6-mul 3-table V+(+)V- bls-v78-wsd leaf/backend, strict lb1-only Dawson-Sankoff and Pr[LSH_a & LSH_b] <= 1 closing F02C/F02B), dual-target clang -Werror + ld.lld -r manifest of all 19 .s files (0 unused), 100% live-emulated ir_* fields and .globl symbols (zero stubs), s64==s128 parity on all tr8/pw_mont kernels, exact M=64/4096/768/3072 convolution parity, 26-stage 10-prime smulh-floor NTT interval proof, exact V+(+)V- Gram/witness/50-pair/fwd12->inv12 self-duality audit, 4,096-vertex + 8,192-parity fp6_eval5 proof, LS64 + pure-v80 0-ls64 checks, and 3-tier BLS12 toy blind recovery using the actual deployed V+(+)V- basis.",
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "mode",
+     "quick"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "quick": {
+      "type": "boolean"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "verify",
+       "default",
+       "diagnostics",
+       "kernels",
+       "sensitivity",
+       "ablation"
+      ]
+     }
+    }
+   },
+   "initial_inputs": [
+    {
+     "quick": true,
+     "mode": "default"
+    }
+   ]
+  }
+ ]
+}
