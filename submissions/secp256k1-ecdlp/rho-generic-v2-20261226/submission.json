@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp bounded one-trial parallel Pollard rho, candidate v2",
+  "claims": [
+    {
+      "statement": "For the full protected secp256k1 target and a uniform challenge Q=[x]P, the concrete bounded one-trial parallel Pollard-rho algorithm with a 32-entry increment table of known coefficients, described in proof.md, can return x with exploratory success probability at least 0.50, using at most 2^128.790417 reference units (1,000 scalar AArch64 instruction equivalents per unit) and at most 2^135.911 bytes of peak total storage. The walk budget is N = ceil(sqrt(pi*r/2)) = 426480701141192509811373698679887440424 group additions; the work is W = H + R/C with H = N reference operations (one batched incomplete affine addition per walk step, the 4096 walk steps of a round sharing one Montgomery batch inversion) and R = N*380 + 34,710,848 instructions of other work, giving exactly 128790417/1000000. Because the visited-point table is keyed by the 32-byte x-coordinate, a point X and its inverse -X share their key, so both collision relations are recovered: x = (A_p-A)/(B-B_p) and x = -(A+A_p)/(B+B_p); a candidate that fails verification is discarded and the walk continues, and a trial is never aborted (this fixes the negated-collision failure of the rejected v1 candidate 874e8001-2374-4252-876c-705ad39bb62a). The success assessment relies on the disclosed standard random-walk collision-time heuristic: an independent-sample point-birthday model gives 0.544061872234003763, an x-coordinate-collision model gives 0.792120423649238091, and an exponential model with the constant measured on toy groups (1.27*sqrt(r)) gives 0.627255293052670932; only 0.50 is claimed, above the track's 0.39 floor, and the claim rests on the weakest of these readings. The index-selection mixer is a cheap 64-bit multiply-xor rather than a cryptographic hash, and that deviation is disclosed. Total work includes all one-target preprocessing (increment table, inversions, fresh randomness), the full capped walk including failed, degenerate and spurious-collision outcomes, hashing/mixing, arithmetic, table lookup and insertion, memory access, recovery, verification, output and the amortised batch inversion; the 4096 parallel walks are summed, not divided by a parallel speed-up, and no multi-processor transfer or amortisation across challenges is assumed. Peak storage is a static pre-allocated table of 2N slots of 96 bytes (load factor 0.5, no growth phase) plus walk-state and batch-inversion buffers, and the multi-word addressing its 129-bit slot index requires is charged inside the per-step table item (200 of the 380 charged extra instructions per step). Instruction counts are analytical AArch64 bounds, not measurements; the attack was never executed at production scale, so no production success theorem, no novelty, no production break and no additional security-bit claim is made. All costs are justified in machine.md and reproduced by experiment.py.",
+      "score": {
+        "numerator": "128790417",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "arithmetic.c",
+        "rho.py",
+        "development-evidence.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bounded-parallel-rho-walks-negation-collisions-and-ledger",
+      "source": "experiment.py",
+      "purpose": "Check full-width secp256k1 invariants (generator order, Montgomery batch inversion, batched affine addition against naive addition, the walk coefficient invariant, the recovery algebra of point collisions and of negation collisions where X1 = -X2 shares the x-coordinate of X1, and that the difference-only candidate fails on such a collision), run the actual walk code path on small prime groups with a two-to-one encoding that mirrors secp256k1 (an element and its inverse share the key), including the negated-collision recovery path, and reproduce the exact capped cost ledger. These do not prove production success and were not run at production scale.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 256
+          }
+        },
+        "required": [
+          "seed",
+          "trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261226,
+          "trials": 64
+        }
+      ]
+    }
+  ]
+}
