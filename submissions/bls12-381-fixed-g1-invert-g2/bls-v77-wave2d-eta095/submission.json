@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-fixed-g1-invert-g2: bls-v77-wave2d-eta095 (83.818243 FAPI)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-fixed-g1-invert-g2 (FAPI, C_ref=20000, n=0): bls-v77-wave2d-eta095 achieves outward-rounded expected cost <= 83.818243 (exact UB 83.817943, reserve +0.300 mbit; -35.057 mbit vs 30d60547, -20.142 mbit vs bls-v77-wave2b-eta095-sc, -13.945 mbit vs 7926b10d) with unconditional success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999430789, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing, zero H-SC in p_run_lb/p_succ_lb), global RAM <= 2^95.518223 B, per-node RAM <= 2^63.518223 B (11.4575 EiB < 16 EiB), cold preprocessing <= 2^75.803553 units, H-SC eta=19/20=0.950 (uniform across primary/variant sensitivity rows), orthogonal 3-way stack of 7926b10d (Re+Im_0_4 Kummer-L5, CMQ10-48b, fused Cyclo_sqr 4136 Ir, 1-pass Hop-0/Hop-1/comb_req16/radix16 direct H(2) scatter, strict F02C/F02B Dawson-Sankoff closure) + bls-v77-wave2b-eta095-sc (bp2b_u=GS/ip2b_ct=CT, r8_gs_bar8, idft6_no_sub2q, karat_glue 406 Ir, Fp12_mul=12041 Ir, pw_mont_ct_untw_tr8 s64, M=64/4096 & s64==s128 audited) + 5cd9282f (stride==64 imm-offset stp x6), and 26-stage Barrett margin +0.6757q.",
+      "score": {
+        "numerator": "83818243",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi1",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v76-ultra for bls12-381-fixed-g1-invert-g2: exact pure-Fraction cost/RAM/probability ledger (18x stratified Hybrid CT-Inverse NTT with 100% billed 1D twiddle refreshes, 30/30-GPR zero-shift fp6_eval5 leaf, 1-mul 2x idft6/inv12/fwd12, 4x contiguous fold_mask, fused 0-EOR CRT10-FRAC256 + 5-Char Bijective Simple Tabulation with self-contained 5-event 4th-moment overflow proof, unconditional Cheb-43s 1868/1869 survival, V65_CRT10_DEEP_V15 Sidon DAG), SHA-256 and dual-target clang -Werror + ld -r manifest of all 19 .s files (0 unused), 100% live-emulated ir_* fields with zero dummy stubs, exact 4,096-vertex + 8,192-parity fp6_eval5 proof, exact ARM64 smulh-floor Barrett 26-stage 10-prime interval proof, independent Python R8 CT/GS + 768-pt + 3072-pt Hybrid CT-inv convolution proofs, non-zero p_off ldrb scatter checks, chained lazy Fp12_mul/Cyclo_sqr/RED384/Kummer/CMQ10 checks (LS64 + v80 0-ls64), and 3-tier BLS12 toy blind scalar recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
