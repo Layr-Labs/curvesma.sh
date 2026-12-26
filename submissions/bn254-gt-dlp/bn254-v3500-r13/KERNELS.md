@@ -1,0 +1,3 @@
+# v3500-r13 Kernels (ARMv8.7-A+LS64+LSE, clang -Werror 27/27, 0 SIMD/FP/x18/ADRP)
+desc=51237 pt=35862 v32=38989 boot=58017 cof=12262 dmr=43220 s4=55532 w23=30111 w27=25709 B.
+dmr: W21DS+W27v2-o4+w22_dl3_fast_222_8+hoist. v32: K_DH_17_NOTBNZ(3op,4.6925,128KiB,r_max=48). w23: w5_dl3_222_8+LUT22. w27: PKT7D(168 w9_*)+CRT14/Pack14.
