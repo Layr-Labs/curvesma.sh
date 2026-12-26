@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-g1-ecdlp: bls-v85b-wsd-ntt-hsc-eta099 (87.101791 G1)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-g1-ecdlp (G1, C_ref=2000, n=1048576): bls-v85b-wsd-ntt-hsc-eta099 achieves outward-rounded expected cost <= 87.101791 (exact UB 87.101539, reserve +0.252 mbit; -0.303 mbit vs bls-v80-wsd-ntt-hsc-eta099 PR #7704 via 16 verified simultaneous bo2_u[3]/bo2_t[3] flips, min_margin=0.4540q >= 0.40q, PR #7689 Bug A/B guards active) with unconditional success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999468508, strict lb1-only Dawson-Sankoff F02C and F02B, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing, zero H-SC in p_run_lb/p_succ_lb), global RAM <= 2^95.518766 B, per-node RAM <= 2^63.518766 B (11.4618 EiB < 16 EiB, exact TAB3_B157_BYTES_NODE = 4,785,074,605,129,728 B incl. 2*P1, M5 guard enforced), cold preprocessing <= 2^78.838351 units, H-SC eta=99/100=0.990 (4,129,222 real prime BLS12 trials, d=60..10,080, eta_inf=0.99869+/-0.00062, Birge SE 0.00102), strict TAB3_C_R=3 (3^(c_r+1)=81, 4.25 PiB/node, 622 Ir/4e LS64 billed (621.5 live-measured), emit2=27 Ir billed / 25.0 Ir live-measured), V65_CRT10_DEEP_V15 (42 edges, 0 mu_2/mu_24 trivial collisions), weakly self-dual 6-mul 3-table V_+ (+) V_- Kummer-L5 + CMQ10-48b (3,065 Ir), All-CT 3D Inverse NTT + palindromic idft6 (327 Ir/48e).",
+      "score": {
+        "numerator": "87101791",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi1",
+      "source": "evidence.py",
+      "purpose": "Self-contained validation of bls-v85b-wsd-ntt-hsc-eta099 for bls12-381-g1-ecdlp (C_ref=2000, n=1048576): exact pure-Fraction cost/RAM/probability ledger (V65 42-edge Sidon DAG with hardened mu_2/mu_24 direct+inverse check, 18x All-CT 3D Inverse NTT + palindromic idft6, weakly self-dual 6-mul 3-table V_+ (+) V_- Kummer-L5, zero-shift fp6_eval5, Tab3-Fused c_r=3 CRT10-FRAC256 with self-contained 4th central-moment proof, M5 priv+peak RAM guard), SHA-256 manifest of all 19 .s files (0 unused, dual-target clang -Werror -ffixed-x18), 100% live-audited ir_* fields and 78 .globl symbols, 26-stage smulh-floor Barrett 10-prime interval proof, live F_r^*/H V65 uniformity check, and 3-tier BLS12 toy blind recovery.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
