@@ -1,0 +1,929 @@
+_m='w27_slab8d';_n='w23_clat'
+_d='w27_slab8d_in_wit';_h='c6_witnesses.b85';_k='w23_clat_in_wit'
+Af='operator';Ae='functools';AQ=round;AF=tuple;o=bool;j=getattr;AA=None;a=False;y=1.;AI=reversed;BE=AF;k=range;AR='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';CI='mem_1own';CJ='log2_Ns_cap';C5='emitter_log2';C6='score_node_log2';CK='n_total';CL='nonprim_bins';At='bins_b62';CM='pool_quad';CN='descent';A3=AI;BF='n_nonprim_in';n='large';m='sieve';AK='large_sf';t='sieve_sf';BG='bins';BH=complex;Aj='t4_geom';AO=sorted;A8='n_prim_in';A9='GA';Y='large_geo';X='sieve_geo';z='EMB_ZK';A2=enumerate;S='small';p=BE;d='x4';q=all;V=int;W=dict;U=abs;J=True;N=AQ;M=float;K=a;I=pow;H=sum;F=min;G=AA;E=max;D=.0;B=len;A=y;C=k;import base64 as Au,json,lzma as AT,math as T,random,sys;from math import log,log2,exp,sqrt,ceil,floor,pi,log1p,gamma;from fractions import Fraction as O;from decimal import Decimal as e,localcontext as Ag;from collections import Counter;from array import array;from pathlib import Path;import descent_bn254_v6 as DESC;L=T.log(2.);EE=.5772156649015329;h=2e4;_g=0x44e992b44a6909f1;_q=36*_g**4+36*_g**3+24*_g**2+6*_g+1;_U=36*_g**4+36*_g**3+18*_g**2+6*_g+1;_f=[3,-4,0,2,1,-2,1];_l=[0,-2,-1,0,1,-1]
+def AL(u=_g):return[(u+1)*B+(2 if A==0 else 0)for(A,B)in A2(_l)]
+Jg=AL(_g);Ij=[9,-4,-5,1,3,-2];_w=[[3,0,0,0,0,0],[0,3,0,0,0,0],[9,-4,-5,1,3,-2],[0,2,1,-2,0,1],[6,1,-1,-1,3,-1],[-6,6,6,0,-3,3]];_y={8:[1,0,0,0,0,0],6:[8,-10,-5,0,5,-5],4:[30,-12,-6,0,6,-6],2:[-4,14,7,0,-7,7],0:[-5,4,2,0,-2,2]};LT=D;EF=.683542;Mi=-.995;Mg=-1.026+.08;A4=G;Z=G;Ix=G;Ia=DESC.Ia;Ah={B:A for(A,B)in A2(AR)}
+def MO(s):
+	B=s.startswith('-');A=0
+	for C in s[1:]if B else s:A=A*62+Ah[C]
+	return-A if B else A
+Ai=bytes((A-33)%256 for A in C(256))
+def He(s):D=s[0]-33;A=s.translate(Ai);F=V.to_bytes;E=b''.join(F((((((((((A[B]*94+A[B+1])*94+A[B+2])*94+A[B+3])*94+A[B+4])*94+A[B+5])*94+A[B+6])*94+A[B+7])*94+A[B+8])*94+A[B+9])*94+A[B+10],9,'big')for B in C(1,B(A),11));return E[:-D]if D else E
+from pt_pop import KY
+def load_data():
+	g='after_by_set';h='abs_lens';i='bins_hdr';global A4
+	if A4 is G:
+		r=Path(__file__).resolve().parent/'c6_data.b85';s,I,a=AT.decompress(He(r.read_bytes())).partition(b'\n');A4=json.loads(s.decode());import boot_dp as N;D=N.Hz();D['off_hi']=E(B for A in D['rec']for B in A[3])/1e2+A;D['primes16']=list(_j(1<<16));D['ng_hi']=N.MA();A4[CN]['boot_dp']=D;d=A4[CM]
+		if i in d and BG not in d:
+			B,t=d[i];u=a[:B-1];v=a[B-1:2*B-1];w=a[2*B-1:3*B-1];x=a[3*B-1:4*B-1];j=t;l=[]
+			for b in k(B):
+				if b:j+=u[b-1]*50
+				m=w[b]|x[b]<<5;l.append([j/1e2,(v[b]*50+42325)/1e2,m,m])
+			d[BG]=l;e=A4['adaptive_h5']
+			if h in e and g not in e:
+				n=e[h];S=sum(n);c=a[4*B-1:];y=[[c[B*S+A]for B in k(7)]for A in k(S)];f=0;o=[]
+				for p in n:o.append(y[f:f+p]);f+=p
+				e[g]=o
+		if A4.get(_k)or A4.get(_d):
+			z=He((Path(__file__).resolve().parent/_h).read_bytes());C,H,F=AT.decompress(z[4572:],format=AT.FORMAT_RAW,filters=[{'id':AT.FILTER_LZMA2}]).partition(b'\n');q=json.loads(C)
+			if A4.get(_k):A4[_n]=q[_n]
+			if A4.get(_d):A4[_m]=q[_m]
+			a=a+F
+		KY(A4,a)
+	return A4
+def AV(n):
+	if not n:return'0'
+	A=n<0;n=-n if A else n;B=[]
+	while n:n,C=divmod(n,62);B.append(AR[C])
+	return('-'if A else'')+''.join(AI(B))
+def It():
+	global Z
+	if Z is G:
+		B=He((Path(__file__).resolve().parent/_h).read_bytes());Z=json.loads(AT.decompress(B[4572:],format=AT.FORMAT_RAW,filters=[{'id':AT.FILTER_LZMA2}]).partition(b'\n')[0].decode());A=V.from_bytes(B[:4572],'little');D=[];E=(1<<254)-1
+		for K in C(24):D.append([' '.join(AV(A>>254*B&E)for B in C(6)),'']);A>>=1524
+		Z['boot']=D
+	return Z
+import pt_pop as _PP;from pt_pop import NM,NW,Ie,KQ,K9,In,Hu,Iw,IW,IT,IK,IZ,Iq,Ms,_ae,_a6;Il=1.251;CO=32.7;Jf=21.15;fV=64.;EG=3.5;EH=7.05;EI=2.84;DA=6.55;EJ=7.25;EL=5.25;EN=5.25;EO=3.25;EP=167.;DB=8;Gr=5.78;Ma=14.76;J1=4.13;Km=423;Jx=256;KH=.738;JY=359.;Kl=12;Jw=32;Ls=.89;JX=12.;L1=.718;EQ=y;ER=y;BM=1;ES=21.9;ET=4.75;EU=2.75;EV=.6;w=();J6=y;BN=D;HW=1.26;Av=9.3;gd=J;EW=2.**40;DF=D;AS=46;BO=3e1*M(1<<59);EX=47;l=M(0xa291ebe1c66e);Ak=38;EY=M(1<<Ak);Aw=64;c_=.025;Ax=8;EZ=D;KI=2.**26.75;Ku=174e4;KC=185e3;fK=J;_bb=J;I2=J;ND=J;M9=J;MX=J;_aX=J;_aK=J;IY=J;_av=J;W9_CSRT_COF_ON=J;W10_EMIT8_CHERNOFF_ON=J;W10_COF_4ARY_ON=J;_aS=J;W11_DMR_B9FUSE_ON=J;W11_COF_B15_ON=J;W12_COF_B15_ON=J;_cy=J;fJ=J;fY=J;fX=605e3;W14_COF_WRAP_BARRETT_ON=J;W15_COF_B15_ON=J;W15_B15_APP_C3=1.874;gb=5.;gc=20.;W16_COF_B15_ON=J;g8=2.695;g5=3.95;MN=J;W17_COF_B15_ON=J;g2=.202;MZ=J;W18_COF_G10_ON=J;_al=J;_aR=J;g0=4.6;g6=4.5;g1=2.58;g7=2.74;fZ=28.5;gf=471;g4=235;gg=60;gk=59;gh=(8.*.718+.8065)/9.;ge=(8.*.79+.8765)/9.;gi=396.8;gj=53.525;IN=AF(A*3*(1<<51)+1 for A in(158,153,145,139,132,127,103,73,68,62));f_={A:T.prod(IN[:A])for A in(9,10)};gl={9:455.,10:548.};g3=1.725;g9=3.09;ga=3.15;KZ=49e4;N5=J;W19_COF_G14_ON=J;MI=J;Mx=J;IJ=J;NN=J;NG=J;_as=J;_a2=J;_a8=J;_ah=J;W22_DEAD_A_JV_ON=J;_ao=J;_an=J;W22_CRT14_PRIV_ON=J;W27_SLAB8D_ON=J;W27_S4_CY_GBATCH_ON=J;_a5=J;_a7=J;_ab=J;_ad=J;_ap=J;IH=292.;Kc=8e6;MB=14.25;Ip=32.25;Kg=lambda:IH if IJ else 364.;Ea=4.83371;_7=.250946;Ec=.2395;Ed=2e1/3.;Ee=19./3.;Eg=4.89432;Eh=4.8153;_8=.293283;Al={4:96.,5:146.,6:205.,7:28e1,8:362.};An={4:146.,5:203.,6:27e1,7:352.,8:442.};El=13.;_6=5.39233;_2=5.28538;Ep=.0023;IV=AF(A*3*(1<<51)+1 for A in(158,153,145,139,132,127,103,73));K5={A:T.prod(IV[:A])for A in(3,4,5,6,7,8)};Ao={3:69.,4:168.,5:227.,6:3e2,7:379.,8:475.};Ap={4:156.,5:212.,6:278.,7:309.,8:44e1};fF={};Hw={};IB=37.;KX=39.;K0=41.;M_=2.7172;My=2.;CP=55.;CQ=58.;CR=61.5;CS=63.5;IG=AF(A*3*(1<<51)+1 for A in(337,304,298,288,287,283,269,259));MT={A:T.prod(IG[:A])for A in(4,5,6,7,8)};Ar={4:2e2,5:282.,6:366.,7:462.,8:576.};As={4:185.,5:26e1,6:34e1,7:424.,8:535.};MG=2.**25.79;IC=36864.;Hf=58.;fI=2e8;_z=8e6;fW=J;IF=62.;BP=198;I_=2;BQ=50;CT=51;Jc=.85;KD=.85;fU=2;Jr=y;Hh=512./729.;x=125./27.;CU=8.;HZ=5.87;LI=42.;NS=J;Hy=18.5;Hp=22.45;L3=813e1;MM=1666e1;Kt=68e3;fN=2.**23.45;fO=2.**22.12;A0=1.001;fP=2.;AU,Ay,Az,r,s,AM,AE=8.5,12e2,504.,67108864,2.,3.,32768.;AY=69.75,119.,9e1,151.5,371.,139.25,271.5;u=512.;AZ,A_,B1,B3,B4=70368744177664.,56,33024.,67108864.,576;B5,B6=112.,84.;Oe=19.5;Kn=3.3e-07;MK=3.3e-07;Hk=_PP.W21_NC27;fQ=.999998;NP=A;HN=2.**-22;B7=6.;A6=J;MC=10.4;Kk=y;B8=D;DS=28.;E_=97.;fR=4e1;CV=27e1;CX=.0078125;B9=2.**80;BB=2.**80;BC=2.**80;BT=2.**78;KP=69456896.;OP=W(_PP.Hn);R=G
+def AW(a=42,d=280):
+	with Ag()as N:
+		N.prec=220;I,O=e(0),e(1);F=[G,[O]+[I]*(d-1)]
+		for J in C(2,a+1):
+			K,A=F[J-1],[I]*d
+			for D in C(d-1):A[D+1]=(K[D]+D*A[D])/(J*(D+1))
+			A[0]=K[0]-H(A[1:]);F.append(A)
+		L=[G]
+		for A in F[1:]:
+			P=E(U(A)for A in A)
+			while B(A)>1 and U(A[-1])<P*e('1e-18'):A=A[:-1]
+			L.append(p(M(A)for A in A3(A)))
+		return p(L)
+A1={}
+def rho(u):
+	global R
+	if u<=A:return A
+	C=A1.get(u)
+	if C is not G:return C
+	if R is G:R=AW()
+	E=V(u)
+	if u>E:E+=1
+	if E>=B(R):return D
+	H=E-u;F=D
+	for I in R[E]:F=F*H+I
+	C=F if F>D else D
+	if B(A1)<65536:A1[u]=C
+	return C
+b=G
+def _ax():
+	global R,b
+	if b is not G:return b
+	if R is G:R=AW()
+	F=R;B=[A]*1025
+	for H in C(2,42):
+		I=F[H]
+		for J in C(1,1025):
+			K=(1024-J)/1024.;E=D
+			for L in I:E=E*K+L
+			B.append(E if E>D else D)
+	B.append(rho(41.+A/1024.));b=B;return B
+def Ki(u):
+	if u<=A:return A
+	D=_ax();E=u*1024.;C=V(E)
+	if C+1>=B(D):return rho(u)
+	return D[C]+(E-C)*(D[C+1]-D[C])
+def Kh(u,t):A=rho(u);return rho(u-t)/A if A>D else D
+def _j(n):
+	B=bytearray(b'\x01')*(n+1);B[:2]=b'\x00\x00'
+	for A in C(2,V(sqrt(n))+1):
+		if B[A]:B[A*A::A]=b'\x00'*((n-A*A)//A+1)
+	return[A for A in C(2,n+1)if B[A]]
+def v(d,a,e):
+	H=d;J=T.sumprod;A=e;K=[A*H[A]for A in C(A,-1,-1)];G=[exp(-a)]+[D]*A;B=1
+	while B<=A and H[B]==D:B+=1
+	F=A
+	while F>=B and H[F]==D:F-=1
+	if B>A:return G
+	for E in C(B,A+1):I=0 if E<=F else E-F;G[E]=J(K[A-(E-I):A-B+1],G[I:E-B+1])/E
+	return G
+class Retention:
+	def __init__(A,p,q,prime_min=2**14,step=.25,max_bits=600,tilt=.05,explicit_bits=14,power_terms=8,odd=1):
+		c='_sf';d='_geo';U=tilt;W=prime_min;I=q;O=p;G=step;A.B,A.X,A.minimum,A.step=O,I,W,G;A.tilt,A.length=U,ceil(max_bits/G);A.names=S,X,Y,t,AK;P={B:[D]*(A.length+1)for B in A.names};B=Counter();Q=F(M(explicit_bits),O)
+		for f in _j(V(2**Q)-1)[odd:]:
+			R=log2(f);g=N(R/G);T=exp(U*g*G-L*R);l=[(S,K)]if f<W else[((m if R<I else n)+d,K),((m if R<I else n)+c,J)]
+			for(h,i)in l:
+				B[h]+=log1p(T)if i else-log1p(-T);a=T
+				for e in C(1,A.length+1):
+					j=e*g
+					if j>A.length:break
+					P[h][j]+=(-1 if i and e%2==0 else 1)*a/e;a*=T
+					if a<1e-25:break
+		def b(r,t,s):
+			h=t;b=s;e=r
+			if e>=h:return
+			f=G/4.;j=ceil((h-e)/f);f=(h-e)/j
+			for o in C(j):
+				i=e+(o+.5)*f;k=N(i/G)
+				for a in C(1,power_terms+1):
+					l=a*k
+					if l>A.length:break
+					g=exp(a*U*k*G-(a-1)*L*i)*f/(a*i)
+					if g<1e-25:break
+					p=-1 if a%2==0 else 1;q=((b,g),)if b==S else((b+d,g),(b+c,p*g))
+					for(m,n)in q:B[m]+=n;P[m][l]+=n
+		k=log2(W);b(Q,F(k,O),S);b(E(Q,k),F(I,O),m);b(E(Q,I),O,n);A.weights,A.normalizers=P,{A:B[A]for A in A.names};o=[H(P[B][A]for B in(S,X,Y))for A in C(A.length+1)];A.denominator=v(o,H(B[A]for A in(S,X,Y)),A.length);A.selection_normalizer=exp(B[t]+B[AK]-B[X]-B[Y]);A._c={};A._ac={}
+	def co(A,k):
+		if k not in A._c:A._c[k]=v(A.weights[k],A.normalizers[k],A.length)
+		return A._c[k]
+	def two(A,n,a,b=9**9,win=G,sf=K):
+		E=win;a=F(a,n)
+		if a<0 or b<0:return D
+		H=n,b,E,sf
+		if H not in A._c:
+			if H[1:]not in A._c:
+				O=A.step;P=A.co(S);L=F(A.length,2048);I=[D]*(L+1);M=L
+				while M>0 and P[M]<1e-22:M-=1
+				for(N,Q)in A2(A.co(AK if sf else Y)[:F(b,L)+1]):
+					if Q>1e-22 and(E is G or N*O<=E[2]or any(A.X*B-E[2]<=N*O<=E[1]*B+E[2]for B in C(1,E[0]+1))):
+						for J in C(F(L-N,M)+1):I[N+J]+=Q*P[J]
+				A._c[H[1:]]=I
+			I=A._c[H[1:]];T=A.co(t if sf else X);K=array('d');J=D
+			for R in C(F(n,B(I)-1)+1):J+=I[R]*T[n-R];K.append(J)
+			A._c[H]=K
+		K=A._c[H];return K[F(a,B(K)-1)]
+	def cap(A,nb):return floor(ceil(nb)/log2(A.minimum))
+	def at(B,nb,e,sb=G):
+		b=nb,e,sb;a=B._ac.get(b)
+		if a is not G:return a
+		c=N(nb/B.step);d=(B.cap(nb)+1)/16.;f=B.selection_normalizer*B.two(c,floor((e-d)/B.step),9**9 if sb is G else floor((sb-d-.125)/B.step),G,J)/B.denominator[c];a=E(D,F(A,f));B._ac[b]=a;return a
+	def survivor_upper(A,nb,c,ex=D,sb=G,lb=G,kmax=4):a=N(nb/A.step);b=floor((c+ex)/A.step);return(A.two(a,b)if sb is G else A.two(a,b,floor((sb+.25)/A.step),(kmax,lb,(A.cap(nb)+2)/16.+.25)))/A.denominator[a]
+def P(a):
+	while B(a)>1 and a[-1]==0:a.pop()
+	return a
+def f(a,b,d):
+	D=B(a);E=B(b);A=[0]*(D+E-1)
+	for F in C(D):
+		G=a[F]
+		if G:
+			for H in C(E):
+				I=b[H]
+				if I:A[F+H]+=G*I
+	A=[A%d for A in A]
+	while B(A)>1 and A[-1]==0:A.pop()
+	return A
+def Mp(a,b,d):
+	A=d;a=[B%A for B in a];D=B(a)
+	while D>1 and a[-1]==0:a.pop();D-=1
+	E=B(b)
+	while E>1 and b[E-1]%A==0:E-=1
+	if D<E:return a
+	G=b[E-1]%A;H=1 if G==1 else I(G,-1,A);J=E-1;L=[b[B]%A for B in C(J)]
+	while D>=E and not(D==1 and a[0]==0):
+		M=D-E;F=a.pop()%A;D-=1
+		if H!=1:F=F*H%A
+		if F:
+			for K in C(J):a[M+K]-=F*L[K]
+		while D>1 and a[-1]%A==0:a.pop();D-=1
+	if not a:return[0]
+	a=[B%A for B in a]
+	while B(a)>1 and a[-1]==0:a.pop()
+	return a
+def g(a,b,d):
+	A=d;a=P([B%A for B in a]);b=P([B%A for B in b]);G=[0]*E(1,B(a)-B(b)+1);J=I(b[-1],-1,A)
+	while B(a)>=B(b)and not(B(a)==1 and a[0]==0):
+		D=B(a)-B(b);H=a[-1]*J%A;G[D]=H
+		for F in C(B(b)):a[D+F]=(a[D+F]-H*b[F])%A
+		P(a)
+	return P(G),a
+def K6(a,b,d):
+	A=d;a=P([B%A for B in a]);b=P([B%A for B in b])
+	while not(B(b)==1 and b[0]==0):a,b=b,Mp(a,b,A)
+	C=I(a[-1],-1,A);return[B*C%A for B in a]
+def JU(a,e,m,d):
+	E=a;A=d
+	if B(m)==7 and B(E)<=6 and m[6]%A==1 and m[5]%A==A-2 and m[4]%A==1 and m[3]%A==2 and m[2]%A==0 and m[1]%A==A-4 and m[0]%A==3:return P(_Q(E,e,A))
+	if B(m)==3 and m[2]%A==1:
+		K,L=-m[0]%A,-m[1]%A;F,G=1,0;C,D=E[0]%A if E else 0,E[1]%A if B(E)>1 else 0
+		while e>0:
+			if e&1:Q=G*D;F,G=(F*C+Q*K)%A,(F*D+G*C+Q*L)%A
+			Q=D*D;C,D=(C*C+Q*K)%A,(2*C*D+Q*L)%A;e>>=1
+		return[F,G]if G else[F]
+	if B(m)==4 and m[3]%A==1:
+		K,L,S=-m[0]%A,-m[1]%A,-m[2]%A;F,G,R=1,0,0;C,D,I=E[0]%A if E else 0,E[1]%A if B(E)>1 else 0,E[2]%A if B(E)>2 else 0
+		while e>0:
+			if e&1:M=R*I;N=G*I+R*D+M*S;F,G,R=(F*C+N*K)%A,(F*D+G*C+M*K+N*L)%A,(F*I+G*D+R*C+M*L+N*S)%A
+			M=I*I;N=2*D*I+M*S;C,D,I=(C*C+N*K)%A,(2*C*D+M*K+N*L)%A,(2*C*I+D*D+M*L+N*S)%A;e>>=1
+		return P([F,G,R])
+	if B(m)>=5 and m[-1]%A==1:
+		J=B(m)-1;V=[-m[B]%A for B in k(J)];H=Mp(E,m,A);H+=[0]*(J-B(H));O=[1]+[0]*(J-1);T=k(J);W=k(2*J-2,J-1,-1)
+		def U(u,v):
+			C=[0]*(2*J-1)
+			for D in T:
+				if u[D]:
+					for B in T:C[D+B]+=u[D]*v[B]
+			for E in W:
+				F=C[E]%A
+				if F:
+					for B in T:C[E-J+B]+=F*V[B]
+			return[C[B]%A for B in T]
+		while e:
+			if e&1:O=U(O,H)
+			e>>=1
+			if e:H=U(H,H)
+		return P(O)
+	O=[1];H=Mp(E,m,A)
+	while e>0:
+		if e&1:O=Mp(f(O,H,A),m,A)
+		e>>=1
+		if e:H=Mp(f(H,H,A),m,A)
+	return O
+def i(f,a):
+	A=a;f=P([B%A for B in f]);M=I(f[-1],-1,A);f=[B*M%A for B in f];N=[B*f[B]%A for B in C(1,B(f))]
+	if B(K6(f,N,A))!=1:return
+	H=[];F=[0,1];D=f[:];G=1
+	while B(D)-1>=2*G:
+		F=JU(F,A,D,A);J=F[:]+[0]*E(0,2-B(F));J[1]=(J[1]-1)%A;K=K6(J,D,A);L=B(K)-1
+		if L>0:H.extend([G]*(L//G));D,O=g(D,K,A);F=Mp(F,D,A)
+		G+=1
+	if B(D)-1>0:H.append(B(D)-1)
+	return AO(H)
+def _0(f,a):
+	A=a;L=random.Random(12345);f=P([B%A for B in f]);M=I(f[-1],-1,A);f=[B*M%A for B in f];N=B(f)<=7 and Mp(_f,f,A)==[0];H,D=[],[f]
+	while D:
+		C=D.pop();E=B(C)-1
+		if E==0:continue
+		if E==1:H.append(-C[0]%A);continue
+		while J:
+			K=Ia(L.getrandbits,A)
+			if N and 4<=E<=5:F=Mp(_Q([K,1],(A-1)//2,A),C,A)
+			else:F=JU([K,1],(A-1)//2,C,A)
+			F[0]=(F[0]-1)%A;G=K6(F,C,A)
+			if 0<B(G)-1<E:O,Q=g(C,G,A);D.append(G);D.append(O);break
+	return AO(H)
+def MR(n):
+	if n&1==0:return 2
+	L=T.gcd
+	for H in(1,2,3,5,7,11,13):
+		A,I,B,F,K=2,32,1,1,1
+		while B==1:
+			D=A
+			for M in C(F):A=(A*A+H)%n
+			G=0
+			while G<F and B==1:
+				E=A;N=I if I<F-G else F-G
+				for M in C(N):A=(A*A+H)%n;K=K*(D-A if D>A else A-D)%n
+				B=L(K,n);G+=I
+			F<<=1
+		if B==n:
+			while J:
+				E=(E*E+H)%n;B=L(D-E if D>E else E-D,n)
+				if B>1:break
+		if 1<B<n:return B
+	return n
+def LE(n):
+	if n<2:return K
+	if n<=53:return n in(2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53)
+	if T.gcd(n,0x1c443f2f861d29c3a)!=1:return K
+	B,D=n-1,0
+	while B%2==0:B>>=1;D+=1
+	for E in(2,7,61)if n<4759123141 else(2,325,9375,28178,450775,9780504,1795265022):
+		if E%n==0:continue
+		A=I(E,B,n)
+		if A in(1,n-1):continue
+		for F in C(D-1):
+			A=A*A%n
+			if A==n-1:break
+		else:return K
+	return J
+def LH(a,b):
+	E,F,G,H,I,J=a;K,L,M,N,O,P=b;W=E*K;U=E*L+F*K;V=E*M+F*L+G*K;T=E*N+F*M+G*L+H*K;R=E*O+F*N+G*M+H*L+I*K;S=E*P+F*O+G*N+H*M+I*L+J*K;A=F*P+G*O+H*N+I*M+J*L;B=G*P+H*O+I*N+J*M;C=H*P+I*O+J*N;D=I*P+J*O;Q=J*P
+	if Q:D+=2*Q;C-=Q;B-=2*Q;S+=4*Q;R-=3*Q
+	if D:C+=2*D;B-=D;A-=2*D;R+=4*D;T-=3*D
+	if C:B+=2*C;A-=C;S-=2*C;T+=4*C;V-=3*C
+	if B:A+=2*B;S-=B;R-=2*B;V+=4*B;U-=3*B
+	if A:S+=2*A;R-=A;T-=2*A;U+=4*A;W-=3*A
+	return W,U,V,T,R,S
+def _R(a,b,d):return[A%d for A in LH(a,b)]
+def _Q(a,e,d):
+	A=d
+	if e>0 and B(a)>=2 and a[0]==0 and a[1]==1 and not any(a[2:]):
+		D,E,F,G,H,I=0,1,0,0,0,0
+		for X in bin(e)[3:]:
+			W=D*D;T=2*D*E;U=2*D*F+E*E;R=2*(D*G+E*F);O=2*(D*H+E*G)+F*F;P=2*(D*I+E*H+F*G);J=2*(E*I+F*H)+G*G;K=2*(F*I+G*H);L=2*G*I+H*H;M=2*H*I;N=I*I
+			if N:M+=2*N;L-=N;K-=2*N;P+=4*N;O-=3*N
+			if M:L+=2*M;K-=M;J-=2*M;O+=4*M;R-=3*M
+			if L:K+=2*L;J-=L;P-=2*L;R+=4*L;U-=3*L
+			if K:J+=2*K;P-=K;O-=2*K;U+=4*K;T-=3*K
+			if J:P+=2*J;O-=J;R-=2*J;T+=4*J;W-=3*J
+			D,E,F,G,H,I=W%A,T%A,U%A,R%A,O%A,P%A
+			if X=='1':Q=I;D,E,F,G,H,I=-3*Q%A,(D+4*Q)%A,E,(F-2*Q)%A,(G-Q)%A,(H+2*Q)%A
+		return[D,E,F,G,H,I]
+	V=[1,0,0,0,0,0];S=[a[C]%A if C<B(a)else 0 for C in C(6)]
+	while e>0:
+		if e&1:V=_R(V,S,A)
+		S=_R(S,S,A);e>>=1
+	return V
+def LG(a,d):
+	A=d;G,D=[B%A for B in _f],P([B%A for B in a]);F,H=[0],[1]
+	while not(B(D)==1 and D[0]==0):K,L=g(G,D,A);J=f(K,H,A);M=E(B(F),B(J));N=P([((F[C]if C<B(F)else 0)-(J[C]if C<B(J)else 0))%A for C in C(M)]);G,D,F,H=D,L,H,N
+	O=I(G[0],-1,A);return([B*O%A for B in F]+[0]*6)[:6]
+def Iu(a):
+	B=[[O(0)]*6 for A in C(6)];F=[O(A)for A in a]
+	for A in C(6):
+		for D in C(6):B[D][A]=F[D]
+		K=F[5];I=[O(0)]+F[:5]
+		for E in C(6):I[E]-=K*_f[E]
+		F=I
+	G=O(1)
+	for A in C(6):
+		H=next(C for C in C(A,6)if B[C][A]!=0)
+		if H!=A:B[A],B[H]=B[H],B[A];G=-G
+		J=B[A][A];G*=J
+		for D in C(A+1,6):
+			if B[D][A]!=0:
+				L=B[D][A]/J
+				for E in C(A,6):B[D][E]-=L*B[A][E]
+	return V(G)
+def Kj(a,b):
+	A=[O(0)]*11
+	for E in C(6):
+		for B in C(6):A[E+B]+=a[E]*b[B]
+	for D in C(10,5,-1):
+		F=A[D]
+		if F:
+			A[D]=O(0)
+			for B in C(6):A[D-6+B]-=F*_f[B]
+	return A[:6]
+def Ex():return __import__('verify_bn254_v6').Ex()
+def _a(a=G):
+	D=a
+	if D is G:D=load_data()[Aj]
+	P,L,B=D[A9],D['UMATS'],D['SMAT']
+	def A(A,B):return[[H(A[D][C]*B[C][E]for C in C(6))for E in C(6)]for D in C(6)]
+	def I(A):return[[A[C][B]for C in C(6)]for B in C(6)]
+	M=1<<16;E=[[N(P[A][B]*M)for B in C(6)]for A in C(6)]
+	for J in C(6):
+		for O in C(J+1,6):E[O][J]=E[J][O]
+	K=A(B,B);Q=A(I(B),A(E,B));R=A(I(K),A(E,K));F=[[E[A][B]+Q[A][B]+R[A][B]for B in C(6)]for A in C(6)];assert A(I(B),A(F,B))==F;S=[[[A(I(B),A(F,B))[D][C]-F[D][C]for C in C(6)]for D in C(6)]for B in L];return F,S,L,B,K,3*M
+def JA(R2=5e1):
+	A5=load_data()[Aj];A6,Be,Ad,Bf,Bg,AF=_a(A5)
+	def Ae(M):return p(p(M[A])for A in C(6))
+	from math import sumprod as A0;Af,A_=Ae(Bf),Ae(Bg);B0=p(Ae(A)for A in Ad)
+	def A7(m,v):return A0(m[0],v),A0(m[1],v),A0(m[2],v),A0(m[3],v),A0(m[4],v),A0(m[5],v)
+	def B1(f,e):
+		c=0
+		for a in C(6):
+			b=e[a]
+			if b:
+				c+=f[a][a]*b*b
+				for d in C(a+1,6):
+					if e[d]:c+=2*f[a][d]*b*e[d]
+		return c
+	B2=V(N(R2*AF));from fractions import Fraction as AG;from math import isqrt,lcm as B3;A8=[AG(0)]*6;o=[[AG(1 if A==B else 0)for B in C(6)]for A in C(6)]
+	for P in C(6):
+		f=AG(A6[P][P])-H(o[P][A]*o[P][A]*A8[A]for A in C(P));assert f>0;A8[P]=f
+		for r in C(P+1,6):o[r][P]=(AG(A6[r][P])-H(o[r][A]*o[P][A]*A8[A]for A in C(P)))/f
+	AH=[B3(*(o[B][A].denominator for B in C(A+1,6)))if A<5 else 1 for A in C(6)];Bh=[[V(o[B][A]*AH[A])for B in C(6)]for A in C(6)];B4=B3(*(A8[A].denominator*AH[A]**2 for A in C(6)));Bi=[V(A8[A]*(B4//AH[A]**2))for A in C(6)];AI,AK=[],[0]*6
+	def B5(i,r):
+		A=AH[i];D=Bi[i];B=H(Bh[i][A]*AK[A]for A in C(i+1,6));E=isqrt(r//D)
+		for F in C((-B-E+A-1)//A,(-B+E)//A+1):
+			AK[i]=F
+			if i:B5(i-1,r-D*(F*A+B)**2)
+			elif any(AK):AI.append(p(AK))
+	B5(5,B2*B4)
+	def Bj(p):
+		if(-p[0],-p[1],-p[2],-p[3],-p[4],-p[5])<p:return K
+		for E in C(6):
+			F=B1(Be[E],p)
+			if F<0:return K
+			if F==0:
+				D=A7(B0[E],p)
+				for A in(D,A7(Af,D),A7(A_,D)):
+					G=-A[0],-A[1],-A[2],-A[3],-A[4],-A[5]
+					if(G if G<A else A)<p:return K
+		for I in(Af,A_):
+			B=A7(I,p);H=-B[0],-B[1],-B[2],-B[3],-B[4],-B[5]
+			if(H if H<B else B)<p:return K
+		return J
+	Bk=set(AI);Ag=set();AL=[]
+	for AM in AI:
+		if AM in Ag:continue
+		Ah=[AM];Ai={AM};Ag.add(AM)
+		while Ah:
+			Bl=Ah.pop()
+			for Bm in B0+(Af,):
+				X=A7(Bm,Bl)
+				for AA in(X,(-X[0],-X[1],-X[2],-X[3],-X[4],-X[5])):
+					if AA in Bk and AA not in Ai:Ai.add(AA);Ag.add(AA);Ah.append(AA)
+		AL.append(Ai)
+	B6=B7=B8=0
+	for Bn in AL:
+		P=H(1 for A in Bn if Bj(A))
+		if P==1:B6+=1
+		elif P==0:B7+=1
+		else:B8+=P-1
+	B9=E(U(A6[A][B]/M(AF)-A5[A9][A][B])for A in C(6)for B in C(6))
+	def BA(a,b):
+		B=[0]*11
+		for D in C(6):
+			for A in C(6):B[D+A]+=a[D]*b[A]
+		for E in C(10,5,-1):
+			F=B[E]
+			for A in C(6):B[E-6+A]-=F*_f[A]
+		return B[:6]
+	def Bo(p):
+		B,A=[],list(p)
+		for G in C(6):
+			B.append(A)
+			if G<5:
+				D=[0]+A[:5];E=A[5]
+				if E:
+					for F in C(6):D[F]-=E*_f[F]
+				A=D
+		return H(B[A][A]for A in C(6))
+	if Ik is G:_b([1,0,0,0,0,0],[0,1,0,0,0,0])
+	Bp=Ik;Bq=q(BA(_w[A],_w[B])==[3*H(Bp[A][B][C]*_w[C][D]for C in C(6))for D in C(6)]for A in C(6)for B in C(6));Br=[[1,0,1,-1,-3,-3],[0,1,-1,0,-1,-1],[0,0,-1,1,1,3],[0,0,-1,-1,0,2],[0,0,1,0,1,-1],[0,0,0,1,1,2]];Bs=[[H(Br[A][B]*_w[A][D]for A in C(6))for D in C(6)]for B in C(6)]==[[3 if A==B else 0 for B in C(6)]for A in C(6)];Bt=AJ([[Bo(BA(_w[A],_w[B]))//9 for B in C(6)]for A in C(6)])
+	def s(a,p):
+		A=[A%p for A in a]
+		while B(A)>1 and A[-1]==0:A.pop()
+		return A
+	def AN(a,b):
+		A=[0]*(B(a)+B(b)-1)
+		for(C,D)in A2(a):
+			for(E,F)in A2(b):A[C+E]+=D*F
+		return A
+	def Ak(a,b,p):
+		a,b=s(a,p),s(b,p)
+		while b!=[0]:
+			A=a[:];D=I(b[-1],-1,p)
+			while B(A)>=B(b)and A!=[0]:
+				G=A[-1]*D%p;F=B(A)-B(b)
+				for E in C(B(b)):A[F+E]=(A[F+E]-G*b[E])%p
+				A=s(A,p)
+			a,b=b,A
+		D=I(a[-1],-1,p);return[A*D%p for A in a]
+	Al=[1,0,1,1];BB=AN(Al,Al);Bu=s(BB,2)==s(_f,2)and Ak(Al,[(_f[A]-BB[A])//2 for A in C(7)],2)==[1];AO=[14,6,18,1];AP=[6,1];BC=AN(AN(AP,AP),AN(AP,AO));Bv=s(BC,19)==s(_f,19)and Ak(AO,[A*AO[A]for A in C(1,4)],19)==[1]and H(AO[A]*I(13,A,19)for A in C(4))%19!=0 and Ak(AP,[(_f[A]-BC[A])//19 for A in C(7)],19)==[1];Am=Bq and Bs and Bt==-2**9*19**2 and Bu and Bv;from decimal import Decimal as D,Context as BD,ROUND_FLOOR as Bw,ROUND_CEILING as BE;i,g=BD(prec=55,rounding=Bw),BD(prec=55,rounding=BE);j,c,Y,Bx,Q,T,AQ,BF=i.add,g.add,i.subtract,g.subtract,i.multiply,g.multiply,i.divide,g.divide;A=lambda x:(D(x),D(x));R=lambda a,b:(j(a[0],b[0]),c(a[1],b[1]));Z=lambda a,b:(Y(a[0],b[1]),Bx(a[1],b[0]));O=lambda a,b:(F(Q(A,B)for A in a for B in b),E(T(A,B)for A in a for B in b));b=lambda a:(D(0),E(T(a[0],a[0]),T(a[1],a[1])))if a[0]<=0<=a[1]else(Q(a[0],a[0]),T(a[1],a[1]))if a[0]>0 else(Q(a[1].copy_negate(),a[1].copy_negate()),T(a[0].copy_negate(),a[0].copy_negate()))
+	def h(a,b):assert b[0]>0 or b[1]<0;return F(AQ(A,B)for A in a for B in b),E(BF(A,B)for A in a for B in b)
+	def AR(a):
+		A,B=i.sqrt(a[0]),g.sqrt(a[1])
+		while T(A,A)>a[0]:A=i.next_minus(A)
+		while Q(B,B)<a[1]:B=g.next_plus(B)
+		return A,B
+	AB=D('1e-40');By,Bz=Y(D(1),AB),c(D(1),AB);BG=lambda a:(Y(i.ln(a[0]),AB),c(g.ln(a[1]),AB));BH=lambda a:(Q(i.exp(a[0]),By),T(g.exp(a[1]),Bz));BI=lambda a,b:(R(a[0],b[0]),R(a[1],b[1]));An=lambda a,b:(Z(O(a[0],b[0]),O(a[1],b[1])),R(O(a[0],b[1]),O(a[1],b[0])));BJ=[D(A)for A in _f];BK=[D(A*_f[A])for A in C(1,7)];k=D('1e-40');t=[];BL=J
+	for S in C(3):
+		d,e=D(str(A5[z][S][1][0])),D(str(A5[z][S][1][1]))
+		for _ in C(7):
+			AC,l=BJ[6],D(0);u,v=BK[5],D(0)
+			for L in C(5,-1,-1):AC,l=j(Y(Q(AC,d),Q(l,e)),BJ[L]),j(Q(AC,e),Q(l,d))
+			for L in C(4,-1,-1):u,v=j(Y(Q(u,d),Q(v,e)),BK[L]),j(Q(u,e),Q(v,d))
+			BM=j(Q(u,u),Q(v,v));d=Y(d,AQ(j(Q(AC,u),Q(l,v)),BM));e=Y(e,AQ(Y(Q(l,u),Q(AC,v)),BM))
+		AS=(d,d),(e,e);a=[(A(0),A(0))]*7;a[0]=A(_f[6]),A(0)
+		for A1 in C(5,-1,-1):
+			for L in C(6,0,-1):a[L]=BI(An(a[L],AS),a[L-1])
+			a[0]=BI(An(a[0],AS),(A(_f[A1]),A(0)))
+		Ao=AR(R(b(a[0][0]),b(a[0][1])))[1];Ap=T(k,k)
+		for L in C(2,7):Ao=c(Ao,T(AR(R(b(a[L][0]),b(a[L][1])))[1],Ap));Ap=T(Ap,k)
+		if not Ao<Q(AR(R(b(a[1][0]),b(a[1][1])))[0],k):BL=K
+		t.append(((Y(d,k),c(d,k)),(Y(e,k),c(e,k))))
+	B_=q(A[1][0]>D('0.05')for A in t)and q(E(Y(t[A][0][0],t[B][0][0]).copy_abs(),Y(t[A][1][0],t[B][1][0]).copy_abs())>D('0.05')for A in C(3)for B in C(A+1,3));w=[]
+	for AS in t:
+		AT=[(A(1),A(0))]
+		for _ in C(5):AT.append(An(AT[-1],AS))
+		m=[]
+		for L in C(6):
+			x,y=A(0),A(0)
+			for A1 in C(6):
+				if _w[L][A1]:AD=A(_w[L][A1]);x=R(x,O(AD,AT[A1][0]));y=R(y,O(AD,AT[A1][1]))
+			m.append((h(x,A(3)),h(y,A(3))))
+		w.append(m)
+	BN=h(A(str(A5[A9][0][0])),A(3));AU=[]
+	for n in C(6):
+		m=[]
+		for S in C(6):
+			Aq=A(0)
+			for L in C(3):Aq=R(Aq,R(O(w[L][n][0],w[L][S][0]),O(w[L][n][1],w[L][S][1])))
+			m.append(O(BN,Aq))
+		AU.append(m)
+	BO=A('0.88');AV=[[A(1 if B==C else 0)for C in C(6)]for B in C(6)];Ar=[A(0)]*6;BP=J
+	for P in C(6):
+		f=Z(AU[P][P],BO)
+		for L in C(P):f=Z(f,O(b(AV[P][L]),Ar[L]))
+		if f[0]<=0:BP=K;break
+		Ar[P]=f
+		for r in C(P+1,6):
+			As=AU[r][P]
+			for L in C(P):As=Z(As,O(O(AV[r][L],AV[P][L]),Ar[L]))
+			AV[r][P]=h(As,f)
+	At=A(0)
+	for n in C(6):
+		for S in C(6):At=R(At,b(Z(h(A(A6[n][S]),A(AF)),AU[n][S])))
+	AW=h(AR(At),BO)[1];AE=A('1e-4');A3=[]
+	for l in C(6):
+		m=[]
+		for S in C(3):
+			x,y=A(0),A(0)
+			for L in C(6):
+				if Ad[l][L][0]:AD=A(Ad[l][L][0]);x=R(x,O(AD,w[S][L][0]));y=R(y,O(AD,w[S][L][1]))
+			m.append(R(b(x),b(y)))
+		A3.append(m)
+	def BQ(m):return R(Z(O(m[0][0],Z(O(m[1][1],m[2][2]),O(m[1][2],m[2][1]))),O(m[0][1],Z(O(m[1][0],m[2][2]),O(m[1][2],m[2][0])))),O(m[0][2],Z(O(m[1][0],m[2][1]),O(m[1][1],m[2][0]))))
+	AX=[]
+	for n in C(6):
+		for S in C(n+1,6):
+			BR=[[Z(A3[n][B],A(1))for B in C(3)],[Z(A3[S][B],A(1))for B in C(3)],[A(1)]*3];Au=BQ(BR)
+			if Au[0]<=D('1e-20')and Au[1]>=D('-1e-20'):continue
+			X=[]
+			for Av in C(3):AY=[A[:]for A in BR];AY[0][Av]=AY[1][Av]=AE[1].copy_negate(),AE[0].copy_negate();AY[2][Av]=A(1);X.append(h(BQ(AY),Au))
+			if q(A[0]>0 for A in X):
+				BS=J
+				for C0 in C(6):
+					Aw=A(0)
+					for L in C(3):Aw=R(Aw,O(X[L],Z(A3[C0][L],A(1))))
+					if Aw[1]<Y(AE[0].copy_negate(),D('1e-20')):BS=K;break
+				if BS:AX.append(X)
+	BT=F(F(A[0]for A in A)for A in AX);BU=BF(c(D(1),AE[1]),BT);C1=c(g.ln(BU),AB);AZ=[BG(A)for A in A3[0]];A4=[BG(A)for A in A3[2]];BV=Z(O(AZ[0],A4[1]),O(AZ[1],A4[0]));C2=E(A.copy_abs()for A in h(A4[1],BV));C3=E(A.copy_abs()for A in h(A4[0],BV));Aa=V(ceil(M(T(T(c(C2,C3),D(2)),C1))))+2;C4={(0,0),(1,0),(-1,0),(0,1),(0,-1),(1,1),(-1,-1)};BW=0;Ax=D('1e9')
+	for BX in C(-Aa,Aa+1):
+		for BY in C(-Aa,Aa+1):
+			if(BX,BY)in C4:continue
+			BZ=[BH(R(O(A(BX),AZ[B]),O(A(BY),A4[B])))for B in C(3)]
+			if E(A[0]for A in BZ)>=BU:continue
+			BW+=1
+			for X in AX:
+				Ab=A(0)
+				for S in C(3):Ab=R(Ab,O(X[S],Z(BZ[S],A(1))))
+				if Ab[0]<Ax:Ax=Ab[0]
+	Ay=D(0)
+	for Ba in(D('-0.5'),D('0.5')):
+		for Bb in(D('-0.5'),D('0.5')):
+			Ac=A(0)
+			for S in C(3):Ac=R(Ac,BH(R(O((Ba,Ba),AZ[S]),O((Bb,Bb),A4[S]))))
+			if Ac[1]>Ay:Ay=Ac[1]
+	C5=T(T(BN[1],Ay),D('1.01'));Az=BL and B_ and BP and B(AX)==6 and AW<D('3.0e-5')and Q(AQ(Y(D(1),AW),c(D(1),AW)),j(D(1),AE[0]))>D('1.00004')and BT>D('0.09')and BW==3 and Ax>D('0.40');Bc=V(T(C5,D(AF)).to_integral_value(rounding=BE))
+	def C6(g):
+		e=[H(g[A]*_w[A][B]for A in C(6))for B in C(6)];B,A=[],e[:]
+		for f in C(6):
+			B.append(A)
+			if f<5:
+				a=[0]+A[:5];b=A[5]
+				if b:
+					for c in C(6):a[c]-=b*_f[c]
+				A=a
+		d=U(AJ([[B[C][A]for C in C(6)]for A in C(6)]));assert d%729==0;return d//729
+	C7=[A for A in AI if B1(A6,A)<=Bc];C8=[A for A in C7 if C6(A)==1];Bd=Am and Bc<B2 and set(C8)=={(1,0,0,0,0,0),(-1,0,0,0,0,0)};return W(ok=B6==B(AL)and B7==0 and B8==0 and B(AL)==382 and B9<1e-05 and Am and Az and Bd,zero_float_geom=J,sigma_inv_exact=J,max_order_dedekind_ok=Am,exact_frac_enum_ok=J,certified_interval_ok=Az,G_sym_rel_err=M(f"{B9:.2e}"),unit_index1_proved=Bd,global_hexagon_proof_ok=Az,eps_G_hi=N(M(AW),8),R2=R2)
+def Q(a):C=a;B=C*L;return C-log2(B)+log2(A+A/B+2./(B*B))
+def KG(lf,lg):A=2.**Q(lf)/6.;B=2.**Q(lg)/6.;C=(2.**(.5*lf)/(.5*lf*L)+2.**(.5*lg)/(.5*lg*L))/6.;return log2(A+B+C)
+_v=161*(1<<53)+1,143*(1<<53)+1,140*(1<<53)+1;Mw=108*(1<<54)+1,114*(1<<54)+1,127*(1<<54)+1;A7=1352820*(1<<40)+1,1352670*(1<<40)+1
+def AB(m,t=A,d=A):
+	K=25.76;G=83.2
+	if m<=1:return G*d
+	if m>1<<56:return d*Jb(m)if d>1 else 3.*Jb(ceil(m/2.))+2e1*m
+	A=E(2,ceil(log2(m)));H=M(1<<A);N=44.2 if A>55 else 39.7 if A>54 else 28. if A==54 else K if A>=5 else 29.85 if A>=3 else 30.5;C=t*N*H*A+d*((15e1 if A>54 else G)*H+(u*H if H>r else D))
+	if A>=3 and A-2<=54 and 3*(1<<A-2)>=m:I=3.*M(1<<A-2);B=A-2;O=39.7 if B>52 else 28. if B==52 else K if B>=5 else 29.85 if B>=3 else 30.5;C=F(C,t*O*I*B+d*((25e1 if B>52 else G+9e1)*I+(u*I if I>r else D)))
+	if A>=4 and A-3<=51 and 5*(1<<A-3)>=m:J=5.*M(1<<A-3);L=A-3;P=K if L>=5 else 29.85 if L>=3 else 30.5;C=F(C,t*P*J*L+d*((G+121.)*J+(u*J if J>r else D)))
+	return C
+def Jb(a):return AB(ceil(E(a,A)))
+def BR(a):return Jb(a)
+def AG(n):return 6.*n*n+16.*n+2e1 if n<=16 else F(6.*n*n+16.*n+2e1,3.*AG((n+1)//2)+28.*n)
+AC={}
+def AX(d,e=K):
+	N=e;G=ceil(E(d,A));T=G,o(N),o(fK);U=AC.get(T)
+	if U is not AA:return U
+	O=25.76;P=44.4;V=E(1,ceil(G/2.));I=5./3. if N else A;D=2. if N else A;C=AB(G,I,D)
+	if V<=512:C=F(C,D*AG(V))
+	X=A7[0]*A7[1]
+	for W in(54,52,50,48,46,44):
+		H=ceil(G*64./W)
+		if H<=1<<40 and H*((1<<W)-1)**2<X:
+			B=E(2,ceil(log2(H)));Q=16.*D*G;J=M(1<<B);Y=O if B>=5 else 29.85 if B>=3 else 30.5;C=F(C,2./3.*I*Y*J*B+D*(P*J+(u*J if J>r else .0))+Q)
+			if B>=3 and 3*(1<<B-2)>=H:K=3.*M(1<<B-2);R=B-2;Z=O if R>=5 else 29.85 if R>=3 else 30.5;C=F(C,2./3.*I*Z*K*R+D*((P+6e1)*K+(u*K if K>r else .0))+Q)
+			if B>=4 and 5*(1<<B-3)>=H:L=5.*M(1<<B-3);S=B-3;a=O if S>=5 else 29.85 if S>=3 else 30.5;C=F(C,2./3.*I*a*L*S+D*((P+81.)*L+(u*L if L>r else .0))+Q)
+	AC[T]=C;return C
+def AD(a):return AX(a,K)
+def MQ(a):return AX(a,J)
+KL=.3;Jd=.08;JV=.16;M2=.2
+def Aa(lo,hi):return 1.000028*(2.**hi-(2.**lo if lo else 0))/L if lo==0 else 1.000028*2.**hi/L
+def K4(lo,hi,cap=G):A=lo;C=KL if cap is G else cap;B=.5*hi;F=Aa(A,B)if not A or A<B else D;return F+C*Aa(E(A,B)if A else B,hi)
+AH={};b_={}
+fG={}
+def Ab(an,a6,a8,a7,a9,ac=D,ab=D,aa=D):
+	h=ceil(E(an,A));az=_PP.Hl();R=(h,a6,a8,a7,a9,ac,ab,aa,W22_CRT14_PRIV_ON,az)
+	if R in fG:return fG[R]
+	J,p,o,l,j,i,e=a7,ac,a8,a9,aa,ab,a6;u=2.78125;v,w,t,q,s,X,ai=g3,g9,ga,gb,g5,69.,44.4
+	def a(a,c):b=F(a,6 if c>r else 3);return(b*v+E(0,a-b)*u)/E(1,a)
+	def x(c,b):a=(b+63)//64;return((_PP.IE(128,8.45)if b==128 else 12.35 if a<=2 else _PP.IE(192,12.)if b==192 else 16.75 if a==3 else(_PP.IE(256,15.25)if b==256 else 19.35)if a==4 else 4.5*a+5.)*c)
+	c=E(2,ceil(log2(h)));I=M(1<<c);K=44.2/9. if c>55 else 39.7/9. if c>54 else a(c,I)*28./25.76 if c==54 else 30.5/9. if c<3 else a(c,I);aj=(i*(w-2.*K)if i>D and c>=4 else D)+(j*(t-2.*K)if j>D and c>=4 else D);d=(3.*(e*K*c+aj)+o*(15e1 if c>54 else X)+l*s*3.+(e*3.*q if I>r else D)+p*3.)*I
+	if c>=3 and c-2<=54 and 3*(1<<c-2)>=h:
+		H=M(3*(1<<c-2));k=c-2;L=39.7/9. if k>52 else a(k,H)*28./25.76 if k==52 else 30.5/9. if k<3 else a(k,H);ak=(i*(w-2.*L)if i>D and k>=4 else D)+(j*(t-2.*L)if j>D and k>=4 else D);Y=(3.*(e*L*k+ak)+o*(25e1 if k>52 else X+9e1)+l*s*3.+(e*3.*q if H>r else D)+p*3.)*H
+		if Y<d:d=Y
+	if e==3 and ceil(h/2.)<=512:
+		Z=(1.5 if l>=2 else A)*AG(E(1,ceil(h/2.)))
+		if Z<d:d=Z
+	al=A7[0]*A7[1]
+	for a0 in(54,52,50,48,46,44):
+		N=ceil(h*64./a0)
+		if N<=1<<40 and N*((1<<a0)-1)**2<al:
+			n=E(2,ceil(log2(N)));O=M(1<<n);P=a(n,O)if n>=3 else 30.5/9.;am=(i*(w-2.*P)if i>D and n>=4 else D)+(j*(t-2.*P)if j>D and n>=4 else D);a1=(2.*(e*P*n+am)+o*ai+l*s*2.+(e*2.*q if O>r else D)+p*2.)*O+J*16.*h
+			if a1<d:d=a1
+	if h>=64:
+		a5=gc
+		if not b_:b_.update({G:(log2(g:=f_[G]if G>8 else K5[G]),{T:(g-(g>>50)-1)//(((1<<T)-1)**2)for T in((256,)if G>8 else C(64,255))})for G in C(4,11)})
+		S=(_PP.W26_CRT_ON,_PP.W23_NOLS64_MODE)
+		if S not in b_:b_[S]=([a(b,M(1<<b))for b in C(55)],[a(b,M(3<<b))for b in C(55)],{G:{T:(x(G,T),_PP.K7(G,gl[G])if G>8 else(_PP.K7(G,K9[G])if T==128 and G in(4,5)or T==192 and G in(6,7,8)else _PP.NH(G,In[G])))for T in((256,)if G>8 else C(64,255))}for G in C(4,11)})
+		ao,ap,ay=b_[S];at=log2(E(2,h));aq=V(h)*64
+		for G in(4,5,6,7,8,9,10):
+			au,aw=b_[G];a2=V((au-at)*.5)+2;ax=ay[G];av,ar=E(64,a2-20),F(254,a2+1)
+			for ah,ag in(((256,256),)if G>8 else((193,254),(192,192),(129,191),(128,128),(64,127))):
+				af=ag if G>8 else F(ar,ag);ae=ah if G>8 else E(av,ah)
+				if af<ae:continue
+				for T in C(af,ae-1,-1):
+					Q=(aq+T-1)//T;f=E(2,(Q-1).bit_length());ad=aw[T];U=f<=51 and(1<<f)<=ad;W=f>=3 and f-2<=51 and(3<<f-2)>=Q and(3<<f-2)<=ad
+					if not(U or W):continue
+					a3,a4=ax[T]
+					if U:
+						y=M(1<<f);m=ao[f];z=(G*(e*m*f+(i*(w-2.*m)if i>D and f>=4 else D)+(j*(t-2.*m)if j>D and f>=4 else D))+o*a4+J*a3+l*s*G+(e*G*q if y>r else D)+p*G)*y
+						if z<d:d=z
+					if W:
+						B=f-2;y=M(3<<B);m=ap[B];z=(G*(e*m*B+(i*(w-2.*m)if i>D and B>=4 else D)+(j*(t-2.*m)if j>D and B>=4 else D))+o*a4+J*a3+l*s*G+e/3.*a5*G+(e*G*q if y>r else D)+p*G)*y
+						if z<d:d=z
+					if U and(W or(3<<f-2)<Q):break
+		d=_PP.Ml(h,e,o,J,l,s,p,q,r,i,j,w,t,a5,a,d,crt_ir=_PP.Mu(W22_CRT14_PRIV_ON))
+	fG[R]=d;return d
+def _1(m,a=K):
+	B=a;C=ceil(E(m,A)),o(B),W22_CRT14_PRIV_ON,_PP.Hl()
+	if C not in fF:fF[C]=Ab(m,3.,1.05 if B else A,.55 if B else A,2. if B else A)
+	return fF[C]
+def Ac(a):
+	B=ceil(E(a,A)),W22_CRT14_PRIV_ON,_PP.Hl()
+	if B not in Hw:Hw[B]=Ab(B[0],1e1,2.05,2.,11.,.5,4.,4.)
+	return Hw[B]
+fH={}
+def fL(N):
+	k=(N,_PP.W25_K4_ROOTNTT_ON,W22_CRT14_PRIV_ON,_PP.Hl())
+	if k in fH:return fH[k]
+	t=D;w=N
+	f1=1
+	while w>64:t+=(Ab(w+64,4. if f1 else 5.,2.,2.,2.,D,1. if f1 else 2.,2.)if _PP.W25_K4_ROOTNTT_ON else Ab(w+64,5.,2.,2.,2.))+50.*w;f1=0;w=(w+1)>>1
+	fH[k]=t;return t
+def a_(m):return Ab(m,2.,1.,1.,1.)
+def bi(m):return Ab(m,1.,D,1.,D)
+fM={}
+def CY(x,leaf=9,L=G,c_leaf=22e3,b_leaf=G):
+	r=b_leaf;f=leaf;b=382 if f==6 else r if r is not G else f*64;k=(_PP.H0 if b<=384 else _PP.H2 if b<=472 else 1437e1)if _ad else(10374. if b<=384 else 1437e1);d=ceil(x/64.)
+	if L is G:q=E(2,V(AQ(log2(E(A,(d+1)/(b/64.))))));return F(CY(x,f,A,k,b)for A in C(E(2,q-3),q+3))
+	t=o(W14_COF_WRAP_BARRETT_ON and W10_COF_4ARY_ON);v=_PP.Hl();s=('w14'if t else'w10'),d,f,L,k,b,W22_CRT14_PRIV_ON,v;i=AH.get(s)
+	if i is not G:return _PP.w24_d5(i,f,L,b)
+	w=(b,L,W22_CRT14_PRIV_ON,v);h=fM.get(w)
+	if h is G:
+		h=D;c=1
+		while c<=L:
+			if c+1<=L and(c>=3 or b>=300):e=ceil(b*(1<<c-1)/64.);j=ceil(b*(1<<c+1)/64.);g=E(4*e+6,j+6);y=Ac(g)+2.*g+16.*(e+4);l=ceil(b*(1<<c)/64.);m=E(2*e+2,l+2);n=E(2*l+2,j+2);z=2.*(_1(m,K)+2.*m+_1(m,J)+4.*(e+2))+(_1(n,K)+2.*n+_1(n,J)+4.*(l+2));h+=(1<<L-(c+1))*F(y,z);c+=2
+			else:e=ceil(b*(1<<c-1)/64.);j=ceil(b*(1<<c)/64.);g=E(2*e+2,j+2);h+=(1<<L-c)*(_1(g,K)+2.*g+_1(g,J)+4.*(e+2));c+=1
+		fM[w]=h
+	a=ceil(b*(1<<L)/64.)
+	if t:
+		B=fL(a+64)
+		if d<=a:p=D
+		elif d<=2*a:H=d-a+2;p=_1(2*H+4,K)+_1(a+64,K)+50.*(d+a)
+		else:I=ceil((d-a)/float(a));p=bi(2*a+64)+bi(a+64)+I*(a_(2*a+64)+a_(a+64)+50.*a)
+		u=B+p+(Ab(2*a+64,2.,1.,.5,1.,D,1.,1.)if _PP.W25_K4_ROOTNTT_ON and d<=a else _1(2*a+64,K))
+	else:u=3.*_1(2*(E(d,a)+2),K)
+	i=(h+u)/(1<<L)+k+(2e3 if L>=48 else D);AH[s]=i;return _PP.w24_d5(i,f,L,b)
+def GX(B,leaf=4,L=51,ks2=2,c_leaf=176e2,b_leaf=G):
+	q=b_leaf;j=leaf;c=198 if j==4 else q if q is not G else j*64;r=_PP.H1 if _ad else 676e1;f=6 if W10_COF_4ARY_ON else ks2;e=ceil(ceil(B/64.)/f);t=o(W14_COF_WRAP_BARRETT_ON and W10_COF_4ARY_ON);s=('w14o'if t else'w10o'),e,j,L,f,r,c,W22_CRT14_PRIV_ON,_PP.Hl();h=AH.get(s)
+	if h is not G:return h
+	k=D;b=1
+	while b<=L:
+		if b+1<=L and b>=3:d=ceil(c*(1<<b-1)/64.);i=ceil(c*(1<<b+1)/64.);g=E(4*d+6,i+6);w=Ac(g)+2.*g+16.*(d+4);l=ceil(c*(1<<b)/64.);m=E(2*d+2,l+2);n=E(2*l+2,i+2);x=2.*(_1(m,K)+2.*m+_1(m,J)+4.*(d+2))+(_1(n,K)+2.*n+_1(n,J)+4.*(l+2));k+=(1<<L-(b+1))*F(w,x);b+=2
+		else:d=ceil(c*(1<<b-1)/64.);i=ceil(c*(1<<b)/64.);g=E(2*d+2,i+2);k+=(1<<L-b)*(_1(g,K)+2.*g+_1(g,J)+4.*(d+2));b+=1
+	a=ceil(c*(1<<L)/64.)
+	if t:
+		y=fL(a+64)
+		if e<=a:p=bi(a+64)
+		elif e<=2*a:u=e-a+2;p=bi(a+64)+bi(2*u+4)+f*(a_(2*u+4)+a_(a+64)+50.*(e+a))
+		else:A=ceil((e-a)/float(a));p=bi(a+64)+f*A*(a_(2*a+64)+a_(a+64)+50.*a)
+		z=bi(2*a+64)+(f-1)*(_1(2*a+64,K)+a_(2*a+64)+a_(a+64)+50.*a);v=y+p+z+a_(2*a+64)
+	else:v=f*3.*_1(2*(E(e,a)+2),K)+(f-1)*4.*_1(2*(a+2),K)
+	h=(k+v)/(1<<L)+r+2e3;AH[s]=h;return h
+def BS(g,leaf=9,L=G,c_leaf=AE,b_leaf=G):
+	c=c_leaf;I=leaf;A=b_leaf;d=ceil(g/64.)
+	if L is G:e=ceil(log2((d+1)/(A/64. if A is not G else I)));return F(BS(g,I,B,c,A)for B in C(E(1,e-3),e+2))
+	f=d,I,L,c,o(fK),A;a=AH.get(f)
+	if a is not G:return a
+	b=L+4;B=(lambda j:ceil(A*(1<<j)/64.))if A is not G else lambda j:I*2**j;h=H(2**(L-A)*(AD(2*B(A-1))+s*2*B(A-1))for A in C(1,L+1));i=H(2**(L-C)*(MQ(2*B(C-1)+b+1 if A is not G else B(C)+b)+2.*s*(B(C-1)+b))for C in C(1,L+1));a=(h+i+AM*AD(2*(E(d,B(L))+b)))/2**L+c;AH[f]=a;return a
+BU={};AN={};Ad={}
+def fS(u,l,lf,cap):
+	U=cap;G=l;H=lf
+	if G>=H:return A
+	V=G,H,U;F=Ad.get(V)
+	if F is AA:
+		J=G,H
+		if J not in AN:
+			K=G/H;L=24;M=(A-K)/L;g=[M/(K+A*M)for A in C(L)];O={0:A};P={}
+			for W in C(1,7):
+				Q={}
+				for(R,S)in O.items():
+					for X in C(L):Y=R+X+1;Q[Y]=Q.get(Y,D)+S*g[X]/W
+				O=Q
+				for(R,S)in O.items():Z=N(W*K+R*M,6);P[Z]=P.get(Z,D)+S
+			AN[J]=AF(P.items())
+		h=AF((A,B)for(A,B)in AN[J]if A*lf>U);I=_ax();i=len(I)-1;F=[]
+		for j in C(901):
+			a=j*.01;b=rho(a)
+			if b<=1e-300:F.append(A);continue
+			T=D
+			for(k,c)in h:
+				d=a-k
+				if d<=A:T+=c
+				else:
+					e=d*1024.;B=int(e)
+					if B<i:T+=c*(I[B]+(e-B)*(I[B+1]-I[B]))
+			F.append(E(D,A-T/b))
+		Ad[V]=F
+	if u<=D:return A
+	f=u*1e2;B=int(f)
+	if B>=900:return F[900]
+	return F[B]+(f-B)*(F[B+1]-F[B])
+Lr=_PP.Lr
+def fT(lf,lg,exc,nf=403.5,ng=468.2):return _PP.ML(__import__('sys').modules[__name__],lf,lg,exc,nf,ng)
+Am={};Im={};F5=_PP.F5
+def compute_ledger(track='bn254-gt-dlp',use_db=J,c_tail_z6=G,cap_scale=A,strict_per_owner=J,swar_probe=G,srt_g_cap=G,use_thm_a1=J):
+	import fd_bounds as _FB;a0=sys.modules;ax=srt_g_cap;bT=strict_per_owner;BI=use_db;af=c_tail_z6;aH=swar_probe;a8=cap_scale;Hv=_FB.Hb()if(BI and use_thm_a1)else G;aI=load_data();J=aI[CM];t=aI[Aj];EK=aI['filtsim_raw'];r=OP if _a2 else _PP.N3;P,e,aJ=r['lf'],r['lg'],r['exc'];k,I,S,Y=r['p_min'],r['p_cut'],r['p_lat'],r['lx2'];assert S==r['p_mid']and Y==e;bI=J
+	if not w:I=Ip
+	AB,fy,bL=OP['slack'],OP['slack_b'],OP['w_sb']
+	if af is G or af==OP['c_tail_z6']:af=Kg()
+	if aH is G:aH=D
+	import v32_verify as AQ;aK=AQ.Ih(a0[__name__],pmin=k,B=e,odd=2,bstep=.25);BK,bJ=aK['get_rg_bin'],aK['get_sf_bin'];a9=AQ.JB();fz=a9['classes'];AR=Mi+a9['ex_f_bits'];EM=Mg+a9['ex_g_bits'];Em=F(A,EF/(J[A8]/M(J['n_in'])));ak=KG(P,e);al=ak+log2(aJ)+_PP.NI(OP['margin']);am=J['frac_reg'];dv=J['frac_reg_trunc'];bD=A/am;ag=A/dv;Cc=J['log2_V0']+log2(am);f=J['n_in'];BL=J[BG];assert H(A[2]for A in BL)==J[A8]and H(A[1]for A in J[CL])==J[BF]and J[A8]+J[BF]==f;v=_ax();Cd=B(v)-1;Ar=A/P;Ce=A/e;F7=EE/L;BT=[(B,C,A)for(B,C,A,D)in BL if A];bU={}
+	for(dw,dx,dy)in BT:bU.setdefault(dx,[]).append((dw,dy))
+	FB=BE(bU.items());Cg=AO({A[0]for A in BT});Ch=AO({A[1]for A in BT});BU,Ci,bV=a9['u_vf'],a9['u_vg'],a9['sparse_fg'];As=B(BU);from operator import itemgetter as FC;AW=T.sumprod;Ck=[[]for A in C(As)]
+	for(dz,dA,dB)in bV:Ck[dA].append((dz,dB))
+	FG=[(C,BE(A[0]for A in A),FC(*(A[1]for A in A))if B(A)>1 else A[0][1])for(C,A)in A2(Ck)if A]
+	def Cl(u,i):
+		if u<=A:return A
+		d=u*1024.;a=V(d);h=v[a]+(d-a)*(v[a+1]-v[a])if a<Cd else rho(u);c=u-A
+		if c<=A:e=A
+		else:f=c*1024.;b=V(f);e=v[b]+(f-b)*(v[b+1]-v[b])if b<Cd else rho(c)
+		g=h-F7*e/i;return g if g>1e-300 else 1e-300
+	bE=P;a6=_PP.HG if _a5 else IF;_f=(fS(1.,a6,bE,BP),a0[__name__].Ad[(a6,bE,BP)])[1]if fW and bE>a6 else G
+	def AD(d,z=0):
+		i=BI and use_thm_a1
+		if i:_FB.HU(Hv);_FB.HK(3.,66.);a4=_FB.Fo[0];a5=_FB.Fo[1];U0=len(a4);U1=len(a5);V=_FB.Ho
+		e=C=F=G=H=D;j=48.*d;t=12.*d;N=.9986*Em;w={};x=int
+		for Q in Cg:
+			a2=Q+j+AR;T=[]
+			for a1 in BU:
+				S=a2-a1;b=S*Ar;R=(a4[y]if(y:=x(b*V)+1)<U0 else 1e-300)if(i and b>1.)else((1.-2.**(-b*66.))if i else(Cl(b,S)if BI else rho(b)))
+				if _f is not j and b>D:R*=_f[900]if(r:=x(a3:=b*1e2))>=900 else _f[r]+(a3-r)*(_f[r+1]-_f[r])
+				T.append(R)
+			w[Q]=T
+		I={};J={}
+		for a in Ch:
+			A=a+t;k=[];l=[]
+			for s in Ci:
+				W=AB-s
+				if W<1e1:k.append(D);l.append(D);continue
+				B=BK(A,AB,s);g=A-s+EM;K=((a5[y]if(y:=x(g*Ce*V)+1)<U1 else 1e-300)if(i and g*Ce>1.)else((1.-2.**(-g*Ce*66.25))if i else(Cl(g*Ce,g)if BI else rho(g*Ce))))*B;k.append(K)
+				if z:l.append(K*B)
+			u=[D]*As;v=[D]*As if z else j
+			for(m,n,h)in FG:
+				if isinstance(h,int):
+					u[m]=n[0]*k[h]
+					if z:v[m]=n[0]*l[h]
+				else:
+					u[m]=AW(n,h(k))
+					if z:v[m]=AW(n,h(l))
+			I[a]=u
+			if z:J[a]=v
+		for(a,O)in FB:
+			P=I[a]
+			if not z:
+				for(p,q)in O:e+=q*AW(w[p],P)*N
+			else:
+				X=J[a];Y=a+t
+				for(p,q)in O:L=w[p];c=AW(L,P);Z=AW(L,X);a0=Z/c if c>D else D;c*=N;o=q*c;e+=o;C+=q*c*c;F+=o*(p+j);G+=o*Y;H+=o*a0
+		M=e/f;return Cc+t+log2(E(M,1e-300)),M,C/f if z else D,F/e-LT if z else D,G/e if z else D,H/e if z else D
+	aa,u=(-.95585,-.95570)if(BI and use_thm_a1 and W27_SLAB8D_ON)else(-.9555,-.9530)if(BI and use_thm_a1)else(-.85,-.02)if BI else(-.7,-.65);an,ab=AD(aa)[0]-al,AD(u)[0]-al
+	if an*ab>D:aa,u=-1.05,-.02;an,ab=AD(aa)[0]-al,AD(u)[0]-al
+	b0=G
+	for fs in C(9):
+		ay=u-ab*(u-aa)/(ab-an)if ab!=an else .5*(aa+u);b0=AD(ay);az=b0[0]-al
+		if abs(az)<1e-11:break
+		if az<D:aa,an=ay,az
+		else:u,ab=ay,az
+		if U(az)<1e-10:break
+	b0=AD(ay,1);n=ay;b6,b7,dC,bW,bX,dD=b0;bY=sqrt(E(dC-b7*b7,D)/f)/E(b7,1e-300)/L;bZ=sqrt((A-am)/(J[CK]*am))/L;b8=sqrt(bY*bY+bZ*bZ);c0=Cc+12.*n;l=2.**c0;A1=t[A9];bM=t['GB'];dE=Lr(A1);dF=Lr(bM);dG=bM[0][0]/A1[0][0];c1=2.**n;ac=J['ra0']*c1;ad=J['rb0_ga']*c1;c2=ad*sqrt(dG);aL=ac*sqrt(Jc);dH=c2*sqrt(KD);aM=A/6.*(pi**3/6.)*aL**6/sqrt(dE);b4=.5*(pi**3/6.)*dH**6/sqrt(dF);R=b4;b=aM;dI=log2(aM);dJ=log2(b4);Ba=A1[0][0];Cu=[[A1[A][B]-A1[A][0]*A1[0][B]/Ba for B in C(1,6)]for A in C(1,6)];dK=Lr(Cu);c3=2.*aL/sqrt(Ba);AY=A/6.*(8.*pi**2/15.)*aL**5/sqrt(dK);p=b/AY;K=fU;dL=[D,.455,.855];m=R/K;assert m+A<1<<51;dM=1<<ceil(log2(m+A));c4=(c3+2.)*(2.*dM)+m*4.;dN=log2(c4);c5=E((2.**A/B for(D,A,B,C)in w if C=='ll'),default=D);c6=E((2.**A/B for(D,A,B,C)in w if C==d),default=D);dO=log2(E(8.*(m+A)+32.*m+8.*c5,48.*m+8.*(c6+A))+8.25*R+c4);c7=log2(E(8.*(m+A)+32.*m+8.*c5,48.*m+8.*(c6+A))+8.25*R);aN=A1[0][0]/3.;dg=E(U(BH(A,B))for(A,B)in t['EMB_W']);b9=1.00003;FU=b9*ac*ac/aN;FV=b9*ad*ad/aN;c9=6.*log2(E(H(D*(B*FU)**C*((A-B)*FV)**(4-C)for(C,D)in A2((3.,14.072,19.9,7.349,A)))for B in(A/5e2 for A in C(501))))-24.*log2(3.);ca=6.*log2(b9*E(((_g+1)*dg+2.)*(ac*ac*Jc/aN),ad*ad*KD/aN)/3.);bN=p/bL+A;dP=0;ba=W(cr2=bN*bL/p,sb_row=bN,max_sb=dP,frac_reg_analytic=.6586);dQ=383 if c9<383. else G;dR=BP;dS=472 if ca<472. else G;b3=CY;dU=GX;cb=_PP.HP if _ab else 641e1;dV=_PP.HO if _ab else 922e1;aC=22e3;cc=b3(K4(0,a6,Jd),leaf=7,L=BQ,c_leaf=aC);cd=b3(K4(0,a6,Jd),leaf=6,L=BQ,c_leaf=aC,b_leaf=dQ);bO=dU(K4(a6,P,Jd),leaf=4,L=CT,ks2=I_,c_leaf=aC,b_leaf=dR);ce=b3(K4(0,k,JV if ax is G else ax),leaf=8,L=8 if ax is G else G,c_leaf=aC,b_leaf=dS if ax is G else G);cf=cc+64.,fN+fO;dW=cd+64.;dX=J[CL];bb=bc=cg=D;bd=0;dY={B:[F(A,fP*rho((B+48.*n-C+AR)*Ar))for C in BU]for B in Cg};ch={}
+	for aO in Ch:
+		dh=aO+12.*n;ci=[];be=[]
+		for de in Ci:di,dj=bJ(dh,AB,de);ci.append(di);be.append(dj)
+		ao=ap=D;aG=[D]*As
+		for(bf,dZ,bg)in bV:ao+=bf*ci[bg];ap+=bf*be[bg];aG[dZ]+=bf*be[bg]
+		ch[aO]=ao,ap,aG
+	for(bh,aO,aq,fA)in BL:
+		bd+=aq
+		if not aq:continue
+		ao,ap,aG=ch[aO];d_=(dW if bh+48.*n+y<=384. else cf[0])+_PP.N7(E(210,V(floor(bh+48.*n))),a6,P,BP,bO,DESC.L);e0=ao*(cb+ce)+ap*(dV+d_)+AW(dY[bh],aG)*cf[1];bb+=aq*e0;bc+=aq*ao;cg+=aq*ap
+	bj=0;bP=cj=D
+	for(dk,bk)in dX:bj+=bk;bQ=aK['get_sf_nonprim'](dk+12.*n,AB);bP+=bk*(bQ*cb);cj+=bk*bQ
+	assert bd==J[A8]and bj==J[BF]and bd+bj==f;bb+=bP;bc+=cj;b5=bc/f;ck=bb/f+64.*b5;e1=cg/f;fa=J;a7,fg,fn,fh,fl,fD,fE,fq,fj=fZ,gf,g4,gg,gk,gh,ge,gi,gj;aD=Il if bT else 1.8;cl=A0*(2.**Q(a7)-2.**Q(k));cm=A0*(2.**Q(I)-2.**Q(a7));b1=A0*(2.**Q(S)-2.**Q(I));d2=cl+cm+b1;Bs=[Jc,F(Jc,A-dL[1]+c_)];cn=H(AY*(Bs[A]/Jc)**2.5 for A in C(K));a1=_PP.Mc(A0,Q,b,l,L,K,R,x,CU,CO,J1,ag,BO,I,S,k,AO({k,a7,I,S}|{(A-.5)/.325 for A in C(6,22)if k<(A-.5)/.325<S}));dl=ag*a1[0];fu=ag*a1[1];aj=ag;dd=ag*_PP.Mv(L1);e2=ag*EQ;fv=CO+2.+J1*fq;fw=CO+2.+J1*fj;e3=fV+J1*E(D,ER-A);e4=AQ.KB(a0[__name__],dl,k)if bT else D;e5=63./64. if bI and Jr==1. else Jr;ah=o(W22_DEAD_A_JV_ON and bI);bH=_PP.W22_DEAD_A_FRAC if ah else D;fm=_PP.W22_DEAD_VOL_FRAC if ah else D;da=bH*(cl+cm)*b*(CO+2.);assert da<=bH*(d2-b1)*b*(CO+2.)*(1.+1e-9);aP=(Hh*e5*a1[2]+aj*log(S/I))*(aD*1.004+.06)+(a1[3]+b1*b*Jf+d2*cn*28.-da)/l-e4;assert not w or w[0][0]==I and w[-1][1]==S;bl=bm=e6=bn=bo=co=aQ=D
+	for(aR,aS,a2,aT)in w:
+		ar=A0*(2.**Q(aS)-2.**Q(aR));e7=F5(a2,aL,Ba)*e2
+		for e8 in C(K):cp=sqrt(Bs[e8]/Jc);e9=p*cp;ea=AY*cp**5;cq=e9/M(a2)+A;bn+=ar*ea*(cq*e3 if aT==d else cq*EG+EH)/l
+		eb=F(p,2.*a2);ec=E(D,p-2.*a2);dT=1.005*a2;ed=EI if aT==d else DA+BN;cr=F(A,2.*a2/c3);aU=A-(A-cr*cr)**2.5;ee=(A-aU)*EN+aU*EJ+BN;ef=(A-aU)*EO+aU*EL+BN;eg=(ec*ed+eb*ee+dT*ef)/p;bo+=e7*log(aS/aR)*eg;bl+=ar;bm+=ar;cs=A0*.5*(2.**(2.*aS)/(2.*aS*L-A)-2.**(2.*aR)/(2.*aR*L-A));eh=Ma if aT==d else ES;ei=EU if aT==d else EV;co+=.5*ar*R*eh+K*BM*ei*(cs/a2);aQ+=J6*2.*(8.*(R+K*BM)*(.5*ar)+K*BM*8.*(cs/a2))
+	ej=bm;aB=o(_ah);fb=fc=d4=d5=J;b2=o(_as);aA=o(_a8 and b2);dc=_PP.Hs(a0[__name__],aB,aA,ah);s=_PP.HC if dc else(_PP.Ig if aB else K0);ct=log(Y/s);d7,bG=_PP.N2(s,aA,ah,_ao,_an);ff=_PP.N9 if s>=41.25 else _PP.N6;ek=d7 if d7 is not G else((ff if aA else Iq)if b2 else _ae);el=ek+(aH or D);bF=ct*el*bD+DF;dm=2.*JV*(2.**Q(F(Y,Hf))-2.**Q(s));dn=2.*JV*E(D,2.**Q(Y)-2.**Q(Hf));do=dm+dn;aV=(KZ if _al and fJ else fX if fJ else Ku)+KC
+	if dc:bF,bp=_PP.Hr(a0[__name__],s,Y,bD,DF,aH,aV,l,bG)
+	else:d6=(s,)+(_PP.IM if aA else Ie)+(Y,);c8=bG if bG is not G else(_PP.KT if aA else KQ);bp=(do*(aV+IC)+H(2.*JV*E(D,2.**Q(F(Y,d6[_i+1]))-2.**Q(F(Y,d6[_i])))*c8[_i]for _i in C(B(c8))))/l+Ep
+	fd=J;fi=o(_ap);em=_PP._ed(fi,g2);cu=1.05*dd*(em+(304. if _PP.W23_NOLS64_MODE else 224.)*b5);a3=_PP.N0 if aB else(38.25 if not w else KX);ai=o(_a7);aE,aF,bR=IB,a3,s;en=aj*log(S/I)*(aD*1.004+.06)+b1*b*Jf/l;dp=A0*(2.**Q(aE)-2.**Q(I));dq=A0*(2.**Q(aF)-2.**Q(aE));dr=A0*(2.**Q(bR)-2.**Q(aF));eo=_PP.MY(ai,g0);ep=_PP._ee(ai,g6);fp=W15_B15_APP_C3;fk=63./64. if ai else A;ds=fk*(A-fm)*(Hh*aj*log(aE/I)*(aD*1.004+.06)+Hh*aj*log(aF/aE)*(aD*1.004+.06)+Hh*aj*log(bR/aF)*(fp*1.004+.06))+(A-bH)*((dp+dq)*eo+dr*ep)*b/l;aP=aP-en+ds;d3=_PP.W21_B15_BLD if aB else(_PP.NK if ai else g8);d9=d3 if(aB or ai)else g7;dt=d3;eq=A0*.5*(2.**(2.*a3)/(2.*a3*L-A)-2.**(2.*I)/(2.*I*L-A))+A0*.5*(2.**(2.*s)/(2.*s*L-A)-2.**(2.*a3)/(2.*a3*L-A))/3.;er=_PP.NA(ai,J,g1);es=er*K*eq;et=d9;cw=aP+e6+bn+bo+bF+bp+cu+ck;eu=log2(l*cw*OP['work_allow']/h);cx=A0*.5*(2.**Q(I)-2.**Q(k));du=A0*.5*(2.**Q(S)-2.**Q(I));B_=A0*.5*2.**(2.*a7)/(2.*a7*L-A);df=A0*.5*(2.**(2.*I)/(2.*I*L-A)-2.**(2.*a7)/(2.*a7*L-A));bq=A0*.5*(2.**(2.*S)/(2.*S*L-A)-2.**(2.*I)/(2.*I*L-A));db=a1[4]if fa else(B_*K*fg*fn+df*K*fh*fl);ev=(cx+A)*(dt*R*x)+(.5*A0*(2.**Q(IB)-2.**Q(I))*et+(.5*A0*(2.**Q(a3)-2.**Q(IB))+.1684*A0*(2.**Q(s)-2.**Q(a3))+A)*d9)*R+es+ET*(db*CU+bq*K);aW=8.*R*cx*x+8.*db*CU;aX=8.*R*du+16.*bq*K;ew=M(79151674016786875);ex=M(0x182dba2118d3140c);cy=aM*(A+c_)**3;br=b4*(A+c_)**3;import stor_bound as AM;g,fo,fe=_PP.MF(AM,a0[__name__],fb,fc,d4,fd,d5,b2,ah);assert g['ok'];a4=M(AM.Y);cz=M(AM.M7);bs=M(AM.Ny);ey=cy*(1e3+12.*log2(cy))+br*(1e3+12.*log2(br))+2.*ew+3.*ex+16.*M(1<<37)+16.*M(1<<27)+5e1*(6.*br+8.*b)+2e1*R+1.035*(a4+cz)*R+128.*b+a4*(4.4*b+8.4*cn)+128.*a4*bs+(1.735e14 if d4 else D);ez=log2((ev+co+ey)/h);eA=2.**g['score_rows_total_log2'];eB=2.**g[C6];cA=V(ceil(eB/EY));assert cA<1<<26;eC=g[C6];eD=g[C5];cB=18.*R+256.*2.**S+a1[6];cC=2.**g['SB1_log2'];assert 7.*cC<=.5*b;cD=log2(BO+E(2.**c7,M(1<<57))+1072.*cC);assert cB<M(1<<57);cE=64.*R+65536.*2.**I+8.*2.**S+a1[6];cF=3584.*a1[5]+56.*bq*K;eE=a1[7];assert eE<=AM.Y;assert(aW*8/x+aX+aQ+cF)/a4+cE<BO;assert cD<=g['list_node_log2'];cG=g['machine_total_log2'];eF=cG;eG=g;eI=sqrt(E(H((.5 if A>>B&1 else-.5)*Cu[B][D]*(.5 if A>>D&1 else-.5)for B in C(5)for D in C(5))for A in C(32)));eJ=2.*AY*(1.0015+eI/c2)**5
+	def Gf(x):
+		if B(x)>=12:C,D,E,F,G,H=x[6],x[7],x[8],x[9],x[10],x[11];assert U(C+(D+E+F+G)/H-A)<.0005;I,J=Hy,Hp;return C*HZ+(D*2.*HZ+E*3.*HZ+F*I+G*J)/H
+		if B(x)==8:return x[7]
+		return x[6]*HZ+(A-x[6])*Hp
+	def Gg(key):
+		G=EK[key];A=B(G)
+		def C(d):a=[A[d]for A in G];b=H(a)/A;c=H((A-b)**2 for A in a)/(A-1)if A>1 else D;return b,sqrt(c/A),E(a)
+		K,R,L=C(1);M,S,N=C(2);T,I,U=C(3);O,I,P=C(4);V,I,I=C(5);X,I,I=C(6);J=[Gf(A)for A in G];Q=H(J)/A;Y=F(A[14]for A in G)if B(G[0])>=15 else 0;return W(n=A,N_sw_U=K,N_sw_max=L,N_l_U=M,N_l_max=N,k5_exp=Q,k5_exp_max=E(J),tab_r=O,tab_r_max=P)
+	fr="AR128_W185"if abs(r["W"]-18.5)<.05 else("AR128_W180"if abs(r["W"]-18.)<.05 else("W137"if abs(r["W"]-13.7)<.05 else f"W{int(round(r['W']))}"));Gh=f"m184_z6_{P:.2f}_{e:.2f}_e{aJ:.5f}_{fr}_";Ae=[Gg(f"{Gh}{A}")for A in C(25,36)if f"{Gh}{A}"in EK];assert B(Ae)>=10 and q(A['n']>=4 for A in Ae);eK,aK,aY=Ae[0],Ae[6],Ae[-1];at=True;au=2.78e-07 if at else Kn;cH=2.78e-07 if at else MK;eL=9.8 if at else MC;eM=0.85 if at else Kk;bt=21.5 if at else Oe;bu=(Hk if _a2 else 2e-08)*a8;eN=bu;cI=eL*NP;cJ=eM;eO=cH/au;cK=ak+log2(bu);av=ak+log2(eN);cL=5;bv=(au*a8/bu*(2.*bt*cI*cJ+af+EP)+2.*af)/eO
+	def Dw(a,m,n):return(A+CX)*(2.**a+0)*(A/m+A/n)+6.
+	def Gn(c,m,n):a=Dw(c,m,n);b=m+n;return log2(4.*b**3*ceil(log2(a))*(BR(18.*a)+64e1*a)/h)
+	cM=2.**(b6+2.25*b8);cN=au*a8*2.**ak;eP=2.**av;eQ=cM*65536.*64.+64.*eP*bv+1024.*cN+16.*cN*bt*512.+cM*2048e1+2.**55;X=G
+	for i in(256,384,512,640,768,1024):
+		for Z in(24,32,40,48):
+			aw=2.**av;cO=Dw(av,i,Z);bw=aw*(A/i+A/Z);eR=cO/bw;eS=E(bw,(A+CX)*(aw+0)/Z+4.)/bw;eT=(bv+DS)*(Z/i+A)*eR+(A/i+A/Z)*(bv+(cL*E_+(Z-cL)*fR)+CV)*eS;eU=(i+Z)*CV;cv=log2((aw*aw*eT+aw*eU+eQ+2.**20)/h);cP=Gn(av,i,Z);cQ=log2(2.**cv+2.**cP)
+			if X is G or cQ<X['both']:cR=2.**cK;bx=ceil(Z/8.);cS=au*a8*2.**ak;cT=cR*(256.*bx+256.*bx)+(2.*cS*bt*8.+cS*(8.+Z*32.))+2.**55.04*bx+65.*2.**53;cU=(3.*(i+Z)*i+i*Z)*cO*32.;eV=log2(cT+cU);X=W(la=cv,gen=cP,both=cQ,m=i,n=Z,mem_1own=eV,spmv_mem_log2=log2(cT),pm_basis_mem_log2=log2(cU),log2_N_cap=av,log2_Ns_cap=cK)
+	by=P,e,aJ
+	if by not in Am:Am[by]=fT(P,e,aJ,nf=bW,ng=bX)
+	bz=Am[by];cV=b6-2.25*b8;import desc_w2 as c;bA=(N(cV,3),N(bz['h'],4),P,DESC.ME,DESC.BOUND_CELL_Q2_ON,DESC.IR,DESC.NE,DESC.SIEVE_HIT,DESC.Ii,DESC.JD,DESC.KW,DESC.N4,o(_bb),o(_aX),o(_aK),o(_av),o(_aS),o(_cy),o(_aR),o(W27_S4_CY_GBATCH_ON),o(W27_SLAB8D_ON),_PP.Hl(),o(c._aq),o(c._ai))
+	if bA not in Im:bJ=BK=AD=G;AQ.AB.clear();import gc as Gv;Gv.collect();Im[bA]=DESC.LY(aI[CN],rho,BR,_PP.Hg(a0[__name__],BS),K4,log2_rels=cV,peel_h=bz['h'],nf_main=bW,ng_main=bX)
+	bB=Im[bA];ae=b6+2.25*b8;a5=log2(h);bK=E(P,e);eW=log2(2.**ae*6e3+2.**dI*2e2+2.**dJ*2e2)-a5;fx=_U.bit_length();ft=DESC.Bv((_U*_U).bit_length())[0];eX=Kc;eY=ae+log2(eX)-a5;d8=fY;fC=o(d8 and W10_COF_4ARY_ON and W9_CSRT_COF_ON);eH=log2(2.**53+2.**54+27e9+EW+(((2 if b2 else 1)*32*461879*IZ+(1<<30))if d5 else(53165963315104+(1<<30))if fo else D)+(_PP.GJ if ah else D)+_PP.Mf(W22_CRT14_PRIV_ON and fe)+64.*bs+2.**(ae+22.)+2.**(ae+14.)+2.**57+8.*bs*5e1+ct*bD*l/(8184. if d8 else 2041.)*28.+cz*(257552.+8192.*ce)+(1<<BQ)*(cc+cd)+(1<<CT)*bO)-a5;eZ=log2(1.25506*2.**bK/(bK*L));e_=eZ+MB-a5;f0=AM.Kz(a0[__name__],2.**ae,P,e,w13_minor=J,w19_split=J);f1=log2(f0['total_ir'])-a5+A;f2=log2(_PP.Mm(a0[__name__],P,e,ax))-a5;f3=ae+log2(4e2/h);f4=5e1-a5;CF=W(collection=eu,chi_setup=f4,la=X['la'],gen=X['gen'],lists=ez,two_logs=bB['two_log'],canon=eW,sm=eY,misc=eH,fb=e_,split=f1,gtree=f2,log_reconstruct=f3,cert=50.000001,verify=11.000001,wrapper=53.712288)
+	if track=='bn254-pairing-inversion':CF['output']=log2(KP/h)
+	f5=2.**-539;_ds=AM.Gd();assert _ds['ok'];bS=log2(H(2.**A for A in CF.values()));cR=ceil(2.**X[CJ]);cW=W(descent_repeat_ideal=bB.get('p_repeat_loss',D),storage_cap_abort=f5,desc_slab_overflow=_ds['p_ovf']);cX=A-H(cW.values());cY=f"{F(floor(cX*1e6)/1e6,fQ):.6f}";bC=O(cY);aZ=V(-(-(O(39,100)*2**64)//bC));f6=O(aZ,2**64)*bC>=O(39,100);f7=O(aZ-1,2**64)*bC<O(39,100);cZ=ceil(bS*1e9)/1e9;d0=log2(A+M(O(aZ,2**64))*2.**cZ);d1=ceil(d0*1e9);fB=f"{d1/1e9:.9f}";f8=q(Ae[B1_][A]>Ae[B1_+1][A]for A in('N_sw_U','N_l_U')for B1_ in C(B(Ae)-1));f9=aY['N_sw_max']<au*a8 and aY['N_l_max']<cH*a8 and aY['k5_exp_max']<cI and E(A['tab_r_max']for A in Ae)<cJ;return W(track=track,c_tail_z6=af,op=OP,pt=W(on=gd,build_ir_log2=log2(fI),build_ir_b_log2=log2(_z),lat_lll_c_per_orbit=aV+(IC+fI),lat_lll_c_per_orbit_b=aV+(IC+_z)),pool=W(n_total=J[CK],n_in=f,n_prim_in=J[A8],frac_reg=am,frac_reg_analytic=ba['frac_reg_analytic']),geometry=W(log2_V=c0,log2_Na_shell=log2(aM/K),log2_N5=log2(AY),Ra=N(ac,2),Rb_GA=N(ad,2),sb_row=ba['sb_row'],max_sb=ba['max_sb'],p_occ_b2=bm/E(bl,A),p_ent_b2=ej/E(bl,A),r_g=dD,sf=b5,s0=e1,score_arena_log2=dN,n_sc_nodes_exp=EX,stor_bound=eG,live_score_total_log2=N(log2(eA),4),cs_blocks_max=cA,n5_disc_ub_log2=N(log2(eJ),4),list_1node_ram_log2=cD,b1_lists_log2=N(log2((aW+aX)/a4),4),lists_8x_log2=N(log2((aW*8/x+aX+aQ)/a4),4),lists_node_max_log2=N(log2((aW*8/x+aX+aQ+cF)/a4+cE),4),b1_build_scratch_log2=N(log2(cB),4),emit_1own_ram_log2=eD,score_1node_ram_log2=eC,b2_1p_ram_log2=dO,b2_build_1p_ram_log2=c7,ram_log2=cG,peak_global_ram_cap_log2=eF,sup_nf_bits=N(c9,2),sup_ng_bits=N(ca,2)),per_cell=W(total=cw,rep_lo=aP,occ_sb=bn,hi_ap=bo,lat_b2=bF,lat_lll=bp,scan_zero=cu,cof=ck),la=W(bw=[X['m'],X['n']],log2_N_cap=X['log2_N_cap'],log2_Ns_cap=X[CJ],spmv_mem_log2=N(X['spmv_mem_log2'],4),pm_basis_mem_log2=N(X['pm_basis_mem_log2'],4),mem_1own_log2=X[CI],fits_1own=X[CI]<64.,ladder_all4_monotonic=f8,all_runs_28_below_4caps=f9,filtsim_cur20=eK,filtsim_cur28=aY,peel=bz),descent=bB,rows=CF,exp_run=bS,exp_run_decl=f"{cZ:.9f}",fail_terms=cW,succ_exact=cX,succ_decl=cY,K_gate=aZ,gate_passes=f6,gate_prev_fails=f7,claim_exact=d0,score_numerator=str(d1))
+OM=(1,-1,-1,-1,1,0),(-1,1,1,1,0,0),(1,1,0,1,-1,0),(0,0,1,0,0,1),(-1,0,0,0,0,1),(1,0,0,-1,0,-1),(0,-1,0,-1,1,0),(1,0,0,0,1,-1),(0,1,1,1,0,1),(-3,0,2,1,0,1),(0,1,0,0,0,0),(1,0,-1,0,0,0),(-1,2,2,1,0,1),(-1,0,0,1,0,2),(-1,-1,-1,0,-1,1);Ik=G;c=G
+def AJ(m):
+	B=[A[:]for A in m];H=1;D=1
+	for A in C(6):
+		if B[A][A]==0:
+			for E in C(A+1,6):
+				if B[E][A]:B[A],B[E]=B[E],B[A];D=-D;break
+			else:return 0
+		I=B[A][A];J=B[A]
+		for K in C(A+1,6):
+			F=B[K];L=F[A]
+			for G in C(A+1,6):F[G]=(F[G]*I-L*J[G])//H
+		H=I
+	return D*B[5][5]
+def _b(a,b):
+	if T.gcd(*a,*b)>1:return K
+	global Ik,c
+	if c is G:
+		if Ik is G:
+			H=[[[1 if B==A else 0 for B in C(6)]for A in C(6)]for A in C(6)];Q=0
+			for E in C(1,6):
+				H[E][0]=H[0][E]
+				for R in C(E,6):H[E][R]=H[R][E]=OM[Q];Q+=1
+			Ik=H
+		H=Ik;c=[[[H[C][A][B]for C in C(6)]for B in C(6)]for A in C(6)]
+	S=c;V=T.sumprod;O=[[V(a,S[A][B])for B in C(6)]for A in C(6)];P=[[V(b,S[A][B])for B in C(6)]for A in C(6)];N=T.gcd(AJ(O),AJ(P))
+	if N==1:return J
+	A=[[A%N for A in A]for A in O+P]+[[N if B==A else 0 for B in C(6)]for A in C(6)]if N else O+P;Y=B(A);L=0
+	for I in C(6):
+		while J:
+			M=[B for B in C(L,Y)if A[B][I]]
+			if not M:return K
+			if B(M)==1:
+				D=M[0]
+				if D!=L:A[L],A[D]=A[D],A[L]
+				if U(A[L][I])!=1:return K
+				L+=1;break
+			D=F(M,key=lambda i:U(A[i][I]))
+			if A[D][I]<0:A[D]=[-A for A in A[D]]
+			Z=A[D][I];d=A[D]
+			for E in M:
+				if E==D:continue
+				W=A[E];e=W[I]//Z
+				for X in C(I,6):W[X]-=e*d[X]
+	return J
+AP={A:(1<<A,1<<A-1,(1<<A)-1,A,2*A,3*A,4*A,5*A)for A in(32,44,88)}
+def Mk(a,b,S=44):
+	B,F,G,C,Q,R,T,U=AP[S];A=(a[0]+(a[1]<<C)+(a[2]<<Q)+(a[3]<<R)+(a[4]<<T)+(a[5]<<U))*(b[0]+(b[1]<<C)+(b[2]<<Q)+(b[3]<<R)+(b[4]<<T)+(b[5]<<U));P=A&G
+	if P>=F:P-=B;A+=B
+	A>>=C;N=A&G
+	if N>=F:N-=B;A+=B
+	A>>=C;O=A&G
+	if O>=F:O-=B;A+=B
+	A>>=C;L=A&G
+	if L>=F:L-=B;A+=B
+	A>>=C;J=A&G
+	if J>=F:J-=B;A+=B
+	A>>=C;K=A&G
+	if K>=F:K-=B;A+=B
+	A>>=C;D=A&G
+	if D>=F:D-=B;A+=B
+	A>>=C;E=A&G
+	if E>=F:E-=B;A+=B
+	A>>=C;H=A&G
+	if H>=F:H-=B;A+=B
+	A>>=C;I=A&G
+	if I>=F:I-=B;A+=B
+	M=A>>C
+	if M:I+=2*M;H-=M;E-=2*M;K+=4*M;J-=3*M
+	if I:H+=2*I;E-=I;D-=2*I;J+=4*I;L-=3*I
+	if H:E+=2*H;D-=H;K-=2*H;L+=4*H;O-=3*H
+	if E:D+=2*E;K-=E;J-=2*E;O+=4*E;N-=3*E
+	if D:K+=2*D;J-=D;L-=2*D;N+=4*D;P-=3*D
+	return P,N,O,L,J,K
