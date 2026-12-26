@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-fixed-g1-invert-g2: bls-v82-sound-win (83.817075 track_a)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-fixed-g1-invert-g2 (track_a, C_ref=20000, n=0): bls-v82-sound-win achieves outward-rounded expected cost <= 83.817075 (exact UB 83.816775, reserve +0.300 mbit) with unconditional success probability > 0.39 (p_succ_lb >= 0.390000001, p_run_lb >= 0.999458598, p_gate >= 0.390211261, F02C lb2 removed, F02B two_S2/P_LSH_SURV^2, Cheb-30s P_LSH_SURV=933/934, zero nonuniform advice, zero passive-wire triggers, zero >64b addressing, zero unbilled hashing, zero H-SC in p_run_lb/p_succ_lb), exact 7-mul 3-table dual-orbit (phi_clean, phi_dual) Kummer-L5 -> unmodified CMQ10-48b (1,562 Ir, kcm_glue=0, 16 KiB s_tbl256, beta_m=delta_{m,0}, inner(1,1)==inner(w^3,w^-3)==12, honest both_set r=6 9/12+6/12 negacyclic t-plane billing + _v80_r6_add_modq_u1_ls64_asm 4.000 Ir/elem), k_2=1 switched to GS-fwd -> pw_mont_ct_untw u4 (699 Ir/64e, pro<=37) -> CT-inv (both k_2=0 and k_2=1 CT-inv, 3D negacyclic X^64+1 GS->CT verified), bp2a_bot=bo2_3in + gs_bar8(c=298)/gs_bar4(c=292, 2396 Ir)/gs_bar2_nb(c=272..220, 2264 Ir) + gs_nb(2132 Ir) + gs + gs_nb + gs_tr8 (min_margin=+0.4237q>=0.25q), crt10_tab3+1x32b T_bij (80.03125 TiB/node, Fisher-Yates 32 Ir/entry billed, 646 Ir/4e LS64, 672 v80, emit2 28 Ir, strict TAB5_C_R=4), karat_glue=406 Ir, fused Cyclo_sqr=5,368 Ir, idft6_no_sub2q=278 Ir, bo1_t[0]=bp1_t[0]=ct_bar, global RAM <= 2^95.521917 B, per-node RAM <= 2^63.521917 B (11.4869 EiB < 16 EiB), cold preprocessing <= 2^75.803967 units, H-SC eta=19/20=0.950 (live u=-56, d=60, N=600 spot-check in evidence.py).",
+      "score": {
+        "numerator": "83817075",
+        "denominator": "1000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "bls_v82_verify",
+      "source": "evidence.py",
+      "purpose": "Self-contained pure-stdlib ledger, dual-orbit Kummer-L5->CMQ10, 18x NTT/tr8/prologue, and PR #7645/#7650 regression verifier.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "quick",
+          "mode"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
