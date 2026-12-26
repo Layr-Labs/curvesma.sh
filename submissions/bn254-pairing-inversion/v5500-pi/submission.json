@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "title": "BN254 Pairing Inversion bn254-v5500 (<=70.396031713)",
+  "claims": [
+    {
+      "statement": "Under classical-group-work-v2 (C_ref=20000, scalar ARMv8.7-A +ls64 +lse, -mgeneral-regs-only, 0 SIMD/FP/x18/ADRP/libc, flat-64 node RAM < 2^64 B, machine RAM < 2^100 B, advice=0), bn254-v5500 solves bn254-pairing-inversion with FIX-U gate p_run>=0.999998 (p_target=0.39) in <= 70.396031713 log2 units (exact 70396031713/1000000000, exp_run=71.754482798, CDQ32K(50M,B=2,G6,U12), JB4096, exc=0.00336, W21_NC27=1.47e-9, slack=85.25, BP=202, HG=61.69 L=50, Design N6B uniform-scatter PT16 (1.55e3, 1.52), W54-ELL456D+W43_T8 [39.5,49.5] 10-shell Ra_slab=303, 8320-lat strict-2seed w23_clat under 80/42/2/1/0*KZ, W5170+N1(31,52), W5170_RB_UB A9=0 SHA-256 pinned, zero W32-COF612/p_mid=35).",
+      "score": {
+        "numerator": "70396031713",
+        "denominator": "1000000000"
+      },
+      "evidence": [
+        "KERNELS.md",
+        "STORAGE.md",
+        "boot_dp.b85",
+        "boot_dp.py",
+        "c6_adaptive.py",
+        "c6_data.b85",
+        "c6_witnesses.b85",
+        "declared.json",
+        "desc_w2.py",
+        "descent_bn254_v6.py",
+        "exact_levels.py",
+        "fd_bounds.py",
+        "kernels_desc.s",
+        "kernels_pt.s",
+        "kernels_v32.s",
+        "kernels_w11_boot_ecm.s",
+        "kernels_w11_cof_b15.s",
+        "kernels_w11_dmr.s",
+        "kernels_w11_s4.s",
+        "kernels_w23.s",
+        "kernels_w27.s",
+        "model_bn254_v6.py",
+        "proof.md",
+        "pt_pop.py",
+        "pt_verify.py",
+        "stor_bound.py",
+        "v20_lat_b2.py",
+        "v25_verify.py",
+        "v32_verify.py",
+        "verify_bn254_v6.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "evidence",
+      "source": "audit_bn_cm.py",
+      "purpose": "Self-contained verification of bn254-v5500 bn254-pairing-inversion (70.396031713 u, CDQ32K(50M,B=2,G6,U12), JB4096, Design N6B uniform-scatter PT16, W54-ELL456D+W43_T8 fa3e1b747d03fc97 [39.5,49.5], strict 2-seed 8320-lat w23_clat cd1d596901d0b5a9 at I4=83.61, live SB.Em AArch64 emulation incl w49_pt16_fused, _w43_slab_t8, w48_hnf_lll12, w52_ntt_r64, w5170).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "enum": [
+              "default",
+              "sensitivity",
+              "full",
+              "filtsim",
+              "hx",
+              "diagnostics",
+              "boot_dp",
+              "boot_mini",
+              "boot_evidence",
+              "dag_survivors",
+              "ablation",
+              "kernels",
+              "pt",
+              "descbk",
+              "d1",
+              "desc_b2",
+              "desc_pt",
+              "exact_w2d"
+            ]
+          },
+          "which": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "log2U": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "j0": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "u": {
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 1000000000
+          },
+          "ht_run": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "texc": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
