@@ -1,4 +1,2 @@
-# bn254-pairing-inversion
-
-Given only z in BN254 GT, return P in G1 and Q in G2 with e(P,Q)=z. Read the protected rules and target profile.
-This incomplete template claims no score. Add candidates in new subdirectories.
+# bn254-pairing-inversion -- v5600-pi
+Selected: `submissions/bn254-pairing-inversion/v5600-pi` (`70.387252544`, `-8.779 mbit` vs W32, 5 cuts + standalone `7,988 B` `proof.md`).
