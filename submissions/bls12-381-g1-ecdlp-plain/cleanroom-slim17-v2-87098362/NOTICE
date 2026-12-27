@@ -1,0 +1,69 @@
+Clean-room slim17 resubmission candidate v2 provenance and license notice
+=======================================================================
+Status: RESUBMISSION CANDIDATE v2 (pending final independent audit; no
+external submission or public/top-score acceptance claim). This package is
+an ORIGINAL clean-room candidate payload derived from our own clean-room
+work (no v80/v76 source, assembly, ledger code, proof prose or evidence code
+was copied; v80_pkg was used only as a read-only schema/behavior format
+reference).
+
+Self-contained evidence
+-----------------------
+All evidence needed for review is included in this package: proof.md (entry
+note/index), proof_algo.md (algorithm, correctness, success-probability and
+H-SC proof/calibration), proof_ledger.md (cost buckets, kernel/table
+geometry, range, preproc/RAM/guard derivations), audit_derivations.py
+(exact replay), kernel_audit.json (static counts/table geometry/range
+summary), data_core.json, data_survival.json, kernels.json, ledger.py,
+ledger_prob.py, canon_guard.py, canon_guard_wrap.s, rodata_gen.py,
+ntt_e6.s, payload asm, evidence.py, verify_package.py, LICENSE, files.txt
+and encoding_audit.json. No external audit report or raw emulation log is
+cited as evidence or required for replay; raw logs are not packaged.
+
+Authorship / license
+--------------------
+- Original clean-room code in this package (ledger.py, ledger_prob.py,
+  evidence.py, verify_package.py, canon_guard.py, audit_derivations.py,
+  rodata_gen.py, data snapshots, payload build outputs and prose) is
+  released by the workspace authors under the MIT License in LICENSE.
+- Challenge materials (rules, cost model, organizer docs and baselines) are
+  Apache-2.0 by the challenge organizer. Apache-2.0 covers challenge
+  materials only and does NOT relicense participant submissions.
+- No LICENSE/COPY exists in v80_pkg; no v80/v76 code was copied.
+- Payload and rodata are own clean-room generated assembly: leaf17-shave,
+  x18-free KCM17/WSD17, x18-free cyclo17-shave + c17 helpers, NTT17 e6
+  compacted with four .rept macros, canonical <p guard wrappers, and
+  rodata_gen.py emitting 15 labels. Included manifest/hashes record the
+  machine-checkable payload identities.
+
+Status / warnings (conditional resubmission candidate)
+------------------------------------------------------
+- Exact integer/Fraction/Decimal identities and package checks are PROVEN
+  outside Lean at tested/model scope. Kernel/rate model, NTT17 schedule
+  substitution, refined preproc linear pin, scan-rate calibration, public
+  profile assumptions and H-SC(497/500) are CONDITIONAL/model-relative.
+  Public/top-score acceptance is UNVERIFIED. LS64/w48/w43 counts are
+  instruction-faithful emulation/static only (no hardware timing).
+- Ledger model: V65 full42/pool2 + modA + opt9 + emit25; primary claim
+  87098362 (43549181/500000); exact UB 87.098361150408...; total_ir
+  331321237737741197154767482120; p_run_floor9 >= 0.999468508;
+  p_gate_floor9 >= 0.390207393; p_succ_floor9 >= 0.390000001 > 0.39.
+  Avg pin uses base-5 KCM avg 4368 (raw 4367.8; adversarial29 avg 4412.52
+  disclosed), avg claim 87093715. Public-rate anchor claim 87095697.
+- H-SC(497/500)=0.994 is a CONDITIONAL empirical premise defined and
+  supported by the included 17-dataset/4,129,222-trial calibration and fit
+  in proof_algo.md sec.4/sec.6; zero-HSC strict floor claim 88915017; ladder
+  .990/.985 claims 87100258/87102640. H-SC does not enter p_run/p_gate/
+  p_succ or bucket/FP/RAM bounds.
+- KCM worst-case branch bound is UNPROVEN: primary max uses observed max
+  4516 over 157 y-vectors (base-5 max 4434; designated y=(P-1,0..) 4440;
+  adversarial29 max 4501). The ~1.816 mbit margin to top exact UB 87.100177332802
+  crosses zero near KCM ~4688 Ir; no exhaustive bound.
+- NTT17 alignment ABI: radix8_e6_* require a 64-byte-aligned in-place
+  buffer (x0) and 64-byte-aligned twiddle-table block (x3; ld64b reads 64B).
+- x18-free payload: 0 explicit/disassembled x18 instructions and 0
+  x18-touching LS64 blocks (1378 LS64 instructions scanned).
+- Canonical <p guard enforced at API root/guarded wrappers; cyclo16_sqr_w48
+  retains host-only Phi12 domain precondition; guard enforces <p only.
+- No full-curve/BLS/security/<=2^60 claim; no Lean kernel proof.
+- No external submission, network fetch, GPU compute or central edits.

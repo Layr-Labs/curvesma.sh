@@ -1,0 +1,83 @@
+{
+  "claims": [
+    {
+      "evidence": [
+        "LICENSE",
+        "NOTICE",
+        "audit_derivations.py",
+        "canon_guard.py",
+        "canon_guard_wrap.s",
+        "cyclo_payload_01.s",
+        "cyclo_payload_02.s",
+        "data_core.json",
+        "data_survival.json",
+        "encoding_audit.json",
+        "evidence.py",
+        "files.txt",
+        "kcm_payload_01.s",
+        "kcm_payload_02.s",
+        "kcm_payload_03.s",
+        "kernel_audit.json",
+        "kernels.json",
+        "leaf_payload_01.s",
+        "leaf_payload_02.s",
+        "leaf_payload_03.s",
+        "leaf_payload_04.s",
+        "leaf_payload_05.s",
+        "leaf_payload_06.s",
+        "ledger.py",
+        "ledger_prob.py",
+        "ntt_e6.s",
+        "proof.md",
+        "proof_algo.md",
+        "proof_ledger.md",
+        "rodata_gen.py",
+        "verify_package.py"
+      ],
+      "score": {
+        "denominator": "500000",
+        "numerator": "43549181"
+      },
+      "statement": "RESUBMISSION CANDIDATE v2 (pending final independent audit; conditional model-relative; no external submission or public/top acceptance claim). All required evidence is included in this package: proof.md (entry/index), proof_algo.md (algorithm/correctness/probability/H-SC), proof_ledger.md (buckets/kernels/tables/range/preproc/RAM/guard), audit_derivations.py (exact replay), kernel_audit.json (static counts/table geometry/range summary), data_core.json, data_survival.json, kernels.json, ledger.py, ledger_prob.py, evidence.py, verify_package.py, guard, rodata_gen.py and payload asm; no external audit report or raw emulation log is cited as evidence or required for replay. Track bls12-381-g1-ecdlp-plain (G1-EC-PLAIN, C_ref=2000, n=0): clean-room hazard-safe V65 full42/pool2 + modA + opt9 + emit25 stack with x18-free measured clean-room W48 rates leaf 14486 / cyclo 7178 / KCM 4516 Ir plus API canonical root guard +108 typical (+326 boundary), NTT17 exact tag-aware schedule substitution, field394, refined raw-leaf preproc pin, achieves outward-rounded expected cost <= 87.098362 (score 43549181/500000, exact UB 87.098361150408541361250389658247263939741581541991452757013874381983464034481999982415565645449180922724756225464188806309678375199194263956, total_ir 331321237737741197154767482120) under the pinned conditional ledger model with success probability > 0.39 (p_succ_lb >= 0.390000001, p_gate_floor9 >= 0.390207393, p_run_floor9 >= 0.999468508, zero nonuniform advice, no unbilled hashing), global RAM <= 2^95.515011 B, per-node RAM <= 2^63.515011 B, refined cold preproc run log2(run/2000) <= 78.893303 and total <= 79.475078, conditional H-SC eta=497/500 (eta=.994; eta=.990/.985 and zero-HSC ladder disclosed in proof_algo.md/proof.md), canonical <p guard (+108 typical/+326 boundary; per-call 255/133/133 disclosed), 0 x18 instructions. Ledger model/kernel rates/NTT17 substitution/refined preproc/scan-rate calibration/public profile and H-SC(497/500) are CONDITIONAL/model-relative; LS64/w48 counts are emulated/static only. KCM worst-case branch bound UNPROVEN (observed max 4516 over 157 y-vectors; margin to top exact UB 87.100177332802 crosses zero ~KCM 4688 Ir); NTT17 kernels require 64-byte-aligned in-place buffer and twiddle-table block (alignment ABI). Exact UB vs top exact UB is -1.816182 mbit model-relative; public/top-score acceptance is NOT claimed. No Lean kernel proof; no BLS/security/full-curve/<=2^60/external-submission claim."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_ecdlp_plain",
+      "initial_inputs": [
+        {
+          "mode": "default",
+          "quick": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ],
+            "type": "string"
+          },
+          "quick": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "type": "object"
+      },
+      "purpose": "Self-contained validation of the slim17 resubmission candidate v2 package for bls12-381-g1-ecdlp-plain (C_ref=2000): package limits/ASCII hygiene, payload chunk manifest/symbol/x18/LS64 checks, submission/evidence schema, files.txt/encoding_audit manifest, canonical <p guard boundary/rejection behavior, exact NTT17-aware Fraction/Decimal ledger/probability/RAM/preproc pins, measured candidate rates and honest model-relative score, KCM-bound/64B-ABI disclosures, self-contained proof_algo/proof_ledger/audit_derivations/kernel_audit replay, and H-SC sensitivity ladder. Runs from in-place package or snapshot layout (/snapshot/entrypoint.py with files under /snapshot/files).",
+      "source": "evidence.py"
+    }
+  ],
+  "title": "BLS12-381 bls12-381-g1-ecdlp-plain: resubmission candidate v2 slim17 87.098362 G1",
+  "version": 1
+}
