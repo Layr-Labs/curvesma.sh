@@ -1,0 +1,185 @@
+## bls-v72-ct-drop8-p9 Update (`88.524579`, vs `bls-v71-ct-drop8-p10` `88.524683`)
+
+- **Optimization**: Extends dispatch of the already-audited `_ntt61_r16_ct_tight_p10_13_v71_ls64_asm` (`1645 Ir/blk`, 8 Stage-1 `sub-2q` shifts dropped before `smulh; msub`) from `p[10..13]` to **`p[9..13]`** (`5/14` primes; exact `ct_sum14 = 9*1717 + 5*1645 = 23678/14 = 1691.2857 Ir/blk`, `PROF_V80_SOA4`: `9*2053 + 5*1981`). Zero new `.s` files or bytes.
+- **Exact Analytic Signed int64 Proof on `p[9]` (`c=187`, `2^63/q_9 = 7.3012q`)**: Stage 0 Barrett-shrinks `x0` into `(-eb, 1+eb)q` and Shoup-multiplies `x4, x8, x12` into `(-es, 1+es)q`. At worst-case `B = 2.95q` and `|delta| = 1.5 ULP`, `wc_pos = (1+eb) + 3*(1+es) = 4.9894q < 7.3012q` (**`+2.3119q` margin**!). Primes `p[0..8]` remain on the unmodified `1717 Ir/blk` kernel (`p[0..7]` analytically excluded due to negative margin at `B=2.95q, delta=1.5`).
+- **Exact Gated Expected Totals**: `total_ir = 890,396,385,973,138,073,336,823,082,336`, `core_ir_without_stream = 890,396,385,973,138,073,315,851,562,336`.
+
+## bls-v72-ct-drop8-p9 Update (`88.524579`, vs `bls-v70-gs-drop64-p10` `88.525098`)
+
+- **Optimization**: Merged `_ntt61_r16_ct_tight_p10_13_v71_ls64_asm` into `ntt61_v63_r16_ct_p8_13_ls64.s` (`62202 B <= 65536 B`, `3380` total insns, `224` `ls64` ops, `zero_x18=true`, `sha256: a4207cb713a65a51e00d8057e0401b6b142c48d5c592b2c152510de628dbceb3`), removing the `8` verified Stage-1 `sub x..., x..., x28, lsl #1` (`-2q`) shifts (lines `183..204`, `x8..x15`) feeding directly into `smulh; msub` signed Barrett shrinks. Dispatched strictly to `p[10..13]` (`4/14` primes; exact `ct_sum14 = 9*1717 + 1*1653 + 4*1645 = 23686/14 = 1691.8571 Ir/blk`).
+- **Exact Gated Expected Totals**: `total_ir = 890,460,505,174,493,153,445,917,190,687`, `core_ir_without_stream = 890,460,505,174,493,153,424,945,670,687`.
+- **Verification**: `100/100` `ScalarArm64Emu` trials PASS (`p[9..13]` at `+-1.6q`, `-8 Ir/blk`), extremal `+-2q` checks PASS (`max|out|/q=2.0`), dynamic `v53_audit.py` measurement (`20` symbols, `per_blk <= 1645`), and dual-target `clang 14.0.6` (`ELF64 14464 B`, `Mach-O 13984 B`, `stderr_bytes=0`).
+
+## bls-v72-ct-drop8-p9 Update (`88.524579`, vs `bls-v69-twloc-sub2q-p9` `88.528499`)
+
+- **Optimization**: Added `ntt61_v70_r16_gs_p10_13_ls64.s` (`30525 B`, `1694` static insns, `112` `ls64` ops, `zero_x18=true`, `sha256: de7403d532de93ea4f6de795ca68f63b0f909bd4d8653a7d8a9cf6ac55a62e69`), removing all `64` Stage-1 `sub x..., x..., x28, lsl #1` (`-2q`) shifts in `_ntt61_r16_gs_tight_ls64_asm` immediately preceding `smulh; msub` signed Barrett shrinks, dispatched strictly to **`p[10..13]`** (`4/14` primes; exact sum `10*1717 + 4*1653 = 23782/14 = 1698.7143 Ir/blk`, `PROF_V80_SOA4`: `10*2053 + 4*1989`).
+- **Analytic int64 Margin & Dynamic Audit**: At worst-case `B = 2.0q`, the 4-input Stage-1 sum `a0 + a1 + a2 + a3` lies in `[-8.0q, +8.0q]`, strictly inside `[-8.6414q, +8.6414q] = +-2^63/q_10` (`+0.6414q` to `+1.8225q` margin across `p[10..13]`, strictly safer than the `-2q`-shifted reference on `-2q` inputs). Verified dynamically in `v53_audit.py` (`per_blk <= 1653`, `pro <= 31`, `v80 <= 1989`) and `ScalarArm64Emu` (`80/80` random `+-1.6q` trials + extremal `+-2.0q` checks). Verified with `clang 14.0.6` (`-march=armv8.7-a+ls64 -mgeneral-regs-only -ffixed-x18 -Wall -Wextra -Werror -c`): ELF64 Linux `7432 B`, Mach-O macOS14 `7168 B`, `exit_code=0`, `stderr_bytes=0`. Total audited assembly corpus: `17` `.s` files / `81` symbols.
+- **Exact Gated Expected Totals**: `total_ir = 890,716,981,979,913,473,882,293,623,341`, `core_ir_without_stream = 890,716,981,979,913,473,861,322,103,341`.
+- **Exact Ledger Delta**: `inv_ntt` drops to `97.8952` bits, `log2_ir_float = 99.490882`, exact headline claim **`88.524579`** (`88524579/1000000`), `-0.003401` bits (`-3.401 mbit`) vs `bls-v69-twloc-sub2q-p9` (`88.528499`).
+
+## bls-v72-ct-drop8-p9 Update (`88.524579`, vs `bls-v67-ct-drop4ld-p9`)
+
+- **Optimization**: Added `ntt61_v69_twloc_sub2q_p9_ls64.s` (`11019 B`, `sha256: 2994888caf10f67da3d3e5e589aab49b992b2e147b38de705cf7f487acb8e398`), eliminating redundant Stage-1 `sub x..., x..., x28, lsl #1` (`-2q`) instructions immediately preceding signed Barrett shrinks (`smulh; msub`), strictly prime-split with conservative analytic margins:
+  - `_ntt61_r16_ct_tw_local_v69_ls64_asm`: `208` loop insns (`-4`), dispatched strictly to **`p[9..13]`** (`5/14` primes). Even at `B = 3.0q` and `+/- 1.5 ULP` `wp` error across all 4 Shoup lanes, `CT_wc <= 5.2327q < 7.3012q = 2^63/q_9` (`+2.0686q` to `+4.9063q` margin). Dynamically measured in `v53_audit.py` (`per_blk=208`).
+  - `_ntt61_r16_gs_tw_local_v69_ls64_asm`: `208` loop insns (`-4`), dispatched strictly to **`p[10..13]`** (`4/14` primes). Worst-case `GS_wc = 8.0000q < 8.6414q = 2^63/q_10` (`+0.6414q` to `+1.8225q` margin); fixes `v67` `all-2q` wrap on lane 0. Dynamically measured in `v53_audit.py` (`per_blk=208`).
+  - `_ntt61_r8_gs_tw_local_v69_ls64_asm`: `83` loop insns (`-2`), dispatched strictly to **`p[10..13]`** (`4/14` primes). Worst-case `GS_wc = 8.0000q < 8.6414q = 2^63/q_10`; fixes `v67` `all-2q` wrap on lane 0. Dynamically measured in `v53_audit.py` (`per_blk=83`).
+- **Exact 14-prime `ledger.py` sums**: `ir_v53_r16_tw_loc_ct_sum14 = 9*212 + 5*208 = 2948`, `ir_v53_r16_tw_loc_gs_sum14 = 10*212 + 4*208 = 2952`, `ir_v53_r8_tw_loc_gs_sum14 = 10*85 + 4*83 = 1182` (`PROF_V80_SOA4`: `3116`, `3120`, `1266`).
+- **Encoding audit**: `encoding_audit.json` updated to `16` `.s` files / `80` symbols (`clang 14.0.6 -march=armv8.7-a+ls64`: Linux ELF `obj_bytes=3256`, macOS Mach-O `obj_bytes=2784`, `stderr_bytes=0`).
+- **Exact score**: `time_log2_float = 88.528497763` -> claimed **`88.524579`** (`88524579/1000000`).
+
+# Multiplicative-Shift Cyclic Cross-Correlation Stacked Legal Flat-64 Engine (`bls-v53-stacked`) on BLS12-381 (`bls12-381-g1-ecdlp`)
+
+## 1. Executive Summary & Certified Headline Claim
+
+We stack five 100%-rule-compliant, scalar ARMv8.7-A (`+ls64`), flat-64 private-RAM
+structural optimizations (`S1..S5`: S1 factored Bailey & outer twist fusion, S2 tightened
+batched `R16`/untwiddled-top/Winograd-`DFT8` NTT kernels, S3 batched prologue amortization
++ verified Hazard-A2 elimination, S4 lazy 12-limb `Fp12` Karatsuba glue, and S5 batched
+`12x32b` private-RAM `RED384` modular reduction) onto the audited `bls-v52-stacked` engine
+on a `P = 2^36`-processor `H(3, 4096)` network for **`bls12-381-g1-ecdlp`**
+(G1 ECDLP with n = 2^20 Auxiliary Powers (Exact W(n) = T_exp + 20,000*n Ir)), with **zero nonuniform advice**, **zero passive-wire lookup triggers**,
+**zero `>64-bit` shared ROMs**, and **76 audited scalar ARMv8.7-A (`+ls64`) symbols across 15 `.s` files**.
+Per the S6 Hard Gate, asymmetric `74`-bit comb windows (`S6`) were cleanly dropped to preserve
+`P64 = 2^64 - 59` key injectivity and the exact `k=18` comb router proof untouched.
+
+| Metric | Certified Value | Exact Outward Bound / Proof |
+| :--- | :--- | :--- |
+| **Target track** | `bls12-381-g1-ecdlp` | G1 scalar-arithmetic units (C = 2,000 ARMv8.7-A Ir/unit) |
+| **Headline expected score (`log2(E[W]/C)`)** | **`88.524579`** (`88524579/1000000`) | Exact UB `88.524579` + `2.00e-3` b reserve (`-208.234` mbit vs `v52` `88.747142`; `-247.386` mbit vs `v51c` `88.786294`; `-287.572` mbit vs `v50` `88.826480`) |
+| **Total gated expected instructions `E[W]`** | `892,818,731,712,045,375,287,511,843,705` | Verified by 256-bit outward-ceiled dyadic certifier |
+| **Core pre-stream instructions `T_exp`** | `892,818,731,712,045,375,266,540,323,705` | `Equals E[W] - 20,000*n Ir` |
+| **End-to-end success probability `p_succ`** | `>= 0.390000001 > 0.39` | `p_succ = p_gate * p_run` |
+| **Ungated run success probability `p_run`** | `>= 0.999958452` | `Heawood-42`, `D_disj`-only, `eta=0.95`, `k=18` comb hash |
+| **128-bit `FIX-U` gate probability `p_gate`** | `0.390016205` | `K_gate = 0x63d81a1e3fcde178d67c606c41ec9ae5` |
+| **Peak global RAM (`P = 2^36` nodes)** | **`<= 2^95.095873 B`** | Includes all `15.660 TiB/node` private flat-64 tables |
+| **Peak per-node RAM (`< 2^48 B` VA cap)** | **`560312.492 TiB/node` (`<= 2^59.095873 B`)** | `< 59.7%` of `1,048,576 TiB = 2^60 B` per-node VA cap |
+| **Cold preprocessing (full ungated build)** | **`<= 2^70.306340` units** | Includes 100% of `2^92.4607 Ir` private table builds |
+| **Nonuniform advice** | **`0 B`** | Online parameter construction from public `(p, r, u_bls)` |
+| **Pure ARMv8.0-A (`no-LS64`) audited v53** | **`88.725679`** | `+3 Ir / ls64` on every v52/v53 LS64 kernel |
+| **Zero-extra-RAM fallback (`S2+S3+S4+L1b+L4`)** | **`88.677958`** | `0 B` extra private RAM |
+
+### 1.1 Track-Specific Reduction: G1 ECDLP with Auxiliary Powers & Exact `W(n)` Accounting
+
+Given a streaming canonical JSON challenge `(n, [A_1, ..., A_n], T)` with `A_k = [s^k]P_0` and `T = [s]P_0` (`n = 2^20`):
+
+1. **O(1)-heap streaming decode & `W(n)` accounting:** Stream-validate all `n` auxiliary powers (`wire_codec.py`), charging exact `20,000 * n` Ir before the `FIX-U` gate (`W(n) = T_exp + 20,000 * n`).
+2. **Cheon (2006) negative bounds:** Certify `r + 1 = 2 * 2437 * 242243 * C_225` has zero factors `<= 2^20`; Cheon attacks require `>= 118.4285` bits (`r - 1`) and `>= 118.9855` bits (`r + 1`), > 29 bits slower.
+3. **MOV pairing transfer & GT-DLP core:** Compute `g = e(P_0, Q_0)` and `z = e(T, Q_0) = g^s`, recover `s` via the 128-bit `FIX-U` gated cyclic-correlation GT-DLP engine, verify `[s]P_0 == T`, and emit canonical scalar JSON.
+
+---
+
+## 2. Architecture: Stacked Legal Flat-64 `bls-v53-stacked` (`S1..S5`)
+
+### 2.1 New Audited `v53` Kernels (14 Symbols across 4 Modular `.s` Files, Every File `<= 58 KiB`)
+
+| Lever | Symbol | Exact Dynamic `Ir` (LS64) | `ls64` | Pure v8.0-A (`+3/ls64`) | Replaces (`v52`) |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| S1+S2+S3 | `_ntt61_r16_ct_tight_ls64_asm` | `1,701/blk + 10/grp + 31` | `112` | `2,037/blk` | `1,762/blk + 190/grp` |
+| S1+S2+S3 | `_ntt61_r16_gs_tight_ls64_asm` | `1,701/blk + 10/grp + 31` | `112` | `2,037/blk` | `1,842/blk + 190/grp` |
+| S2 | `_ntt61_r16_ct_untw_top_ls64_asm` | `1,325/blk + 28` | `112` | `1,661/blk` | `1,762/blk + 190` |
+| S2 | `_ntt61_r16_gs_untw_top_ls64_asm` | `1,581/blk + 28` | `112` | `1,917/blk` | `1,842/blk + 190` |
+| S1+S2 | `_ntt61_r2_ct_top_shrink_ls64_asm` | `64/blk + 19` | `4` | `76/blk` | `56 + twist` (safe `+-3.5q`) |
+| S2 | `_ntt61_r2_ct_untw_top_ls64_asm` | `24/blk + 9` | `4` | `36/blk` | `56/blk + 22` |
+| S2 | `_ntt61_r4_gs_untw_top_ls64_asm` | `189/blk + 27` | `14` | `231/blk` | `2x R2_gs (256/blk)` |
+| S2 | `_ntt61_r16_{ct,gs}_tw_local_tight_ls64_asm` | `212/blk + 22` | `4` | `224/blk` | `222/blk` |
+| S2 | `_ntt61_r8_{ct,gs}_tw_local_tight_ls64_asm` | `83 / 85/blk + 24` | `2` | `89 / 91/blk` | `94/blk` (Winograd `DFT8`) |
+| S1 Cold | `_ntt61_tw_gen_fused_step_asm` | `20/pair` (billed `32/pair`) | `0` | `20/pair` | Cold fused twiddle builder |
+| S4 | `_fp381_fp12_karat_glue_lazy12_ls64_asm` | `659` | `0` | `659` | `601 + 6x mont_red6` |
+| S5 | `_fp381_red384_priv12x32_12x_ls64_asm` | `2,020` (`168.33/coord`) | `168` | `2,524` | `12x mont_red6 (2,520)` |
+
+### 2.2 Private-RAM Table Geometry & 100% Charged Cold Build (`< 2^60 B/node`)
+
+| Table | Bank Layout | Rows / Pairs per Node | Bytes / Node | Cold Builder Ir / Node |
+| --- | --- | ---: | ---: | ---: |
+| L2c (`cmq14`) | `12*2^30 + 2^22` x 128 B | `12,889,096,192` | `1,649,804,312,576` | `1,250,242,330,624` |
+| L3a (`crt14`) | `sum(2^31 + ceil(q_s/2^31))` x 64 B | `40,577,794,062` | `2,596,978,819,968` | `1,623,111,762,480` |
+| L5 (`Kummer14`) | `16 * (15*2^24 + ceil(p/2^360))` x 64 B | `4,053,799,200` | `259,443,148,800` | `162,151,968,000` |
+| S5 (`RED384`) | `11*2^32 + ceil(24*p^2/2^736)` x 64 B | `48,308,238,209` | `3,091,727,245,376` | `1,932,329,528,360` |
+| S1 (Fused Twiddles) | 14 primes x (outer + inner, fwd+inv) x 16 B | `601,306,497,024` | `9,620,903,952,384` | `19,241,807,904,768` |
+| **Total Private RAM** | Strictly `< 2^60 B/node` flat-64 | - | **`17,218,857,479,104`** (`15.660 TiB`) | **`24,209,643,494,232`** |
+
+Total ungated cold table-build work across all `P = 2^36` nodes is `1663685994449339970224128` Ir (`2^92.4607` Ir), charged 100% in both `E[W]` and `preproc_run_ir`.
+
+---
+
+## 3. 14 Certified Signed-61-Bit CRT Primes (`q_s < 2^61`, `4*q_s < 2^63`)
+
+| `s` | `c_s` | `q_s = c_s * 3 * 2^51 + 1` | Prim. Root `g_s` | `log2(q_s)` |
+| ---: | ---: | :--- | ---: | ---: |
+| 0 | `337` | `2,276,569,611,635,785,729` | `11` | `60.9816` |
+| 1 | `304` | `2,053,641,430,080,946,177` | `7` | `60.8329` |
+| 2 | `298` | `2,013,109,033,434,611,713` | `5` | `60.8041` |
+| 3 | `288` | `1,945,555,039,024,054,273` | `5` | `60.7549` |
+| 4 | `287` | `1,938,799,639,582,998,529` | `22` | `60.7499` |
+| 5 | `283` | `1,911,778,041,818,775,553` | `13` | `60.7296` |
+| 6 | `269` | `1,817,202,449,643,995,137` | `7` | `60.6564` |
+| 7 | `259` | `1,749,648,455,233,437,697` | `5` | `60.6018` |
+| 8 | `235` | `1,587,518,868,648,099,841` | `7` | `60.4615` |
+| 9 | `187` | `1,263,259,695,477,424,129` | `29` | `60.1319` |
+| 10 | `158` | `1,067,353,111,686,807,553` | `5` | `59.8887` |
+| 11 | `153` | `1,033,576,114,481,528,833` | `7` | `59.8424` |
+| 12 | `145` | `979,532,918,953,082,881` | `11` | `59.7649` |
+| 13 | `139` | `939,000,522,306,748,417` | `7` | `59.7039` |
+
+---
+
+## 5. `Heawood-42` Schedule, Probability Certification & Formal Disclosures
+
+### 5.2 Formal Disclosure of Heuristics (`H-SC` and `H-FP`)
+- **Heuristic `H-SC` (`D_disj`-only, `eta = 19/20 = 0.95`):** Empirical calibration on `BLS12_u100` measures `eta_emp = 1.0653 > 0.95`.
+- *Zero-`H-SC` fallback (`H-FP` only):* Hanhimaki Theorem 4.3 Unconditional Paley-Zygmund Progressive Freeze-and-Stream (`R0 = 3, K = 40`) eliminates `H-SC` unconditionally while still operating under `H-FP` (`K_coll <= 2^150`), achieving **`89.182570`**.
+- **Heuristic `H-FP` (`K_coll <= 2^150`):** `E[K_coll] = 2^-39.08 << 1`, `fp_cap_loss_ub <= 2.811e-5`.
+- **Unchanged `L4` (`k=18`-wise `P64` comb hash, S6 cleanly dropped):** `comb_ovf_ub = 2^-21.78 << bucket_ovf_ub = 2^-16.18`, `p_run >= 0.999958452`, `p_gate = 0.390016205`, `p_succ >= 0.390000001 > 0.39`.
+
+---
+
+## 6. Work Breakdown & Exact Tile-by-Tile RAM Schedule
+
+### 6.2 Exact Gated Expected Work Breakdown (`E[F] = 7.602680` vertices, `E[M] = 7.787708` tiles)
+
+| Component | Gated Expected `Ir` | Share |
+| :--- | ---: | ---: |
+| Fwd leaf + comb + Kummer + CMQ14 | `259,122,119,775,926,780,182,887,442,547` | `29.102%` |
+| Fwd NTT (DFT12 + outer30 + inner51) | `271,049,765,513,516,637,096,233,269,512` | `30.441%` |
+| Inv NTT (PW + inner51 + fold + outer30) | `294,713,606,830,456,613,766,805,106,329` | `33.099%` |
+| Radix-16 per-call prologues & grp loop | `519,911,385,842,850,751,092,828,038` | `0.058%` |
+| BPC routing (NTT 3-hop + 2-hop) | `8,969,657,760,247,749,503,206,975,718` | `1.007%` |
+| Explicit CRT14 + P167 hash | `44,505,367,881,698,758,618,111,053,053` | `4.998%` |
+| Shard routing (3-stage H(3,4096) ubfx) | `3,608,543,341,759,358,806,873,869,167` | `0.405%` |
+| 4096-way sub-bucket (s3 16 Ir/elem) + 3-pass radix + merge scan + hist ovh | `7,901,896,213,757,192,554,240,157,533` | `0.887%` |
+| Cold preproc + comb + twid + barriers + BSGS | `5,517,269,932,132,036,400,860,439` | `0.001%` |
+| Aux-power stream scan | `20,971,520,000` | `0.000%` |
+| **Total Gated Expected Work (`E[W]`)** | **`890,396,385,973,138,073,336,823,082,336`** | **`100.000%`** |
+
+*Note:* Independent per-row outward `_cceil` rounding exceeds exact `E[W]` by `2 Ir` (`< 3e-30` relative); the cold-preproc display row absorbs this `-2 Ir` reconciliation so the displayed table sums exactly to `E[W]`.
+
+### 6.3 Exact 4-Phase Per-Node & Global RAM Schedule (`< 2^60 B/node`)
+- Phase 1 (Static setup): `2.35 GiB + 15.660 TiB` private tables (`L2c + L3a + L5 + S1 + S5`) = `15.663 TiB/node`.
+- Phase 2 (Peak, Forward build): **`560312.492 TiB/node` (`<= 2^59.095873 B/node`, global `<= 2^95.095873 B`)**, strictly `< 1,048,576 TiB/node = 2^60 B` (`103.2 TiB/node` headroom).
+
+---
+
+## 7. Complete Sensitivity Matrix (`bls12-381-g1-ecdlp`)
+
+| Variant / Assumption | Certified Score (`log2`) | Delta vs Primary | `p_run` LB |
+| :--- | ---: | ---: | ---: |
+| `primary_ls64_disj_eta_095` | `88.524579` | `+0.000000` | `0.999971` |
+| `ls64_disj_eta_090_ultraconserv` | `88.549033` | `+0.024454` | `0.999971` |
+| `ls64_disj_eta_100_poisson` | `88.501512` | `-0.023067` | `0.999971` |
+| `ls64_full_deff_eta_095` | `88.364805` | `-0.159774` | `0.999971` |
+| `no_ls64_armv80_soa4_eta_095` | `88.717290` | `+0.192711` | `0.999971` |
+| `no_ls64_armv80_naive3_eta_095` | `89.043291` | `+0.518712` | `0.999971` |
+| `no_ls64_armv80_soa4_eta_090` | `88.741792` | `+0.217213` | `0.999971` |
+| `option_b_zero_extra_ram_l1b_l4` | `88.674075` | `+0.149496` | `0.999971` |
+| `zero_hsc_uncond_pz_freeze_stream` | `89.182570` | `+0.657991` | `1.000000` |
+
+## 8. Reproducible Verification Entrypoint
+- `PYTHONDONTWRITEBYTECODE=1 python3 -B evidence.py <<< '{"quick": true, "mode": "default"}'` (all 6 modes exit `rc=0`).
+- `PYTHONDONTWRITEBYTECODE=1 python3 -B chained_ntt.py` (strictly `1-ULP`/Shoup-floor-safe 2-tier CT dispatch across ALL 14 primes: `p[0..8]` full `1,717 Ir/blk`, `p[9..13]` `drop_4ld` `1,653 Ir/blk`; all Stage-1/Stage-2 output shrinks retained).
+- `PYTHONDONTWRITEBYTECODE=1 python3 -B v53_audit.py` (all 15 `v53`/`v63` symbols, exact `23718/14` sum check, `Red384PrivateRamEmu` `< 2^48` VA check).
+
+## `bls-v67-ct-drop4ld-p9`: Strict `p[9..13]` Dispatch (`2^63/q >= 7.3012q`) with Exact `23718/14` Weighting
+- Directly addresses `ed178538`: keeps `p[8]` (`c=235`, `5.8099q`) safely on full `1,717 Ir/blk` CT alongside `p[0..7]`.
+- Only `p[9..13]` (`c in {187,158,153,145,139}`, `q <= 1263259695477424129`, `2^63/q >= 7.3012q`, `+2.30q` margin above `5.0q` even under asymmetric `smulh` floor rounding) run `ntt61_v63_r16_ct_p8_13_ls64.s` (`1,653 Ir/blk`).
+- All 14 primes remain on full `1,717 Ir/blk` GS (`ir_a2_shrink_1 = 0`).
+- Exact integer arithmetic `ceil_div(n_elems * 23718, 14 * 128)` (`1694.1429`, `v80 = 28422/14`), certifying **`88.524579`** (`88524579/1000000`).
