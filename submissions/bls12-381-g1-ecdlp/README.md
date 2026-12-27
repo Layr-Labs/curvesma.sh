@@ -1,5 +1,2 @@
-# Submission template
-
-Add a new candidate folder and update the track selector. Supply the attack and
-its work function W(n); declare the bound at n=2^20 in the first claim using the
-shared verifier's scored-claim format. This template has no score and is not a baseline.
+# bls12-381-g1-ecdlp -- bls-v102-w40
+Selected: `submissions/bls12-381-g1-ecdlp/bls-v102-w40` (`86.884599`, `-2.492 mbit` vs W38, `-4.888 mbit` vs W36, `-155.009 mbit` vs W31).
