@@ -1,0 +1,477 @@
+{
+ "attack_stack": "V65 full42 + pool2 cheap coordinates + modA + opt9 + emit25",
+ "audit_provenance": {
+  "finalized_in": "agents/cr-final-package-finalize/package",
+  "finalized_revision_reaudit": "PASS-with-defects; SUBMISSION-READY: YES",
+  "finalized_revision_reaudit_report": "reports/cr-final-package-reaudit.md",
+  "finalized_revision_reaudit_sha256": "8cc25940caf892ab35e488591e33f0b429de594d3c1e2eae9f03a5723cc083a8",
+  "integrate18_final_ledger": {
+   "avg_claim_c6": 87093715,
+   "avg_total_ir": 330255765637901878836468861792,
+   "ledger_json_sha256": "9ba8f7bec8378b903d193d7286a3744a36bdaad82e10738c125738bca0e494b1",
+   "ledger_out_sha256": "5810a0865bf9a87b0842ae10553d40121fc996b92fbb6d05b602b6e7664e2f87",
+   "ledger_py_sha256": "dfe162b017a9f01e6217e52a334aef04d0a695a31a1673cee2302d0bda460bfd",
+   "match": "exact primary and avg total_ir/claim match to ledger18.json",
+   "primary_claim_c6": 87098362,
+   "primary_total_ir": 331321237737741197154767482120,
+   "report": "reports/cr-integrate18.md",
+   "report_sha256": "8befd8baca8c7c90a95e5e719be24030d1dfd43da864cd4be6867db9604b971e"
+  },
+  "original_audit_sha256": "3e0b9fbe374eb991ff2e976b4b2e85fc44d52e5c0e0368bfdd6fb3b3c10a3444",
+  "original_independent_audit": "reports/cr-final-package-audit.md",
+  "original_verdict": "PASS-with-defects on technical content (fresh regen/manifests/assembly/guard/x18/ledger Decimal replay); metadata/doc defects D1 stale NOTICE, D2 stale status/integration, D3 avg pin, D5 KCM-bound/64B-ABI disclosure fixed here"
+ },
+ "candidate_ledger_avg": {
+  "api_root_guard_ir": 108,
+  "claim_c6": 87093715,
+  "exact_ub": "87.093714215476451902886873458534122258359938623255089711685524149861202826941639459117033629933098117744915510532876030253671802264122446906",
+  "field_mul_mont": 394,
+  "name": "candidate_avg_api_guard_eta994",
+  "note": "matches cr-integrate18 final ledger primary_avg (KCM base-5 avg 4368; adversarial29 avg 4412.52 disclosed).",
+  "ntt_mode": "ntt17",
+  "rates_raw": {
+   "cyclo": 7097,
+   "kcm": 4368,
+   "leaf": 14272
+  },
+  "total_ir": 330255765637901878836468861792
+ },
+ "candidate_ledger_primary": {
+  "api_root_guard_ir": 108,
+  "claim_c6": 87098362,
+  "exact_ub": "87.098361150408541361250389658247263939741581541991452757013874381983464034481999982415565645449180922724756225464188806309678375199194263956",
+  "field_mul_mont": 394,
+  "gap_mbit_vs_top_exact_ub": -1.816182393,
+  "name": "candidate_max_api_guard_eta994",
+  "note": "model-relative FINAL CLEAN-ROOM CANDIDATE (conditional; original technical PASS audited, finalized revision independently re-audited PASS-with-defects / SUBMISSION-READY: YES); matches cr-integrate18 final ledger primary; top-score/public acceptance NOT claimed.",
+  "ntt_mode": "ntt17",
+  "rates_raw": {
+   "cyclo": 7178,
+   "kcm": 4516,
+   "leaf": 14486
+  },
+  "total_ir": 331321237737741197154767482120
+ },
+ "candidate_rates": {
+  "api_guard_ir": {
+   "boundary_root_24coord": 326,
+   "percall_cyclo_12coord": 133,
+   "percall_kcm_12coord": 133,
+   "percall_leaf_24coord": 255,
+   "typical_root_24coord": 108
+  },
+  "candidate_avg": {
+   "cyclo": 7097,
+   "kcm": 4368,
+   "leaf": 14272
+  },
+  "candidate_max": {
+   "cyclo": 7178,
+   "kcm": 4516,
+   "leaf": 14486
+  },
+  "guard_cost": {
+   "cyclo_12coord": 133,
+   "kcm_12coord": 133,
+   "leaf_24coord": 255
+  },
+  "label": "FINAL CLEAN-ROOM CANDIDATE measured clean-room rates (conditional; original technical audit PASS-with-defects, finalized revision independently re-audited PASS-with-defects / SUBMISSION-READY: YES, reports/cr-final-package-reaudit.md 8cc25940caf892ab35e488591e33f0b429de594d3c1e2eae9f03a5723cc083a8): leaf17-shave 321-vec max 14486 (avg 14271.5333->14272, adv67 14483, std6 14384); x18-free cyclo17-shave 8-vector max 7178 (standard 5 max 7148; extra GT_frob2 7178; avg 7097.0); x18-free KCM17 centered observed max 4516 from cr-integrate18 157-vector sweep (adversarial29 max 4501 incl y_all_Pm1; designated y=(P-1,0) 4440; base-5 max 4434; avg pin 4368 from base-5 avg 4367.8; adversarial29 avg 4412.52 disclosed; worst-case branch bound UNPROVEN); API root guard +108 typical/+326 boundary Ir; NTT17 exact tag-aware schedule substitution (64-byte twiddle-table alignment ABI).",
+  "leaf15_worst_reference": {
+   "cyclo": 8654,
+   "kcm": 6043,
+   "leaf": 18627
+  },
+  "raw_measured": {
+   "cyclo_adv8_avg_raw": 7097.0,
+   "cyclo_source": "agents/cr-integrate18/cleanroom/leaf/kcm16/adversarial18.json",
+   "cyclo_source_sha256": "b75f22ac60d343ab6d03e68301206e6e27e06964f1cfae1ae26151ed917d11ab",
+   "cyclo_standard5_max": 7148,
+   "cyclo_w48_max": 7178,
+   "kcm_adv29_avg_raw": 4412.517241379311,
+   "kcm_adv29_max": 4501,
+   "kcm_adv_source": "agents/cr-integrate18/cleanroom/leaf/kcm16/adversarial18.json",
+   "kcm_adv_source_sha256": "b75f22ac60d343ab6d03e68301206e6e27e06964f1cfae1ae26151ed917d11ab",
+   "kcm_base5_avg_raw": 4367.8,
+   "kcm_base5_avg_round": 4368,
+   "kcm_source": "agents/cr-integrate18/cleanroom/leaf/kcm16/sweep18.json",
+   "kcm_source_sha256": "347a041e9e27177c85235759f7d96af166aed02bfa2f50903e67059ced462add",
+   "kcm_w48_max": 4516,
+   "kcm_w48_max_kcm17_std5": 4434,
+   "kcm_w48_max_unswept_pin": 4440,
+   "kcm_zero_w48_max": 3901,
+   "label": "measured clean-room emulated/static artifacts (including cr-integrate18 adversarial/sweep/final ledger); original technical PASS audited, finalized revision independently re-audited PASS-with-defects / SUBMISSION-READY: YES",
+   "leaf_321_avg_raw": 14271.533333333335,
+   "leaf_adv67_max": 14483,
+   "leaf_source": "agents/cr-leaf17-shave/logs/emu_full_214_321.json",
+   "leaf_source_sha256": "c1b46c9755172974ee8be63259cd0fbc124c123cc84e505402bb184747ffabbb",
+   "leaf_w48_max": 14486,
+   "ntt17_generic_per_256e": "6058/3",
+   "ntt17_source": "agents/cr-ntt17-shave/results.json",
+   "ntt17_source_sha256": "2efe755d608d35b4777cca1dff5fab2523b06425ab027bc1cc6725845332881c",
+   "ntt17_untw_per_256e": "2625/2",
+   "wsd16_w48_max": 2365
+  }
+ },
+ "canonical_guard": {
+  "accepted_cost_ir": {
+   "api_root24_boundary": 326,
+   "api_root24_typical": 108,
+   "cyclo_12_coords": 133,
+   "leaf_24_coords": 255,
+   "wsd6_cmq_kcm_12_coords": 133
+  },
+  "api": "canon_check_limbs(coords,ncoords) -> 0 accepted / 1 rejected; guarded_call_* leaves output untouched and inner uncalled on rejection; native ABI status in x0",
+  "contract": "0 <= x < P, 6 little-endian u64 limbs",
+  "model": "canon_guard.py reference + canon_guard_wrap.s retargeted clean-room <p wrappers; API-level charged root check",
+  "native_wrapper_file": "canon_guard_wrap.s",
+  "native_wrapper_sha256": "a67ecbae86770d369792a956bc034a5053c71bc46180c05ae622cbda13056546",
+  "native_wrappers": [
+   "leaf16_eval5_red384_w48_g",
+   "cyclo16_sqr_w48_g",
+   "wsd16_kummer_w48_g",
+   "kcm16_wsd6_cmq_w48_g"
+  ],
+  "no_x18": true,
+  "rejection_first_coord_ir": 18,
+  "standalone_cost_ir": "13*ncoords+9"
+ },
+ "guard_cost": {
+  "api_root24_boundary": 326,
+  "api_root24_typical": 108,
+  "cyclo_12coord": 133,
+  "kcm_12coord": 133,
+  "leaf_24coord": 255
+ },
+ "ntt_abi": {
+  "alignment_requirement": "64-byte twiddle-table alignment ABI is an explicit precondition",
+  "buffer_x0": "64-byte-aligned in-place buffer",
+  "file": "ntt_e6.s",
+  "twiddle_table_x3": "64-byte-aligned twiddle-table block (ld64b reads 64B)"
+ },
+ "payload_manifest": {
+  "build_commands": [
+   "python3 -I -B rodata_gen.py > rodata.S",
+   "cat leaf_payload_*.s kcm_payload_*.s cyclo_payload_*.s ntt_e6.s canon_guard_wrap.s rodata.S > slim_kernels.S",
+   "aarch64-linux-gnu-as -o slim_kernels.o slim_kernels.S"
+  ],
+  "cyclo_chunks": [
+   {
+    "bytes": 65509,
+    "file": "cyclo_payload_01.s",
+    "sha256": "26a0675ca2e42c7e96598c5294bf44c6f7eb0f314133e12b6bf03cc6af4c22aa"
+   },
+   {
+    "bytes": 54707,
+    "file": "cyclo_payload_02.s",
+    "sha256": "f23caf53a6d3ab21411e7ddeb5ce81bd06c5ff9beefbdfc3866093335e95fc5b"
+   }
+  ],
+  "files": [
+   "canon_guard_wrap.s",
+   "cyclo_payload_01.s",
+   "cyclo_payload_02.s",
+   "kcm_payload_01.s",
+   "kcm_payload_02.s",
+   "kcm_payload_03.s",
+   "leaf_payload_01.s",
+   "leaf_payload_02.s",
+   "leaf_payload_03.s",
+   "leaf_payload_04.s",
+   "leaf_payload_05.s",
+   "leaf_payload_06.s",
+   "ntt_e6.s",
+   "rodata_gen.py"
+  ],
+  "guard": {
+   "bytes": 17805,
+   "file": "canon_guard_wrap.s",
+   "sha256": "a67ecbae86770d369792a956bc034a5053c71bc46180c05ae622cbda13056546",
+   "wrappers": [
+    "leaf16_eval5_red384_w48_g",
+    "cyclo16_sqr_w48_g",
+    "wsd16_kummer_w48_g",
+    "kcm16_wsd6_cmq_w48_g"
+   ]
+  },
+  "kcm_chunks": [
+   {
+    "bytes": 65534,
+    "file": "kcm_payload_01.s",
+    "sha256": "af1b9aaf19955fa9817d98b03ef3469091fe9541875e303fbb7362225d7b9ab0"
+   },
+   {
+    "bytes": 65509,
+    "file": "kcm_payload_02.s",
+    "sha256": "e3fde98d7769bf4a4dc60b63329c2760c534d4a84e503cefc13f8c6114156407"
+   },
+   {
+    "bytes": 58966,
+    "file": "kcm_payload_03.s",
+    "sha256": "556a6dad92fdda0e5c63294f521bb7962d893227f4daacd6489054194c47a7f1"
+   }
+  ],
+  "leaf_chunks": [
+   {
+    "bytes": 65530,
+    "file": "leaf_payload_01.s",
+    "sha256": "89f07fcffd888eb824a06b04bc2e855d06eb67d108b877fc5e940e79abaf17f7"
+   },
+   {
+    "bytes": 65523,
+    "file": "leaf_payload_02.s",
+    "sha256": "3ece4ea0c510b43105685158bb1232c3624bb0a18bac4787dafdc4d6117d9724"
+   },
+   {
+    "bytes": 65522,
+    "file": "leaf_payload_03.s",
+    "sha256": "6348f679895614b4165f21b25b7012dcb5990fec700c75b70dd93d9363f80513"
+   },
+   {
+    "bytes": 65525,
+    "file": "leaf_payload_04.s",
+    "sha256": "dcfddf5bc210e3d77f2a18d3b0fdddfb184ace56b18b92d3aded4ae844213a49"
+   },
+   {
+    "bytes": 65533,
+    "file": "leaf_payload_05.s",
+    "sha256": "c580ff31c70c35b52b3d482460394682365ca8de2650a218dcf101af587c6bda"
+   },
+   {
+    "bytes": 45207,
+    "file": "leaf_payload_06.s",
+    "sha256": "70c2ab5e67e8d7df6c1831b4ee1be54a69fcbefb2aaccb5f82d3ddc2b6c65229"
+   }
+  ],
+  "ntt_e6": {
+   "_file": {
+    "bytes": 13071,
+    "file": "ntt_e6.s",
+    "sha256": "2289c96745ec9fa72dd33f6ea38f15ad81b4bcbf78e8801484f184d32a294d8f"
+   },
+   "radix8_e6_fwd": {
+    "expanded_body_insns_approx": 11911,
+    "groups": 192,
+    "source": "agents/cr-ntt17-shave/radix8_e6_fwd.S",
+    "source_sha256": "a3c33065007a50979027a513da1eac3366d1eaf724bdf9cb7678fb0bd4b58d9b"
+   },
+   "radix8_e6_inv": {
+    "expanded_body_insns_approx": 11911,
+    "groups": 192,
+    "source": "agents/cr-ntt17-shave/radix8_e6_inv.S",
+    "source_sha256": "9a679ad6ddd4813726d1f5f0132b88ed41f3505f9616bdc69e0fb0a0d8f32024"
+   },
+   "radix8_e6_untw_fwd": {
+    "expanded_body_insns_approx": 2561,
+    "groups": 64,
+    "source": "agents/cr-ntt17-shave/radix8_e6_untw_fwd.S",
+    "source_sha256": "8db8bfedb3b7ec9a618bd7bf3542e2aac6b0f0a87651e4ef45b4fac51b270f31"
+   },
+   "radix8_e6_untw_inv": {
+    "expanded_body_insns_approx": 2561,
+    "groups": 64,
+    "source": "agents/cr-ntt17-shave/radix8_e6_untw_inv.S",
+    "source_sha256": "84400c4451ec2e719f8b19334cac30fdc466a7f99d217952993a7eb9a8413249"
+   }
+  },
+  "rodata_gen": {
+   "bytes": 3771,
+   "file": "rodata_gen.py",
+   "sha256": "481bd8d92952f73aeeba558989df037dc9b0fa962ad089aa5730998e5bba2de4"
+  },
+  "verification": "leaf 1/1, KCM/WSD 2/2, cyclo 5/5, NTT17 4/4, guard 5/5 functions machine-byte-identical to pinned clean-room sources; 15/15 rodata labels quad-for-quad identical; 0 explicit/disasm x18 and 0 x18-touching LS64 blocks; see assembly_check.json (original package audit reproduced)"
+ },
+ "payload_status": "FINAL CLEAN-ROOM CANDIDATE (independently re-audited PASS-with-defects, SUBMISSION-READY: YES): production W48 leaf17-shave + x18-free KCM17/WSD17 + x18-free cyclo17-shave + c17 helpers + NTT17 e6 compacted payload (64-byte alignment ABI) + canonical <p guard wrappers; stripped to production entrypoints+dependencies, split into <=64 KiB ASCII chunks; exact rodata emitted at build time by compact rodata_gen.py; no v80/v76 code/asm copied; 0 x18.",
+ "production_symbols": {
+  "cyclo": [
+   "cyclo16_sqr_w48",
+   "lz_l6_mul12_c17",
+   "lz_l6_mul12_c17_ls64",
+   "lz_l6_mul12_c17_sa",
+   "lz_l6_mul12_c17_sa_ls64"
+  ],
+  "guard": [
+   "canon_check_w8",
+   "leaf16_eval5_red384_w48_g",
+   "cyclo16_sqr_w48_g",
+   "wsd16_kummer_w48_g",
+   "kcm16_wsd6_cmq_w48_g"
+  ],
+  "kcm_wsd": [
+   "kcm16_wsd6_cmq_w48",
+   "wsd16_kummer_w48"
+  ],
+  "leaf": [
+   "leaf16_eval5_red384_w48"
+  ],
+  "ntt": [
+   "radix8_e6_fwd",
+   "radix8_e6_inv",
+   "radix8_e6_untw_fwd",
+   "radix8_e6_untw_inv"
+  ]
+ },
+ "rate_bound_disclosures": {
+  "avg_pin": {
+   "avg_claim_c6": 87093715,
+   "avg_total_ir": 330255765637901878836468861792,
+   "cyclo": 7097,
+   "kcm": 4368,
+   "kcm_adversarial29_avg_raw": 4412.517241379311,
+   "kcm_base5_avg_raw": 4367.8,
+   "leaf": 14272,
+   "source": "cr-integrate18 final ledger primary_avg (ledger18.json)"
+  },
+  "kcm_adversarial29_max": 4501,
+  "kcm_base5_max": 4434,
+  "kcm_designated_y_Pm1": 4440,
+  "kcm_margin_crosses_zero_approx_ir": 4688,
+  "kcm_margin_note": "margin vs top exact UB 87.100177332802 (~1.816 mbit) vanishes if true worst-case exceeds ~4688 Ir",
+  "kcm_observed_max": 4516,
+  "kcm_observed_y_vectors": 157,
+  "kcm_worst_case_branch_bound": "UNPROVEN"
+ },
+ "raw_measured": {
+  "cyclo_adv8_avg_raw": 7097.0,
+  "cyclo_source": "agents/cr-integrate18/cleanroom/leaf/kcm16/adversarial18.json",
+  "cyclo_source_sha256": "b75f22ac60d343ab6d03e68301206e6e27e06964f1cfae1ae26151ed917d11ab",
+  "cyclo_standard5_max": 7148,
+  "cyclo_w48_max": 7178,
+  "kcm_adv29_avg_raw": 4412.517241379311,
+  "kcm_adv29_max": 4501,
+  "kcm_adv_source": "agents/cr-integrate18/cleanroom/leaf/kcm16/adversarial18.json",
+  "kcm_adv_source_sha256": "b75f22ac60d343ab6d03e68301206e6e27e06964f1cfae1ae26151ed917d11ab",
+  "kcm_base5_avg_raw": 4367.8,
+  "kcm_base5_avg_round": 4368,
+  "kcm_source": "agents/cr-integrate18/cleanroom/leaf/kcm16/sweep18.json",
+  "kcm_source_sha256": "347a041e9e27177c85235759f7d96af166aed02bfa2f50903e67059ced462add",
+  "kcm_w48_max": 4516,
+  "kcm_w48_max_kcm17_std5": 4434,
+  "kcm_w48_max_unswept_pin": 4440,
+  "kcm_zero_w48_max": 3901,
+  "label": "measured clean-room emulated/static artifacts (including cr-integrate18 adversarial/sweep/final ledger); original technical PASS audited, finalized revision independently re-audited PASS-with-defects / SUBMISSION-READY: YES",
+  "leaf_321_avg_raw": 14271.533333333335,
+  "leaf_adv67_max": 14483,
+  "leaf_source": "agents/cr-leaf17-shave/logs/emu_full_214_321.json",
+  "leaf_source_sha256": "c1b46c9755172974ee8be63259cd0fbc124c123cc84e505402bb184747ffabbb",
+  "leaf_w48_max": 14486,
+  "ntt17_generic_per_256e": "6058/3",
+  "ntt17_source": "agents/cr-ntt17-shave/results.json",
+  "ntt17_source_sha256": "2efe755d608d35b4777cca1dff5fab2523b06425ab027bc1cc6725845332881c",
+  "ntt17_untw_per_256e": "2625/2",
+  "wsd16_w48_max": 2365
+ },
+ "residuals": [
+  "Original technical content independently audited PASS-with-defects in reports/cr-final-package-audit.md (sha256 3e0b9fbe374eb991ff2e976b4b2e85fc44d52e5c0e0368bfdd6fb3b3c10a3444); metadata/doc defects D1/D2/D3/D5 fixed in this finalized copy; finalized revision independently re-audited PASS-with-defects / SUBMISSION-READY: YES in reports/cr-final-package-reaudit.md (sha256 8cc25940caf892ab35e488591e33f0b429de594d3c1e2eae9f03a5723cc083a8); no external submission.",
+  "KCM worst-case branch bound UNPROVEN: primary max uses observed max 4516 over 157 adversarial/random y vectors (base-5 max 4434; designated y=(P-1,0..) 4440; adversarial29 max 4501); margin to top crosses zero near KCM ~4688 Ir.",
+  "Ledger model is CONDITIONAL/model-relative: public profile/rates, H-SC eta=497/500 empirical, refined preproc linear pin, NTT17 exact tag-aware schedule substitution; public acceptance UNVERIFIED. Avg pin uses cr-integrate18 final base-5 KCM avg 4368 (raw 4367.8; adversarial29 avg 4412.52 disclosed) giving avg claim 87093715.",
+  "NTT 64-byte alignment ABI: radix8_e6_* require x0 64-byte-aligned in-place buffer and x3 64-byte-aligned twiddle-table block (ld64b reads 64B).",
+  "LS64/w48 kernels are instruction-faithful emulated/static only (host lacks LS64 hardware timing); cyclo16_sqr_w48 retains host-only Phi12 domain precondition; guard enforces <p input only.",
+  "No Lean kernel proof; no BLS/security/full-curve/<=2^60/external-submission claim."
+ ],
+ "schema": "cr-slim17-payload/kernels-v2",
+ "source_hashes": {
+  "cyclo_functions": {
+   "cyclo16_sqr_w48": {
+    "bytes": 101439,
+    "lines": 4215,
+    "sha256": "f8768f3f0c168ac01bc22d85d1abc60f1a10d1e27e07dcfff50adf2097cd53d4",
+    "source": "agents/cr-cyclo17-shave/final_kernels.S",
+    "source_sha256": "fe9bf48caa2e7802769cfba2285b8d2b396b11df39013452b9fa42a83a638102"
+   },
+   "lz_l6_mul12_c17": {
+    "bytes": 4483,
+    "lines": 199,
+    "sha256": "8f1f29d0deaada73297df1543e5c19ea159396999e8e55c8e26fad3e05126564",
+    "source": "agents/cr-cyclo17-shave/final_kernels.S",
+    "source_sha256": "fe9bf48caa2e7802769cfba2285b8d2b396b11df39013452b9fa42a83a638102"
+   },
+   "lz_l6_mul12_c17_ls64": {
+    "bytes": 4407,
+    "lines": 195,
+    "sha256": "8e5386aaaafd3e35d10aec2bbe35f56352a094131bae8266c4ce6912461fec47",
+    "source": "agents/cr-cyclo17-shave/final_kernels.S",
+    "source_sha256": "fe9bf48caa2e7802769cfba2285b8d2b396b11df39013452b9fa42a83a638102"
+   },
+   "lz_l6_mul12_c17_sa": {
+    "bytes": 4935,
+    "lines": 218,
+    "sha256": "b48220883f704e367d65be9cae7876e63dea73f2ec2cfb2fc1550e9f166a6603",
+    "source": "agents/cr-cyclo17-shave/final_kernels.S",
+    "source_sha256": "fe9bf48caa2e7802769cfba2285b8d2b396b11df39013452b9fa42a83a638102"
+   },
+   "lz_l6_mul12_c17_sa_ls64": {
+    "bytes": 4859,
+    "lines": 214,
+    "sha256": "3281d737b018b1f31ccfbcb3102e9a6d9d4457771afea8095c0729293b48735a",
+    "source": "agents/cr-cyclo17-shave/final_kernels.S",
+    "source_sha256": "fe9bf48caa2e7802769cfba2285b8d2b396b11df39013452b9fa42a83a638102"
+   }
+  },
+  "inputs": {
+   "cyclo": {
+    "path": "agents/cr-cyclo17-shave/final_kernels.S",
+    "sha256": "fe9bf48caa2e7802769cfba2285b8d2b396b11df39013452b9fa42a83a638102"
+   },
+   "kcm": {
+    "path": "agents/cr-kcm17-shave/final_kernels.S",
+    "sha256": "91eef91c3028f93c6f598e5b00fb6aed356a9b036558d0408b272ca52d794be6"
+   },
+   "leaf": {
+    "path": "agents/cr-leaf17-shave/cleanroom/leaf/leaf16/leaf16_kernels.S",
+    "sha256": "594cad3f32ac1f0ea391faf99d44f4fe3100fcbab2d1b763babea7d412d6755d"
+   }
+  },
+  "kcm_functions": {
+   "kcm16_wsd6_cmq_w48": {
+    "bytes": 132226,
+    "lines": 5477,
+    "sha256": "5f22c65a821dcb36596717fa31be4be420f9de67cc166ffbaa61d6bcd0fee8b1",
+    "source": "agents/cr-kcm17-shave/final_kernels.S",
+    "source_sha256": "91eef91c3028f93c6f598e5b00fb6aed356a9b036558d0408b272ca52d794be6"
+   },
+   "wsd16_kummer_w48": {
+    "bytes": 57705,
+    "lines": 2568,
+    "sha256": "aafc732aacb32455b6a9423409d8905581394b551bcbe25ad4a85f975585d417",
+    "source": "agents/cr-kcm17-shave/final_kernels.S",
+    "source_sha256": "91eef91c3028f93c6f598e5b00fb6aed356a9b036558d0408b272ca52d794be6"
+   }
+  },
+  "leaf_functions": {
+   "leaf16_eval5_red384_w48": {
+    "bytes": 372771,
+    "lines": 16436,
+    "sha256": "18ad654b547d093b3a7e4836d4b70410d95152253c9dd04a45765be02145bc16",
+    "source": "agents/cr-leaf17-shave/cleanroom/leaf/leaf16/leaf16_kernels.S",
+    "source_sha256": "594cad3f32ac1f0ea391faf99d44f4fe3100fcbab2d1b763babea7d412d6755d"
+   }
+  },
+  "ntt_sources": {
+   "radix8_e6_fwd": {
+    "expanded_body_insns_approx": 11911,
+    "groups": 192,
+    "source": "agents/cr-ntt17-shave/radix8_e6_fwd.S",
+    "source_sha256": "a3c33065007a50979027a513da1eac3366d1eaf724bdf9cb7678fb0bd4b58d9b"
+   },
+   "radix8_e6_inv": {
+    "expanded_body_insns_approx": 11911,
+    "groups": 192,
+    "source": "agents/cr-ntt17-shave/radix8_e6_inv.S",
+    "source_sha256": "9a679ad6ddd4813726d1f5f0132b88ed41f3505f9616bdc69e0fb0a0d8f32024"
+   },
+   "radix8_e6_untw_fwd": {
+    "expanded_body_insns_approx": 2561,
+    "groups": 64,
+    "source": "agents/cr-ntt17-shave/radix8_e6_untw_fwd.S",
+    "source_sha256": "8db8bfedb3b7ec9a618bd7bf3542e2aac6b0f0a87651e4ef45b4fac51b270f31"
+   },
+   "radix8_e6_untw_inv": {
+    "expanded_body_insns_approx": 2561,
+    "groups": 64,
+    "source": "agents/cr-ntt17-shave/radix8_e6_untw_inv.S",
+    "source_sha256": "84400c4451ec2e719f8b19334cac30fdc466a7f99d217952993a7eb9a8413249"
+   }
+  }
+ },
+ "status": "FINAL_CLEANROOM_CANDIDATE_REAUDIT_PASS"
+}

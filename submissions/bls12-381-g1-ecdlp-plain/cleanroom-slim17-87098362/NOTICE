@@ -1,0 +1,98 @@
+Clean-room slim17 final candidate package provenance and license notice
+======================================================================
+This package is an ORIGINAL clean-room candidate payload finalized from
+agents/cr-slim17-payload/package in agents/cr-final-package-finalize and
+status-refreshed locally in agents/cr-submit-stage/package for staging. It is
+a FINAL CLEAN-ROOM CANDIDATE independently re-audited PASS-with-defects,
+SUBMISSION-READY: YES; no external submission has been made. Original
+technical content was independently audited in agents/cr-final-package-audit
+(reports/cr-final-package-audit.md sha256
+3e0b9fbe374eb991ff2e976b4b2e85fc44d52e5c0e0368bfdd6fb3b3c10a3444) with verdict
+PASS-with-defects on technical content (fresh regen byte-identical, verifier
+63/63, assembly 17/17 functions + 15/15 rodata labels, 0 x18, canonical guard,
+exact ledger replay). The audit's metadata/documentation defects D1 stale
+NOTICE, D2 stale status/integration text, D3 avg rate pin, and D5 KCM-bound /
+NTT 64-byte ABI disclosure gaps were corrected in the finalized copy and
+independently re-audited fresh-copy in agents/cr-final-package-reaudit
+(reports/cr-final-package-reaudit.md sha256
+8cc25940caf892ab35e488591e33f0b429de594d3c1e2eae9f03a5723cc083a8) with verdict
+PASS-with-defects, SUBMISSION-READY: YES (verifier 66/66, fresh-copy hashes,
+all six evidence modes, assembly/guard/ledger replay; non-blocking upstream D4
+and minor m1-m3 documented). No submission action was or is taken.
+
+Authorship / license
+- Original clean-room code in this package (ledger.py, ledger_prob.py,
+  evidence.py, canon_guard.py, verify_package.py, payload extraction/build
+  outputs, rodata_gen.py, data snapshots and prose) is released by the
+  workspace authors under the MIT License in LICENSE.
+- Challenge materials (rules, cost model, organizer docs and baselines) are
+  Apache-2.0 by the challenge organizer. Apache-2.0 covers challenge materials
+  only and does NOT relicense participant submissions.
+- No LICENSE/COPY exists in agents/t2nw/v80_pkg. No v80/v76 source, assembly,
+  ledger code, proof prose or evidence code was copied into this package.
+  v80_pkg was used only as a read-only schema/behavior format reference.
+
+Clean-room lineage / read history
+- Own clean-room modules/reports: cr-core-field, cr-tower-kummer, cr-ntt,
+  cr-leaf16-alloc/fusedmac/stream/mul16-super/combine, cr-leaf17-shave,
+  cr-kcm16-final, cr-kcm16-fixx18, cr-kcm17-shave, cr-cyclo17-shave,
+  cr-ntt16-e6, cr-ntt17-shave, cr-orbit-dag, cr-crt-hash-recovery,
+  cr-ledger-proof2, cr-canon-guard, cr-integrate16/17/18, cr-top16-package,
+  cr-top16-combine, cr-pkg-slim, cr-slim16-payload, cr-slim17-payload,
+  cr-final-package-audit, cr-final-package-finalize, cr-submit-stage.
+- Ledger data snapshots in data_core.json/data_survival.json are derived from
+  our own clean-room snapshot agents/t2nw/cleanroom-work/cleanroom/ledger_proof/
+  data/inputs.json (sha256 f692d5c29743f684a74117f40937147e7cb4000a411013aa3d68ea7d5a2c5855).
+- Production kernel payload extracted read-only from own clean-room artifacts:
+  * leaf: agents/cr-leaf17-shave/cleanroom/leaf/leaf16/leaf16_kernels.S
+    (sha256 594cad3f32ac1f0ea391faf99d44f4fe3100fcbab2d1b763babea7d412d6755d)
+  * x18-free KCM/WSD: agents/cr-kcm17-shave/final_kernels.S
+    (sha256 91eef91c3028f93c6f598e5b00fb6aed356a9b036558d0408b272ca52d794be6)
+  * x18-free cyclo: agents/cr-cyclo17-shave/final_kernels.S
+    (sha256 fe9bf48caa2e7802769cfba2285b8d2b396b11df39013452b9fa42a83a638102)
+  * NTT17: agents/cr-ntt17-shave/radix8_e6_{fwd,inv,untw_fwd,untw_inv}.S
+    (source hashes in kernels.json), compacted with .macro/.rept and
+    byte-identical .text verified for all four symbols.
+  * rodata_gen.py reproduces the exact .rodata tables (15 labels matched
+    quad-for-quad against the pinned leaf17/kcm17/cyclo17 clean-room sources;
+    includes .Llz_negH = 2^384 - HALF_P).
+- Guard wrappers in canon_guard_wrap.s are retargeted from the own clean-room
+  cr-canon-guard/cr-integrate17 guard template and match own cr-integrate17
+  clean-room wrappers (canon_guard_leaf16.S, canon_guard_kcm16.S) for the same
+  production symbols byte-for-byte (verified by verify_assembly.py).
+- Rate/ledger pins reference cr-integrate18 final artifacts:
+  reports/cr-integrate18.md (sha256 8befd8baca8c7c90a95e5e719be24030d1dfd43da864cd4be6867db9604b971e),
+  ledger18.py (dfe162b017a9f01e6217e52a334aef04d0a695a31a1673cee2302d0bda460bfd),
+  ledger18.json (9ba8f7bec8378b903d193d7286a3744a36bdaad82e10738c125738bca0e494b1),
+  ledger18.out (5810a0865bf9a87b0842ae10553d40121fc996b92fbb6d05b602b6e7664e2f87).
+  This package independently recomputes and matches integrate18 primary/avg.
+- Public orbit-batching paper (CC BY 4.0) and public proof descriptions are
+  cited with attribution; their equations/rates are UNVERIFIED/model-relative.
+- Dependency disclosure: method depends on the public orbit-batching line.
+  No v80_pkg import or path is used by package code.
+
+Status / warnings (final clean-room candidate; conditional)
+- Technical audit: original technical content PASS-with-defects in
+  cr-final-package-audit; metadata/doc fixes applied and finalized revision
+  independently re-audited PASS-with-defects / SUBMISSION-READY: YES in
+  cr-final-package-reaudit (reports/cr-final-package-reaudit.md sha256
+  8cc25940caf892ab35e488591e33f0b429de594d3c1e2eae9f03a5723cc083a8). No external submission.
+- Ledger model is CONDITIONAL/model-relative: public profile/rates, NTT17 exact
+  tag-aware schedule substitution, refined preproc pin, H-SC eta=497/500
+  empirical; public/top-score acceptance UNVERIFIED. Avg pin follows
+  cr-integrate18 final base-5 KCM avg 4368 (raw 4367.8; adversarial29 avg
+  4412.52 disclosed), giving avg claim 87093715.
+- KCM worst-case branch bound is UNPROVEN: primary max uses observed max 4516
+  over 157 adversarial/random y vectors (base-5 max 4434; designated
+  y=(P-1,0..) 4440; adversarial29 max 4501). The ~1.816 mbit margin to top
+  exact UB crosses zero near KCM ~4688 Ir; no exhaustive upper bound.
+- NTT 64-byte alignment ABI: radix8_e6_* kernels require a 64-byte-aligned
+  in-place buffer (x0) and 64-byte-aligned twiddle-table block (x3; ld64b reads
+  64B); this alignment precondition is explicit in ntt_e6.s and kernels.json.
+- x18-free: 0 explicit x18 assembly lines, 0 x18 object disassembly lines, and
+  0 x18-touching LS64 blocks in the payload. LS64/w48 counts are
+  instruction-faithful emulation/static only (no hardware timing).
+- Canonical <p guard contract enforced at API root / guarded wrappers;
+  cyclo16_sqr_w48 retains host-only Phi12 domain precondition.
+- No full-curve/BLS/security/<=2^60 claim; no Lean kernel proof.
+- No external submission, network fetch, GPU compute or central edits performed.

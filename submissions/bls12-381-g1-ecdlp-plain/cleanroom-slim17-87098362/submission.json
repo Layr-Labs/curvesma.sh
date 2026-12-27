@@ -1,0 +1,53 @@
+{
+  "claims": [
+    {
+      "evidence": [
+        "proof.md"
+      ],
+      "score": {
+        "denominator": "500000",
+        "numerator": "43549181"
+      },
+      "statement": "FINAL CLEAN-ROOM CANDIDATE (conditional model-relative; original technical payload independently audited PASS-with-defects in reports/cr-final-package-audit.md; finalized revision independently re-audited PASS-with-defects, SUBMISSION-READY: YES in reports/cr-final-package-reaudit.md sha256 8cc25940caf892ab35e488591e33f0b429de594d3c1e2eae9f03a5723cc083a8; no external submission). Track bls12-381-g1-ecdlp-plain (G1-EC-PLAIN, C_ref=2000, n=0): clean-room hazard-safe V65 full42/pool2 + modA + opt9 + emit25 stack with x18-free measured clean-room W48 rates leaf17-shave 14486 / cyclo17-shave 7178 / KCM17 centered 4516 Ir plus API canonical root guard +108 typical Ir (+326 boundary worst case), NTT17 exact tag-aware schedule substitution, field394, refined raw-leaf preproc pin, achieves outward-rounded expected cost <= 87.098362 (exact UB 87.098361150408541361250389658247263939741581541991452757013874381983464034481999982415565645449180922724756225464188806309678375199194263956, exact rational score 43549181/500000, total_ir 331321237737741197154767482120) under the pinned public/conditional ledger model with unconditional success probability > 0.39 (p_succ_lb >= 0.390000001, p_gate_floor9 >= 0.390207393, p_run_floor9 >= 0.999468508, zero nonuniform advice, no unbilled hashing), global RAM <= 2^95.515011 B, per-node RAM <= 2^63.515011 B, cold preprocessing run log2 over 2000 <= 78.893303 units and total <= 79.475078 units, conditional H-SC eta=497/500 (eta=.994; ladder .990/.985 and zero-HSC disclosed in proof.md), canonical <p input guard contract (API root guard charged +108 typical / +326 boundary; per-call guard contract costs 255/133/133 disclosed), x18-free kernel payload with 0 x18 instructions. Exact UB vs public best exact UB 87.100177332802 is -1.816182 mbit model-relative; public/top-score acceptance is NOT claimed. KCM worst-case branch bound UNPROVEN (observed max 4516 over 157 y vectors; margin crosses zero ~KCM 4688 Ir); NTT17 kernels require 64-byte-aligned buffer and 64-byte-aligned twiddle table (alignment ABI). Matches cr-integrate18 final ledger primary/avg (ledger18.json 9ba8f7bec8378b903d193d7286a3744a36bdaad82e10738c125738bca0e494b1; reports/cr-integrate18.md 8befd8baca8c7c90a95e5e719be24030d1dfd43da864cd4be6867db9604b971e). Original technical checks passed independent audit (PASS-with-defects; metadata/doc defects fixed and finalized revision independently re-audited PASS-with-defects / SUBMISSION-READY: YES; non-blocking upstream D4 and minor m1-m3 remain as documented); LS64 paths are emulated only; no Lean/BLS/security/<=2^60/external submission claim."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_ecdlp_plain",
+      "initial_inputs": [
+        {
+          "mode": "default",
+          "quick": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ],
+            "type": "string"
+          },
+          "quick": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "type": "object"
+      },
+      "purpose": "Self-contained validation of the finalized slim17 clean-room package for bls12-381-g1-ecdlp-plain (C_ref=2000): package limits/ASCII hygiene, payload chunk manifest and symbolic/x18 checks, submission/evidence schema, no submission.json in evidence, files.txt/encoding_audit manifest, canonical <p guard boundary and rejection behavior, exact NTT17-aware Fraction/Decimal ledger, probability/RAM/refined-preprocessing pins, measured candidate rates and honest model-relative score, KCM-bound/64B-ABI disclosures, integrate18 final ledger match, and H-SC sensitivity ladder.",
+      "source": "evidence.py"
+    }
+  ],
+  "title": "BLS12-381 bls12-381-g1-ecdlp-plain: final clean-room slim17 candidate 87.098362 G1",
+  "version": 1
+}
