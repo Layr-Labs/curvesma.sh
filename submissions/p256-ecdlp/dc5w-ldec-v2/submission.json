@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: decoupled compute/storage Two-Phase Ping-Pong 5-window LDEC (dc5w-ldec-v2)",
+  "claims": [
+    {
+      "statement": "For uniform full-production NIST P-256 Q=[x]P (x in 0..r-1, Q=infinity -> x=0), the classical cold-attack decoupled compute/storage Two-Phase Ping-Pong 5-window LDEC algorithm in proof.md recovers x with probability at least 0.39 using expected total computation at most 2^(1242881/10000) = 2^124.2881 target-group-operation equivalents (exact pure-Fraction enclosure [124.288088479806139, 124.288088479806140] under C=1,000 scalar ARMv8.7-A instructions per unit, zero SIMD/NEON/SVE, zero x18, universal 64B stack-frame alignment, zero nonuniform advice, zero multi-target amortization, zero heuristics, and zero Weil sums). All preprocessing (zero-heuristic bipartite Phase-0 mining of M_mine=2^112 points via a 6-window fixed-base table of P + 32 GiB/storage-node 64B-slot temporary HT zeroing + deg-4/6/9 Sidon check, 14.50 EiB/compute-node 5-window table build across N_c=2^58 compute nodes, and 4 PiB/storage-node DC ZVA zeroing across N_s=2^85 storage nodes, <= 2^117.22 units) is charged 100% in total expected work. Every node stays strictly within flat 64-bit RAM (< 2^64 B: compute <= 16,717,502,554,421,854,208 B = 2^63.8580 B including 128 TiB true-random segment log and 128 MiB scratch; storage <= 4,504,699,155,775,488 B = 2^52.0004 B including 1 TiB CAND_BUF; cluster peak <= 2^137.0004 B). Strict finite deterministic all-path worst case is <= 2^134.58 units (R_max=425,984, PROBE_CAP=512, CAND_CAP_NODE=2^34), with exact pure-Fraction sensitivities for strict worst-case carry (<= 2^124.3245), 256B DC ZVA (<= 2^124.3141), no-LS64 (<= 2^124.5474), and no-LS64+no-DC-ZVA (<= 2^124.7376). This is an analytical classical complexity bound under the disclosed scalar ARMv8.7-A (+ls64+lse+rng) and 2D-grid FIFO premises, not an executed attack or practical break of NIST P-256.",
+      "score": {
+        "numerator": "1242881",
+        "denominator": "10000"
+      },
+      "evidence": [
+        "proof.md",
+        "field_ldec_p256.s",
+        "route_home_p256.s",
+        "a64_sim.py",
+        "ledger.py",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "dc5w-ldec-v2-kernels-routing-and-ledger",
+      "source": "experiment.py",
+      "purpose": "Verify static zero-x18 and 64B SP alignment, bit-exact 62/42/26-insn P-256 Montgomery arithmetic and 255S+12M inversion, exhaustive F_509 and P-256 verification of all 7 zero-heuristic gamma-sign-flip carry theorems (F1..B6) plus adversarial wrapped-CFOLD decoupled-Toeplitz bounds, end-to-end Two-Phase Ping-Pong pipeline (fwd_tau0_pair_y8_{pos,neg} -> gfp_inv -> bwd_inv_y8_{pos,neg} -> prep_y_step -> 197.0625-insn/inc ldec_x_outer_{pos,neg} -> relay_block256 -> home_block256) across all 4 (gamma,sigma) quadrants with exact |d0|<=10, |d1|<=5, |d2|<=5 (<=10,4,4 off-boundary) and full P-256 key recovery, Stage-1/Stage-2/PROBE_CAP=512/CAND_CAP/drain1 controls, seed_fwd/bar_quiesce/ypipe_fwd8/DC-ZVA/table-build kernels, small-group diagnostic, and exact pure-Fraction ledger certifying <= 1242881/10000.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 128
+          }
+        },
+        "required": [
+          "seed",
+          "trials"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261206,
+          "trials": 32
+        }
+      ]
+    }
+  ]
+}
