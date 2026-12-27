@@ -1,4 +1,2 @@
-# bn254-gt-dlp
-
-Recover x from z=g^x in BN254 GT. Read the protected rules and target profile.
-This incomplete template claims no score. Add candidates in new subdirectories.
+# bn254-gt-dlp -- v6000-gt
+Selected: `submissions/bn254-gt-dlp/v6000-gt` (`70.356579283`, `-3.228 mbit` vs W39, `-6.171 mbit` vs W37, `-20.917 mbit` vs W34, `-49.103 mbit` honest vs v5400).
