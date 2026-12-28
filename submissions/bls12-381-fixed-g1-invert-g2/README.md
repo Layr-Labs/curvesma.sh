@@ -1,5 +1,2 @@
-# Fixed-argument pairing inversion template
-
-Given P in G1 (nonidentity) and z in GT, return Q in G2 with e(P,Q)=z.
-Read the track rules and target profile. No auxiliary powers are supplied.
-This incomplete template claims no score and cannot qualify as a baseline.
+# bls12-381-fixed-g1-invert-g2 -- bls-v110-w56
+Selected: `submissions/bls12-381-fixed-g1-invert-g2/bls-v110-w56` (`83.497778`, `-2.414 mbit` vs W54, `-4.586 mbit` vs W52, `-6.633 mbit` vs W50, `-9.705 mbit` vs W48, `-217.855 mbit` vs W31).
