@@ -1,6 +1,2 @@
-# bls12-381-fixed-g2-invert-g1
-
-Given a nonidentity Q in G2 and z in GT, recover P in G1 with e(P,Q)=z; no auxiliary powers.
-
-Read the track rules and target profile. This incomplete template claims no
-score and cannot qualify as a baseline. Add candidates in new subdirectories.
+# bls12-381-fixed-g2-invert-g1 -- bls-v110-w56
+Selected: `submissions/bls12-381-fixed-g2-invert-g1/bls-v110-w56` (`83.497778`, `-2.414 mbit` vs W54, `-4.586 mbit` vs W52, `-6.633 mbit` vs W50, `-9.705 mbit` vs W48, `-217.855 mbit` vs W31).
