@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: direct-box-zero-shell-v1 (unconditional strip-free E^4 Direct-Box, 883.0311)",
+  "claims": [
+    {
+      "statement": "For every challenge Q=[x]P (0 <= x < r, including Q=infinity with x=0 and Q=+/-P) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, a=-3, cofactor h=1, prime order r == 1 mod 4, r != p), the classical Direct-Box Zero-Shell E^4 algorithm in proof.md and ledger.py (digit count a=6, radix B=ceil(r^(1/6))=6981463658061, b_0=0, a_0=sqrt(-1) mod r, unconditional Velu discriminant non-vanishing c_4 == +/-r^(-4) mod p, unshifted <= a^2=36 disjoint prefix boxes, nodal Tate deformation E_S with r_0=3 and generic slopes/singular-fiber avoidance, exact Tate-to-Weierstrass scale c_S(S)=6(-A/(27 E_4))^{1/4}, tau_S(S)=c_S(-tilde_theta'(0;q(S))), E_2-canceled local jet Psi_tilde_m(z_W;S) with outer exp(-c_S^2 E_2 z_W^2/24), S=1 base-change ratio c(v) in F_p^x with E_conv=6*s_cols^2*M_inf^2, S=1 gauge jets Lambda_{W,m}(t), strictly sigma-invariant formal denominator series D_net_sym(S) using exact field inverse U_m^{(K)}(S_0)^{-1} mod p with prod_m U_m^{(K)}(S)^{E_{U,m}} clearing (E_{U,m}=2*L_max*M_inf+(5a-4)*M_inf^2; E_kv=8*s_cols*L_max*M_inf, E_U=10*s_cols^2*M_inf^2=1440 M_inf^2) and Theta(U^{-1})=-U^{-1}Theta(U) (net Theta <= 684 M_inf^2 <= 840 M_inf^2, net tau_S <= 252 M_inf^2 <= E_tp=864 M_inf^2), algebraic denominator polynomial D_alg(S) (deg 180 M_inf^2), 2^24 Galois-trace WHT followed by D_net_sym^{(K)}(S)^{-1}*D_alg(S) mod S^{K+1} yielding exact polynomial h_I(S) in F_p[S] (proved deg_S <= (7a^2-2a)M_inf^2+12a+8 = 240 M_inf^2+80 << 4*deg_wt_1net < K via E_{S_0}^{ns} and S=lambda^2 cuspidal limit, zero unformalized height constant), exact S-degree bound N_0 = 1 + E_* + K*(E_q + W_nonlam) <= 2^201.5228 (E_*=32K), distinct base count n_bases=912 (itemized 859 <= 912), quartic monomials binom(20,4)=4845 (incl. degree-0 M_0=1), Thue sqrt(p) rational half-lifting, Dusart (2010) Thm. 5.2 CRT with Abel-summation proof anchored at X=2^22 and odd-conjugate pairing sum (q+1)/4 <= 2^207.6949, self-contained strip-free alpha=1/8 s=2 nested power-of-2 Gaussian-envelope Smolyak quadrature N_grid <= 2^287.5482 (weighted l^1 coarse alias proof + Trefethen rho=1.8 GL node bound), self-contained Sp_{2s}(Z) Siegel-LLL (delta=0.98) reduction at P_red=10069037 bits + exact closed-form perturbation moment extraction (K, Q_t, c_t=0) + shared direct Fincke-Pohst ellipsoid enumeration (<= 2^134.0905 points, R_cut=34, poly_dim=4845) at P_sum=3601 bits, schoolbook 64-bit limb AArch64 arithmetic 16*w^2+16*w and restoring division 16*P*w, explicit 2x padding plus all setup/K^3-reversion/interpolation/D_net_sym-inv/1D-quadrature/rebuilt-dlog-tab/f_hat-sum/CRT-combine/factoring/LLL/verification overheads) succeeds with probability at least 1 - 2^-128 >= 0.39 and has total classical work at most 2^883.031057961417 target-group-operation equivalents (exact reduced rational 883031057961417/1000000000000, C=1000 scalar AArch64 instructions per unit, strictly rounded upward from FP48 upper bound 883.031057961416405). Zero holomorphy-strip, Pade-nonsingularity, MV13 Voronoi constant, 4^s-FWHT complex-doubling, or unformalized height-constant assumptions are used. Peak memory is at most 2464638114571651297307586086932924248369970 bytes (<= 2^140.8224 B, covering all 4845 monomials in accum and CRT buffers; per-node lattice working buffers <= 2^32.2647 B); preprocessing is included in total work; nonuniform advice is 0 bytes. External classical theorems relied upon (Stange 2011 Thm. 3.7, uniqueness of rank-4 unimodular lattice Z^4, Dusart 2010 Thm. 5.2, Trefethen 2008 Thm. 19.3) are explicitly disclosed in proof.md Section 7. This is an analytical classical complexity upper bound, not a practical break of P-256.",
+      "score": {
+        "numerator": "883031057961417",
+        "denominator": "1000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "ledger.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-direct-box-p256-v1",
+      "source": "experiment.py",
+      "purpose": "Verify exact zero-float FP48 ledger reproduction (883.031057961417 = 883031057961417/1000000000000), fp48_add_l2 soundness at d_lo=46..50, NIST P-256 parameter invariants (p, r, a=-3, disc!=0, j!=0,1728, Hasse bound forcing h=1, a=6, a_0^2==-1 mod r, no pairwise base-point collisions for |m-m'|<6, r_0=3 nodal Delta'(0)!=0), disjoint prefixBoxes2D partition of [0,ell)^2, live end-to-end blind General-E^4 quartic-jet recovery (b_0=0, a_0=sqrt(-1) mod r, Velu c_4^2==r^(-8) mod p, projective quartic factorization, 4D LLL, Fincke-Pohst, canonical JSON decode, Q=O and Q=+/-P handling) on miniature a=-3 h=1 r==1 mod 4 curves (p=23 r=17, p=31 r=29, p=31 r=37, incl. Lambda_{W,m}(0)==1 sign check on EllipticNetMemo), Section 3.2 complex Tate-Weierstrass bridge with c_S, E_2, tau_S, Lambda_{W,m}, Psi_tilde_m Taylor check, and nonzero q^Z shifts n_shifts=[1,-2,0,1] on collision-free r=11, end-to-end truncated-Theta Galois-trace recovery in F_1009[[S]]/(S^11) (inverting 1/j(q), lifting c_S, tau_S, y_i, U_i, verifying U_i^{(K)}(1)*U_i^{-1,(K)}(1)!=1 mod p, running 500-fiber streaming Lagrange interpolation using exact U_m^{(K)}(S_0)^{-1} mod p with U_m^{E_{U,m}} clearing in sigma-invariant D_net_sym^{(K)} and D_alg, verifying zero trailing coeffs S^7..S^10, and recovering W_(2,1)(R_1,R_2;1) exactly), corrected rank-1 psi_3..psi_7 division polynomials verified against x([m]P) plus non-vacuous 50-sample Galois-traced rank-2 Stange nets (W_(2,1), W_(2,2), W_(3,0), W_(0,3)) on the r_0=3 nodal pencil over F_10007[S], pointwise float-Simpson verification of alpha=1/8 fine and coarse Gaussian-envelope L^1 norms/errors up to m=40 (with d0_p2 and dc_p2 nesting verified over m=1..4392), Section 5 Sp_{2s}(Z) Siegel-LLL identities (U, T_B, S_1, mod 1, Schur-complement invariance, exact closed-form K/Q_t/c_t=0 perturbation, and all 15 degree-<=4 monomial moments on s=2 with a0=[0.5,0.5] vs direct summation), odd-conjugate pairing for q==1 and q==3 mod 4 without N_tot, Thue sqrt(p) rational half-lifting, exact prime sieve at X=2^22=4194304 verifying the Abel-summation base case F(2^22)<=ub(2^22) and pi(2^22)/(4*sum q)<0.001, and negative controls. Finite verification only; production cost bound is established analytically by proof.md and ledger.py.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261228
+        }
+      ]
+    }
+  ]
+}
