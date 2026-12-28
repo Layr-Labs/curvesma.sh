@@ -1,6 +1,2 @@
-# bls12-381-g1-ecdlp-plain
-
-Recover x from T=[x]P0 in BLS12-381 G1 without auxiliary powers.
-
-Read the track rules and target profile. This incomplete template claims no
-score and cannot qualify as a baseline. Add candidates in new subdirectories.
+# bls12-381-g1-ecdlp-plain -- bls-v109-w54
+Selected: `submissions/bls12-381-g1-ecdlp-plain/bls-v109-w54` (`86.822120`, `-2.172 mbit` vs W52, `-4.219 mbit` vs W50, `-7.291 mbit` vs W48, `-215.441 mbit` vs W31).
