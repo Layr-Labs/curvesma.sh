@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "title": "bls12-381-fixed-g2-invert-g1: Frobenius-class mixed multiply/square Pollard rho in GT, 125.68",
+  "claims": [
+    {
+      "statement": "For uniform nonidentity Q in G2 and uniform z in GT, the classical algorithm in proof.md returns P in G1 with e(P,Q)=z with exploratory success probability at least 0.39, using at most 2^125.68 total target-group-operation equivalents (dense Fp12 multiplications, C=20000 scalar AArch64 instructions per unit), including preprocessing, all trials and failures, hashing, lookup, verification and output. Peak memory is below 2^73 bytes; preprocessing is at most 2^31 units and is included in the total; nonuniform advice is 0 bytes. The method reduces to the GT discrete logarithm base g=e(P0,Q), runs a parallel Pollard-rho walk on the (r-1)/12 Frobenius classes of GT with square-branch probability 3/8 (Granger-Scott cyclotomic squaring) and R=4096 multipliers, and returns [x]P0 after verifying g^x=z. The success bound relies on the disclosed random-mapping heuristic for the class walk, supported by the toy analogue measurements in experiment.py; it is not an unconditional production success theorem, a practical break, or a claim against the unaccepted NFS-lineage review frontier.",
+      "score": {
+        "numerator": "12568",
+        "denominator": "100"
+      },
+      "evidence": [
+        "proof.md",
+        "machine.md",
+        "experiment.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "production-keys-gs-and-toy-walk",
+      "source": "experiment.py",
+      "purpose": "Part A checks the Frobenius class-key formula, canonical conjugate selection, p^6 inversion, ord_r(p)=12 and the Granger-Scott squaring formula on production-field GT elements. Part B runs an additive analogue of the class walk (q=151, r'=8522341, R=4096, square probability 3/8, 256 trials) and reports mean first-repeat steps and success fraction by the scaled cap. Part C recomputes the ledger bound. These do not prove production success probability or operation costs.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ]
+}
