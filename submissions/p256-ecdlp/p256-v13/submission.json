@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "title": "p256-ecdlp: p256-m1-v13 (Model M1 flat-64 + real counted Phase-0 Stage-A/B ARM64 kernels + G_GRP=229k + PROBE_CAP=39 + P0_K_BLOCKS=24576, zero heuristics)",
+  "claims": [
+    {
+      "statement": "For a uniform challenge Q=[x]P (including Q=O with x=0) on NIST P-256 (SEC 2 v2.0 Section 2.4.2, y^2 = x^3 - 3x + b over F_p, prime order r), the zero-heuristic STRICT legal Model M1 private flat-64 classical ARMv8.7-A (+ls64+lse+rng, -mgeneral-regs-only, -ffixed-x18) solver p256-m1-v13 on the role-separated grid73_sep cluster (N_H = 2^73 dedicated H-nodes at 8.079 EiB = 9,314,007,117,063,109,568 B = 2^63.014108 B < 2^64 B each; N_G = 2^60 dedicated G-nodes at 15.189 EiB = 17,511,913,558,177,465,984 B = 2^63.924971 B < 2^64 B each; H_rows x H_cols = 2^39 x 2^34, G_rows x G_cols = 2^26 x 2^34; zero remote shared tables, zero passive-wire decoders, zero >64-bit addressing, zero remote atomics) terminates on every execution path in <= 2^131.034441 units (C = 1,000 instructions/unit), outputs the verified exact scalar x with provable success probability >= 0.39 (exact 6-instruction constant-time gate_p256 opening with p_gate = K_gate / 2^128, 0.390015622828335 <= p_gate <= 0.390015622828336, and lo_run = 1 - p_no_coll_full - delta_fail_det >= 0.999959943070428, p_gate * lo_run >= 39/100), and has total expected classical work E[W_tot] <= 2^124.189212086647057 units (exact reduced rational 124189212086647057/1000000000000000, pure-Fraction enclosure [124.189212086647056798, 124.189212086647056799], <= 411.759716 effective instructions per X-incidence). All 16 assembly units (39,859 instructions, 159,436 B .text, 91/91 SP64 checks aligned, zero x18/w18, 0 LD64B overlaps) compile cleanly under dual-target clang -Werror (arm64-apple-macos14 and aarch64-unknown-linux-gnu) and are parsed verbatim by kernel_counts.py and certified in pure Python fractions.Fraction arithmetic in ledger.py: 4-mode 6x-unrolled fwd_octad (356.5000 hot insns/octad) and 6x-unrolled bwd_octad (2674.3333 hot insns/octad) combining fused 86-insn MontMul (montmul_86_c3) and 25-insn MontRed (montred_25_v2) with unconditional 15-site zero-heuristic defect bound p_m86_def <= 2.096e-11 < 2^-34 (rejection-sampled per-batch r_a, r_b canceling in ip2_a/b, strict 2x unreduced-operand lift factor, exact MontSqr count 2^192 + 2^128, exact ov=0 for a < 2^256 - 2^193), zero-cost hardware carry capture across all 720 TP_448 and emit instructions (certifying [-15,+15] Word-0 and exact 16-class-pair BAD1_EFF = BAD2_EFF = 323/16 = 20.1875, eta_guard <= 0.001862528), H39x34 grid (39-bit d0, 34-bit d1, L_LAG = 24, L0_TAG = 9, G = (21,14,15)), 6-step unrolled pure-leaf hb_full_A/B (PROBE_CAP = 39), real counted Phase-0 Stage-A/B ARM64 kernels (home_a_p256.s) with 2.5 PiB ZVA zeroing and deterministic overflow heapsort bound, 256B affine SEED_ARCHIVE (res_1endpt_wc = 174,209), and 256B CAND_BUF early-x-match via res_rx_row_p256 (CAND_CAP = 2^48, cand_res_wc = 353,488, res_final_verify_wc = 1,562,406). Exact sensitivities: no-LS64 124.477062446823320 (+90.93 insts/inc), 256B-ZVA 124.203018186578427 (+3.96 insts/inc), sw8-13st 124.520828547842691 (+106.41 insts/inc).",
+      "score": {
+        "numerator": "124189212086647057",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "README.md",
+        "proof.md",
+        "lemmas.md",
+        "phase0.md",
+        "machine.md",
+        "kernel_counts.py",
+        "ledger.py",
+        "a64_sim.py",
+        "p256_ref.py",
+        "field_fwd_p256.s",
+        "tbld_p256.s",
+        "fwd_pa_p256.s",
+        "fwd_ps_p256.s",
+        "fwd_na_p256.s",
+        "fwd_ns_p256.s",
+        "bwd_a_p256.s",
+        "bwd_b_p256.s",
+        "bwd_c_p256.s",
+        "bwd_d_p256.s",
+        "bwd_e_p256.s",
+        "bwd_f_p256.s",
+        "relay1_p256.s",
+        "home_a_p256.s",
+        "home_b_p256.s",
+        "route_p256.s",
+        "encoding_audit.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-p256-m1-v13",
+      "source": "evidence.py",
+      "purpose": "Executes live AArch64Sim verification of all 16 assembled ARMv8.7-A units (zero x18/w18, zero ld64b/st64b overlaps, 91/91 SP64 alignment), bit-exact NIST P-256 field & EC arithmetic including fused 86-insn MontMul / 25-insn MontRed live ov=0, all 4x6 forward unroll-slot carry-saturation tests, and forced m3==1 vs m3==0 corner tests, optimal-bias f448 (alpha=13/16), 4-bit windowed Shamir joint RCB-2016, inlined ychain_batch_p256, all 6 table builders, 5-trial Vandermonde rescaled Toom-6 + exact b.cc QR-fold octad E2E with carried TP_448 across all 6 bwd units and H39x34 d0 repositioning G=(21,14,15) covering all 4 startup-symmetry modes plus direct n=(0,1) and all 6 Duff residues, 288-line YPKT=96 ypipe, home_block_p256 G=(21,14,15) L0_TAG=9 +/-30 vs +/-31 and 6-step unrolled PROBE_CAP=39, MeshClusterSim R1-R4 with 256B CAND_BUF early-x-match (c_idx=0 and c_idx=1) and 42-bit seg / 26-bit r_src / 34-bit c_src wire packing, SwitchedAxisClusterSim, elementary quadratic Gauss-sum MontSqr carry verification, strict Model M1 forbidden-token check, and exact pure-Fraction ledger reproduction. Also verifies Phase-0 Stage-A/B and 8-chain check kernels.",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode",
+          "seed"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "default",
+              "verify",
+              "kernels",
+              "sensitivity",
+              "diagnostics"
+            ]
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "mode": "default",
+          "seed": 20261225
+        }
+      ]
+    }
+  ]
+}
