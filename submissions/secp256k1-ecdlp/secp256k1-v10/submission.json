@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "title": "Even/Odd 6D MX=64 v10: 3-Insn Shifted (w1[50],w3[63])-Split 117-Bit SQ_2 + Rebalanced Stopping/SQ-Dirichlet/Cap Params on secp256k1 (122.456580850527901)",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted secp256k1 ECDLP challenges and ideal fresh RNDR coins, under the analytical scalar AArch64 machine model disclosed in proof.md Section 2.1 (flat 64-bit analytical local address space [0, 2^64) per processor, blocking single-outstanding in-order CPU-to-decode bridge with AXI5 remote atomics and passive-wire local MMIO window-base route latches including 12-KiB H_ACT_0/1/2, fused 192-B 3-sign 3-LD64B SQ_T0 aperture packing SQ_M0||SQ_M1||SQ_M2 at +0, SQ_2+constants at +64, and SQ_0||SQ_1 at +128, and carry-extended g2-routed Z_TRIG, 2,048-byte DC ZVA granule on H, and 2-KiB ERG-isolated LDAXR+WFE flag granules with single-sender ACK serialization and no spurious wakeups), this cold classical algorithm recovers x with probability at least 0.39 at expected classical work at most 2^122.456580850527901 reference units (C = 1,000 scalar AArch64 instructions per unit), exact rational 122456580850527901/1000000000000000, with peak reserved memory <= 2^141.527050 B < 2^142 B and zero advice.",
+      "score": {
+        "numerator": "122456580850527901",
+        "denominator": "1000000000000000"
+      },
+      "evidence": [
+        "archive_check.py",
+        "bank_checks.py",
+        "callbacks.md",
+        "certificate.py",
+        "encoding-audit.json",
+        "encoding_checks.py",
+        "fabric.md",
+        "fabric_delta_checks.py",
+        "lemmas.md",
+        "math_checks.py",
+        "numeric_check.py",
+        "proof.md",
+        "run.py",
+        "runtime.json",
+        "runtime2.json",
+        "selected-x.md",
+        "success.md",
+        "table_check.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "run.py",
+      "purpose": "Run the exact-rational certificate (CLAIM=122.456580850527901, -5.603647 mbit vs 4254d5e5 at 122.462184497877467), independent schedule/log/gate/memory/table checks, live AArch64 execution of 3-insn shifted (a<<13)+(b<<13) (w1[50],w3[63])-split 117-bit SQ_2 (-320 insns/2Y across 160x QS_MUL + -1/sqr across branchless secp_fe.s; BWD_BASE_2Y=77,880, BWD_BASE_1Y=38,941, BWD_FIX=32, PJ_BASE=4/3, H_HIT_DELTA_CROSS=16301/2304, H_HIT_DELTA=8) + branchless FWD_BLK_OCTAD_TREE (1,418/Y, exact Lemma V _BLK_FOLD_BAD=912 & WLT_Q5_B0 w=6) + 15-insn -v3 g2-routed Carry-Extended Q_TBL_TOOM3 (101 Ir/row + exact wire-only dead-quadrant skip) + R_POOL=32 (1,024 pools, NBATCH_MINE=1,590,000,000*256, YR_MINE=4,096) + fused 3-LD64B 192-B SQ_T0 + 3-LD64B K-domain QS_SQR_NC branchless secp_fe.s (fe_sqr_r/f=52/56, INV=13,215, YR_WORDS_NEW=1,299, YR_BLK=57,113, YR_BLK_MINE=16,559; 768/768 real secp256k1 EC leaves), 69/69 clang -cc1as encoding audit (3,718,864 B/ep), 337-FAM + SQ_0..2/SQ_M0..M2 strict builder round-trip replay (384/384 leaves), 2x 4^768-path bwd DAG proof, and 56 negative controls.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kernels/a64.py",
+              "kernels/generic.s",
+              "kernels/leaf.s",
+              "kernels/pointer_init.s",
+              "kernels/route.s",
+              "kernels/secp_fe.s",
+              "kernels/ystage.s",
+              "kernels/ytransport.s",
+              "experiment.py"
+            ]
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261123
+        }
+      ]
+    }
+  ]
+}
