@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "title": "secp256k1-ecdlp: direct-box-zero-shell-hkz-v1 (CM E^2 DB-Sp2s-HKZ, 530.9134)",
+  "claims": [
+    {
+      "statement": "For every challenge Q=[x]P (0 <= x < r, including Q=infinity with x=0, Q=+/-P, Q=+/-phi(P), and Q=+/-phi^2(P)) on secp256k1 (SEC 2 v2.0 Section 2.4.1, y^2 = x^3 + 7, j=0, p == 7 mod 12, r == 1 mod 12, r < p, gcd(r, p-1) = 1, cofactor h=1, explicit endomorphism phi(x,y)=(zeta_3*x,y) with phi(P)=[lambda]P, lambda=(2^((r-1)/3))^2 mod r, lambda^2+lambda+1==0 mod r), the deterministic classical Direct-Box Zero-Shell CM E^2 algorithm (DB-Sp2s-HKZ) in proof.md and ledger.py (digit count a=11, radix B=ceil(r^(1/11))=10134189, s_cols=m_net=11, m_marks=22, n_theta_vars=2, s_lat=13, deg_m=2, poly_dim=105, <= 11 disjoint 1D prefix boxes of [0, r), Cornacchia splitting r=u^2-uv+v^2 with pi(P)=O, split-nodal Tate pencil E_S: y^2 = x^3 - 27(1-S)x + (54-47S) with Delta(0)=0, Delta'(0)=-1586304 != 0 mod p and split tangents y=+/-3(x-3) over F_p, degree-2 formal tangent jet t mod t^3 giving Q_2(c_1,c_2)=A_2 c_1^2 + B_2 c_1 c_2 + C_2 c_2^2 factored deterministically via sqrt(disc)=disc^((p+1)/4) mod p into two projective roots, rank-4 Z[omega]^2 lattice Lambda via homogeneous 2x4 RREF basis of covolume (3/4)p^2 where r < p forces unique shortest vector up to Z[omega]^x by Hermitian Hadamard and exact 4D Fincke-Pohst SVP with exact-isqrt bounds under integer Gram G=diag([[4,-2],[-2,4]],[[4,-2],[-2,4]]) recovers it unconditionally, explicit linear curve lifts x_m(S) with strictly sigma-invariant 4-basis D_net_sym(S) in F_p[S] (all 4 pairwise bases Theta_L^{(K)}(U_m^{(+-)} U_n^{(+-)}; q), both unary bases Theta_L^{(K)}(U_m^{(+-)}; q), and prod [U_m^{(K)}(S)*U_m^{(-),(K)}(S)]^{E_{U,m}} with E_off=4a(a-1)M_inf^2, E_{U,m}=2*L_max*M_inf+(5a-2)*M_inf^2, M_ex=L_max*M_inf+floor(M_inf^2/2), E_U=44*(E_{U,m}+M_ex)), E_xi covering both gamma_P and gamma_Q, n_bases=1060, N_0=4209086785382308996623601885284965521, oversampled Lagrange-adjoint streaming N_0'=N_0+22*K << p with explicit bad_roots, WHT buffer, and 3 h_I(1) accumulators, Dusart (2010) Thm. 5.2/6.9 CRT anchored at X>=2^22 with Abel prime-sum bound, Hua (1942) least positive primitive root g_j < 2^{omega(q_j-1)+1} sqrt(q_j) <= 2^17 sqrt(q_j) and O(q_j) dlog_{g_j} table, and exact multiplicative DFT on Z/(q_j-1)Z with centered odd weights 2*(g_j^c mod q_j)-q_j giving <= (q_j+1)/4 quadratic-phase sums (even frequencies vanish identically, O(P_sum)-RAM streaming DFT weight eval), conservative naive l^1 Lam0_base=552, Lam0=720, self-contained proved-schedule 3-piece Hale-Trefethen atanh-sn-arcsin Accuracy-Level Smolyak quadrature (exact boundary-layer c_bl, 3-line Chebyshev remainder on E_{rho_eff}, Liouville Mittag-Leffler arc-length bound, r_0 >= 1.2, two-center Piece 3 N_fine=4*M_pt-2) at lambda=0.35, Q=6, N_grid<=2^160.0897, y_min=1/W_axis^2, y_max<=1, exact-Omega_0 Sp_{2s}(Z) recursive Kannan-HKZ reduction with FP hysteresis theta_flip=0.80, y_1^*>=sqrt(0.45), A=s(s+3)/4, R_eff_sq=4.0, LLL(0.99,0.501) (exact 1.501^2=2.253001), MLLL insertion with exact-integer elimination, T_max=5326, unconditional non-telescoping basis-independent tot_swaps_ub=248497785832, pre-S_1 M_pre=111, geometric-mean post-S_1 M_cur=864, m_cur=2100, P_sum=1837, P_eval=6502, P_Babai=7641, P_w=7641 (gamma_eval billed at P_w), B_Gamma=1098, recursive LLS90+Blichfeldt KHS+LLL preprocessing <=2^102.8363 (2^35.1368 nodes, 2^28.7499 calls), Blichfeldt (1929) layer-cake theta tail (tail_l2=42.9968) and shifted ellipsoid count <=2^73.2027 at R_cut=24, explicit schoolbook AArch64 mul 16w^2+16w and restoring div 16Pw, plus all setup/series/fib_eval/dlog_tab/M_poly/quad_1d(16*P_sum^2*m_sum)/interp_wht/stream/CRT overheads and 2x outer padding) succeeds deterministically with probability 1 >= 0.39 and has total classical work at most 2^530.913421456597 target-group-operation equivalents (exact reduced rational 530913421456597/1000000000000, C=1000 scalar AArch64 instructions per unit, strictly rounded upward from outward-rounded bound 530.913421456596521). Zero theta-duplication, Bernstein-ellipse strip, Pade-nonsingularity, TightL1BoxBound, or floating-point LLL-drift assumptions are used. Streamed peak memory is at most 103085631560484497494112 bytes (<= 2^76.4482 B, incl. bad_roots, WHT buffer, and 3 h_I(1) accumulators; unstreamed <= 2^93.2584 B; per-node lattice/KHS/Gamma RAM <= 2^21.3858 B); offline pre-target preprocessing is 0 ops (preprocessing_log2 = 0; all setup is billed inside W); nonuniform advice is 0 bytes. External classical theorems relied upon (Stange 2011 Def. 3.1/Thms. 3.7 and 4.4, Dusart 2010 Thm. 5.2/6.9, Hua 1942 least positive primitive root bound, Hale-Trefethen 2008 conformal strip map, Wasilkowski-Wozniakowski 1995 Smolyak bound, Blichfeldt 1929 shifted packing/layer-cake tail/Hermite bound, Lagarias-Lenstra-Schnorr 1990 HKZ bound, Banaszczyk 1993 transference, Kannan 1987 / Pohst 1987 recursive quasi-HKZ and MLLL, and standard Jacobi sn/K elliptic maps) are explicitly disclosed in proof.md Section 7. This is an analytical classical complexity upper bound, not a practical break of secp256k1.",
+      "score": {
+        "numerator": "530913421456597",
+        "denominator": "1000000000000"
+      },
+      "evidence": [
+        "proof.md",
+        "ledger.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify-direct-box-cm-hkz-secp256k1-v1",
+      "source": "experiment.py",
+      "purpose": "Verify exact outward-rounded Decimal/FP48 ledger reproduction (530.913421456597 = 530913421456597/1000000000000, peak RAM <= 2^76.4482 B), exact secp256k1 profile invariants (p, r, a=0, b=7, h=1, p%12=7, r%12=1, r<p, gcd(r,p-1)=1, zeta_3, lambda=(2^((r-1)/3))^2 mod r, phi(P)=[lambda]P, Cornacchia pi, B=10134189) and strict canonical JSON decode, split-nodal Tate pencil E_S: y^2=x^3-27(1-S)x+(54-47S) (Delta(0)=0, Delta'(0)=-1586304!=0, 1/j(S)=Delta(S)/(-110592*A^3), exact 1/j(q) mod q^8, q1=717, E_2, E_4, c_S, tau_S mod S^8 over F_1009, live rank-2 Stange Tate-net identity, E_2/zeta cancellation, 4-basis strict sigma-invariance, and real E_S linear lifts of (1,131),(2,32) checking u=(2,1) [z_W^2] E_2 cancellation with mixed signs and symmetric E_{U,m} clearing), live end-to-end blind CM E^2 quadratic-jet (t mod t^3) ECDLP recovery on y^2=x^3+7 curves (p=43 r=31, p=79 r=67, p=163 r=139, p=1303 r=1249) including O(log r) Z doubling check (k in {1,2,5}), gamma_P^{r^2} W_{(r,1)}, u_P, s_P, b_hat, f_P(j,1;t) for j in {1,2,3,r-1}, e^{Lambda_{W,P,m}(t)} for j<=3, deterministic sqrt(disc) mod p, homogeneous 2x4 RREF basis construction, exact integer Gram 4D Fincke-Pohst SVP with LLL(0.99,0.501) and exact-isqrt bounds on Z[omega]^2, near-tie 1+2^-127 gap test invoking exact_svp_4d_gram, trivial-target and degenerate-Q_2 root checks, exact oversampled Lagrange-adjoint streaming over F_10007 (including s_0=0, s_1=1, m_bad=3 excluded roots with factorial M'(s_r) verification, aliasing and W=1 uncleared-denominator negative controls) plus 1D base-B prefix-box partition, live 3-piece Hale-Trefethen atanh-sn-arcsin (lambda=0.35) Decimal verification (B=16, eps1=1e-6) against independent references for Pieces 1, 2 (incl. Mittag-Leffler arc-length check), and 3 (two-endpoint box difference with 4*M_pt-2 nonzero complex exponentials) plus C_norm_hi, Js_ub, K_gauss_ub, and K_al_pref_ub checks, Sp_{2s}(Z) S_1 Schur invariance (|L_{ij}|<=0.501), exact-Fraction Omega_0 re-eval vs float64 cancellation, Blichfeldt (1929) shifted ellipsoid counts <= min(U_pack, U_theta) on Z^2 and Z^3, LLS90+Blichfeldt KHS bound vs exact Z^3/D_3 tree enumeration (R_eff_sq=4), exact prime sieve to X=2^22 verifying Dusart (2010) Thm. 5.2/6.9 and Abel prime-sum bound, Thue sqrt(p) half-lifting, exact multiplicative DFT CRT on Z/(q-1)Z with centered odd weights 2*(g^c mod q)-q (incl. q=7, g=3), half-integer k(k-1)/2 and binom(u,2) X_0 diagonal mod-1 half-shift test mod even M=q-1, and negative controls. Finite verification only; production cost bound is established analytically in proof.md and ledger.py.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261229
+        }
+      ]
+    }
+  ]
+}
