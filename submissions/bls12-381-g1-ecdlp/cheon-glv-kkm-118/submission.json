@@ -1,0 +1,32 @@
+{
+  "claims": [
+    {
+      "evidence": [
+        "proof.md"
+      ],
+      "score": {
+        "numerator": "118",
+        "denominator": "1"
+      },
+      "statement": "For uniform s in 1..r-1, given P0, T=[s]P0 and A_i=[s^i]P0 for i=1..n at the scoring value n=2^20, the classical algorithm in proof.md recovers s with probability at least 0.39 using at most 2^118.00 total target-group-operation equivalents (batched incomplete affine BLS12-381 G1 additions, C=2000 scalar AArch64 instructions per unit), including preprocessing, all trials, sorting, lookup, verification and output. Work as a function of n is W(n) <= 2.885*2*N(d)+2^92+2^26 units where d=2^k is the largest power of two with d<=min(n,2^31), m=(r-1)/d and N(d)=ceil(sqrt(0.39*m/6)), valid whenever A_d is supplied; only A_1 and A_d are read. Peak memory is at most 2^123.46 bytes; preprocessing is at most 2^117.00 target-group-operation equivalents and is included in total work; nonuniform advice is at most 2^0 bytes and is included in memory. The success probability is exact interval coverage 6N^2/m>=0.39 under the Cheon reduction with d=2^20 dividing r-1, folded by the six-element GLV automorphism orbit; no birthday heuristic, quantum step, uncharged advice or amortisation is used. The exponential memory is required; this is an analytic bound, not a practical attack."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "toy-cheon-glv",
+      "input_schema": {
+        "properties": {},
+        "required": [],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "purpose": "Enumerate all secrets on a toy j=0 curve analogue (p=10501, subgroup order r=3457, d=16, m=216, N=4) and check that Cheon phase-1 GLV-orbit interval BSGS plus phase-2 root extraction recovers exactly the predicted fraction 6N^2/m of secrets, with every recovery verified. This does not establish production curve behavior, memory bounds, or operation costs.",
+      "source": "experiment.py",
+      "initial_inputs": [
+        {}
+      ]
+    }
+  ],
+  "title": "bls12-381-g1-ecdlp: Cheon reduction with GLV-orbit interval BSGS and fixed-base step evaluation",
+  "version": 1
+}
