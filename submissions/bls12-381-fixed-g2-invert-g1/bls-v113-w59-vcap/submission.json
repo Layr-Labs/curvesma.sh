@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-fixed-g2-invert-g1: bls-v113-w59-vcap (83.49767181)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-fixed-g2-invert-g1 (C_ref=20000, n=0): bls-v113-w59-vcap achieves <= 83.49767181 (8349767181/100000000, 0 reserve), strictly below direct parent bls-v112-w58-j0 83.497672 by an exact VERIFY_CAP retune from 33*2^26 to 2226417352; exact total 273107595297976559742148393962 Ir and exact upper bound 83.49767181. p_succ_lb >= 0.390000001 > 0.39, p_run_lb >= 0.999270894, p_gate_lb >= 0.390284559, K_gate = 0x63e9b05b4c3847ec2e1540905e6a3bbd; zero nonuniform advice; H-SC eta=399/400 excluded from p_run_lb/p_succ_lb/K_gate; G=W/32 Hinge-Q2 and LSH_INS_NUM/DEN=33/32. global RAM <= 2^94.991886 B, node RAM <= 2^63.991886 B (15.9103 EiB < 16 EiB), preproc <= 2^75.116843 units. The complete hybrid DP schedule is inherited unchanged: c=[238,226,222,220,187,180,177,166,165,163], B=149, U=10, id6_nb=10/10, min_margin=0.4331q. All 17 .s kernels and encoding_audit.json are byte-identical to the parent; j0_modes[ip2b][1]=0 remains live on every prime. Backward mp6_sub_row_b, 4-tier inv12, dft6 bar0/nobar, fwd12, r8_untw, eval11, r8x8 permutations and idft6 billing are unchanged. Disclosed sensitivities: no_ls64=84.045258, zero_hsc_uncond=85.097267.",
+      "score": {
+        "numerator": "8349767181",
+        "denominator": "100000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi2",
+      "source": "evidence.py",
+      "purpose": "Validation of bls-v113-w59-vcap for bls12-381-fixed-g2-invert-g1: pure-Fraction ledger with exact 8-decimal upper-enclosure claim and VERIFY_CAP=2226417352; inherited bls-v112-w58-j0 j0 routing and backward mp6_sub_row_b; 4-tier zero-neg0 inv12_v110 (16 syms: 853/831/829/813 Ir/96e), dft6_3in bar0/nobar (502/454 Ir/144e), fwd12_bar_r0 (607 Ir/96e), r8_untw b2/b3/b4s1, eval11_v110 E13+E16+E17+E19 (10,558/11,662 Ir), r8x8_bot perm + pw_mont_tr8_perm, idft6_v110, carried v109/v108/v80 kernels, 88-curve L24 H-SC (N=25,887,180, triv_55_ok=60/60, eta=399/400), G=W/32 Hinge-Q2, 92/92 corners + Seams A/B/C/D/E, exact 10-prime interval proof (min_margin=0.4331q), dual-target clang -Werror + ld -r (17 .s), SP%64 and x19..x30 canaries.",
+      "input_schema": {
+        "type": "object",
+        "required": ["mode", "quick"],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {"type": "boolean"},
+          "mode": {"type": "string", "enum": ["verify", "default", "diagnostics", "kernels", "sensitivity", "ablation"]}
+        }
+      },
+      "initial_inputs": [{"quick": true, "mode": "default"}]
+    }
+  ]
+}
