@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-fixed-g1-invert-g2: bls-v114-w60-dirichlet (83.497415222495)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-fixed-g1-invert-g2 (C_ref=20000, n=0): bls-v114-w60-dirichlet achieves <= 83.497415222495 (exact zero-reserve 83497415222495/1000000000000, exact total 273059026803700752480590625896 Ir, -0.256587 mbit vs bls-v113-sparse-cap 83.497671809123), p_succ_lb >= 0.390000001 > 0.39, p_run_lb >= 0.999270894 (zero nonuniform advice; H-SC eta=399/400 excluded from p_run_lb/p_succ_lb/K_gate; G=W/32 Hinge-Q2), global RAM <= 2^94.991886 B, node RAM <= 2^63.991886 B (15.9103 EiB < 16 EiB), preproc <= 2^74.879172 units. New W60 Dirichlet-1024 strided-sub kernel in aux_v109_tracka_ls64.s cuts _tbld_modp6_fill_v108_ls64_asm from 193/16 (12.0625) to 33/4 (8.25 Ir/row) for n>=65536 (red_top_rows=32768 billed separately at 193/16; call-once prologues billed at 262144 Ir/call). VERIFY_CAP=2226417352 (p_gate_lb=0.390284559, K_gate=0x63e9b05b4c3847ec2e1540905e6a3bbd). 16/17 .s kernels byte-identical to 2f365aaa. Hybrid DP c=[238,226,222,220,187,180,177,166,165,163] B=149 U=10 id6_nb=10/10 min_margin=0.4331q. Disclosed micro-ceiling sensitivities: no_ls64=84.045258, zero_hsc_uncond=85.097182.",
+      "score": {
+        "numerator": "16699483044499",
+        "denominator": "200000000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi1",
+      "source": "evidence.py",
+      "purpose": "Validation of bls-v114-w60-dirichlet for bls12-381-fixed-g1-invert-g2: pure-Fraction ledger, 12-decimal zero-reserve rational enclosure with independent 256-bit ratio certificate, Dirichlet-1024 strided-sub _tbld_modp6_fill_v108_ls64_asm (33/4 Ir/row for n>=65536, red_top_rows billed at 193/16, prologues billed at 262144 Ir/call), direct p//2+-1 audit, VERIFY_CAP=2226417352, inherited W58 j0 schedule and 16/17 byte-identical .s files, 88-curve L24 H-SC (N=25,887,180, triv_55_ok=60/60, eta=399/400), G=W/32 Hinge-Q2, 92/92 corners + Seams A/B/C/D/E, dual-target clang -Werror -ffixed-x18 + ld -r, sparse instruction storage covering all 7,605,202 expanded instructions (7,393,653 fast + 211,549 slow raw).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
