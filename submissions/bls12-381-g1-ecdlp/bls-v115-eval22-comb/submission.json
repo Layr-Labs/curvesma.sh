@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-g1-ecdlp: bls-v115-eval22-comb (86.816116929801)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-g1-ecdlp (C_ref=2000, n=1048576): bls-v115-eval22-comb achieves <= 86.816116929801 (exact zero-reserve 86816116929801/1000000000000, reduced 86816116929801/1000000000000, exact total 272449050439070376090048616051 Ir, -3.227070 mbit vs bls-v114-w60-dirichlet 86.819344), p_succ_lb >= 0.390000001 > 0.39, p_run_lb >= 0.999272288 (zero nonuniform advice; H-SC eta=399/400 excluded from p_run_lb/p_succ_lb/K_gate; G=W/32 Hinge-Q2), global RAM <= 2^94.992359 B, node RAM <= 2^63.992359 B (15.9155 EiB < 16 EiB), preproc <= 2^78.225078 units. New 2560 B zero-pack/zero-unpack eval22 comb layout (40 cache lines = 2x1280 B) with _fp381_eval22_build_v115_ls64_asm (526 Ir), _fp381_fp12_eval11_preb_red7x50_v115_ls64_asm (10132 Ir, -426), _fp381_fp12_eval11_preab_red7x50_v115_ls64_asm (9697 Ir, -861), _part_comb_resp2560_v115_ls64_asm (165 Ir/resp), and zero-conja _fp381_root4_conj1_plan_v115_asm (conj_mask in {0,2,4,8,12}, <=2 conj per 4-root chain, 16/16 verified). Per-table W60 prologues (`+24*P*262144` on L5, `+16*P*262144` on RED384) carried from `64888182`. VERIFY_CAP=133*2^24 = 2,231,369,728 (p_gate_lb=0.390284014, K_gate=0x63e9a7387f3acde0904e5e9ba35cc3d0). 15/17 .s files byte-identical to 64888182. Hybrid DP c=[238,226,222,220,187,180,177,166,165,163] B=149 U=10 id6_nb=10/10 min_margin=0.4331q. Disclosed micro-ceiling sensitivities: no_ls64=87.367187, zero_hsc_uncond=88.415751.",
+      "score": {
+        "numerator": "86816116929801",
+        "denominator": "1000000000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_ecdlp",
+      "source": "evidence.py",
+      "purpose": "Validation of bls-v115-eval22-comb for bls12-381-g1-ecdlp: pure-Fraction ledger, 12-decimal zero-reserve rational enclosure with independent 256-bit ratio certificate, zero-pack 2560 B eval22 comb pre-evaluation (preb=10132, preab=9697, eval22_build=526, resp2560=165, zero-conja root4_conj1_plan_v115 16/16 + forced >p stages {2,4,8}), exact per-table Dirichlet-1024 prologues (+24/+16 * P * 262144), VERIFY_CAP=133*2^24, inherited W58 j0 schedule and 15/17 byte-identical .s files, 88-curve L24 H-SC (N=25,887,180, triv_55_ok=60/60, eta=399/400), G=W/32 Hinge-Q2, 92/92 corners + Seams A/B/C/D/E, dual-target clang -Werror -ffixed-x18 + ld -r, sparse instruction storage covering all 7,627,146 expanded instructions (7,408,972 fast + 218,174 slow raw).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean",
+            "description": "Fast smoke subset (true) or full verification (false)."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ],
+            "description": "Verification mode selector."
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
