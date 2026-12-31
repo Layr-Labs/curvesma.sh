@@ -1,8 +1,53 @@
 {
   "version": 1,
-  "title": "bls12-381-fixed-g1-invert-g2: submission template",
+  "title": "BLS12-381 bls12-381-fixed-g1-invert-g2: bls-v113-sparse-cap (83.497671809123)",
   "claims": [
-    "Incomplete template: supply an attack for the supplied P and z, its success argument and a justified total computation bound. No score is claimed."
+    {
+      "statement": "Track bls12-381-fixed-g1-invert-g2 (C_ref=20000, n=0): bls-v113-sparse-cap achieves <= 83.497671809123 (exact zero-reserve 83497671809123/1000000000000, exact total 273107595297976559742148393962 Ir, strictly below bls-v112-w58-j0 83497672/1000000), p_succ_lb >= 0.390000001 > 0.39, p_run_lb >= 0.999270894 (zero nonuniform advice; H-SC eta=399/400 excluded from p_run_lb/p_succ_lb/K_gate; G=W/32 Hinge-Q2), global RAM <= 2^94.991886 B, node RAM <= 2^63.991886 B (15.9103 EiB < 16 EiB), preproc <= 2^75.116843 units. Exact VERIFY_CAP=2226417352 jointly accounts BSGS preprocessing and the 2^-128-quantized gate (p_gate_lb=0.390284559, K_gate=0x63e9b05b4c3847ec2e1540905e6a3bbd); sparse raw-instruction evidence storage preserves every static/dynamic check. All 17 .s kernels and encoding_audit.json are byte-identical to c543a859; inherited j0_modes[ip2b][1]=0 schedule and backward mp6_sub_row_b are unchanged. Hybrid DP c=[238,226,222,220,187,180,177,166,165,163] B=149 U=10 id6_nb=10/10 min_margin=0.4331q. Disclosed micro-ceiling sensitivities: no_ls64=84.045258, zero_hsc_uncond=85.097267.",
+      "score": {
+        "numerator": "83497671809123",
+        "denominator": "1000000000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
   ],
-  "experiments": []
+  "experiments": [
+    {
+      "id": "verify_fapi1",
+      "source": "evidence.py",
+      "purpose": "Validation of bls-v113-sparse-cap for bls12-381-fixed-g1-invert-g2: pure-Fraction ledger, 12-decimal zero-reserve rational enclosure with independent 256-bit ratio certificate, exact VERIFY_CAP=2226417352, inherited W57 backward mp6_sub_row_b and W58 j0 schedule, all 17 .s files and encoding_audit.json byte-identical to c543a859, carried W56 4-tier zero-neg0 inv12_v110, dft6_3in bar0/nobar, fwd12_bar_r0, r8_untw b2/b3/b4s1, eval11_v110, r8x8_bot perm + pw_mont_tr8_perm, idft6_v110, carried v109/v108/v80 files, 88-curve L24 H-SC (N=25,887,180, triv_55_ok=60/60, eta=399/400), G=W/32 Hinge-Q2, 92/92 corners + Seams A/B/C/D/E, dual-target clang -Werror -ffixed-x18 + ld -r, sparse instruction storage covering all 7,603,152 expanded instructions with 7,393,158 fast and 209,994 slow raw records.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
 }
