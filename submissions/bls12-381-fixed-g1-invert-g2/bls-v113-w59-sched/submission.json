@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-fixed-g1-invert-g2: bls-v113-w59-d64 (83.497438)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-fixed-g1-invert-g2 (C_ref=20000, n=0): bls-v113-w59-d64 achieves <= 83.497438 (0 reserve, -0.234 mbit vs direct parent bls-v112-w58-j0 / c543a859 83.497672), with exact total 273063184440078444425704643386 Ir. The D64 route uses the already declared 65/64 LSH insertion-provisioning fallback instead of 33/32, reducing charged insertion/routing work while retaining every survivor and the identical Hinge-Q2 law; VERIFY_CAP is exactly re-optimized at 2192274690 for this route. p_succ_lb >= 0.390000001 > 0.39, p_run_lb >= 0.999280290 (zero nonuniform advice; H-SC eta=399/400 excluded from p_run_lb/p_succ_lb/K_gate; G=W/32 Hinge-Q2), global RAM <= 2^94.985805 B, node RAM <= 2^63.985805 B (15.8433 EiB < 16 EiB), preproc <= 2^75.116843 units. All 17 .s kernels and encoding_audit.json are byte-identical to c543a859; no assembly or clang attestation is changed. Pure-scalar ARMv8.7-A +ls64 upgrades and backward mp6_sub_row_b are inherited unchanged. Carried kernels: 4-tier zero-neg0 inv12_v110, dft6_3in bar0/nobar, fwd12_bar_r0, r8_untw b2/b3/b4s1, eval11_v110, r8x8_v110 perm + pw_mont_tr8_perm, idft6_v110. Hybrid DP c=[238,226,222,220,187,180,177,166,165,163] B=149 U=10 id6_nb=10/10 min_margin=0.4331q. Disclosed: no_ls64=84.045022, zero_hsc_uncond=85.096990.",
+      "score": {
+        "numerator": "41748719",
+        "denominator": "500000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_fapi1",
+      "source": "evidence.py",
+      "purpose": "Validation of bls-v113-w59-d64 for bls12-381-fixed-g1-invert-g2: pure-Fraction ledger, 0-reserve enclosure, D64 65/64 LSH insertion provisioning and exact VERIFY_CAP=2192274690; inherited backward mp6_sub_row_b and W56 four-tier inv12, dft6, fwd12, r8_untw, eval11, permuted r8x8/pw_mont and idft6 kernels; all 17 kernels and encoding audit byte-identical to c543a859; G=W/32 Hinge-Q2, 88-curve L24 H-SC calibration, 92/92 corners, complete seams, exact ten-prime interval certificate and live kernel accounting.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}

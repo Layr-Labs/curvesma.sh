@@ -1,5 +1,6 @@
-# Fixed-argument pairing inversion template
+# Fixed-argument pairing inversion: bls-v113-w59-d64
 
-Given P in G1 (nonidentity) and z in GT, return Q in G2 with e(P,Q)=z.
-Read the track rules and target profile. No auxiliary powers are supplied.
-This incomplete template claims no score and cannot qualify as a baseline.
+The selected candidate is `bls-v113-w59-d64` in `bls-v113-w59-sched/`.
+It inherits the complete FAPI-1 GT discrete-log attack, exact rational ledger,
+success bound and audited assembly from `c543a859`, and changes only D64
+insertion provisioning, the verification cap and synchronized documentation.
