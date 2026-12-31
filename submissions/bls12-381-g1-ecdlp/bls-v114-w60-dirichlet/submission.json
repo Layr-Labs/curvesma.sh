@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "title": "BLS12-381 bls12-381-g1-ecdlp: bls-v114-w60-dirichlet (86.819344)",
+  "claims": [
+    {
+      "statement": "Track bls12-381-g1-ecdlp (C_ref=2000): bls-v114-w60-dirichlet achieves <= 86.819344 (exact zero-reserve 86819344/1000000, reduced 5426209/62500, exact log2 enclosure 86.819343322219, exact total 273059027719076327474686020720 Ir), p_succ_lb >= 0.390000001 > 0.39, p_run_lb >= 0.999272288 (zero nonuniform advice; H-SC eta=399/400 excluded from p_run_lb/p_succ_lb/K_gate; G=W/32 Hinge-Q2), global RAM <= 2^94.991886 B, node RAM <= 2^63.991886 B (15.9103 EiB < 16 EiB), preproc <= 2^78.201100 units. W60 Dirichlet-1024 strided-sub kernel in aux_v109_tracka_ls64.s cuts _tbld_modp6_fill_v108_ls64_asm to 33/4 (8.25 Ir/row) for n>=65536 (red_top_rows=32768 billed separately at 193/16; call-once prologues billed at 262144 Ir/call). K_gate=0x63e9a7387f3acde0904e5e9ba35cc3d0. 16/17 .s kernels byte-identical to parent b1a9ec7d. Hybrid DP c=[238,226,222,220,187,180,177,166,165,163] B=149 U=10 id6_nb=10/10 min_margin=0.4331q. Disclosed micro-ceiling sensitivities: no_ls64=87.367187, zero_hsc_uncond=88.419109.",
+      "score": {
+        "numerator": "5426209",
+        "denominator": "62500"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify_g1_ecdlp",
+      "source": "evidence.py",
+      "purpose": "Validation of bls-v114-w60-dirichlet for bls12-381-g1-ecdlp: pure-Fraction ledger, 12-decimal zero-reserve rational enclosure (86819344/1000000), Dirichlet-1024 strided-sub _tbld_modp6_fill_v108_ls64_asm (33/4 Ir/row for n>=65536, red_top_rows billed at 193/16, prologues billed at 262144 Ir/call), direct p//2+-1 audit, inherited W58 j0 schedule and 16/17 byte-identical .s files, 88-curve L24 H-SC (N=25,887,180, triv_55_ok=60/60, eta=399/400), G=W/32 Hinge-Q2, 92/92 corners + Seams A/B/C/D/E, dual-target clang -Werror -ffixed-x18 + ld -r. (VERIFY_CAP=133*2^24)",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
+}
