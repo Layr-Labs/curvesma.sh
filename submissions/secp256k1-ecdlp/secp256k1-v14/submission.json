@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "title": "Even/Odd 6D MX=64 v14: Exact Mining/Horizon/20-Bit-Chain Retune (122.456561058946265)",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted secp256k1 ECDLP challenges and ideal fresh RNDR coins, under the analytical scalar AArch64 machine model disclosed in proof.md Section 2.1 (flat 64-bit analytical local address space [0, 2^64) per processor, blocking single-outstanding in-order CPU-to-decode bridge with AXI5 remote atomics and passive-wire local MMIO window-base route latches including 12-KiB H_ACT_0/1/2, fused 192-B 3-sign 3-LD64B SQ_T0 aperture packing SQ_M0||SQ_M1||SQ_M2 at +0, SQ_2+constants at +64, and SQ_0||SQ_1 at +128, carry-extended g2-routed Z_TRIG, 2,048-byte DC ZVA granule on H, and 2-KiB ERG-isolated LDAXR+WFE flag granules with single-sender ACK serialization and no spurious wakeups), this cold classical algorithm recovers x with probability at least 0.39 at expected classical work at most 2^122.456561058946265 reference units (C = 1,000 scalar AArch64 instructions per unit), exact rational 24491312211789253/200000000000000, strictly below verified dependency secp256k1-v13 03b87a7d at 122.456565036342803, with peak reserved memory <= 2^141.527050 B < 2^142 B and zero advice.",
+      "score": {
+        "numerator": "24491312211789253",
+        "denominator": "200000000000000"
+      },
+      "evidence": [
+        "archive_check.py",
+        "bank_checks.py",
+        "callbacks.md",
+        "certificate.py",
+        "encoding-audit.json",
+        "encoding_checks.py",
+        "fabric.md",
+        "fabric_delta_checks.py",
+        "lemmas.md",
+        "math_checks.py",
+        "numeric_check.py",
+        "proof.md",
+        "run.py",
+        "runtime.json",
+        "runtime2.json",
+        "selected-x.md",
+        "success.md",
+        "table_check.py"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "run.py",
+      "purpose": "Run the regenerated exact-rational certificate (CLAIM=122.456561058946265, exactly 0.000003977396538 bits below declared dependency secp256k1-v13 03b87a7d; NBATCH_MINE=1,561,958,491*256, the least integer multiplier passing all c19b mining bounds; Q1GD=256*23,294,000,000; YROUNDS=31,775; L_CHAIN=2^20-1; minimal gate and all 26 work rows recomputed). Kernels, encodings, instruction counts, machine model, success threshold, aggregate P_FAIL_ALL_POOLS<2^-25, and all arithmetic/ledger rules are unchanged from v13. Checks include independent schedule/log/gate/memory/table verification, enforced c19c_chain_width, B_CAP=2^26-1/BANK_SLOTS=2^25 archive rebalance with <=25 active banks and d_drop<=2^-28.0297, d_f<=2^-40.3841, 768/768 real secp256k1 EC leaves, all 69 clang -cc1as encoding-audit units, strict 337-FAM/SQ table round trips, forward/backward instruction census and DAG checks, exact-arm64 differential arithmetic, and 56 negative controls.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kernels/a64.py",
+              "kernels/generic.s",
+              "kernels/leaf.s",
+              "kernels/pointer_init.s",
+              "kernels/route.s",
+              "kernels/secp_fe.s",
+              "kernels/ystage.s",
+              "kernels/ytransport.s",
+              "experiment.py"
+            ]
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261123
+        }
+      ]
+    }
+  ]
+}
