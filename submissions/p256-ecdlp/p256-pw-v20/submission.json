@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "title": "p256-pw-v20: Negation-Only Equal-Sum Octad Passive-Wire (123.709056415617436)",
+  "claims": [
+    {
+      "statement": "For uniform unrestricted NIST P-256 (SEC 2 v2.0 Sec 2.4.2) ECDLP challenges Q=[x]P (including Q=O -> x=0) and ideal fresh RNDR coins, under the analytical passive-wire scalar AArch64 machine model disclosed in proof.md Section 2.1 (matching accepted secp256k1-v15 747cd6ab-8429-45f5-85f8-2d779944d28f under the 2026-12-31 23:27 CET owner ruling, contrasted with strict Model M1 p256-m1-v18 389f8d96-e3e0-4f36-9b2d-2d1580d6c8d8 at 124.187821758199543), this cold negation-only (LEAVES=2, zero GLV) algorithm on N_G=2^59 (59-bit G_id), N_BANK=2^69, YROUNDS=31,775 recovers x with probability >= 0.39 (p_gate <= 0.390009645651315, lo_run >= 0.9999752681724099) at expected classical work <= 2^123.709056415617436 reference units (C=1,000 scalar AArch64 insns/unit), exact reduced rational 30927264103904359/250000000000000 (gcd=1), strictly below 389f8d96 by 0.478765342582107 bits, with true stopped 147.7290 Ir/eLeaf (full-horizon 40.1841 Ir/leaf, incl. live pack_yview=506 + yalloc_b=26), peak reserved memory 4019538806339355678450635680870066698852448 B <= 2^141.528010 B < 2^142 B, DIRICHLET_SEARCH_BOUND=0, D_WLT=0, and zero advice. Sensitivities: no-LS64 124.080166564280948 (+86.671875 insns/X), 256B-ZVA 123.719260003495509.",
+      "score": {
+        "numerator": "30927264103904359",
+        "denominator": "250000000000000"
+      },
+      "evidence": [
+        "certificate.py",
+        "encoding-audit.json",
+        "numeric_check.py",
+        "proof.md",
+        "run.py",
+        "runtime.json",
+        "runtime2.json"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "verify",
+      "source": "run.py",
+      "purpose": "Restore all 9 kernel/harness files from bounded zlib-b85-kernels-v1 archives, pass 8 codec negative controls, verify SHA-256 digests against the 69-unit clang -cc1as encoding-audit.json (1,630,996 assembled B/endpoint), cross-check exact-rational certificate.py against 100-digit Decimal numeric_check.py (CLAIM=123.709056415617436, stopped Ir/eLeaf=147.7290, no-LS64=124.080166564280948, 256B-ZVA=123.719260003495509, DIRICHLET_SEARCH_BOUND=0, D_WLT=0), verify proof.md byte/claim/sizing sync, and run live a64_run checks across p256_fe.s (incl. S2..S8), pointer_init.s (1,102 insns), pack_yview (241/241 words, 506 insns), yconsume/ychunk (54-bit y_tag -> bit-63 owner_sub), yalloc_b (26 insns) + reqh/reqh0 59-bit G_id round-trip, yboot_g/yboot_bank/yhome_reset, Phase-0 xemit_sum_p0 (64-B stride) -> ovf_scan_p0_s1 (257-bit carry) -> hh_ovf_clr_p0_s1 -> ovf_scan_p0_s2 -> psel_global, 256/256 real NIST P-256 leaves (max err 6 ULPs vs Q_TOL=64, emitted w3 verified in HomeNode.mem), separated WRAP_CNT (sd_hits==0), forced CAS hits and saturated drop, live dynamic LS64 count, QS_MUL_BR, all 5 exact table builders (48-row values + rates), full 65,536-row tbld_qt_p256_e drift (<= 1 ULP), zero16384, and ovf_scan +-64 accept / +-65 reject.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "none",
+              "kernels/a64.py",
+              "kernels/generic.s",
+              "kernels/leaf.s",
+              "kernels/p256_fe.s",
+              "kernels/pointer_init.s",
+              "kernels/route.s",
+              "kernels/ystage.s",
+              "kernels/ytransport.s",
+              "experiment.py"
+            ]
+          }
+        },
+        "required": [
+          "seed"
+        ],
+        "additionalProperties": false
+      },
+      "initial_inputs": [
+        {
+          "seed": 20261123
+        }
+      ]
+    }
+  ]
+}
