@@ -1,8 +1,53 @@
 {
   "version": 1,
-  "title": "bls12-381-fixed-g2-invert-g1: submission template",
+  "title": "BLS12-381 bls12-381-fixed-g2-invert-g1: bls-v116-vcap-opt (83.494188760379)",
   "claims": [
-    "Incomplete template: supply an attack, its success argument and a justified total computation bound. No score is claimed."
+    {
+      "statement": "Track bls12-381-fixed-g2-invert-g1 (C_ref=20000, n=0): bls-v116-vcap-opt achieves <= 83.494188760379 (exact zero-reserve 83494188760379/1000000000000, exact total 272449036363410781468619088964 Ir, -8003606483623557192077 Ir = -0.000042381 mbit vs direct parent bls-v115-eval22-comb by odinfree 83.494188802760, sole change VERIFY_CAP 2226417352 -> 2211301204 exact integer optimum at the eval22 total, neighbors worse by 30338091/40195173 Ir), p_succ_lb >= 0.390000001 > 0.39, p_run_lb >= 0.999266600 (zero nonuniform advice; H-SC eta=399/400 excluded from p_run_lb/p_succ_lb/K_gate; G=W/32 Hinge-Q2), global RAM <= 2^94.992359 B, node RAM <= 2^63.992359 B (15.9155 EiB < 16 EiB), preproc <= 2^74.903150 units. New 2560 B zero-pack/zero-unpack eval22 comb layout (40 cache lines = 2x1280 B) with _fp381_eval22_build_v115_ls64_asm (526 Ir), _fp381_fp12_eval11_preb_red7x50_v115_ls64_asm (10132 Ir, -426), _fp381_fp12_eval11_preab_red7x50_v115_ls64_asm (9697 Ir, -861), _part_comb_resp2560_v115_ls64_asm (165 Ir/resp), and zero-conja _fp381_root4_conj1_plan_v115_asm (conj_mask in {0,2,4,8,12}, <=2 conj per 4-root chain, 16/16 verified). Exact per-table W60 prologues (`+24*P*262144` on L5, `+16*P*262144` on RED384, `+8,349,005,635,035,318` Ir vs `c9c00aa8`). VERIFY_CAP=2211301204 (p_gate_lb=0.390286236, K_gate=0x63e9cc7eda5749433fd0d6b0fa7da4fb). 17/17 .s files byte-identical to direct parent 6bc4f1bc. Hybrid DP c=[238,226,222,220,187,180,177,166,165,163] B=149 U=10 id6_nb=10/10 min_margin=0.4331q. Disclosed micro-ceiling sensitivities: no_ls64=84.045258, zero_hsc_uncond=85.093828.",
+      "score": {
+        "numerator": "83494188760379",
+        "denominator": "1000000000000"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
   ],
-  "experiments": []
+  "experiments": [
+    {
+      "id": "verify_fapi2",
+      "source": "evidence.py",
+      "purpose": "Validation of bls-v116-vcap-opt for bls12-381-fixed-g2-invert-g1: pure-Fraction ledger, 12-decimal zero-reserve rational enclosure with independent 256-bit ratio certificate, zero-pack 2560 B eval22 comb pre-evaluation (preb=10132, preab=9697, eval22_build=526, resp2560=165, zero-conja root4_conj1_plan_v115 16/16 + forced >p stages {2,4,8}), exact per-table Dirichlet-1024 prologues (+24/+16 * P * 262144), VERIFY_CAP=2211301204 exact optimum (parent cap 2226417352 total 272449044367017265092176281041 Ir vs 272449036363410781468619088964 Ir), inherited W58 j0 schedule and 17/17 byte-identical .s files vs direct parent, 88-curve L24 H-SC (N=25,887,180, triv_55_ok=60/60, eta=399/400), G=W/32 Hinge-Q2, 92/92 corners + Seams A/B/C/D/E, dual-target clang -Werror -ffixed-x18 + ld -r, sparse instruction storage covering all 7,627,146 expanded instructions (7,408,972 fast + 218,174 slow raw).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "mode",
+          "quick"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "quick": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "verify",
+              "default",
+              "diagnostics",
+              "kernels",
+              "sensitivity",
+              "ablation"
+            ]
+          }
+        }
+      },
+      "initial_inputs": [
+        {
+          "quick": true,
+          "mode": "default"
+        }
+      ]
+    }
+  ]
 }
